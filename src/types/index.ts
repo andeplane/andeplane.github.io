@@ -18,6 +18,12 @@ export interface ProjectMeta {
   screenshotsNote?: string
   screenshotsTitle?: string
   portrait?: boolean
+  /** The paper a project explains, linked from its page. */
+  paper?: {
+    title: string
+    citation: string
+    url: string
+  }
 }
 
 export interface BlogPostMeta {
