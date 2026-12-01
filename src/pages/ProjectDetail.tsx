@@ -132,7 +132,34 @@ export default function ProjectDetail() {
             View Source
           </a>
         )}
+        {project.paper && (
+          <a
+            href={project.paper.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{
+              padding: '0.5rem 1.25rem',
+              background: 'transparent',
+              color: 'var(--color-text)',
+              border: '1px solid var(--color-border)',
+              borderRadius: '8px',
+              fontWeight: 500,
+              fontSize: '0.9rem',
+              textDecoration: 'none',
+              transition: 'border-color 0.15s',
+            }}
+            onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.borderColor = 'var(--color-accent)' }}
+            onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.borderColor = 'var(--color-border)' }}
+          >
+            Read the paper ↗
+          </a>
+        )}
       </div>
+      {project.paper && (
+        <p style={{ fontSize: '0.9rem', color: 'var(--color-text-muted)', margin: '-2rem 0 3rem', lineHeight: 1.6 }}>
+          Explains <a href={project.paper.url} target="_blank" rel="noopener noreferrer">{project.paper.title}</a>, {project.paper.citation}.
+        </p>
+      )}
 
       {!!project.screenshots?.length && (
         <section className="project-screenshots" aria-labelledby="screenshots-title">
