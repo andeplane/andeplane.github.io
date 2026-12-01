@@ -848,7 +848,7 @@ function show(n,all){n=Math.max(0,Math.min(S.length-1,n));S[i].classList.remove(
   try{history.replaceState(null,'','#'+(i+1))}catch(e){}}
 function next(){var h=frags(S[i]).filter(function(f){return!f.classList.contains('visible')});if(h.length){h[0].classList.add('visible');return}show(i+1)}
 function prev(){var v=frags(S[i]).filter(function(f){return f.classList.contains('visible')});if(v.length){v[v.length-1].classList.remove('visible');return}show(i-1,true)}
-addEventListener('keydown',function(e){if(e.target.closest&&e.target.closest('#bar'))return;var k=e.key;
+addEventListener('keydown',function(e){var k=e.key;if(e.target.tagName==='A'&&k==='Enter')return;if(e.target.tagName==='BUTTON'&&(k===' '||k==='Enter'))return;
   if(k==='ArrowRight'||k==='ArrowDown'||k===' '||k==='PageDown'||k==='Enter'){e.preventDefault();next()}
   else if(k==='ArrowLeft'||k==='ArrowUp'||k==='PageUp'||k==='Backspace'){e.preventDefault();prev()}
   else if(k==='Home')show(0);else if(k==='End')show(S.length-1,true);
@@ -856,7 +856,7 @@ addEventListener('keydown',function(e){if(e.target.closest&&e.target.closest('#b
 document.getElementById('stage').addEventListener('click',function(e){if(e.target.closest('a'))return;(e.clientX<innerWidth*0.3?prev:next)()});
 var tx=null;addEventListener('touchstart',function(e){document.body.classList.add('touch');tx=e.touches[0].clientX},{passive:true});
 addEventListener('touchend',function(e){if(tx==null)return;var dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>40)(dx<0?next:prev)()},{passive:true});
-document.getElementById('bprev').onclick=prev;document.getElementById('bnext').onclick=next;
+document.getElementById('bprev').onclick=function(){prev();this.blur()};document.getElementById('bnext').onclick=function(){next();this.blur()};
 addEventListener('resize',fit);fit();
 function hashN(){var h=parseInt((location.hash||'').slice(1),10);return isFinite(h)&&h>0?h-1:-1}
 function fromHash(){var n=hashN();if(n>=0&&n!==i)show(n,true)}
