@@ -112,6 +112,16 @@ h3.cardtitle { font-size: 40px; font-weight: 600; line-height: 1.15; }
 /* Click-paced reveals */
 .fragment { opacity: 0; transform: translateY(18px); transition: opacity .5s ease-out, transform .5s ease-out; }
 .fragment.visible { opacity: 1; transform: translateY(0); }
+
+/* Recipe grids: which entries a product adds (+) or subtracts (−) */
+.mg { display: grid; grid-template-columns: repeat(2, 32px); gap: 3px; }
+.mg i { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 5px; background: #E3E5DD; font-style: normal; font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 24px; font-weight: 600; line-height: 1; color: #13151D; }
+.mg i.p { background: #E0A43A; }
+.mg i.m { background: #2B8A8A; color: #F2F3EF; }
+.rrow { display: flex; align-items: center; gap: 14px; }
+.rrow .op { width: 26px; text-align: center; font-size: 30px; color: #5F6676; }
+.where { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 24px; font-weight: 600; letter-spacing: 1px; color: #5F6676; }
+.dark .where { color: #8E95A3; }
 </style></head><body><div id="prog"></div><div id="stage"><section id="cover" data-page="1" class="dark cover" data-transition="fade">
 <iframe class="embed" sandbox="allow-scripts" tabindex="-1" aria-hidden="true" title="Live simulation" style="position:absolute; left:0; top:0; width:1920px; height:1080px; border:0" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;/head&gt;&lt;body&gt;&lt;style&gt;html,body{margin:0;height:100%;overflow:hidden;background:#13151D}canvas{position:fixed;left:0;top:0}&lt;/style&gt;&lt;canvas id=&quot;c&quot;&gt;&lt;/canvas&gt;&lt;script&gt;
 (function(){
@@ -120,7 +130,7 @@ function R(){seed=seed+0x6D2B79F5|0;var q=Math.imul(seed^seed&gt;&gt;&gt;15,1|se
 function init(){W=c.width=innerWidth;H=c.height=innerHeight;S=H/1080;seed=4;A=[];B=[];for(var i=0;i&lt;N*N;i++){A.push(R());B.push(R())}}
 function grid(x0,y0,cell,fill){for(var i=0;i&lt;N;i++)for(var j=0;j&lt;N;j++)fill(i,j,x0+j*cell,y0+i*cell)}
 function draw(){
-  var cell=28*S,gap=cell*N+64*S,x0=W*.535,y0=H*.5-cell*N/2,steps=N*N,per=.55,t=(T/per)%(steps+8),k=Math.min(steps,Math.floor(t)),ci=Math.floor(k/N)%N,ck=k%N,u=t-Math.floor(t),i,j;
+  var cell=24*S,gap=cell*N+64*S,x0=W*.535,y0=H*.5-cell*N/2,steps=N*N,per=.55,t=(T/per)%(steps+8),k=Math.min(steps,Math.floor(t)),ci=Math.floor(k/N)%N,ck=k%N,u=t-Math.floor(t),i,j;
   g.fillStyle=&#x27;#13151D&#x27;;g.fillRect(0,0,W,H);
   var cols=[x0,x0+gap,x0+2*gap];
   function cellRect(x,y,col,a){g.globalAlpha=a;g.fillStyle=col;g.fillRect(x+2*S,y+2*S,cell-4*S,cell-4*S);g.globalAlpha=1}
@@ -146,7 +156,7 @@ requestAnimationFrame(loop)
 </section>
 
 <section id="problem" data-page="2" class="s" data-transition="fade">
-<iframe class="embed" sandbox="allow-scripts" tabindex="-1" aria-hidden="true" title="Live simulation" style="position:absolute; left:128px; top:283px; width:1000px; height:560px; border:0" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;/head&gt;&lt;body&gt;&lt;style&gt;html,body{margin:0;height:100%;overflow:hidden;background:#F2F3EF}canvas{position:fixed;left:0;top:0}&lt;/style&gt;&lt;canvas id=&quot;c&quot;&gt;&lt;/canvas&gt;&lt;script&gt;
+<iframe class="embed" sandbox="allow-scripts" tabindex="-1" aria-hidden="true" title="Live simulation" style="position:absolute; left:128px; top:283px; width:880px; height:520px; border:0" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;/head&gt;&lt;body&gt;&lt;style&gt;html,body{margin:0;height:100%;overflow:hidden;background:#F2F3EF}canvas{position:fixed;left:0;top:0}&lt;/style&gt;&lt;canvas id=&quot;c&quot;&gt;&lt;/canvas&gt;&lt;script&gt;
 (function(){
 var c=document.getElementById(&#x27;c&#x27;),g=c.getContext(&#x27;2d&#x27;),W=0,H=0,S=1,last=0,T=0,N=8;
 var F=&#x27;system-ui,-apple-system,&quot;Segoe UI&quot;,Roboto,Arial,sans-serif&#x27;;
@@ -181,19 +191,19 @@ requestAnimationFrame(loop)
 <p class="eyebrow">The question</p>
 <h2 class="title">How fast can two n×n matrices be multiplied?</h2>
 </div>
-<div class="row" style="gap:64px">
-<div style="width:1000px; height:560px; flex-shrink:0"></div>
-<div class="col grow" style="gap:24px">
-<p class="body in" style="--i:2"><b class="strong">The schoolbook way</b> computes each of the n² entries as a dot product of length n: about n³ multiplications.</p>
-<p class="body in" style="--i:3"><b class="strong">Any method</b> must at least write down n² numbers.</p>
-<div class="card in" style="--i:4; gap:8px">
-<p class="label">The exponent of matrix multiplication</p>
-<p class="eq">ω = the infimum of <i>s</i> such that <i>O</i>(<i>n<sup>s</sup></i>) operations suffice</p>
-<p class="label">So 2 ≤ ω ≤ 3. The open question: where in between?</p>
+<div class="row" style="gap:56px">
+<div style="width:880px; height:520px; flex-shrink:0"></div>
+<div class="col grow" style="gap:20px">
+<p class="body in" style="--i:2">An <b class="strong">n×n matrix</b> is a square grid of numbers, n rows by n columns.</p>
+<p class="body in" style="--i:3"><b class="strong">One entry of C = AB:</b> take row i of A and column k of B, multiply them pair by pair and add. That is n multiplications.</p>
+<p class="body in" style="--i:4"><b class="strong">All n² entries:</b> n · n² = <b class="strong">n³</b> multiplications. For n = 8, as animated: 512.</p>
+<div class="card in" style="--i:5; gap:8px; padding:24px 28px">
+<p class="body"><b class="strong">The exponent.</b> Cost growing like n<sup>s</sup> means each doubling of n multiplies it by 2<sup>s</sup>: 8× for the schoolbook s = 3.</p>
+<p class="body"><b class="strong">ω</b> (omega) is the best exponent any method can approach. The answer alone has n² entries, so ω ≥ 2.</p>
 </div>
 </div>
 </div>
-<p class="foot">OpenAI · The matrix multiplication exponent is nine fourths (2026)</p>
+<p class="foot">OpenAI · The matrix multiplication exponent is nine fourths (2026), Section 1</p>
 </section>
 
 <section id="strassen" data-page="3" class="s" data-transition="fade">
@@ -203,21 +213,22 @@ requestAnimationFrame(loop)
 </div>
 <div class="row" style="gap:56px">
 <div class="card in" style="--i:1; width:820px; gap:10px">
+<p class="label">Split A, B and C into four quarters: A₁₁ is the top-left quarter of A, A₁₂ the top-right, and so on.</p>
 <p class="tag">Seven products</p>
-<p class="mono" style="font-size:26px; line-height:1.55">M₁ = (A₁₁ + A₂₂)(B₁₁ + B₂₂)<br>M₂ = (A₂₁ + A₂₂) B₁₁<br>M₃ = A₁₁ (B₁₂ − B₂₂)<br>M₄ = A₂₂ (B₂₁ − B₁₁)<br>M₅ = (A₁₁ + A₁₂) B₂₂<br>M₆ = (A₂₁ − A₁₁)(B₁₁ + B₁₂)<br>M₇ = (A₁₂ − A₂₂)(B₂₁ + B₂₂)</p>
-<p class="tag" style="margin-top:8px">Recombined with additions only</p>
-<p class="mono" style="font-size:26px; line-height:1.55">C₁₁ = M₁ + M₄ − M₅ + M₇   C₁₂ = M₃ + M₅<br>C₂₁ = M₂ + M₄             C₂₂ = M₁ − M₂ + M₃ + M₆</p>
+<p class="mono" style="font-size:26px; line-height:1.5">M₁ = (A₁₁ + A₂₂)(B₁₁ + B₂₂)<br>M₂ = (A₂₁ + A₂₂) B₁₁<br>M₃ = A₁₁ (B₁₂ − B₂₂)<br>M₄ = A₂₂ (B₂₁ − B₁₁)<br>M₅ = (A₁₁ + A₁₂) B₂₂<br>M₆ = (A₂₁ − A₁₁)(B₁₁ + B₁₂)<br>M₇ = (A₁₂ − A₂₂)(B₂₁ + B₂₂)</p>
+<p class="tag" style="margin-top:6px">Then only additions</p>
+<div class="grid2" style="gap:4px 24px"><p class="mono" style="font-size:26px; line-height:1.5">C₁₁ = M₁ + M₄ − M₅ + M₇<br>C₂₁ = M₂ + M₄</p><p class="mono" style="font-size:26px; line-height:1.5">C₁₂ = M₃ + M₅<br>C₂₂ = M₁ − M₂ + M₃ + M₆</p></div>
 </div>
-<div class="col grow" style="gap:24px">
-<p class="body in" style="--i:2">The blocks can themselves be matrices, so the trick applies again inside every product.</p>
+<div class="col grow" style="gap:20px">
+<p class="body in" style="--i:2">Schoolbook needs 8 quarter-products, Strassen 7 plus extra additions. Each M is itself a smaller matrix product, so the trick repeats inside it.</p>
 <table class="tbl fragment">
-<tr class="tbl-head"><th style="color:#F2F3EF">Size</th><th style="color:#F2F3EF; text-align:right">Schoolbook</th><th style="color:#F2F3EF; text-align:right">Strassen</th></tr>
+<tr class="tbl-head"><th style="color:#F2F3EF">Size n</th><th style="color:#F2F3EF; text-align:right">Schoolbook</th><th style="color:#F2F3EF; text-align:right">Strassen</th></tr>
 <tr><td>2</td><td style="text-align:right">8</td><td style="text-align:right">7</td></tr>
 <tr><td>4</td><td style="text-align:right">64</td><td style="text-align:right">49</td></tr>
 <tr><td>8</td><td style="text-align:right">512</td><td style="text-align:right">343</td></tr>
 <tr><td>1024</td><td style="text-align:right">1.07 billion</td><td style="text-align:right">0.28 billion</td></tr>
 </table>
-<p class="lead fragment">ω ≤ log₂ 7 ≈ <b>2.807</b></p>
+<p class="body fragment">Each doubling costs 7× instead of 8×, so the exponent is <b class="strong">log₂ 7 ≈ 2.807</b> (2<sup>2.807</sup> = 7).</p>
 </div>
 </div>
 <p class="foot">OpenAI · The matrix multiplication exponent is nine fourths (2026)</p>
@@ -252,30 +263,31 @@ requestAnimationFrame(loop)
 <p class="label fd" style="--i:10; position:absolute; left:660px; top:376px; width:360px; text-align:right"><b class="strong">Autumn 2026</b> · 2.258, then 9/4</p>
 <p class="label fd" style="--i:12; position:absolute; left:120px; top:470px; width:700px"><b class="cool">Lower bounds</b>: constant × n², so exponent 2</p>
 </div>
-<div class="col grow" style="gap:24px">
-<p class="body in" style="--i:2">From 1990 to 2024 the best exponent moved only from 2.376 to 2.371.</p>
-<p class="body in" style="--i:3">In autumn 2026 the bound over the complex numbers fell to <b class="strong">9/4</b>, by analysing polynomial multiplication. Later work extended it to every field.</p>
-<p class="body in" style="--i:4">The best lower bounds had the form <i>c</i>·<i>n</i>², which says nothing beyond ω ≥ 2.</p>
+<div class="col grow" style="gap:20px">
+<p class="body in" style="--i:2"><b class="strong">Upper bound:</b> a method that works. Strassen’s proves ω ≤ 2.81. <b class="strong">Lower bound:</b> a proof that no method does better.</p>
+<p class="body in" style="--i:3">1990 to 2024: the best method improved only from 2.376 to 2.371.</p>
+<p class="body in" style="--i:4">Autumn 2026: <b class="strong">9/4</b>, first for ordinary (complex) numbers, then for every number system.</p>
+<p class="body in" style="--i:5">Lower bounds: only “a constant times n²”, so exponent 2.</p>
 </div>
 </div>
-<p class="foot">Classical bounds: standard literature. 2026: OpenAI Math releases; every-field 9/4 by Lü and by Amanov, van den Berg and Zuiddam.</p>
+<p class="foot">Classical bounds: standard literature. 2026: OpenAI Math releases; every-field 9/4 by Amanov, van den Berg and Zuiddam, building on Lü.</p>
 </section>
 
 <section id="answer" data-page="5" class="amber statement" data-transition="fade">
 <p class="eyebrow fd">The result</p>
 <p class="hero in" style="--i:1">ω = 9/4</p>
-<p class="lead in" style="--i:3; width:1400px">Over every field. The upper bound was already known; this paper proves the matching lower bound, so ω = 2 is false.</p>
-<p class="body in" style="--i:5; width:1400px; color:#13151D">For every n ≥ 2, any formal arithmetic circuit that multiplies two n×n matrices needs at least ⌈n<sup>9/4</sup>/2⌉ multiplication or division gates, even if additions are free.</p>
+<p class="lead in" style="--i:3; width:1400px">In every number system. The upper bound 9/4 was already known; this paper proves that nothing does better, so the hope ω = 2 is false.</p>
+<p class="body in" style="--i:5; width:1400px; color:#13151D">Concretely: for every n ≥ 2, any step-by-step computation of the product of two n×n matrices with +, −, × and ÷, giving each entry as an exact formula, needs at least n<sup>9/4</sup>/2 multiplications or divisions (rounded up), even if additions and subtractions were free.</p>
 <p class="foot">OpenAI · The matrix multiplication exponent is nine fourths (2026), Section 1</p>
 </section>
 
 <section id="numbers" data-page="6" class="s" data-transition="fade">
 <div class="head">
 <p class="eyebrow">What 9/4 means</p>
-<h2 class="title">The cost lies a factor n<sup>1/4</sup> above the size of the answer</h2>
+<h2 class="title">The best possible cost grows like n<sup>1/4</sup> times the size of the answer</h2>
 </div>
 <table class="tbl in" style="--i:1">
-<tr class="tbl-head"><th style="width:18%; color:#F2F3EF">Side n</th><th style="color:#F2F3EF; text-align:right">n² · size of the answer</th><th style="color:#F2F3EF; text-align:right">n<sup>9/4</sup> · lower-bound scale</th><th style="color:#F2F3EF; text-align:right">n³ · schoolbook</th><th style="color:#F2F3EF; text-align:right">gap n<sup>1/4</sup></th></tr>
+<tr class="tbl-head"><th style="width:18%; color:#F2F3EF">Side n</th><th style="color:#F2F3EF; text-align:right">n² · size of the answer</th><th style="color:#F2F3EF; text-align:right">n<sup>9/4</sup> · least possible</th><th style="color:#F2F3EF; text-align:right">n³ · schoolbook</th><th style="color:#F2F3EF; text-align:right">gap n<sup>1/4</sup></th></tr>
 <tr><td>10</td><td style="text-align:right">100</td><td style="text-align:right">178</td><td style="text-align:right">1,000</td><td style="text-align:right">1.8×</td></tr>
 <tr><td>1,000</td><td style="text-align:right">10⁶</td><td style="text-align:right">5.6 × 10⁶</td><td style="text-align:right">10⁹</td><td style="text-align:right">5.6×</td></tr>
 <tr><td>1,000,000</td><td style="text-align:right">10¹²</td><td style="text-align:right">3.2 × 10¹³</td><td style="text-align:right">10¹⁸</td><td style="text-align:right">31.6×</td></tr>
@@ -283,48 +295,177 @@ requestAnimationFrame(loop)
 <div class="grid3">
 <div class="col in" style="--i:3; gap:6px">
 <p class="num warm">≥ 5</p>
-<p class="body">products for 2×2 matrices, since 2<sup>9/4</sup> ≈ 4.76. Strassen’s 7 is known to be optimal.</p>
+<p class="body">products in any recipe for 2×2 matrices, since 2<sup>9/4</sup> ≈ 4.76. (Strassen’s 7 was already known to be the true minimum.)</p>
 </div>
 <div class="col in" style="--i:4; gap:6px">
 <p class="num warm">2.8 M</p>
-<p class="body">multiplications or divisions at least, for any circuit for 1000×1000 matrices.</p>
+<p class="body">multiplications or divisions at least, in any computation of a 1000×1000 product.</p>
 </div>
 <div class="col in" style="--i:5; gap:6px">
-<p class="num warm">O(n<sup>9/4+ε</sup>)</p>
-<p class="body">is achievable for every ε &gt; 0: the upper bound is asymptotic.</p>
+<p class="num warm">n<sup>9/4+ε</sup></p>
+<p class="body">is reachable for any small ε &gt; 0: known methods get as close to 9/4 as you like.</p>
 </div>
 </div>
-<p class="foot">Lower bounds from the paper’s corollary for every n ≥ 2: ⌈n<sup>9/4</sup>⌉ bilinear products, ⌈n<sup>9/4</sup>/2⌉ gates in general.</p>
+<p class="foot">Paper, Corollary 1.2: at least n<sup>9/4</sup> products in a recipe like Strassen’s (slide 7), n<sup>9/4</sup>/2 multiplications in any computation.</p>
 </section>
 
-<section id="rank" data-page="7" class="s" data-transition="fade">
+<section id="recipe" data-page="7" class="s" data-transition="fade">
 <div class="head">
-<p class="eyebrow">The right measure</p>
-<h2 class="title">Count the products, and one small win repeats at every size</h2>
+<p class="eyebrow">What a recipe is</p>
+<h2 class="title">A recipe is a list of products, then additions</h2>
+</div>
+<div class="row" style="gap:72px">
+<div class="col" style="gap:10px; flex-shrink:0">
+<div class="rrow"><p class="label" style="width:56px"></p><p class="label" style="width:67px; text-align:center">A</p><p class="op"></p><p class="label" style="width:67px; text-align:center">B</p><p class="op"></p><p class="label" style="width:67px; text-align:center">C</p></div>
+<div class="rrow in" style="--i:1"><p class="mono strong" style="width:56px; font-size:28px">M₁</p><div class="mg"><i class="p">+</i><i class=""></i><i class=""></i><i class="p">+</i></div><p class="op">×</p><div class="mg"><i class="p">+</i><i class=""></i><i class=""></i><i class="p">+</i></div><p class="op">→</p><div class="mg"><i class="p">+</i><i class=""></i><i class=""></i><i class="p">+</i></div></div>
+<div class="rrow in" style="--i:2"><p class="mono strong" style="width:56px; font-size:28px">M₂</p><div class="mg"><i class=""></i><i class=""></i><i class="p">+</i><i class="p">+</i></div><p class="op">×</p><div class="mg"><i class="p">+</i><i class=""></i><i class=""></i><i class=""></i></div><p class="op">→</p><div class="mg"><i class=""></i><i class=""></i><i class="p">+</i><i class="m">−</i></div></div>
+<div class="rrow in" style="--i:3"><p class="mono strong" style="width:56px; font-size:28px">M₃</p><div class="mg"><i class="p">+</i><i class=""></i><i class=""></i><i class=""></i></div><p class="op">×</p><div class="mg"><i class=""></i><i class="p">+</i><i class=""></i><i class="m">−</i></div><p class="op">→</p><div class="mg"><i class=""></i><i class="p">+</i><i class=""></i><i class="p">+</i></div></div>
+<div class="rrow in" style="--i:4"><p class="mono strong" style="width:56px; font-size:28px">M₄</p><div class="mg"><i class=""></i><i class=""></i><i class=""></i><i class="p">+</i></div><p class="op">×</p><div class="mg"><i class="m">−</i><i class=""></i><i class="p">+</i><i class=""></i></div><p class="op">→</p><div class="mg"><i class="p">+</i><i class=""></i><i class="p">+</i><i class=""></i></div></div>
+<div class="rrow in" style="--i:5"><p class="mono strong" style="width:56px; font-size:28px">M₅</p><div class="mg"><i class="p">+</i><i class="p">+</i><i class=""></i><i class=""></i></div><p class="op">×</p><div class="mg"><i class=""></i><i class=""></i><i class=""></i><i class="p">+</i></div><p class="op">→</p><div class="mg"><i class="m">−</i><i class="p">+</i><i class=""></i><i class=""></i></div></div>
+<div class="rrow in" style="--i:6"><p class="mono strong" style="width:56px; font-size:28px">M₆</p><div class="mg"><i class="m">−</i><i class=""></i><i class="p">+</i><i class=""></i></div><p class="op">×</p><div class="mg"><i class="p">+</i><i class="p">+</i><i class=""></i><i class=""></i></div><p class="op">→</p><div class="mg"><i class=""></i><i class=""></i><i class=""></i><i class="p">+</i></div></div>
+<div class="rrow in" style="--i:7"><p class="mono strong" style="width:56px; font-size:28px">M₇</p><div class="mg"><i class=""></i><i class="p">+</i><i class=""></i><i class="m">−</i></div><p class="op">×</p><div class="mg"><i class=""></i><i class=""></i><i class="p">+</i><i class="p">+</i></div><p class="op">→</p><div class="mg"><i class="p">+</i><i class=""></i><i class=""></i><i class=""></i></div></div>
+</div>
+<div class="col grow" style="gap:20px">
+<p class="body in" style="--i:2">This is Strassen’s recipe for 2×2 matrices drawn as a picture, one row per product. Amber <b class="strong">+</b> adds an entry, teal <b class="strong">−</b> subtracts it.</p>
+<p class="body in" style="--i:3">Row M₁: add the top-left and bottom-right of A, do the same for B, and multiply the two sums. The result is added into the top-left and bottom-right of C.</p>
+<p class="body in" style="--i:4">Every recipe of this kind has the same shape: <b class="strong">r products</b>, each (a sum of A entries) × (a sum of B entries), and then each entry of C is a sum of products. The paper calls it a <i>bilinear algorithm</i>.</p>
+<div class="card in" style="--i:6; gap:8px; padding:24px 32px">
+<p class="body"><b class="strong">Rank</b> = the fewest products any recipe for n×n matrices needs. Additions are not counted. Rank is 7 for n = 2, and at most n³ for any n.</p>
+</div>
+</div>
+</div>
+<p class="foot">Strassen (1969), as on slide 3 · OpenAI · The matrix multiplication exponent is nine fourths (2026), Section 1.1</p>
+</section>
+
+<section id="rank" data-page="8" class="s" data-transition="fade">
+<div class="head">
+<p class="eyebrow">Why only products count</p>
+<h2 class="title">Reuse a recipe on blocks, and its product count sets the exponent</h2>
+</div>
+<div class="row" style="gap:56px">
+<div class="host fd" style="--i:1; width:900px; height:600px; flex-shrink:0">
+<svg aria-label="Number of products against matrix size, both on doubling scales. Straight lines: schoolbook slope 3, Strassen 2.807, the proven floor 9/4 and the trivial floor 2. The band between 2 and 9/4 is ruled out by the paper." width="900" height="600" viewBox="0 0 900 600">
+<path d="M100 520 L700 200 L700 520 Z" fill="#E3E5DD"/>
+<path d="M100 520 L700 160 L700 200 Z" fill="#E0A43A" opacity=".28"/>
+<line x1="100" y1="520" x2="700" y2="520" stroke="#D9DBD3" stroke-width="1.5"/>
+<line x1="100" y1="360" x2="700" y2="360" stroke="#D9DBD3" stroke-width="1.5"/>
+<line x1="100" y1="200" x2="700" y2="200" stroke="#D9DBD3" stroke-width="1.5"/>
+<line x1="100" y1="40" x2="700" y2="40" stroke="#D9DBD3" stroke-width="1.5"/>
+<line x1="100" y1="520" x2="100" y2="40" stroke="#D9DBD3" stroke-width="1.5"/>
+<line x1="220" y1="520" x2="220" y2="40" stroke="#D9DBD3" stroke-width="1.5"/>
+<line x1="340" y1="520" x2="340" y2="40" stroke="#D9DBD3" stroke-width="1.5"/>
+<line x1="460" y1="520" x2="460" y2="40" stroke="#D9DBD3" stroke-width="1.5"/>
+<line x1="580" y1="520" x2="580" y2="40" stroke="#D9DBD3" stroke-width="1.5"/>
+<line x1="700" y1="520" x2="700" y2="40" stroke="#D9DBD3" stroke-width="1.5"/>
+<line x1="100" y1="520" x2="700" y2="520" stroke="#13151D" stroke-width="2"/>
+<line x1="100" y1="520" x2="100" y2="40" stroke="#13151D" stroke-width="2"/>
+<line x1="100" y1="520" x2="700" y2="40" stroke="#5F6676" stroke-width="3" stroke-dasharray="0" stroke-linecap="round"/>
+<line x1="100" y1="520" x2="700" y2="70.8232" stroke="#13151D" stroke-width="4" stroke-dasharray="0" stroke-linecap="round"/>
+<line x1="100" y1="520" x2="700" y2="160" stroke="#8A5A00" stroke-width="4" stroke-dasharray="0" stroke-linecap="round"/>
+<line x1="100" y1="520" x2="700" y2="200" stroke="#5F6676" stroke-width="3" stroke-dasharray="8 8" stroke-linecap="round"/>
+<circle cx="100" cy="520" r="9" fill="#13151D" opacity="1"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.999;1" dur="0.4s" fill="freeze"/></circle>
+<circle cx="220" cy="430.165" r="9" fill="#13151D" opacity="1"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.999;1" dur="0.75s" fill="freeze"/></circle>
+<circle cx="340" cy="340.329" r="9" fill="#13151D" opacity="1"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.999;1" dur="1.1s" fill="freeze"/></circle>
+<circle cx="460" cy="250.494" r="9" fill="#13151D" opacity="1"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.999;1" dur="1.45s" fill="freeze"/></circle>
+<circle cx="580" cy="160.659" r="9" fill="#13151D" opacity="1"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.999;1" dur="1.8s" fill="freeze"/></circle>
+<circle cx="700" cy="70.8232" r="9" fill="#13151D" opacity="1"><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.999;1" dur="2.15s" fill="freeze"/></circle>
+<line x1="560" y1="318" x2="548" y2="288" stroke="#8A5A00" stroke-width="2"/></svg>
+<p class="label" style="position:absolute; left:60px; top:530px; width:80px; text-align:center">1</p>
+<p class="label" style="position:absolute; left:180px; top:530px; width:80px; text-align:center">2</p>
+<p class="label" style="position:absolute; left:300px; top:530px; width:80px; text-align:center">4</p>
+<p class="label" style="position:absolute; left:420px; top:530px; width:80px; text-align:center">8</p>
+<p class="label" style="position:absolute; left:540px; top:530px; width:80px; text-align:center">16</p>
+<p class="label" style="position:absolute; left:660px; top:530px; width:80px; text-align:center">32</p>
+<p class="label" style="position:absolute; left:100px; top:564px; width:600px; text-align:center"><b>Matrix size n</b> (each step doubles it)</p>
+<p class="label" style="position:absolute; left:0px; top:504px; width:88px; text-align:right">1</p>
+<p class="label" style="position:absolute; left:0px; top:344px; width:88px; text-align:right">32</p>
+<p class="label" style="position:absolute; left:0px; top:184px; width:88px; text-align:right">1,024</p>
+<p class="label" style="position:absolute; left:0px; top:24px; width:88px; text-align:right">32,768</p>
+<p class="label" style="position:absolute; left:100px; top:-14px; width:420px;"><b>Products</b> (each step up ×32)</p>
+<p class="label" style="position:absolute; left:714px; top:2px; width:190px; color:#4A5160">schoolbook: ×8</p>
+<p class="label" style="position:absolute; left:714px; top:50px; width:190px; color:#13151D">Strassen: ×7</p>
+<p class="label" style="position:absolute; left:714px; top:128px; width:190px; color:#8A5A00"><b>9/4: ×4.76 (= 2<sup>9/4</sup>)</b></p>
+<p class="label" style="position:absolute; left:714px; top:178px; width:190px; color:#4A5160">2: ×4</p>
+<p class="label" style="position:absolute; left:536px; top:318px; width:170px; color:#8A5A00"><b>ruled out</b> by this paper</p>
+<p class="label" style="position:absolute; left:440px; top:440px; width:250px; color:#4A5160">impossible: below n²</p>
+</div>
+<div class="col grow" style="gap:18px">
+<p class="body in" style="--i:2"><b class="strong">Recipes stack.</b> A recipe with r products for n×n also works on an n×n grid of blocks. Size n² then takes r² products, size n³ takes r³.</p>
+<p class="body in" style="--i:3">Size × n means work × r: a straight line here, whose slope is the exponent log<sub>n</sub> r (the power s with n<sup>s</sup> = r).</p>
+<p class="body in" style="--i:4">At each level of blocks the additions cost about size², a smaller power, so products decide the exponent.</p>
+<p class="body fragment" style="color:#13151D"><b>Read backwards:</b> since ω = 9/4, no recipe at any size n uses fewer than n<sup>9/4</sup> products. Stacking it would draw a line below 9/4.</p>
+</div>
+</div>
+<p class="foot">OpenAI · The matrix multiplication exponent is nine fourths (2026), Sections 1.1 and 2.4</p>
+</section>
+
+<section id="easy" data-page="9" class="s" data-transition="fade">
+<div class="head">
+<p class="eyebrow">The old lower bound</p>
+<h2 class="title">Why every recipe needs at least n² products</h2>
 </div>
 <div class="row" style="gap:64px">
-<div class="host fd" style="--i:1; width:560px; height:560px">
-<svg aria-label="A square split into 2 by 2 blocks, each block split again into 2 by 2, and again: the recursion that turns a saving at one size into a saving at every size." width="560" height="560" viewBox="0 0 560 560">
-<rect x="0" y="0" width="560" height="560" fill="#FAFAF7" stroke="#D9DBD3" stroke-width="2"/>
-<g fill="none" stroke="#13151D" stroke-width="4"><line x1="280" y1="0" x2="280" y2="560"/><line x1="0" y1="280" x2="560" y2="280"/></g>
-<g fill="none" stroke="#2B8A8A" stroke-width="3" opacity="1"><animate attributeName="opacity" from="0" to="1" dur="1.2s"/>
-<line x1="140" y1="0" x2="140" y2="560"/><line x1="420" y1="0" x2="420" y2="560"/><line x1="0" y1="140" x2="560" y2="140"/><line x1="0" y1="420" x2="560" y2="420"/></g>
-<g fill="none" stroke="#E0A43A" stroke-width="2" opacity="1"><animate attributeName="opacity" from="0" to="1" dur="2.2s"/>
-<line x1="70" y1="0" x2="70" y2="560"/><line x1="210" y1="0" x2="210" y2="560"/><line x1="350" y1="0" x2="350" y2="560"/><line x1="490" y1="0" x2="490" y2="560"/>
-<line x1="0" y1="70" x2="560" y2="70"/><line x1="0" y1="210" x2="560" y2="210"/><line x1="0" y1="350" x2="560" y2="350"/><line x1="0" y1="490" x2="560" y2="490"/></g>
-</svg>
+<div class="card in" style="--i:1; width:760px; flex-shrink:0; gap:10px">
+<p class="tag">Strassen’s recipe with B = identity</p>
+<p class="label">B₁₁ = B₂₂ = 1 and B₁₂ = B₂₁ = 0, so each product becomes a fixed mix of entries of A:</p>
+<div class="grid2" style="gap:4px 24px"><p class="mono" style="font-size:26px; line-height:1.5">M₁ = 2(A₁₁ + A₂₂)<br>M₂ = A₂₁ + A₂₂<br>M₃ = −A₁₁<br>M₄ = −A₂₂</p><p class="mono" style="font-size:26px; line-height:1.5">M₅ = A₁₁ + A₁₂<br>M₆ = A₂₁ − A₁₁<br>M₇ = A₁₂ − A₂₂</p></div>
+<p class="label" style="margin-top:6px">Then C = A, so the additions must rebuild all four entries of A from these seven mixes. For example:</p>
+<p class="mono" style="font-size:26px; line-height:1.5">C₁₂ = M₃ + M₅ = −A₁₁ + A₁₁ + A₁₂ = A₁₂</p>
 </div>
-<div class="col grow" style="gap:22px">
-<p class="body in" style="--i:2"><b class="strong">Bilinear algorithms.</b> Multiply r pairs of linear combinations, one from A and one from B, then add. The fewest pairs is the <b class="strong">rank</b> of the matrix multiplication tensor:</p>
-<p class="eq in" style="--i:3">T<sub>n</sub> = Σ<sub>i,j,k</sub> e<sub>ij</sub> ⊗ e<sub>jk</sub> ⊗ e<sub>ki</sub></p>
-<p class="body in" style="--i:4"><b class="strong">Powers stack.</b> T<sub>n</sub> ⊗ T<sub>n</sub> = T<sub>n²</sub>, so rank r at size n gives r<sup>j</sup> products at size n<sup>j</sup>, and ω ≤ log<sub>n</sub> r.</p>
-<p class="body in" style="--i:5"><b class="strong">Read backwards</b>, ω = 9/4 means rank T<sub>n</sub> ≥ n<sup>9/4</sup> at every single size, not just in the limit.</p>
+<div class="col grow" style="gap:20px">
+<p class="body in" style="--i:2"><b class="strong">Choose B = I</b>, the identity matrix: 1s on the diagonal, 0s elsewhere. Then C = A · I = A.</p>
+<p class="body in" style="--i:3"><b class="strong">With B fixed</b>, each of the r products is just a fixed mix of entries of A, and C is built by adding products.</p>
+<p class="body in" style="--i:4"><b class="strong">A has n² entries</b> that can be anything. Like r equations that cannot pin down more than r unknowns, r mixes cannot recover more than r freely chosen numbers. So <b class="strong">r ≥ n²</b>.</p>
+<p class="body fragment" style="color:#13151D">This counting never sees more than n² numbers, so it can only prove ω ≥ 2. Cleverer arguments later raised the constant (Bläser: 2.5n² − 3n), but every lower bound stayed a constant times n².</p>
 </div>
 </div>
-<p class="foot">OpenAI · The matrix multiplication exponent is nine fourths (2026), Section 1.1</p>
+<p class="foot">OpenAI · The matrix multiplication exponent is nine fourths (2026), Sections 1.5 and 2.3 (flattening rank)</p>
 </section>
 
-<section id="cuts" data-page="8" class="dark s" data-transition="fade">
+<section id="triangle" data-page="10" class="dark s" data-transition="fade">
+<div class="head">
+<p class="eyebrow">The paper’s picture</p>
+<h2 class="title">Matrix multiplication as a triangle of shared indices</h2>
+</div>
+<div class="row" style="gap:56px">
+<div class="host" style="width:900px; height:470px; flex-shrink:0">
+<div class="fd" style="--i:1; position:absolute; left:0; top:0; width:420px; height:380px">
+<svg aria-label="Three sites A, B and C joined pairwise by three wires labelled i, j and k: the matrix multiplication tensor." width="420" height="380" viewBox="0 0 420 380">
+<path d="M60 320 L360 320 L210 60 Z" fill="none" stroke="#6CC8C8" stroke-width="6" stroke-linejoin="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="100" to="0" dur="1.4s"/></path>
+<g fill="#1C1F2A" stroke="#F2F3EF" stroke-width="4"><circle cx="60" cy="320" r="30"/><circle cx="360" cy="320" r="30"/><circle cx="210" cy="60" r="30"/></g>
+</svg>
+</div>
+<div class="fd" style="--i:8; position:absolute; left:480px; top:0; width:420px; height:380px">
+<svg aria-label="The same three sites joined to one shared centre labelled l: a rank decomposition, where all three factors read one common label." width="420" height="380" viewBox="0 0 420 380">
+<g stroke="#E0A43A" stroke-width="6" stroke-linecap="round"><line x1="210" y1="233" x2="60" y2="320"/><line x1="210" y1="233" x2="360" y2="320"/><line x1="210" y1="233" x2="210" y2="60"/></g>
+<circle cx="210" cy="233" r="22" fill="#E0A43A"/>
+<g fill="#1C1F2A" stroke="#F2F3EF" stroke-width="4"><circle cx="60" cy="320" r="30"/><circle cx="360" cy="320" r="30"/><circle cx="210" cy="60" r="30"/></g>
+</svg>
+</div>
+<p class="label" style="position:absolute; left:44px; top:302px; width:32px; text-align:center; color:#F2F3EF"><b>A</b></p>
+<p class="label" style="position:absolute; left:344px; top:302px; width:32px; text-align:center; color:#F2F3EF"><b>B</b></p>
+<p class="label" style="position:absolute; left:194px; top:42px; width:32px; text-align:center; color:#F2F3EF"><b>C</b></p>
+<p class="label math" style="position:absolute; left:196px; top:326px; width:30px; text-align:center; color:#6CC8C8">j</p>
+<p class="label math" style="position:absolute; left:294px; top:170px; width:30px; text-align:center; color:#6CC8C8">k</p>
+<p class="label math" style="position:absolute; left:100px; top:170px; width:30px; text-align:center; color:#6CC8C8">i</p>
+<p class="label" style="position:absolute; left:524px; top:302px; width:32px; text-align:center; color:#F2F3EF"><b>A</b></p>
+<p class="label" style="position:absolute; left:824px; top:302px; width:32px; text-align:center; color:#F2F3EF"><b>B</b></p>
+<p class="label" style="position:absolute; left:674px; top:42px; width:32px; text-align:center; color:#F2F3EF"><b>C</b></p>
+<p class="label math fd" style="--i:9; position:absolute; left:676px; top:215px; width:28px; text-align:center; color:#13151D"><b>ℓ</b></p>
+<p class="label" style="position:absolute; left:0; top:398px; width:420px; text-align:center">Left: each index is a wire shared by two matrices</p>
+<p class="label fd" style="--i:9; position:absolute; left:480px; top:398px; width:420px; text-align:center">Right: a recipe, where all three share one label ℓ</p>
+</div>
+<div class="col grow" style="gap:18px">
+<p class="eq in" style="--i:2">c<sub>ik</sub> = Σ<sub>j</sub> a<sub>ij</sub> · b<sub>jk</sub></p>
+<p class="body in" style="--i:3">Lowercase letters are single entries: c<sub>ik</sub> = a<sub>i1</sub>b<sub>1k</sub> + a<sub>i2</sub>b<sub>2k</sub> + … + a<sub>in</sub>b<sub>nk</sub>. Each of i, j, k runs from 1 to n. Each index belongs to exactly two of the three matrices: <span class="math">i</span> to A and C, <span class="math">j</span> to A and B, <span class="math">k</span> to B and C.</p>
+<p class="body in" style="--i:4"><b class="strong">Left:</b> draw A, B, C as corners and each shared index as a <b class="strong">wire</b> carrying n values. The paper calls this three-way pattern T<sub>n</sub> (a “tensor”).</p>
+<p class="body in" style="--i:9"><b class="strong">Right:</b> a recipe with r products. The product number ℓ = 1 … r is the one thing all three share: A forms its sum for ℓ, B its sum, C adds product ℓ in. One <b class="strong">label</b> with r values.</p>
+</div>
+</div>
+<p class="foot">OpenAI · The matrix multiplication exponent is nine fourths (2026), Section 1.3 and Figure 1</p>
+</section>
+
+<section id="cuts" data-page="11" class="dark s" data-transition="fade">
 <iframe class="embed" sandbox="allow-scripts" tabindex="-1" aria-hidden="true" title="Live simulation" style="position:absolute; left:128px; top:283px; width:860px; height:600px; border:0" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;/head&gt;&lt;body&gt;&lt;style&gt;html,body{margin:0;height:100%;overflow:hidden;background:#13151D}canvas{position:fixed;left:0;top:0}&lt;/style&gt;&lt;canvas id=&quot;c&quot;&gt;&lt;/canvas&gt;&lt;script&gt;
 (function(){
 var c=document.getElementById(&#x27;c&#x27;),g=c.getContext(&#x27;2d&#x27;),W=0,H=0,S=1,last=0,T=0,seed=7,lines=[],cur=null,tim=0,nHit=0,wireCuts=0,labelCuts=0,P=[];
@@ -349,102 +490,81 @@ function draw(){
   if(cur)drawLine(cur,Math.min(1,tim/.3));
   var nm=[&#x27;A&#x27;,&#x27;B&#x27;,&#x27;C&#x27;];for(i=0;i&lt;3;i++){g.fillStyle=&#x27;#1C1F2A&#x27;;g.strokeStyle=&#x27;#F2F3EF&#x27;;g.lineWidth=3*S;g.beginPath();g.arc(P[i][0],P[i][1],24*S,0,6.283);g.fill();g.stroke();txt(nm[i],P[i][0],P[i][1]+9*S,26,&#x27;#F2F3EF&#x27;,&#x27;600&#x27;,&#x27;center&#x27;)}
   if(cur&amp;&amp;tim&gt;.35){var k=cur.cut.filter(Boolean).length;
-    txt(cur.hit?&#x27;This cut separates the sites: &#x27;+k+&#x27; wires cut, the shared label once&#x27;:&#x27;This cut misses the triangle: nothing is cut&#x27;,24*S,44*S,26,cur.hit?&#x27;#E0A43A&#x27;:&#x27;#A8AFBD&#x27;,&#x27;600&#x27;)}
-  txt(&#x27;cuts that hit: &#x27;+nHit,24*S,H-64*S,26,&#x27;#A8AFBD&#x27;);txt(&#x27;wires cut: &#x27;+wireCuts+&#x27;    label cut: &#x27;+labelCuts,24*S,H-26*S,26,&#x27;#F2F3EF&#x27;,&#x27;600&#x27;);
+    txt(cur.hit?&#x27;This line separates the corners: &#x27;+k+&#x27; wires cut, the label once&#x27;:&#x27;This line misses the triangle: nothing is cut&#x27;,24*S,44*S,26,cur.hit?&#x27;#E0A43A&#x27;:&#x27;#A8AFBD&#x27;,&#x27;600&#x27;)}
+  txt(&#x27;faint dashed: earlier lines&#x27;,W-24*S,H-26*S,22,&#x27;#8E95A3&#x27;,&#x27;&#x27;,&#x27;right&#x27;);txt(&#x27;lines that separate: &#x27;+nHit,24*S,H-64*S,26,&#x27;#A8AFBD&#x27;);txt(&#x27;wires cut: &#x27;+wireCuts+&#x27;    label cut: &#x27;+labelCuts,24*S,H-26*S,26,&#x27;#F2F3EF&#x27;,&#x27;600&#x27;);
 }
 function loop(ts){if((innerWidth!==W||innerHeight!==H)&amp;&amp;innerWidth&gt;0&amp;&amp;innerHeight&gt;0)init();var dt=Math.min(.05,(ts-last)/1000||.016);last=ts;if(W){step(dt);draw()}requestAnimationFrame(loop)}
-if(innerWidth&gt;0&amp;&amp;innerHeight&gt;0){init();for(var k=0;k&lt;9;k++){step(1.7)}tim=1;draw()}
+if(innerWidth&gt;0&amp;&amp;innerHeight&gt;0){init();for(var k=0;k&lt;9;k++){step(1.7)}while(!cur.hit){step(1.7)}tim=1;draw()}
 requestAnimationFrame(loop)
 })();
 &lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
 <div class="head">
-<p class="eyebrow">Why the answer isn’t 2</p>
-<h2 class="title">Cutting the triangle only proves ω ≥ 2</h2>
+<p class="eyebrow">The n² bound, in the picture</p>
+<h2 class="title">Cutting the triangle with a line only ever proves 2</h2>
 </div>
 <div class="row" style="gap:56px">
 <div style="width:860px; height:600px; flex-shrink:0"></div>
 <div class="col grow" style="gap:20px">
-<p class="body in" style="--i:2"><b class="strong">Picture T<sub>n</sub> as a triangle.</b> Its three factors sit at A, B, C, and each index i, j, k is a wire shared by two of them.</p>
-<p class="body in" style="--i:3"><b class="strong">Cut it with a line.</b> A line through the triangle always cuts two wires. Across the cut, T<sub>n</sub> is a matrix of rank n · n = n².</p>
-<p class="body in" style="--i:4"><b class="strong">A rank-r algorithm</b> is one label shared by all three sites. The cut separates it once, so its rank is at most r.</p>
-<p class="lead fragment">So r ≥ n². Every separating cut gives 2 : 1, and flat-space prices give 2 too: <b>ω ≥ 2</b>, no more.</p>
+<p class="body in" style="--i:2"><b class="strong">Draw a line</b> with A on one side and B, C on the other. It cuts wires i and j: n × n = n² different (i, j) pairs are split across it.</p>
+<p class="body in" style="--i:3"><b class="strong">In a recipe</b>, only the label ℓ crosses the line: r values. All n² pairs must pass through those r values, and work done on one side alone cannot widen that passage.</p>
+<p class="body in" style="--i:4">So r ≥ n²: the identity-matrix argument of slide 9, as a picture.</p>
+<p class="lead fragment">Every separating line cuts two wires and the label once, a ratio of 2 to 1. Lines can never prove more than ω ≥ 2.</p>
 </div>
 </div>
-<p class="foot">Matrix rank across a cut is a spectral point · Euclidean geometry in the asymptotic spectrum of tensors (2026), §1.1</p>
+<p class="foot">Companion paper: Euclidean geometry in the asymptotic spectrum of tensors (2026), §1.1</p>
 </section>
 
-<section id="geometry" data-page="9" class="dark s" data-transition="fade">
+<section id="geometry" data-page="12" class="dark s" data-transition="fade">
 <div class="head">
 <p class="eyebrow">Where 9/4 comes from</p>
-<h2 class="title">A triangle of wires against a three-way label</h2>
+<h2 class="title">Give each wire a length, and a Y-shaped space gives 9/4</h2>
 </div>
 <div class="row" style="gap:48px">
-<div class="host" style="width:900px; height:470px">
-<div class="fd" style="--i:1; position:absolute; left:0; top:0; width:420px; height:380px">
-<svg aria-label="Three sites A, B and C joined pairwise by three wires labelled i, j and k: the matrix multiplication tensor." width="420" height="380" viewBox="0 0 420 380">
-<path d="M60 320 L360 320 L210 60 Z" fill="none" stroke="#6CC8C8" stroke-width="6" stroke-linejoin="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="100" to="0" dur="1.4s"/></path>
-<g fill="#1C1F2A" stroke="#F2F3EF" stroke-width="4"><circle cx="60" cy="320" r="30"/><circle cx="360" cy="320" r="30"/><circle cx="210" cy="60" r="30"/></g>
+<div class="host" style="width:880px; height:600px; flex-shrink:0">
+<div class="fd" style="--i:1; position:absolute; left:0; top:40px; width:420px; height:380px">
+<svg aria-label="Flat space: three corners at the vertices of an equilateral triangle with sides of length 2, so the perimeter is 6. A label shared by all three costs half the perimeter, 3." width="420" height="380" viewBox="0 0 420 380">
+<path d="M60 320 L360 320 L210 60 Z" fill="none" stroke="#6CC8C8" stroke-width="6" stroke-linejoin="round"/>
+<g stroke="#E0A43A" stroke-width="3" stroke-dasharray="8 8"><line x1="210" y1="233" x2="60" y2="320"/><line x1="210" y1="233" x2="360" y2="320"/><line x1="210" y1="233" x2="210" y2="60"/></g>
+<circle cx="210" cy="233" r="14" fill="#E0A43A"/>
+<g fill="#1C1F2A" stroke="#F2F3EF" stroke-width="4"><circle cx="60" cy="320" r="28"/><circle cx="360" cy="320" r="28"/><circle cx="210" cy="60" r="28"/></g>
 </svg>
 </div>
-<div class="fd" style="--i:8; position:absolute; left:480px; top:0; width:420px; height:380px">
-<svg aria-label="The same three sites joined to one shared centre labelled l: a rank decomposition, where all three factors read one common label." width="420" height="380" viewBox="0 0 420 380">
-<g stroke="#E0A43A" stroke-width="6" stroke-linecap="round"><line x1="210" y1="233" x2="60" y2="320"/><line x1="210" y1="233" x2="360" y2="320"/><line x1="210" y1="233" x2="210" y2="60"/></g>
-<circle cx="210" cy="233" r="22" fill="#E0A43A"/>
-<g fill="#1C1F2A" stroke="#F2F3EF" stroke-width="4"><circle cx="60" cy="320" r="30"/><circle cx="360" cy="320" r="30"/><circle cx="210" cy="60" r="30"/></g>
+<div class="fd" style="--i:5; position:absolute; left:460px; top:40px; width:420px; height:380px">
+<svg aria-label="A tripod: three corners at the tips of a Y with arms of length 1. Any two tips are 2 apart along the arms, so the perimeter is still 6, but a shared label at the hub costs only 8/3." width="420" height="380" viewBox="0 0 420 380">
+<g stroke="#6CC8C8" stroke-width="6" stroke-linecap="round"><line x1="210" y1="225" x2="60" y2="312"/><line x1="210" y1="225" x2="360" y2="312"/><line x1="210" y1="225" x2="210" y2="60"/></g>
+<g fill="none" stroke="#A8AFBD" stroke-width="2" stroke-dasharray="6 7"><path d="M60 312 Q210 350 360 312"/><path d="M60 312 Q100 150 210 60"/><path d="M360 312 Q320 150 210 60"/></g>
+<circle cx="210" cy="225" r="16" fill="#E0A43A"/>
+<g fill="#1C1F2A" stroke="#F2F3EF" stroke-width="4"><circle cx="60" cy="312" r="28"/><circle cx="360" cy="312" r="28"/><circle cx="210" cy="60" r="28"/></g>
 </svg>
 </div>
-<p class="label" style="position:absolute; left:44px; top:302px; width:32px; text-align:center; color:#F2F3EF"><b>A</b></p>
-<p class="label" style="position:absolute; left:344px; top:302px; width:32px; text-align:center; color:#F2F3EF"><b>B</b></p>
-<p class="label" style="position:absolute; left:194px; top:42px; width:32px; text-align:center; color:#F2F3EF"><b>C</b></p>
-<p class="label math" style="position:absolute; left:196px; top:326px; width:30px; text-align:center; color:#6CC8C8">j</p>
-<p class="label math" style="position:absolute; left:294px; top:170px; width:30px; text-align:center; color:#6CC8C8">k</p>
-<p class="label math" style="position:absolute; left:100px; top:170px; width:30px; text-align:center; color:#6CC8C8">i</p>
-<p class="label" style="position:absolute; left:524px; top:302px; width:32px; text-align:center; color:#F2F3EF"><b>A</b></p>
-<p class="label" style="position:absolute; left:824px; top:302px; width:32px; text-align:center; color:#F2F3EF"><b>B</b></p>
-<p class="label" style="position:absolute; left:674px; top:42px; width:32px; text-align:center; color:#F2F3EF"><b>C</b></p>
-<p class="label math fd" style="--i:9; position:absolute; left:676px; top:215px; width:28px; text-align:center; color:#13151D"><b>ℓ</b></p>
-<p class="label" style="position:absolute; left:0; top:398px; width:420px; text-align:center">T<sub>n</sub>: each index shared by two of the three factors</p>
-<p class="label fd" style="--i:9; position:absolute; left:480px; top:398px; width:420px; text-align:center">A rank-r algorithm: all three read one label ℓ with r values</p>
+<p class="label" style="position:absolute; left:44px; top:342px; width:32px; text-align:center; color:#F2F3EF"><b>A</b></p>
+<p class="label" style="position:absolute; left:344px; top:342px; width:32px; text-align:center; color:#F2F3EF"><b>B</b></p>
+<p class="label" style="position:absolute; left:194px; top:82px; width:32px; text-align:center; color:#F2F3EF"><b>C</b></p>
+<p class="label" style="position:absolute; left:190px; top:368px; width:40px; text-align:center; color:#6CC8C8">2</p>
+<p class="label" style="position:absolute; left:300px; top:196px; width:40px; text-align:center; color:#6CC8C8">2</p>
+<p class="label" style="position:absolute; left:84px; top:196px; width:40px; text-align:center; color:#6CC8C8">2</p>
+<p class="label fd" style="--i:5; position:absolute; left:504px; top:334px; width:32px; text-align:center; color:#F2F3EF"><b>A</b></p>
+<p class="label fd" style="--i:5; position:absolute; left:804px; top:334px; width:32px; text-align:center; color:#F2F3EF"><b>B</b></p>
+<p class="label fd" style="--i:5; position:absolute; left:654px; top:82px; width:32px; text-align:center; color:#F2F3EF"><b>C</b></p>
+<p class="label fd" style="--i:5; position:absolute; left:676px; top:160px; width:40px; text-align:center; color:#6CC8C8">1</p>
+<p class="label fd" style="--i:5; position:absolute; left:570px; top:286px; width:40px; text-align:center; color:#6CC8C8">1</p>
+<p class="label fd" style="--i:5; position:absolute; left:730px; top:286px; width:40px; text-align:center; color:#6CC8C8">1</p>
+<p class="label" style="position:absolute; left:0; top:0; width:420px; text-align:center; color:#F2F3EF"><b>Flat space</b></p>
+<p class="label fd" style="--i:5; position:absolute; left:460px; top:0; width:420px; text-align:center; color:#F2F3EF"><b>A tripod: a Y-shaped space</b></p>
+<p class="label" style="position:absolute; left:0; top:440px; width:420px; text-align:center">Wires: 2 + 2 + 2 = 6<br>Shared label: 3 (half of 6)<br><b style="color:#F2F3EF">Ratio 6 ÷ 3 = 2</b></p>
+<p class="label fd" style="--i:5; position:absolute; left:460px; top:440px; width:420px; text-align:center">Dashed: each pair is 1 + 1 = 2 apart, so 6<br>Shared label: at least 8/3<br><b style="color:#E0A43A">Ratio at best 6 ÷ 8/3 = 9/4</b></p>
 </div>
 <div class="col grow" style="gap:16px">
-<p class="body in" style="--i:2">A <b class="strong">price</b> is the log of a tensor value that multiplies under ⊗, adds under ⊕ and never grows under local maps. It turns wires into distances.</p>
-<p class="eq in" style="--i:3">(perimeter) · log n ≤ D · log r</p>
-<p class="body in" style="--i:4">So the exponent is at least perimeter ÷ D, where D is the price per bit of the shared label.</p>
-<div class="card fragment" style="padding:24px 32px"><p class="body"><b class="strong">Flat space:</b> a shared label costs half the perimeter, so the ratio is 2.</p></div>
-<div class="card fragment" style="padding:24px 32px; border:2px solid #E0A43A"><p class="body"><b class="strong">Unit tripod:</b> perimeter 6, label rate 8/3: 6 ÷ 8/3 = <b class="strong">9/4</b>.</p></div>
+<p class="body in" style="--i:2"><b class="strong">A price</b> refines the line count. It gives each wire a length, its cost per bit (n values take log₂ n bits), and the shared label a cost per bit, D. It never rises when one corner reworks its own data.</p>
+<p class="body in" style="--i:3">With perimeter = the three corner-to-corner lengths added up, <span style="white-space:nowrap">r ≥ n<sup>perimeter ÷ D</sup></span>. A line: perimeter 2, D = 1.</p>
+<p class="body in" style="--i:6">In a Y-shaped space (the space itself, not a recipe), paths between corners run through the middle. The label can cost as little as 8/3 = 3 − 1/3 there, never less.</p>
+<p class="body fragment" style="color:#F2F3EF">Hitting exactly 8/3 would prove 9/4 outright. Instead the paper shows that if ω &lt; 9/4 no such tripod exists, and builds the proof on that.</p>
 </div>
 </div>
-<p class="foot">OpenAI · The matrix multiplication exponent is nine fourths (2026), Section 1.3 and Figure 1</p>
+<p class="foot">OpenAI · The matrix multiplication exponent is nine fourths (2026), Sections 1.3 and 8 (Proposition 8.1)</p>
 </section>
 
-<section id="plan" data-page="10" class="dark s spread" data-transition="fade">
-<div class="head">
-<p class="eyebrow">The proof idea</p>
-<h2 class="title">Assume ω is below 9/4, and a simpler task becomes impossibly cheap</h2>
-</div>
-<div class="row" style="gap:24px; align-items:stretch">
-<div class="step in" style="--i:1">
-<p class="tag">If ω &lt; 9/4</p>
-<h3 class="cardtitle">Compression</h3>
-<p class="body">Any small network on bits can be rebuilt for many copies at once, with size per copy</p>
-<p class="eq">m · h<sup>−γ</sup> + e · h<sup>η</sup></p>
-<p class="label">m = size, e = input bits, h ≈ log₂ n. It saves a power of the logarithm, for any η &gt; 0.</p>
-</div>
-<div class="step in" style="--i:2">
-<p class="tag">Always true</p>
-<h3 class="cardtitle">A floor for testing lists</h3>
-<p class="body">Checking that every word in a list is distinct, for t independent lists, needs volume</p>
-<p class="eq">&gt; t · n<sub>w</sub> · w<sup>σ</sup></p>
-<p class="label">for a fixed σ &gt; 0, even when the t lists share work.</p>
-</div>
-</div>
-<div class="card fragment" style="border:2px solid #E0A43A">
-<p class="body"><b class="strong">The clash:</b> start from a sorting network and compress a fixed number of times. The cost per input bit falls to <i>w</i><sup>η</sup>. Choose η &lt; σ and it sits below the floor. So ω ≥ 9/4.</p>
-</div>
-<p class="foot">OpenAI · The matrix multiplication exponent is nine fourths (2026), Section 2</p>
-</section>
-
-<section id="lists" data-page="11" class="s" data-transition="fade">
+<section id="lists" data-page="13" class="s" data-transition="fade">
 <iframe class="embed" sandbox="allow-scripts" tabindex="-1" aria-hidden="true" title="Live simulation" style="position:absolute; left:128px; top:283px; width:900px; height:600px; border:0" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;/head&gt;&lt;body&gt;&lt;style&gt;html,body{margin:0;height:100%;overflow:hidden;background:#F2F3EF}canvas{position:fixed;left:0;top:0}&lt;/style&gt;&lt;canvas id=&quot;c&quot;&gt;&lt;/canvas&gt;&lt;script&gt;
 (function(){
 var c=document.getElementById(&#x27;c&#x27;),g=c.getContext(&#x27;2d&#x27;),W=0,H=0,S=1,last=0,T=0,seed=12,L=[],pass=0,phase=0,timer=0,scan=0,dup=-1,round=0;
@@ -485,21 +605,46 @@ requestAnimationFrame(loop)
 })();
 &lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
 <div class="head">
-<p class="eyebrow">The test task</p>
-<h2 class="title">Are all the words in a list different?</h2>
+<p class="eyebrow">The proof’s test task</p>
+<h2 class="title">Does a list of words contain a repeat?</h2>
 </div>
-<div class="row" style="gap:64px">
+<div class="row" style="gap:56px">
 <div style="width:900px; height:600px; flex-shrink:0"></div>
-<div class="col grow" style="gap:22px">
-<p class="body in" style="--i:2"><b class="strong">D<sub>w</sub>:</b> a list of 2<sup>w</sup> words of 2w bits. Answer 1 if all words are distinct, 0 if any repeats. The animation shows w = 3.</p>
-<p class="body in" style="--i:3"><b class="strong">Sort, then compare neighbours.</b> A sorting network does it with about w² work per input bit.</p>
-<p class="body in" style="--i:4"><b class="strong">Cost is counted in tensor networks</b>: small tables of at most three bits, wired together and summed over internal wires.</p>
+<div class="col grow" style="gap:18px">
+<p class="body in" style="--i:2"><b class="strong">The list:</b> 2<sup>w</sup> words, each 2w bits long. Answer 1 if all words differ, 0 if any word repeats. The animation uses w = 3: 8 words of 6 bits.</p>
+<p class="body in" style="--i:3"><b class="strong">A method:</b> sort the words, so equal ones end up side by side, then compare neighbours. A sorting network needs about w² steps per input bit.</p>
+<p class="body in" style="--i:4"><b class="strong">How cost is counted:</b> a <b class="strong">network</b> of tiny tables, each touching at most 3 bits, joined by wires. A logic circuit is one: each gate is a table of which input and output bits agree. Cost = tables + wires.</p>
+<p class="body in" style="--i:5"><b class="strong">Many lists:</b> one network may check t separate lists and share work between them.</p>
 </div>
 </div>
 <p class="foot">OpenAI · The matrix multiplication exponent is nine fourths (2026), Section 2.1</p>
 </section>
 
-<section id="routing" data-page="12" class="s" data-transition="fade">
+<section id="plan" data-page="14" class="dark s" data-transition="fade" style="gap:28px">
+<div class="head">
+<p class="eyebrow">The proof idea</p>
+<h2 class="title">If a faster method existed, a simple task would get impossibly cheap</h2>
+</div>
+<p class="body in" style="--i:1">Proof by contradiction: suppose ω &lt; 9/4 and derive something false. <b class="strong">Why networks?</b> A fast recipe shares work very efficiently among A, B and C. Sharing that efficient (no tripod, slide 12) would let any network share work across copies of itself.</p>
+<div class="row" style="gap:24px; align-items:stretch">
+<div class="step in" style="--i:2; padding:22px 28px">
+<p class="tag">Fact A · follows if ω &lt; 9/4</p>
+<h3 class="cardtitle">Compression</h3>
+<p class="body">A network not much larger than its input can be rebuilt to answer many independent copies of its question at once, more cheaply per copy.</p>
+</div>
+<div class="step in" style="--i:3; padding:22px 28px">
+<p class="tag">Fact B · always true</p>
+<h3 class="cardtitle">A floor for spotting repeats</h3>
+<p class="body">Checking a list of words for a repeat costs at least w<sup>σ</sup> per input bit (σ &gt; 0 fixed, w grows with the list), even when many lists are checked together.</p>
+</div>
+</div>
+<div class="card fragment" style="border:2px solid #E0A43A; gap:8px; padding:22px 32px">
+<p class="body"><b class="strong">The clash:</b> apply Fact A a few times to the sorting network of the previous slide. Its cost per bit falls below w<sup>σ</sup>, which Fact B forbids. So ω &lt; 9/4 is false.</p>
+</div>
+<p class="foot">OpenAI · The matrix multiplication exponent is nine fourths (2026), Sections 1.2 and 2</p>
+</section>
+
+<section id="routing" data-page="15" class="s" data-transition="fade">
 <iframe class="embed" sandbox="allow-scripts" tabindex="-1" aria-hidden="true" title="Live simulation" style="position:absolute; left:128px; top:283px; width:900px; height:600px; border:0" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;/head&gt;&lt;body&gt;&lt;style&gt;html,body{margin:0;height:100%;overflow:hidden;background:#F2F3EF}canvas{position:fixed;left:0;top:0}&lt;/style&gt;&lt;canvas id=&quot;c&quot;&gt;&lt;/canvas&gt;&lt;script&gt;
 (function(){
 var c=document.getElementById(&#x27;c&#x27;),g=c.getContext(&#x27;2d&#x27;),W=0,H=0,S=1,last=0,T=0,seed=21,Q=16,K=4,dest=[],cols=[];
@@ -523,7 +668,7 @@ function draw(){
     g.fillStyle=cols[i%4];g.beginPath();g.arc(x,y,9*S,0,6.283);g.fill()}
   txt(&#x27;16 records, each sent to a random output&#x27;,70*S,40*S,26,&#x27;#13151D&#x27;,&#x27;600&#x27;);
   txt(&#x27;inputs&#x27;,X(0),H-40*S,24,&#x27;#4A5160&#x27;,&#x27;&#x27;,&#x27;center&#x27;);txt(&#x27;outputs&#x27;,X(K),H-40*S,24,&#x27;#4A5160&#x27;,&#x27;&#x27;,&#x27;center&#x27;);
-  txt(&#x27;wires used per record: &#x27;+Math.min(K,Math.ceil(ph)),X(K/2),H-40*S,24,&#x27;#13151D&#x27;,&#x27;600&#x27;,&#x27;center&#x27;);
+  txt(&#x27;wire hops so far: &#x27;+Math.min(K,Math.ceil(ph))+&#x27; of &#x27;+K,X(K/2),H-40*S,24,&#x27;#13151D&#x27;,&#x27;600&#x27;,&#x27;center&#x27;);
 }
 function loop(ts){if((innerWidth!==W||innerHeight!==H)&amp;&amp;innerWidth&gt;0&amp;&amp;innerHeight&gt;0)init();var dt=Math.min(.05,(ts-last)/1000||.016);last=ts;T+=dt*.8;if(W)draw();requestAnimationFrame(loop)}
 if(innerWidth&gt;0&amp;&amp;innerHeight&gt;0){init();T=2.5;draw()}
@@ -531,95 +676,49 @@ requestAnimationFrame(loop)
 })();
 &lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
 <div class="head">
-<p class="eyebrow">Why the floor holds</p>
-<h2 class="title">Testing lists means moving records, and moving costs wire</h2>
+<p class="eyebrow">Fact B · why the floor holds</p>
+<h2 class="title">Spotting repeats requires moving records far</h2>
 </div>
 <div class="row" style="gap:56px">
 <div style="width:900px; height:600px; flex-shrink:0"></div>
-<div class="col grow" style="gap:20px">
-<p class="body in" style="--i:2"><b class="strong">Two list tests check a delivery.</b> One test confirms the records’ tags form a permutation, a second that each record matches what is at its destination.</p>
-<p class="body in" style="--i:3"><b class="strong">So a cheap list test</b> would deliver records to random places cheaply.</p>
-<p class="body in" style="--i:4"><b class="strong">In the right geometry</b>, random destinations sit about √log q apart, while wires are short on average. Prices make the wire a network uses add up to at least the distance records travel.</p>
-<p class="lead fragment">At least √log q of wire per bit. Any floor w<sup>σ</sup> with σ &lt; ½ follows.</p>
+<div class="col grow" style="gap:18px">
+<p class="body in" style="--i:2"><b class="strong">Repeat checks can verify a delivery.</b> Tag each record with a destination. One check confirms no two tags are equal, a second that each record matches what sits at its destination. A network that accepts exactly the correct deliveries must, in effect, contain wires linking each record to its destination.</p>
+<p class="body in" style="--i:3"><b class="strong">Delivery is costly.</b> Place the network’s parts in a space where each wire has a length (a price, as before). With q random destinations, records travel about √(log q), while each wire is short.</p>
+<p class="lead fragment">So each bit needs about √(log q) of wire. With q ≈ 2<sup>w</sup>, that is a floor of about √w per bit.</p>
 </div>
 </div>
-<p class="foot">Animation: butterfly-style routing. Bound: §4.2 (no ports); fields with ports use a separate argument (§4.3).</p>
+<p class="foot">Animation: each record hops one wire per column toward its destination. Paper §4.2 (some fields: §4.3).</p>
 </section>
 
-<section id="squeeze" data-page="13" class="s" data-transition="fade">
+<section id="roadmap" data-page="16" class="s" data-transition="fade">
 <div class="head">
-<p class="eyebrow">The contradiction</p>
-<h2 class="title">Each compression cuts the cost until it drops through the floor</h2>
+<p class="eyebrow">Fact A · where most of the 111 pages go</p>
+<h2 class="title">How a faster product would compress any network</h2>
 </div>
-<div class="row" style="gap:56px">
-<div class="host fd" style="--i:1; width:960px; height:600px">
-<svg aria-label="Illustrative chart: cost per input bit on a log scale against compression round 0 to 5. It starts at about 4,100, falls to 520, 68, 12, 5 and 4.1, crossing a dashed floor at about 6.5 between rounds 3 and 4." style="position:absolute; left:0; top:30px" width="940" height="500" viewBox="0 0 940 500">
-<rect x="100" y="374.7" width="760" height="85.3" fill="#E0A43A" fill-opacity="0.14"/>
-<line x1="100" y1="40" x2="860" y2="40" stroke="#E2E4DD" stroke-width="2"/>
-<line x1="100" y1="145" x2="860" y2="145" stroke="#E2E4DD" stroke-width="2"/>
-<line x1="100" y1="250" x2="860" y2="250" stroke="#E2E4DD" stroke-width="2"/>
-<line x1="100" y1="355" x2="860" y2="355" stroke="#E2E4DD" stroke-width="2"/>
-<line x1="100" y1="460" x2="860" y2="460" stroke="#13151D" stroke-width="2"/>
-<line x1="100" y1="374.7" x2="860" y2="374.7" stroke="#1C6B6B" stroke-width="4" stroke-dasharray="12 8"/>
-<path d="M100 80.7 L250 175.2 L400 267.6 L550 346.7 L700 386.6 L850 395.3" fill="none" stroke="#13151D" stroke-width="5" stroke-linejoin="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="100" to="0" dur="2.6s"/></path>
-<g fill="#13151D"><circle cx="100" cy="80.7" r="9"/><circle cx="250" cy="175.2" r="9"/><circle cx="400" cy="267.6" r="9"/><circle cx="550" cy="346.7" r="9"/></g>
-<g fill="#E0A43A" stroke="#13151D" stroke-width="3"><circle cx="700" cy="386.6" r="10"/><circle cx="850" cy="395.3" r="10"/></g>
-</svg>
-<p class="label" style="position:absolute; left:100px; top:0; width:760px"><b>Cost per input bit</b>, log scale (illustrative constants)</p>
-<p class="label mono" style="position:absolute; left:0; top:54px; width:86px; text-align:right">10⁴</p>
-<p class="label mono" style="position:absolute; left:0; top:159px; width:86px; text-align:right">10³</p>
-<p class="label mono" style="position:absolute; left:0; top:264px; width:86px; text-align:right">10²</p>
-<p class="label mono" style="position:absolute; left:0; top:369px; width:86px; text-align:right">10</p>
-<p class="label mono" style="position:absolute; left:70px; top:500px; width:60px; text-align:center">0</p>
-<p class="label mono" style="position:absolute; left:220px; top:500px; width:60px; text-align:center">1</p>
-<p class="label mono" style="position:absolute; left:370px; top:500px; width:60px; text-align:center">2</p>
-<p class="label mono" style="position:absolute; left:520px; top:500px; width:60px; text-align:center">3</p>
-<p class="label mono" style="position:absolute; left:670px; top:500px; width:60px; text-align:center">4</p>
-<p class="label mono" style="position:absolute; left:820px; top:500px; width:60px; text-align:center">5</p>
-<p class="label" style="position:absolute; left:100px; top:540px; width:760px; text-align:center">Compression round</p>
-<p class="label fd" style="--i:6; position:absolute; left:580px; top:330px; width:300px; color:#1C6B6B"><b>Floor w<sup>σ</sup></b> for testing lists</p>
-<p class="label fd" style="--i:10; position:absolute; left:130px; top:440px; width:420px; color:#8A5A00"><b>Below the floor: impossible</b></p>
-</div>
-<div class="col grow" style="gap:22px">
-<p class="body in" style="--i:2">Start with sorting: about w² per bit. Each round obeys</p>
-<p class="eq in" style="--i:3">x<sub>j+1</sub> ≤ h<sup>−γ</sup> x<sub>j</sub> + h<sup>η</sup></p>
-<p class="body in" style="--i:4">After a fixed number of rounds (more than 2/γ), the cost is O(w<sup>η</sup>). The floor is w<sup>σ</sup>, and η was chosen below σ.</p>
-<p class="body in" style="--i:5">Each round multiplies the number of lists, so the floor must hold for any number of lists up to 2<sup>w</sup>. It does.</p>
-<p class="cite in" style="--i:6">Chart: w = 64, γ = 1/2, η = 0.3, σ = 0.45, chosen to show the shape. The paper’s constants exist but are not explicit.</p>
-</div>
-</div>
-<p class="foot">OpenAI · The matrix multiplication exponent is nine fourths (2026), Section 2.2</p>
-</section>
-
-<section id="roadmap" data-page="14" class="s" data-transition="fade">
-<div class="head">
-<p class="eyebrow">The proof, part by part</p>
-<h2 class="title">From a faster product to a smaller network</h2>
-</div>
-<div class="col" style="gap:18px">
+<div class="col" style="gap:14px">
 <div class="step in" style="--i:1; flex:none; border:2px solid #E0A43A">
-<p class="tag">Part I · Spheres</p>
-<p class="body"><b class="strong">A strict saving forces the prices of sphere tensors.</b> The tripod that gives 9/4 can no longer occur, so prices of a whole family of tensors line up at one site.</p>
+<p class="tag">Part I · Prices become fixed</p>
+<p class="body"><b class="strong">If ω &lt; 9/4, the tripod of slide 12 cannot occur.</b> The paper then works out the prices of a family of building blocks like T<sub>n</sub>: sharing data costs, in the long run, what it takes to prepare it at one meeting point and send each piece where it is used.</p>
 </div>
-<div class="row" style="gap:18px; align-items:stretch">
+<div class="row" style="gap:14px; align-items:stretch">
 <div class="step in" style="--i:3">
-<p class="tag">Part II · Sorting</p>
-<p class="body"><b class="strong">Stable sorting and batched lookup.</b> 2<sup>u</sup> records of width O(u) sort at O(u<sup>p</sup>) each, with p &lt; 2. That matters because collisions control the <i>square</i> of a leg width.</p>
+<p class="tag">Part II · Sorting gets cheap</p>
+<p class="body">Those prices route records cheaply: 2<sup>u</sup> records of about u bits sort for less than u² steps each. Sorting makes table lookups cheap (next slide).</p>
 </div>
 <div class="step in" style="--i:4">
-<p class="tag">Part III · Concentration</p>
-<p class="body"><b class="strong">Merge the wiring.</b> Insertions move across sphere tensors and merge, keeping the sum of squared leg widths under control.</p>
+<p class="tag">Part III · Fewer connection points</p>
+<p class="body">The wiring between tables is merged into fewer, fatter connection points, which are cheaper to describe, while the total wiring stays under control.</p>
 </div>
 </div>
 <div class="step in" style="--i:6; flex:none">
-<p class="tag">Part IV · Volume</p>
-<p class="body"><b class="strong">Compress tensor powers in rounds.</b> One network describes the wirings, routes records, looks up tables and sums. Counting all four saves a power of the logarithm.</p>
+<p class="tag">Part IV · Many copies at once</p>
+<p class="body">One network describes how each copy is wired, routes records, looks up table entries and adds up results. The cost per copy shrinks by a power of the log of the network’s size: Fact A.</p>
 </div>
 </div>
-<p class="foot">OpenAI · The matrix multiplication exponent is nine fourths (2026), Section 1.4 and Figure 2</p>
+<p class="foot">OpenAI · The matrix multiplication exponent is nine fourths (2026), Sections 1.3–1.4 and Figure 2</p>
 </section>
 
-<section id="lookup" data-page="15" class="dark s" data-transition="fade">
+<section id="lookup" data-page="17" class="dark s" data-transition="fade">
 <iframe class="embed" sandbox="allow-scripts" tabindex="-1" aria-hidden="true" title="Live simulation" style="position:absolute; left:128px; top:283px; width:900px; height:600px; border:0" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;/head&gt;&lt;body&gt;&lt;style&gt;html,body{margin:0;height:100%;overflow:hidden;background:#13151D}canvas{position:fixed;left:0;top:0}&lt;/style&gt;&lt;canvas id=&quot;c&quot;&gt;&lt;/canvas&gt;&lt;script&gt;
 (function(){
 var c=document.getElementById(&#x27;c&#x27;),g=c.getContext(&#x27;2d&#x27;),W=0,H=0,S=1,last=0,T=0,seed=5,items=[],ph=-1;
@@ -659,78 +758,119 @@ requestAnimationFrame(loop)
 })();
 &lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
 <div class="head">
-<p class="eyebrow">Part II · Why sorting matters</p>
+<p class="eyebrow">Fact A · one ingredient</p>
 <h2 class="title">Sorting a batch makes table lookups cheap</h2>
 </div>
 <div class="row" style="gap:56px">
 <div style="width:900px; height:600px; flex-shrink:0"></div>
-<div class="col grow" style="gap:20px">
-<p class="body in" style="--i:2"><b class="strong">A compressed network</b> must look up entries of small tables for many copies at once.</p>
-<p class="body in" style="--i:3"><b class="strong">One query alone</b> can cost as much as the table: 2<sup>u</sup> for u index bits.</p>
-<p class="body in" style="--i:4"><b class="strong">A batch</b> can be sorted together with the table, read off, and sorted back.</p>
-<p class="lead fragment">Under the hypothesis ω &lt; 9/4, the paper sorts 2<sup>u</sup> records of width O(u) at O(u<sup>p</sup>) each, with p &lt; 2. Because collisions control the <i>square</i> of a leg width, p &lt; 2 is what makes compression pay.</p>
+<div class="col grow" style="gap:18px">
+<p class="body in" style="--i:2"><b class="strong">The problem.</b> A compressed network must read entries of small tables, for many copies at once. A table indexed by u bits has 2<sup>u</sup> entries, and a single lookup can cost as much as the whole table.</p>
+<p class="body in" style="--i:3"><b class="strong">The fix.</b> Put all queries and all table entries in one batch and sort by key. Each query lands next to its answer. Copy the answer across, then sort back.</p>
+<p class="body fragment" style="color:#F2F3EF">If ω &lt; 9/4, the paper sorts 2<sup>u</sup> records of about u bits for less than u² steps each. The gains it is weighed against grow like u², so only a sort cheaper than u² leaves a net saving.</p>
 </div>
 </div>
 <p class="foot">OpenAI · The matrix multiplication exponent is nine fourths (2026), §1.4 and Part II</p>
 </section>
 
-<section id="fields" data-page="16" class="s" data-transition="fade">
+<section id="squeeze" data-page="18" class="s" data-transition="fade">
 <div class="head">
-<p class="eyebrow">Every field</p>
-<h2 class="title">Two short steps carry the bound from finite fields to all fields</h2>
-</div>
-<div class="grid2">
-<div class="card in" style="--i:1">
-<p class="tag">Step 1 · Bilinearization</p>
-<h3 class="cardtitle">A gate makes at most two products</h3>
-<p class="body">Run the circuit on A + uX and B + vY with u² = v² = 0. At a product gate f = ab, the part of f linear in both X and Y is</p>
-<p class="eq">f<sub>11</sub> = a<sub>00</sub>b<sub>11</sub> + a<sub>11</sub>b<sub>00</sub> + <b>a<sub>10</sub>b<sub>01</sub> + a<sub>01</sub>b<sub>10</sub></b></p>
-<p class="body">Only the last two terms are new products. Division works the same way, so q gates give rank ≤ 2q. This is the factor ½.</p>
-</div>
-<div class="card in" style="--i:2">
-<p class="tag">Step 2 · Finite specialization</p>
-<h3 class="cardtitle">A saving survives reduction</h3>
-<p class="body">A saving at one size is a finite list of polynomial identities. Their coefficients generate a ring; reduce it modulo a maximal ideal.</p>
-<p class="body">Zariski’s lemma, plus an integrality argument in characteristic 0, makes that residue field finite, and the identities still hold there.</p>
-<p class="body">So ω &lt; 9/4 over any field would give ω &lt; 9/4 over some finite field, which the list argument rules out.</p>
-</div>
-</div>
-<p class="foot">OpenAI · The matrix multiplication exponent is nine fourths (2026), Section 2.3</p>
-</section>
-
-<section id="bilinear" data-page="17" class="s" data-transition="fade">
-<div class="head">
-<p class="eyebrow">Step 1, worked out</p>
-<h2 class="title">Why one gate yields at most two products</h2>
+<p class="eyebrow">The clash, in numbers</p>
+<h2 class="title">Each compression cuts the cost, until it breaks the floor</h2>
 </div>
 <div class="row" style="gap:56px">
-<div class="col" style="width:840px; gap:16px">
-<div class="card in" style="--i:1; gap:8px; padding:24px 32px">
-<p class="tag">The trick: dual numbers</p>
-<p class="body">Feed in A + uX and B + vY, with u² = v² = 0. The uv part of the output is exactly XY.</p>
+<div class="host fd" style="--i:1; width:960px; height:600px">
+<svg aria-label="Illustrative chart: cost per input bit on a log scale against compression round 0 to 5. It starts at about 4,100, falls to 520, 68, 12, 5 and 4.1, crossing a dashed floor at about 6.5 between rounds 3 and 4." style="position:absolute; left:0; top:30px" width="940" height="500" viewBox="0 0 940 500">
+<rect x="100" y="374.7" width="760" height="85.3" fill="#E0A43A" fill-opacity="0.14"/>
+<line x1="100" y1="40" x2="860" y2="40" stroke="#E2E4DD" stroke-width="2"/>
+<line x1="100" y1="145" x2="860" y2="145" stroke="#E2E4DD" stroke-width="2"/>
+<line x1="100" y1="250" x2="860" y2="250" stroke="#E2E4DD" stroke-width="2"/>
+<line x1="100" y1="355" x2="860" y2="355" stroke="#E2E4DD" stroke-width="2"/>
+<line x1="100" y1="460" x2="860" y2="460" stroke="#13151D" stroke-width="2"/>
+<line x1="100" y1="374.7" x2="860" y2="374.7" stroke="#1C6B6B" stroke-width="4" stroke-dasharray="12 8"/>
+<path d="M100 80.7 L250 175.2 L400 267.6 L550 346.7 L700 386.6 L850 395.3" fill="none" stroke="#13151D" stroke-width="5" stroke-linejoin="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="100" to="0" dur="2.6s"/></path>
+<g fill="#13151D"><circle cx="100" cy="80.7" r="9"/><circle cx="250" cy="175.2" r="9"/><circle cx="400" cy="267.6" r="9"/><circle cx="550" cy="346.7" r="9"/></g>
+<g fill="#E0A43A" stroke="#13151D" stroke-width="3"><circle cx="700" cy="386.6" r="10"/><circle cx="850" cy="395.3" r="10"/></g>
+</svg>
+<p class="label" style="position:absolute; left:100px; top:0; width:760px"><b>Cost per input bit</b> (each step up ×10)</p>
+<p class="label mono" style="position:absolute; left:0; top:54px; width:86px; text-align:right">10⁴</p>
+<p class="label mono" style="position:absolute; left:0; top:159px; width:86px; text-align:right">10³</p>
+<p class="label mono" style="position:absolute; left:0; top:264px; width:86px; text-align:right">10²</p>
+<p class="label mono" style="position:absolute; left:0; top:369px; width:86px; text-align:right">10</p>
+<p class="label mono" style="position:absolute; left:70px; top:500px; width:60px; text-align:center">0</p>
+<p class="label mono" style="position:absolute; left:220px; top:500px; width:60px; text-align:center">1</p>
+<p class="label mono" style="position:absolute; left:370px; top:500px; width:60px; text-align:center">2</p>
+<p class="label mono" style="position:absolute; left:520px; top:500px; width:60px; text-align:center">3</p>
+<p class="label mono" style="position:absolute; left:670px; top:500px; width:60px; text-align:center">4</p>
+<p class="label mono" style="position:absolute; left:820px; top:500px; width:60px; text-align:center">5</p>
+<p class="label" style="position:absolute; left:100px; top:540px; width:760px; text-align:center">Compression round</p>
+<p class="label fd" style="--i:6; position:absolute; left:580px; top:330px; width:300px; color:#1C6B6B"><b>Floor w<sup>σ</sup></b> (Fact B)</p>
+<p class="label fd" style="--i:10; position:absolute; left:130px; top:440px; width:420px; color:#8A5A00"><b>Below the floor: impossible</b></p>
 </div>
-<div class="card fragment" style="gap:8px; padding:24px 32px">
-<p class="tag">A gate inside a bilinear algorithm</p>
-<p class="eq">(A₁₁ + A₂₂)(B₁₁ + B₂₂)</p>
-<p class="body">uv part: (X₁₁ + X₂₂)(Y₁₁ + Y₂₂), <b class="strong">one</b> product.</p>
-</div>
-<div class="card fragment" style="gap:8px; padding:24px 32px">
-<p class="tag">A gate that mixes the inputs</p>
-<p class="eq">(A₁₁ + B₁₁)(A₁₂ + B₂₁)</p>
-<p class="body">uv part: X₁₁Y₂₁ + Y₁₁X₁₂, <b class="strong">two</b> products, never more.</p>
+<div class="col grow" style="gap:18px">
+<p class="body in" style="--i:2">Let x be the cost per input bit. The sorting network starts at about w². Each compression round gives</p>
+<p class="eq in" style="--i:3">x<sub>next</sub> ≤ x ÷ h<sup>γ</sup> + h<sup>η</sup></p>
+<p class="body in" style="--i:4">It divides the cost by h<sup>γ</sup>, where h ≈ w is the log₂ of the input size, and adds h<sup>η</sup> per input bit. γ, η &gt; 0 are constants, and η can be as small as we like.</p>
+<p class="body in" style="--i:5">After a fixed number of rounds <span style="white-space:nowrap">(more than 2/γ)</span>, x is about w<sup>η</sup>. With η below σ, that is under the floor w<sup>σ</sup>: impossible.</p>
+<p class="cite in" style="--i:6">Rounds multiply the number of lists, so Fact B must hold for many lists at once. Chart constants are illustrative.</p>
 </div>
 </div>
-<div class="col grow" style="gap:22px">
-<p class="body in" style="--i:2">In general a gate f = ab splits as f<sub>00</sub> + u f<sub>10</sub> + v f<sub>01</sub> + uv f<sub>11</sub>, and</p>
-<p class="eq in" style="--i:3">f<sub>11</sub> = a<sub>00</sub>b<sub>11</sub> + a<sub>11</sub>b<sub>00</sub> + <b>a<sub>10</sub>b<sub>01</sub> + a<sub>01</sub>b<sub>10</sub></b></p>
-<p class="body in" style="--i:4">The first two terms reuse earlier work scaled by numbers. Only the bold pair is new.</p>
-<p class="lead fragment">So a circuit with q multiplications or divisions gives a bilinear algorithm with at most 2q products: the factor ½ in ⌈n<sup>9/4</sup>/2⌉.</p>
-</div>
-</div>
-<p class="foot">OpenAI · The matrix multiplication exponent is nine fourths (2026), §2.3, bilinearization lemma</p>
+<p class="foot">OpenAI · The matrix multiplication exponent is nine fourths (2026), Section 2.2</p>
 </section>
 
-<section id="consequences" data-page="18" class="s" data-transition="fade">
+<section id="fields" data-page="19" class="s" data-transition="fade">
+<div class="head">
+<p class="eyebrow">Every number system</p>
+<h2 class="title">Two short steps carry the bound to every field</h2>
+</div>
+<p class="body in" style="--i:1">A <b class="strong">field</b> is a number system with +, −, × and ÷ (except by 0): the rationals, the reals, the complex numbers, and finite ones such as arithmetic mod 2, where 1 + 1 = 0. The argument so far works in finite fields.</p>
+<div class="grid2">
+<div class="card in" style="--i:2">
+<p class="tag">Step 1 · From any computation to a recipe</p>
+<h3 class="cardtitle">One multiplication, at most two products</h3>
+<p class="body">A computation with k multiplications or divisions can be turned into a recipe like Strassen’s with at most 2k products. That is where the ½ in n<sup>9/4</sup>/2 comes from. The next slide shows how.</p>
+</div>
+<div class="card in" style="--i:3">
+<p class="tag">Step 2 · From any field to a finite one</p>
+<h3 class="cardtitle">A faster recipe survives</h3>
+<p class="body">A recipe is a finite set of equations among its coefficients. Map the coefficients into a suitable finite field, as whole numbers map to their remainders mod a prime, and the equations still hold. So a faster recipe anywhere gives one in a finite field, which Facts A and B rule out.</p>
+</div>
+</div>
+<p class="foot">OpenAI · The matrix multiplication exponent is nine fourths (2026), Section 2.3 (Lemmas 2.4 and 2.5; Zariski’s lemma makes the field finite)</p>
+</section>
+
+<section id="bilinear" data-page="20" class="s" data-transition="fade">
+<div class="head">
+<p class="eyebrow">Step 1, worked out</p>
+<h2 class="title">Why one multiplication yields at most two products</h2>
+</div>
+<div class="row" style="gap:56px">
+<div class="col" style="width:820px; gap:16px; flex-shrink:0">
+<div class="card in" style="--i:1; gap:8px; padding:24px 32px">
+<p class="tag">The trick: nudge the inputs</p>
+<p class="body">Fix A, B at chosen numbers and run the computation on A + εX and B + δY, with ε² = δ² = 0 (nudges so tiny their squares vanish). Since (A + εX)(B + δY) = AB + εXB + δAY + εδ·XY, the εδ part is XY.</p>
+</div>
+<div class="card fragment" style="gap:8px; padding:24px 32px">
+<p class="tag">A multiplication like Strassen’s</p>
+<p class="eq">(A₁₁ + A₂₂)(B₁₁ + B₂₂)</p>
+<p class="body">εδ part: (X₁₁ + X₂₂)(Y₁₁ + Y₂₂), <b class="strong">one</b> product.</p>
+</div>
+<div class="card fragment" style="gap:8px; padding:24px 32px">
+<p class="tag">A multiplication that mixes A and B</p>
+<p class="eq">(A₁₁ + B₁₁)(A₁₂ + B₂₁)</p>
+<p class="body">εδ part: X₁₁Y₂₁ + Y₁₁X₁₂, <b class="strong">two</b> products, never more.</p>
+</div>
+</div>
+<div class="col grow" style="gap:20px">
+<p class="body in" style="--i:2">Every value f in the computation splits into four parts: a plain number f<sub>00</sub>, a part f<sub>10</sub> linear in X, a part f<sub>01</sub> linear in Y, and an XY part f<sub>11</sub>. For f = a · b,</p>
+<p class="eq in" style="--i:3">f<sub>11</sub> = a<sub>00</sub>b<sub>11</sub> + a<sub>11</sub>b<sub>00</sub> + <b>a<sub>10</sub>b<sub>01</sub> + a<sub>01</sub>b<sub>10</sub></b></p>
+<p class="body in" style="--i:4">The first two terms are earlier XY parts times plain numbers: free, since a recipe’s sums may use any constants. Only the bold pair are new (X part) × (Y part) products. Division works the same way.</p>
+<p class="lead fragment">So k multiplications or divisions give a recipe with at most 2k products. A recipe needs n<sup>9/4</sup>, so any computation needs n<sup>9/4</sup>/2.</p>
+</div>
+</div>
+<p class="foot">OpenAI · The matrix multiplication exponent is nine fourths (2026), Section 2.3, Lemma 2.4</p>
+</section>
+
+<section id="consequences" data-page="21" class="s" data-transition="fade">
 <div class="head">
 <p class="eyebrow">What follows</p>
 <h2 class="title">One exponent settles several open questions</h2>
@@ -738,82 +878,83 @@ requestAnimationFrame(loop)
 <div class="grid3" style="gap:24px">
 <div class="card in" style="--i:1; gap:8px">
 <h3 class="cardtitle">ω = 2 is false</h3>
-<p class="body">The hope that matrices multiply in nearly quadratic time is ruled out, in every field.</p>
+<p class="body">The hope that matrices multiply in nearly n² steps is ruled out, in every field.</p>
 </div>
 <div class="card in" style="--i:2; gap:8px">
-<h3 class="cardtitle">Rank of T<sub>n</sub></h3>
-<p class="body">Border rank is at least n<sup>9/4</sup>, and asymptotic rank equals n<sup>9/4</sup>, at every n ≥ 2.</p>
+<h3 class="cardtitle">At every size</h3>
+<p class="body">For every n ≥ 2 a recipe needs n<sup>9/4</sup> products, even one that is only right in a limit (“border rank”).</p>
 </div>
 <div class="card in" style="--i:3; gap:8px">
-<h3 class="cardtitle">Strassen’s tight-tensor conjecture</h3>
-<p class="body">It predicts asymptotic rank n² for T<sub>n</sub>, which is tight. The true value is n<sup>9/4</sup>.</p>
+<h3 class="cardtitle">A Strassen conjecture fails</h3>
+<p class="body">He predicted that “tight” tensors, a class that includes T<sub>n</sub>, cost no more than the line-cut count, n². T<sub>n</sub> costs n<sup>9/4</sup>.</p>
 </div>
 <div class="card in" style="--i:4; gap:8px">
-<h3 class="cardtitle">Rectangular products</h3>
-<p class="body">Rank of T<sub>a,b,c</sub> ≥ max{ab, bc, ca, (abc)<sup>3/4</sup>}, so α ≤ 2/3; with a known algorithm, 1/2 ≤ α ≤ 2/3.</p>
+<h3 class="cardtitle">Thin matrices</h3>
+<p class="body">An n×m times m×n product has exponent 2 while m ≤ √n, and cannot once m is larger than n<sup>2/3</sup>.</p>
 </div>
 <div class="card in" style="--i:5; gap:8px">
-<h3 class="cardtitle">Divisions don’t help</h3>
-<p class="body">The bound covers circuits with division, over finite fields too, at half the bilinear count.</p>
+<h3 class="cardtitle">Division doesn’t help</h3>
+<p class="body">The bound covers computations that divide, in finite fields too, at half the recipe count.</p>
 </div>
 <div class="card in" style="--i:6; gap:8px">
 <h3 class="cardtitle">A proposed estimate fails</h3>
-<p class="body">A border-rank bound of 2<sup>17</sup> at n = 256, proposed in a first preprint version, is below the proven 2<sup>18</sup>.</p>
+<p class="body">Sun’s preprint proposed limit recipes with 2<sup>17</sup> products at n = 256. The proven lower bound is 2<sup>18</sup>.</p>
 </div>
 </div>
-<p class="foot">OpenAI · The matrix multiplication exponent is nine fourths (2026), Sections 1.1 and 2.4</p>
+<p class="foot">OpenAI · The matrix multiplication exponent is nine fourths (2026), Corollaries 1.2 and 1.3, Section 2.4</p>
 </section>
 
-<section id="lean" data-page="19" class="dark s" data-transition="fade">
+<section id="lean" data-page="22" class="dark s" data-transition="fade">
 <div class="head">
 <p class="eyebrow">Machine-checked</p>
 <h2 class="title">A Lean formalization checks the square exponent</h2>
 </div>
 <div class="row" style="gap:56px">
-<div class="col grow" style="gap:24px">
-<p class="body in" style="--i:1"><b class="strong">In scope:</b> division-free programs that must compute the product as a formal polynomial identity, over every field, including finite ones.</p>
-<p class="body in" style="--i:2"><b class="strong">Stated there:</b> ω(F) = 9/4, plus, from the Lean scope covering four related papers, α(F) = 1/2 and an exact formula for every rectangular exponent. This paper alone gives 1/2 ≤ α ≤ 2/3.</p>
-<p class="body in" style="--i:3"><b class="strong">On paper only:</b> circuits that may divide. The bilinearization lemma handles them, at a cost of a factor 2 in gates and nothing in the exponent.</p>
+<div class="col grow" style="gap:22px">
+<p class="body in" style="--i:1"><b class="strong">Lean</b> is a proof assistant: software that checks every logical step of a proof, so a mistake cannot hide.</p>
+<p class="body in" style="--i:2"><b class="strong">Checked:</b> ω = 9/4 for computations without division that must give the product as exact formulas in the entries, over every field, finite ones included.</p>
+<p class="body in" style="--i:3"><b class="strong">Also stated there</b>, drawing on four related papers: α = 1/2, where α is the largest power with m = n<sup>α</sup> for which n×m times m×n still has exponent 2, and an exact formula for every rectangular shape. This paper alone gives 1/2 ≤ α ≤ 2/3.</p>
+<p class="body in" style="--i:4"><b class="strong">On paper only:</b> computations that divide, handled by Step 1 at a factor 2.</p>
 </div>
-<div class="card in" style="--i:4; width:760px; gap:14px">
-<p class="tag">Rectangular exponent, weights x ≥ y ≥ z &gt; 0</p>
+<div class="card in" style="--i:5; width:720px; gap:14px; flex-shrink:0">
+<p class="tag">Rectangular: the three side lengths n<sup>x</sup>, n<sup>y</sup>, n<sup>z</sup>, largest first</p>
 <p class="eq">ω(x, y, z) = x + y +<br>[max(0, (x + y)z − xy)]² / 4xyz</p>
-<p class="body">Square case, x = y = z = 1:</p>
+<p class="body">Square matrices, x = y = z = 1:</p>
 <p class="eq">1 + 1 + 1² / 4 = <b>9/4</b></p>
-<p class="body">And z = 1/2 gives exactly 2, the edge where α = 1/2.</p>
+<p class="body">x = y = 1, z = 1/2 gives exactly 2: the edge where α = 1/2.</p>
 </div>
 </div>
 <p class="foot">openai/math · lean/docs/107.md, formalization scope</p>
 </section>
 
-<section id="chain" data-page="20" class="s spread" data-transition="fade">
+<section id="chain" data-page="23" class="s spread" data-transition="fade">
 <div class="head">
 <p class="eyebrow">Summary</p>
 <h2 class="title">The argument as one chain</h2>
 </div>
 <div class="row" style="gap:14px; align-items:stretch">
-<div class="step in" style="--i:1"><p class="tag">1</p><p class="body"><b class="strong">Suppose</b> ω &lt; 9/4.</p></div>
+<div class="step in" style="--i:1"><p class="tag">1</p><p class="body"><b class="strong">Suppose</b> matrices multiply with exponent below 9/4.</p></div>
 <div class="arrowbox in" style="--i:2"><x-shape kind="arrow-right" style="width:40px; height:20px; background:#5F6676"></x-shape></div>
-<div class="step in" style="--i:3"><p class="tag">2</p><p class="body"><b class="strong">The 9/4 tripod</b> is excluded, which pins down sphere-tensor prices.</p></div>
+<div class="step in" style="--i:3"><p class="tag">2</p><p class="body"><b class="strong">Then the tripod</b> is impossible, which fixes the prices of sharing data.</p></div>
 <div class="arrowbox in" style="--i:4"><x-shape kind="arrow-right" style="width:40px; height:20px; background:#5F6676"></x-shape></div>
-<div class="step in" style="--i:5"><p class="tag">3</p><p class="body"><b class="strong">Sorting and merging</b> then compress any network’s tensor powers.</p></div>
+<div class="step in" style="--i:5"><p class="tag">3</p><p class="body"><b class="strong">Fixed prices</b> make sorting and wiring cheap: any network compresses.</p></div>
 <div class="arrowbox in" style="--i:6"><x-shape kind="arrow-right" style="width:40px; height:20px; background:#5F6676"></x-shape></div>
-<div class="step in" style="--i:7"><p class="tag">4</p><p class="body"><b class="strong">Testing lists</b> gets cheaper than its proven floor.</p></div>
+<div class="step in" style="--i:7"><p class="tag">4</p><p class="body"><b class="strong">Compress</b> the sorting network for spotting repeats, again and again.</p></div>
 <div class="arrowbox in" style="--i:8"><x-shape kind="arrow-right" style="width:40px; height:20px; background:#5F6676"></x-shape></div>
-<div class="step in" style="--i:9; border:2px solid #E0A43A"><p class="tag">5</p><p class="body"><b class="strong">Contradiction</b>, so ω = 9/4 over every field.</p></div>
+<div class="step in" style="--i:9; border:2px solid #E0A43A"><p class="tag">5</p><p class="body"><b class="strong">It drops below</b> the proven floor. Contradiction, so ω ≥ 9/4; with the known upper bound, ω = 9/4.</p></div>
 </div>
 <p class="body in" style="--i:11; width:1400px">The upper bound came from polynomial multiplication. The lower bound comes from the cost of moving records around. They meet at 9/4.</p>
 <p class="foot">OpenAI · The matrix multiplication exponent is nine fourths (2026)</p>
 </section>
 
-<section id="reading" data-page="21" class="dark s" data-transition="fade">
+<section id="reading" data-page="24" class="dark s" data-transition="fade">
 <div class="head">
 <p class="eyebrow">Read more</p>
 <h2 class="title">The papers behind the result</h2>
 </div>
 <div class="grid2">
 <div class="card in" style="--i:1; gap:8px">
-<p class="tag">24 November 2026 · this deck</p>
+<p class="tag">24 November 2026 · this paper</p>
 <h3 class="cardtitle"><a href="https://github.com/openai/math/blob/main/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/paper.pdf" style="color:#F2F3EF">The matrix multiplication exponent is nine fourths</a></h3>
 <p class="body">The lower bound, 111 pages.</p>
 </div>
@@ -825,7 +966,7 @@ requestAnimationFrame(loop)
 <div class="card in" style="--i:3; gap:8px">
 <p class="tag">2 October 2026 · upper bound</p>
 <h3 class="cardtitle"><a href="https://github.com/openai/math/blob/main/preprints/Matrix-Multiplication-Nine-Fourths-October-2-2026/paper.pdf" style="color:#F2F3EF">An upper bound of 9/4 for the matrix multiplication exponent</a></h3>
-<p class="body">ω ≤ 9/4 over ℂ, via polynomial multiplication.</p>
+<p class="body">ω ≤ 9/4 for complex numbers, via polynomial multiplication.</p>
 </div>
 <div class="card in" style="--i:4; gap:8px">
 <p class="tag">Lean</p>
@@ -833,7 +974,7 @@ requestAnimationFrame(loop)
 <p class="body">What the Lean development states and checks.</p>
 </div>
 </div>
-<p class="label in" style="--i:6">All are OpenAI Math Release preprints. The extension of the upper bound to every field is due to Lü, and to Amanov, van den Berg and Zuiddam.</p>
+<p class="label in" style="--i:6">All are OpenAI Math Release preprints. The extension of the upper bound to every field is due to Amanov, van den Berg and Zuiddam, building on Lü.</p>
 <p class="foot">github.com/openai/math · Apache-2.0</p>
 </section>
 </div><nav id="bar" aria-label="Slide controls"><a href="/projects/matrix-multiplication-exponent/">← Project page</a><span class="mid"><button id="bprev" type="button" aria-label="Previous">←</button><span id="num"></span><button id="bnext" type="button" aria-label="Next">→</button></span><span class="hint">Arrow keys or tap · F for full screen</span></nav><script>

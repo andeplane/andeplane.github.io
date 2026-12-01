@@ -15,23 +15,25 @@ const project: ProjectMeta = {
     url: 'https://github.com/openai/math/blob/main/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/paper.pdf',
   },
   longDescription: `
-A 21-slide walkthrough of
+A 24-slide walkthrough of
 [The matrix multiplication exponent is nine fourths](https://github.com/openai/math/blob/main/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/paper.pdf)
-(OpenAI Math Release preprint, 24 November 2026). The upper bound of 9/4 was already known;
-the paper proves the matching lower bound over every field. For every n ≥ 2, any arithmetic
-circuit for n×n matrices needs at least ⌈n^(9/4)/2⌉ multiplications or divisions.
+(OpenAI Math Release preprint, 24 November 2026), written for readers who know what a matrix is
+and nothing more. The upper bound of 9/4 was already known; the paper proves the matching lower
+bound over every field. For every n ≥ 2, any computation of the product of two n×n matrices
+needs at least ⌈n^(9/4)/2⌉ multiplications or divisions.
 
 ## What the deck covers
 
-- The question, Strassen's seven products, and 57 years of bounds on ω.
-- What 9/4 means at concrete sizes, and why counting products is the right measure.
-- Why cutting the triangle of wires only proves ω ≥ 2, and the curved tripod geometry that
-  gives 9/4.
-- The proof by contradiction: if ω were below 9/4, a network that tests lists for repeats
-  would become cheaper than a proven floor. Animations show why moving records costs wire
-  and why sorting makes batched lookups cheap.
-- How the bound passes to every field, with a worked bilinearization example.
-- The consequences, and what the Lean formalization checks.
+- What the exponent ω means, Strassen's seven products, and 57 years of bounds.
+- What a "recipe" (bilinear algorithm) is, drawn product by product, and why reusing a recipe
+  on blocks turns its product count into an exponent.
+- Why the old counting arguments could only ever prove n², and the paper's picture of matrix
+  multiplication as a triangle of shared indices.
+- How giving each wire a length (a price) turns the triangle into geometry, and why a
+  Y-shaped tripod is where 9/4 comes from.
+- The proof by contradiction: if ω were below 9/4, any network could be compressed, and a
+  network that checks lists for repeated words would become cheaper than a proven floor.
+- How the bound passes to every field, with a worked example, and what follows from it.
 
 ## Read more
 

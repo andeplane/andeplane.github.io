@@ -15,21 +15,23 @@ const project: ProjectMeta = {
     url: 'https://doi.org/10.1103/9wv5-ypdm',
   },
   longDescription: `
-An 18-slide walkthrough of [Why Ice Is So Slippery](https://doi.org/10.1103/9wv5-ypdm)
-(Bore, Persson and Sveinsson, *Phys. Rev. Lett.* **137**, 216201, 2026). Three explanations
-have competed since the 1800s: premelting, pressure melting and frictional heating. The
-paper tests all three by simulating one ice–glass contact from first principles and then
-upscaling it with a model of frictional heating.
+A 22-slide walkthrough of [Why Ice Is So Slippery](https://doi.org/10.1103/9wv5-ypdm)
+(Bore, Persson and Sveinsson, *Phys. Rev. Lett.* **137**, 216201, 2026), written for readers with
+school physics and no background in friction. Three explanations have competed since the 1800s:
+premelting, pressure melting and frictional heating. The paper tests all three by simulating one
+ice–glass contact atom by atom and then scaling it up with a model of frictional heating.
 
 ## What the deck covers
 
+- What the friction coefficient μ measures, and why solids touch only at small bumps.
 - What each old explanation predicts if it is true: a film at rest, a dependence on load,
   or a dependence on speed.
-- The nanoscale simulation, and the liquid-like film that forms before anything moves.
-- Why the nanoscale friction law alone gets the speed trend wrong.
-- How heat squeezes through small pebble contacts, and a live sweep that warms the contact
-  toward 0 °C as speed rises, computed from the paper's equations.
-- The comparison with 88 measurements, the robustness checks, and what is still open.
+- What a molecular dynamics simulation is, and the liquid-like film it finds before anything moves.
+- Why the simulated friction law alone gets the speed trend wrong.
+- How rubbing heats each tiny contact toward 0 °C, with a live sweep computed from the
+  paper's equations, and why a thicker, runnier film cuts friction.
+- How well the model matches 88 measurements (with the R² score explained), the robustness
+  checks, and what is still open.
 
 ## Try the model
 
