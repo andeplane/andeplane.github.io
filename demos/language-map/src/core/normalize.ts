@@ -7,70 +7,22 @@
  *  - `native`: keep the word in its own script and only fold away spelling noise
  *    (case, optional diacritics, encoding variants).
  *
- * Pure functions, no Node or DOM dependencies. The rule tables are exported so the UI can
- * show exactly what was done to the words.
+ * Pure functions, no Node or DOM dependencies. The rule tables live in `rules.ts` and are
+ * re-exported here, so the UI can show exactly what was done to the words.
  */
 import anyAscii from 'any-ascii';
+import {
+  ARABIC_LETTER_FOLDS,
+  CYRILLIC_LETTER_FOLDS,
+  type FoldRule,
+  GREEK_LETTER_FOLDS,
+  LATIN_LETTER_FOLDS,
+  SIMPLIFIED_ALPHABET_RULES,
+  type ScriptMode,
+} from './rules.ts';
 import { type ScriptCode } from './scripts.ts';
 
-export type ScriptMode = 'translit' | 'native';
-
-export const SCRIPT_MODES: readonly ScriptMode[] = ['translit', 'native'];
-
-/** A replacement rule: every occurrence of `from` becomes `to`. */
-export type FoldRule = readonly [from: string, to: string];
-
-/**
- * Latin letters that are not "base letter + combining mark" and therefore survive Unicode
- * decomposition. Folded explicitly, before the simplified alphabet is applied.
- */
-export const LATIN_LETTER_FOLDS: readonly FoldRule[] = [
-  ['æ', 'ae'],
-  ['œ', 'oe'],
-  ['ø', 'o'],
-  ['ß', 'ss'],
-  ['đ', 'd'],
-  ['ð', 'd'],
-  ['þ', 'th'],
-  ['ł', 'l'],
-  ['ı', 'i'],
-  ['ħ', 'h'],
-  ['ŧ', 't'],
-  ['ŋ', 'n'],
-  ['ə', 'e'],
-  ['ɛ', 'e'],
-  ['ɔ', 'o'],
-  ['ĳ', 'ij'],
-  ['ĸ', 'k'],
-  ['ſ', 's'],
-];
-
-/**
- * The simplified alphabet: letters and digraphs that different orthographies use for
- * (roughly) the same sound are merged. Applied in this order, on a–z text.
- */
-export const SIMPLIFIED_ALPHABET_RULES: readonly FoldRule[] = [
-  ['ck', 'k'],
-  ['ph', 'f'],
-  ['c', 'k'],
-  ['q', 'k'],
-  ['w', 'v'],
-  ['y', 'i'],
-  ['z', 's'],
-  ['x', 'ks'],
-];
-
-/** Human-readable summary of `simplifyLatin`, in application order, for the UI. */
-export const SIMPLIFY_LATIN_STEPS: readonly string[] = [
-  'lower-case',
-  'strip accents and other diacritics (é→e, ñ→n, å→a, ö→o, č→c)',
-  'fold special letters (' + LATIN_LETTER_FOLDS.map(([a, b]) => `${a}→${b}`).join(', ') + ')',
-  'drop everything that is not a–z',
-  'merge look-alike spellings (' +
-    SIMPLIFIED_ALPHABET_RULES.map(([a, b]) => `${a}→${b}`).join(', ') +
-    ')',
-  'collapse doubled letters (ll→l, ss→s)',
-];
+export * from './rules.ts';
 
 const COMBINING_MARKS = /\p{M}+/gu;
 const NOT_A_TO_Z = /[^a-z]+/g;
@@ -112,34 +64,6 @@ export function translitKey(word: string): string {
   return simplifyLatin(romanize(word));
 }
 
-/** Cyrillic: ё is routinely written е; й, ї, ў etc. are separate letters and are kept. */
-export const CYRILLIC_LETTER_FOLDS: readonly FoldRule[] = [['ё', 'е']];
-
-/** Greek: the word-final sigma is the same letter as σ. */
-export const GREEK_LETTER_FOLDS: readonly FoldRule[] = [['ς', 'σ']];
-
-/**
- * Arabic script: fold the hamza carriers and the letter shapes that Arabic, Persian and
- * Urdu keyboards encode differently although readers treat them as the same letter.
- */
-export const ARABIC_LETTER_FOLDS: readonly FoldRule[] = [
-  ['أ', 'ا'],
-  ['إ', 'ا'],
-  ['آ', 'ا'],
-  ['ٱ', 'ا'],
-  ['ى', 'ي'],
-  ['ی', 'ي'],
-  ['ے', 'ي'],
-  ['ئ', 'ي'],
-  ['ؤ', 'و'],
-  ['ک', 'ك'],
-  ['ة', 'ه'],
-  ['ۀ', 'ه'],
-  ['ہ', 'ه'],
-  ['ھ', 'ه'],
-  ['ۃ', 'ه'],
-];
-
 /** Arabic short-vowel marks (harakat), Quranic annotation marks and the tatweel. */
 const ARABIC_OPTIONAL = /[\u064b-\u065f\u0670\u06d6-\u06ed\u0640]/g;
 /** Hebrew cantillation marks and vowel points (niqqud). */
@@ -149,21 +73,6 @@ const FREE_COMBINING = /[\u0300-\u036f]/g;
 const NOT_LETTER_OR_MARK = /[^\p{L}\p{M}]+/gu;
 /** Modifier-letter apostrophes (U+02BB, U+02BC); Ukrainian writes one inside words. */
 const APOSTROPHE_LETTERS = /[\u02bb\u02bc]/g;
-
-/** Human-readable summary of `foldNative` per script, for the UI. */
-export const FOLD_NATIVE_NOTES: Readonly<Partial<Record<ScriptCode, string>>> = {
-  Latn: 'same simplified alphabet as in romanised mode',
-  Cyrl: 'lower-case, stress accents and apostrophes removed, ё→е (й, ї, ў stay separate letters)',
-  Grek: 'lower-case, accents removed, ς→σ',
-  Arab:
-    'short-vowel marks and tatweel removed; letter variants merged (' +
-    ARABIC_LETTER_FOLDS.map(([a, b]) => `${a}→${b}`).join(', ') +
-    ')',
-  Hebr: 'vowel points (niqqud) and cantillation marks removed',
-  Hans: 'characters compared as written (no Simplified↔Traditional conversion)',
-  Hant: 'characters compared as written (no Simplified↔Traditional conversion)',
-  Jpan: 'characters compared as written (kanji and kana)',
-};
 
 /**
  * Native-mode key: the word stays in its own script; only case, optional diacritics and

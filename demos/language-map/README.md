@@ -40,7 +40,8 @@ sources, change the commit constants there, then fetch with `-- --force` and reb
 src/core/      pure TypeScript, no Node or DOM APIs: used by the tools, the tests and the UI
   languages.ts   the curated language table (ids, names, scripts, sources, CLDR codes)
   scripts.ts     scripts, native-mode comparability groups
-  normalize.ts   romanize, simplifyLatin, foldNative, wordKey + the rule tables
+  rules.ts       the rule tables of the normalisation and the script modes (no dependencies)
+  normalize.ts   romanize, simplifyLatin, foldNative, wordKey (re-exports rules.ts)
   words.ts       metric W: key lists, exact and fuzzy scores, chance baseline, examples
   concepts.ts    metric C: scores, chance baseline, examples
   panlex.ts      cleaner for the PanLex Swadesh lists
