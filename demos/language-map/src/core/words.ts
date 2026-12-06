@@ -5,7 +5,11 @@
  * Two variants:
  *  - exact: a word is shared when both lists contain the same key;
  *  - fuzzy: a word is also shared when the other list contains a near-identical key
- *    (search-engine style typo tolerance), corrected for how often that happens by chance.
+ *    (search-engine style typo tolerance).
+ *
+ * Both are reported raw and with a chance baseline removed. The baseline is what the
+ * same comparison gives against a pseudo-lexicon: made-up words with the sound structure
+ * of the other language (see `pseudoLexicon`).
  */
 import { calibrate } from './concepts.ts';
 import { withinDistance } from './distance.ts';
@@ -405,16 +409,18 @@ function rawScores(a: FuzzyIndex, b: FuzzyIndex): { exact: number; fuzzy: number
 export function wordScores(a: ScoringList, b: ScoringList): WordScores | null {
   if (a.index.keys.length === 0 || b.index.keys.length === 0) return null;
   const raw = rawScores(a.index, b.index);
-  let exactBaseline = 0;
-  let fuzzyBaseline = 0;
-  const runs = [
-    ...b.pseudo.map((pseudo) => rawScores(a.index, pseudo)),
-    ...a.pseudo.map((pseudo) => rawScores(pseudo, b.index)),
-  ];
-  for (const run of runs) {
-    exactBaseline += run.exact / runs.length;
-    fuzzyBaseline += run.fuzzy / runs.length;
-  }
+  // Summed per side and then combined, so that swapping the arguments gives bit-identical
+  // results.
+  const sum = (runs: { exact: number; fuzzy: number }[]) =>
+    runs.reduce((acc, run) => ({ exact: acc.exact + run.exact, fuzzy: acc.fuzzy + run.fuzzy }), {
+      exact: 0,
+      fuzzy: 0,
+    });
+  const againstB = sum(b.pseudo.map((pseudo) => rawScores(a.index, pseudo)));
+  const againstA = sum(a.pseudo.map((pseudo) => rawScores(b.index, pseudo)));
+  const runs = a.pseudo.length + b.pseudo.length;
+  const exactBaseline = runs > 0 ? (againstA.exact + againstB.exact) / runs : 0;
+  const fuzzyBaseline = runs > 0 ? (againstA.fuzzy + againstB.fuzzy) / runs : 0;
   return {
     exactRaw: raw.exact,
     exactBaseline,

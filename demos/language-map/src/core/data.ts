@@ -38,11 +38,13 @@ export type CountriesData = Readonly<Record<string, CountryInfo>>;
 export type ScoreMatrix = readonly (readonly (number | null)[])[];
 
 export interface WordScoreMatrices {
-  /** |KA ∩ KB| / min(|KA|, |KB|). */
+  /** |KA ∩ KB| / min(|KA|, |KB|): the plain share of identical keys. */
+  readonly exactRaw: ScoreMatrix;
+  /** `exactRaw` with the share expected by chance removed. This is what the map shows. */
   readonly exact: ScoreMatrix;
-  /** Share of keys with an exact or near match, before the chance correction. */
+  /** Share of keys with an identical or near-identical key in the other list. */
   readonly fuzzyRaw: ScoreMatrix;
-  /** Chance-corrected fuzzy score. */
+  /** `fuzzyRaw` with the share expected by chance removed. This is what the map shows. */
   readonly fuzzy: ScoreMatrix;
 }
 

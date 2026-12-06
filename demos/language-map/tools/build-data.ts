@@ -45,12 +45,15 @@ import {
 import {
   type FrequencyEntry,
   MIN_LIST_KEYS,
+  big5CommonCharacters,
   commonWords,
   estimateEnglishLeak,
+  gb2312Characters,
   internationalNoiseKeys,
   parseFrequencyList,
   removeEnglishLeak,
   removeNoise,
+  restrictToCharacters,
 } from './frequency.ts';
 import {
   CLDR_CODE_MAPPINGS,
@@ -78,9 +81,16 @@ const round4 = (value: number): number => Math.round(value * 1e4) / 1e4;
 // ---------------------------------------------------------------------------------------
 
 const wordLanguages = LANGUAGES.filter((l) => l.freq !== null);
+/** Character sets the two Chinese lists are restricted to. */
+const characterSets: Readonly<Record<string, ReadonlySet<string>>> = {
+  'zh-Hans': gb2312Characters(),
+  'zh-Hant': big5CommonCharacters(),
+};
 const rawLists = new Map<string, FrequencyEntry[]>();
 for (const language of wordLanguages) {
-  rawLists.set(language.id, parseFrequencyList(cached(frequencySource(language.freq!).file).toString('utf8')));
+  const list = parseFrequencyList(cached(frequencySource(language.freq!).file).toString('utf8'));
+  const characters = characterSets[language.id];
+  rawLists.set(language.id, characters ? restrictToCharacters(list, characters) : list);
 }
 
 // 1a. Remove untranslated English from the Latin-script lists, then keep the common words.

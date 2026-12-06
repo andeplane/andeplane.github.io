@@ -157,3 +157,62 @@ export function commonWords(
 export function removeNoise(words: readonly string[], noise: ReadonlySet<string>): string[] {
   return words.filter((word) => !noise.has(translitKey(word)));
 }
+
+/**
+ * The Han characters of a legacy double-byte character set, read off Node's own decoder.
+ * `rows` are inclusive lead-byte and trail-byte ranges.
+ */
+function legacyHanCharacters(
+  encoding: string,
+  rows: readonly (readonly [number, number, number, number])[],
+  expected: number,
+): Set<string> {
+  const decoder = new TextDecoder(encoding);
+  const han = /^\p{Script=Han}$/u;
+  const characters = new Set<string>();
+  for (const [leadFrom, leadTo, trailFrom, trailTo] of rows) {
+    for (let lead = leadFrom; lead <= leadTo; lead++) {
+      for (let trail = trailFrom; trail <= trailTo; trail++) {
+        const text = decoder.decode(new Uint8Array([lead, trail]));
+        if (han.test(text)) characters.add(text);
+      }
+    }
+  }
+  if (characters.size !== expected) {
+    throw new Error(`${encoding}: expected ${expected} Han characters, decoded ${characters.size}`);
+  }
+  return characters;
+}
+
+/** The 6 763 characters of GB 2312: the everyday Simplified Chinese character set. */
+export function gb2312Characters(): Set<string> {
+  return legacyHanCharacters('gb2312', [[0xb0, 0xf7, 0xa1, 0xfe]], 6763);
+}
+
+/** The 5 401 "frequently used" characters of Big5 (level 1): everyday Traditional Chinese. */
+export function big5CommonCharacters(): Set<string> {
+  return legacyHanCharacters(
+    'big5',
+    [
+      [0xa4, 0xc6, 0x40, 0x7e],
+      [0xa4, 0xc6, 0xa1, 0xfe],
+    ],
+    5401,
+  );
+}
+
+/**
+ * Keep the entries written entirely with the given characters. Used for the two Chinese
+ * lists: each contains words in the other character set, and the Traditional list also
+ * contains text decoded with the wrong encoding, which shows up as rare characters
+ * (琌 for 是, 硂 for 這). About 3 % and 5 % of the running words go.
+ */
+export function restrictToCharacters(
+  list: readonly FrequencyEntry[],
+  characters: ReadonlySet<string>,
+): FrequencyEntry[] {
+  return list.filter((entry) => {
+    for (const ch of entry.word) if (!characters.has(ch)) return false;
+    return true;
+  });
+}

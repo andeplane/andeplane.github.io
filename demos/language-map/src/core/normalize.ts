@@ -147,11 +147,13 @@ const HEBREW_OPTIONAL = /[\u0591-\u05c7]/g;
 /** Stress accents and similar marks that stay separate after NFC. */
 const FREE_COMBINING = /[\u0300-\u036f]/g;
 const NOT_LETTER_OR_MARK = /[^\p{L}\p{M}]+/gu;
+/** Modifier-letter apostrophes (U+02BB, U+02BC); Ukrainian writes one inside words. */
+const APOSTROPHE_LETTERS = /[\u02bb\u02bc]/g;
 
 /** Human-readable summary of `foldNative` per script, for the UI. */
 export const FOLD_NATIVE_NOTES: Readonly<Partial<Record<ScriptCode, string>>> = {
   Latn: 'same simplified alphabet as in romanised mode',
-  Cyrl: 'lower-case, stress accents removed, ё→е (й, ї, ў stay separate letters)',
+  Cyrl: 'lower-case, stress accents and apostrophes removed, ё→е (й, ї, ў stay separate letters)',
   Grek: 'lower-case, accents removed, ς→σ',
   Arab:
     'short-vowel marks and tatweel removed; letter variants merged (' +
@@ -177,7 +179,9 @@ export function foldNative(word: string, script: ScriptCode): string {
       return translitKey(word);
     case 'Cyrl': {
       const s = word.toLowerCase().normalize('NFC').replace(FREE_COMBINING, '');
-      return applyRules(s, CYRILLIC_LETTER_FOLDS).replace(NOT_LETTER_OR_MARK, '');
+      return applyRules(s, CYRILLIC_LETTER_FOLDS)
+        .replace(APOSTROPHE_LETTERS, '')
+        .replace(NOT_LETTER_OR_MARK, '');
     }
     case 'Grek': {
       const s = word.toLowerCase().normalize('NFD').replace(COMBINING_MARKS, '').normalize('NFC');
