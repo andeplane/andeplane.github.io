@@ -1,0 +1,199 @@
+/**
+ * Everything the page derives from the scores: the colour of each country, the ranked
+ * list of languages, and the rows of a country's detail. DOM-free.
+ */
+import { bestMatchForCountry } from '../core/countries.ts';
+import { type CountriesData, type CountryInfo, type LanguageInfo, type Metric, type ScoresData, pairScore } from '../core/data.ts';
+import { type ScriptMode } from '../core/normalize.ts';
+import { sameScriptGroup } from '../core/scripts.ts';
+import { metricAvailable } from './defaults.ts';
+import { type Shade, SHADE_NONE, SHADE_SELF, shadeForScore } from './scale.ts';
+
+export type LanguageMap = ReadonlyMap<string, LanguageInfo>;
+
+/** Why a pair of languages has no score, in the words the page shows. */
+export type NoScoreReason = 'no-data' | 'no-data-selected' | 'different-script' | 'too-few-concepts';
+
+export function noScoreReason(
+  selected: LanguageInfo | undefined,
+  other: LanguageInfo | undefined,
+  metric: Metric,
+  mode: ScriptMode,
+): NoScoreReason {
+  if (!metricAvailable(metric, other)) return 'no-data';
+  if (!metricAvailable(metric, selected)) return 'no-data-selected';
+  if (mode === 'native' && selected && other && !sameScriptGroup(selected.script, other.script)) {
+    return 'different-script';
+  }
+  return 'too-few-concepts';
+}
+
+export function noScoreText(reason: NoScoreReason, metric: Metric, selectedName: string): string {
+  switch (reason) {
+    case 'no-data':
+      return 'no data';
+    case 'no-data-selected':
+      return `no data for ${selectedName}`;
+    case 'different-script':
+      return 'different script';
+    case 'too-few-concepts':
+      return metric === 'concepts' ? 'too few shared meanings' : 'no score';
+  }
+}
+
+export interface CountryShade {
+  readonly shade: Shade;
+  /** The best-scoring language of the country and its score; null when none has a score. */
+  readonly best: { readonly languageId: string; readonly score: number } | null;
+}
+
+/**
+ * The colour of one country: "your language" when it speaks the selected language,
+ * otherwise the class of its best-scoring language, otherwise "no data".
+ */
+export function countryShade(
+  country: CountryInfo,
+  selectedId: string,
+  scores: ScoresData,
+  metric: Metric,
+  mode: ScriptMode,
+): CountryShade {
+  const best = bestMatchForCountry(scores, country.languages, selectedId, metric, mode);
+  if (country.languages.includes(selectedId)) {
+    return { shade: SHADE_SELF, best: best ?? null };
+  }
+  return best ? { shade: shadeForScore(best.score, metric), best } : { shade: SHADE_NONE, best: null };
+}
+
+/** The shade of every country, keyed by country code. */
+export function shadeCountries(
+  countries: CountriesData,
+  selectedId: string,
+  scores: ScoresData,
+  metric: Metric,
+  mode: ScriptMode,
+): Map<string, CountryShade> {
+  const out = new Map<string, CountryShade>();
+  for (const [code, country] of Object.entries(countries)) {
+    out.set(code, countryShade(country, selectedId, scores, metric, mode));
+  }
+  return out;
+}
+
+/**
+ * Country codes per language id: countries where the language is listed first come
+ * first, then the others, each group by English name.
+ */
+export function countriesByLanguage(countries: CountriesData): Map<string, string[]> {
+  const entries = new Map<string, { code: string; position: number; name: string }[]>();
+  for (const [code, country] of Object.entries(countries)) {
+    country.languages.forEach((id, position) => {
+      let list = entries.get(id);
+      if (!list) entries.set(id, (list = []));
+      list.push({ code, position: Math.min(position, 1), name: country.name });
+    });
+  }
+  const out = new Map<string, string[]>();
+  for (const [id, list] of entries) {
+    list.sort((a, b) => a.position - b.position || a.name.localeCompare(b.name, 'en'));
+    out.set(id, list.map((entry) => entry.code));
+  }
+  return out;
+}
+
+/** "Norway", "Canada, France and 27 more", or the fallback when the list is empty. */
+export function summarizeNames(names: readonly string[], max: number, empty: string): string {
+  if (names.length === 0) return empty;
+  if (names.length <= max) return names.join(', ');
+  return `${names.slice(0, max).join(', ')} and ${names.length - max} more`;
+}
+
+export interface RankingRow {
+  readonly language: LanguageInfo;
+  readonly score: number;
+  readonly shade: Shade;
+  /** Codes of the countries where it is a national language. */
+  readonly countryCodes: readonly string[];
+}
+
+/**
+ * Every language with a score against the selected one for this metric and mode, most
+ * similar first (ties by English name). The selected language itself is left out.
+ */
+export function rankLanguages(
+  languages: readonly LanguageInfo[],
+  scores: ScoresData,
+  selectedId: string,
+  metric: Metric,
+  mode: ScriptMode,
+  byLanguage: ReadonlyMap<string, readonly string[]>,
+): RankingRow[] {
+  const rows: RankingRow[] = [];
+  for (const language of languages) {
+    if (language.id === selectedId) continue;
+    const score = pairScore(scores, metric, mode, selectedId, language.id);
+    if (score === null) continue;
+    rows.push({
+      language,
+      score,
+      shade: shadeForScore(score, metric),
+      countryCodes: byLanguage.get(language.id) ?? [],
+    });
+  }
+  rows.sort((a, b) => b.score - a.score || a.language.name.localeCompare(b.language.name, 'en'));
+  return rows;
+}
+
+export interface CountryLanguageRow {
+  readonly language: LanguageInfo;
+  /** True for the selected language itself. */
+  readonly isSelected: boolean;
+  readonly score: number | null;
+  readonly shade: Shade;
+  /** Set when `score` is null. */
+  readonly reason: NoScoreReason | null;
+  /** True for the language that gives the country its colour. */
+  readonly isBest: boolean;
+}
+
+/** The languages of a country as the detail lists them, in the country's own order. */
+export function countryLanguageRows(
+  country: CountryInfo,
+  selectedId: string,
+  languages: LanguageMap,
+  scores: ScoresData,
+  metric: Metric,
+  mode: ScriptMode,
+): CountryLanguageRow[] {
+  const best = bestMatchForCountry(scores, country.languages, selectedId, metric, mode);
+  const selected = languages.get(selectedId);
+  const rows: CountryLanguageRow[] = [];
+  for (const id of country.languages) {
+    const language = languages.get(id);
+    if (!language) continue;
+    const isSelected = id === selectedId;
+    const score = pairScore(scores, metric, mode, selectedId, id);
+    rows.push({
+      language,
+      isSelected,
+      score,
+      shade: isSelected ? SHADE_SELF : shadeForScore(score, metric),
+      reason: score === null && !isSelected ? noScoreReason(selected, language, metric, mode) : null,
+      isBest: best?.languageId === id,
+    });
+  }
+  return rows;
+}
+
+/**
+ * The language whose examples a country's detail shows: the requested one when it is one
+ * of the country's languages, else the best match that is not the selected language
+ * itself, else the best match, else the first language.
+ */
+export function detailLanguage(rows: readonly CountryLanguageRow[], requested: string | null): CountryLanguageRow | null {
+  const wanted = requested ? rows.find((row) => row.language.id === requested) : undefined;
+  if (wanted) return wanted;
+  const scored = rows.filter((row) => !row.isSelected && row.score !== null);
+  scored.sort((a, b) => b.score! - a.score!);
+  return scored[0] ?? rows.find((row) => row.isBest) ?? rows[0] ?? null;
+}
