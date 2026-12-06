@@ -1,0 +1,2 @@
+# Raw downloads (frequency lists, PanLex zip, CLDR JSON). Re-create with `npm run fetch-data`.
+data-cache/
