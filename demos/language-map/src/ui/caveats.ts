@@ -3,7 +3,7 @@
  * is about. The facts are the README's known limitations. DOM-free.
  */
 import { type LanguageInfo, type Metric } from '../core/data.ts';
-import { type ScriptMode } from '../core/normalize.ts';
+import { type ScriptMode } from '../core/rules.ts';
 
 const isWordMetric = (metric: Metric) => metric !== 'concepts';
 const CHINESE: readonly string[] = ['zh-Hans', 'zh-Hant'];

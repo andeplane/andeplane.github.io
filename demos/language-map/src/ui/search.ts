@@ -3,7 +3,7 @@
  * case, accents or punctuation. DOM-free.
  */
 import { type CountriesData, type LanguageInfo } from '../core/data.ts';
-import { LATIN_LETTER_FOLDS } from '../core/normalize.ts';
+import { LATIN_LETTER_FOLDS } from '../core/rules.ts';
 import { hasAnyData } from './defaults.ts';
 
 export interface PickerEntry {

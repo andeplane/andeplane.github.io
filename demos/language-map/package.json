@@ -21,6 +21,7 @@
     "world-atlas": "^2.0.2"
   },
   "devDependencies": {
+    "@fontsource/gentium-book-plus": "^5.3.1",
     "@types/d3-geo": "^3.1.1",
     "@types/node": "^24.19.4",
     "@types/topojson-client": "^3.1.5",

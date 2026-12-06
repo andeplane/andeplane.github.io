@@ -4,7 +4,7 @@
  */
 import { bestMatchForCountry } from '../core/countries.ts';
 import { type CountriesData, type CountryInfo, type LanguageInfo, type Metric, type ScoresData, pairScore } from '../core/data.ts';
-import { type ScriptMode } from '../core/normalize.ts';
+import { type ScriptMode } from '../core/rules.ts';
 import { sameScriptGroup } from '../core/scripts.ts';
 import { metricAvailable } from './defaults.ts';
 import { type Shade, SHADE_NONE, SHADE_SELF, shadeForScore } from './scale.ts';
@@ -81,21 +81,53 @@ export function shadeCountries(
 }
 
 /**
- * Country codes per language id: countries where the language is listed first come
- * first, then the others, each group by English name.
+ * The countries to name first for the languages that are national in many places. The
+ * data has no population figures, and "Anguilla, Antigua & Barbuda, Ascension Island and
+ * 90 more" tells nobody where English is spoken.
+ */
+export const LEAD_COUNTRIES: Readonly<Record<string, readonly string[]>> = {
+  en: ['GB', 'US', 'IN'],
+  fr: ['FR', 'CD', 'CA'],
+  es: ['ES', 'MX', 'CO'],
+  pt: ['PT', 'BR', 'AO'],
+  ar: ['EG', 'SA', 'DZ'],
+  ru: ['RU', 'BY', 'KZ'],
+  de: ['DE', 'AT', 'CH'],
+  nl: ['NL', 'BE', 'SR'],
+  it: ['IT', 'CH', 'SM'],
+  sw: ['TZ', 'KE', 'UG'],
+  ms: ['MY', 'BN', 'SG'],
+  'zh-Hans': ['CN', 'SG'],
+  'zh-Hant': ['TW', 'HK', 'MO'],
+  sv: ['SE', 'FI', 'AX'],
+  el: ['GR', 'CY'],
+  tr: ['TR', 'CY'],
+  ko: ['KR', 'KP'],
+  fa: ['IR', 'AF'],
+  ro: ['RO', 'MD'],
+  sq: ['AL', 'XK'],
+  sr: ['RS', 'BA'],
+  nb: ['NO', 'SJ', 'BV'],
+};
+
+/**
+ * Country codes per language id: the lead countries of the language, then the countries
+ * where it is listed first, then the others, each group by English name.
  */
 export function countriesByLanguage(countries: CountriesData): Map<string, string[]> {
-  const entries = new Map<string, { code: string; position: number; name: string }[]>();
+  const entries = new Map<string, { code: string; group: number; name: string }[]>();
   for (const [code, country] of Object.entries(countries)) {
     country.languages.forEach((id, position) => {
       let list = entries.get(id);
       if (!list) entries.set(id, (list = []));
-      list.push({ code, position: Math.min(position, 1), name: country.name });
+      const lead = LEAD_COUNTRIES[id]?.indexOf(code) ?? -1;
+      // Leads keep their given order (groups -3, -2, -1); then first language; then the rest.
+      list.push({ code, group: lead >= 0 ? lead - 10 : Math.min(position, 1), name: country.name });
     });
   }
   const out = new Map<string, string[]>();
   for (const [id, list] of entries) {
-    list.sort((a, b) => a.position - b.position || a.name.localeCompare(b.name, 'en'));
+    list.sort((a, b) => a.group - b.group || a.name.localeCompare(b.name, 'en'));
     out.set(id, list.map((entry) => entry.code));
   }
   return out;

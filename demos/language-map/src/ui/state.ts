@@ -4,7 +4,7 @@
  * query string back.
  */
 import { type CountriesData, type LanguageInfo, type Metric } from '../core/data.ts';
-import { type ScriptMode } from '../core/normalize.ts';
+import { type ScriptMode } from '../core/rules.ts';
 import { defaultLanguage, hasAnyData, resolveMetric } from './defaults.ts';
 
 export interface ViewState {

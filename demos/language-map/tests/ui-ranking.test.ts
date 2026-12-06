@@ -4,6 +4,7 @@ import { METRICS, SCRIPT_MODES, pairScore, sameScriptGroup } from '../src/core/i
 import { lowConfidence, pairNotes, selectionNotes } from '../src/ui/caveats.ts';
 import { metricAvailable } from '../src/ui/defaults.ts';
 import {
+  LEAD_COUNTRIES,
   countriesByLanguage,
   countryLanguageRows,
   countryShade,
@@ -48,14 +49,21 @@ test('other countries take the class of their best language, or "no data"', () =
   assert.deepEqual(shades.get('DK')?.shade, { kind: 'class', index: 4 });
 });
 
-test('countries are grouped by language, primary-language countries first', () => {
-  assert.deepEqual(byLanguage.get('nb'), ['BV', 'NO', 'SJ']);
+test('countries are grouped by language: lead countries, then primary-language countries', () => {
+  assert.deepEqual(byLanguage.get('nb'), ['NO', 'SJ', 'BV']);
+  assert.deepEqual(byLanguage.get('en')!.slice(0, 3), ['GB', 'US', 'IN']);
+  assert.deepEqual(byLanguage.get('sv'), ['SE', 'FI', 'AX']);
+  // Without a lead list: countries that list the language first, then the others, by name.
+  assert.deepEqual(byLanguage.get('hr'), ['HR', 'BA']);
+  // Every lead country really lists the language.
+  for (const [id, codes] of Object.entries(LEAD_COUNTRIES)) {
+    for (const code of codes) assert.ok(countries[code]?.languages.includes(id), `${id} in ${code}`);
+  }
   assert.deepEqual(byLanguage.get('nn'), ['NO']);
   const english = byLanguage.get('en')!;
   assert.ok(english.length > 50);
-  // India lists Hindi first, so it comes after every country that lists English first.
-  assert.ok(english.indexOf('IN') > english.indexOf('US'));
-  assert.ok(english.indexOf('IN') > english.indexOf('ZA'));
+  // Kenya lists Swahili first, so it comes after every country that lists English first.
+  assert.ok(english.indexOf('KE') > english.indexOf('ZA'));
   assert.equal(byLanguage.get('eo'), undefined);
 
   assert.equal(summarizeNames([], 3, 'nowhere'), 'nowhere');
@@ -72,6 +80,7 @@ test('the ranking lists every scored language, most similar first', () => {
   for (let i = 1; i < rows.length; i++) assert.ok(rows[i]!.score <= rows[i - 1]!.score);
   assert.deepEqual(rows[0]!.shade, { kind: 'class', index: 4 });
   assert.deepEqual(rows[0]!.countryCodes.slice(0, 1), ['DK']);
+  assert.deepEqual(rows[1]!.countryCodes, ['SE', 'FI', 'AX']);
 
   // Concept data covers more languages; Nynorsk is the closest to Bokmål.
   const concepts = rankLanguages(languages, scores, 'nb', 'concepts', 'translit', byLanguage);
