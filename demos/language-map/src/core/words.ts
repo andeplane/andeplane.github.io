@@ -75,6 +75,11 @@ export interface KeyList {
  * Walk a frequency-ordered word list and keep the first `limit` distinct keys that are
  * long enough. Deterministic, so the browser reproduces the build exactly from the
  * words stored in `words/<id>.json`.
+ *
+ * Note for Japanese in translit mode: kanji are romanised with their Chinese readings
+ * (all the romaniser knows), so a word shared with Chinese in writing also matches when
+ * romanised, although it is pronounced differently. Restricting the list to kana-only
+ * words was tried and leaves fewer than 400 keys, too few to score.
  */
 export function buildKeyList(
   words: Iterable<string>,

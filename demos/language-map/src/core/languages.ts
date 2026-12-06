@@ -102,6 +102,8 @@ export const LANGUAGES: readonly LanguageSpec[] = [
   // Serbian is written in both alphabets. The subtitle list is in Latin, so Latin is the
   // script here and the Cyrillic PanLex list is transliterated letter by letter.
   lang('sr', 'Serbian', 'srpski', 'Latn', 'sr', 'srp-000', ['sr', 'sr_Latn', 'sr_Cyrl']),
+  // The Sinhala subtitle list is broken upstream (every word with a vowel sign is missing),
+  // so the build finds it too thin and Sinhala ends up without data.
   lang('si', 'Sinhala', 'සිංහල', 'Sinh', 'si', null),
   lang('sk', 'Slovak', 'slovenčina', 'Latn', 'sk', 'slk-000'),
   lang('sl', 'Slovenian', 'slovenščina', 'Latn', 'sl', 'slv-000'),
