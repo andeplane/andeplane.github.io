@@ -265,15 +265,31 @@ function openDetail(target: Pick<ViewState, 'country' | 'detail'>): void {
   change(target, hasDetail(state) ? 'replace' : 'push');
 }
 
+/** The view to keep when closing a detail by going back (see closeDetail). */
+let afterBack: ViewState | null = null;
+
 function closeDetail(): void {
   if (!hasDetail(state)) return;
-  if ((history.state as { detailPushed?: boolean } | null)?.detailPushed) history.back();
-  else change({ country: null, detail: null }, 'replace');
+  if ((history.state as { detailPushed?: boolean } | null)?.detailPushed) {
+    // Going back makes the phone's Back button and the close button agree. The entry we
+    // return to may predate a change of measure or script made while the detail was
+    // open, so the current settings are carried over.
+    afterBack = { ...state, country: null, detail: null };
+    history.back();
+  } else {
+    change({ country: null, detail: null }, 'replace');
+  }
 }
 
 window.addEventListener('popstate', () => {
   if (!app) return;
-  state = resolveState(parseQuery(location.search), app.context);
+  if (afterBack) {
+    state = afterBack;
+    afterBack = null;
+    history.replaceState(history.state, '', location.pathname + toQuery(state) + location.hash);
+  } else {
+    state = resolveState(parseQuery(location.search), app.context);
+  }
   render();
 });
 
@@ -441,11 +457,13 @@ function renderRanking(selected: LanguageInfo): void {
       children.push(`There is no data for ${selected.name}, so there is nothing to compare. Pick another language above.`);
     } else if (state.mode === 'native') {
       children.push(
-        `No other language on this map is written in the ${SCRIPTS[selected.script].name} script, so “Own script only” has nothing to compare. `,
+        el('p', {
+          text: `No other language on this map is written in the ${SCRIPTS[selected.script].name} script, so “Own script only” has nothing to compare.`,
+        }),
       );
-      const button = el('button', { class: 'text-button', text: 'Switch to Romanized', attrs: { type: 'button' } });
+      const button = el('button', { class: 'button secondary', text: 'Switch to Romanized', attrs: { type: 'button' } });
       button.addEventListener('click', () => change({ mode: 'translit' }, 'replace'));
-      children.push(button);
+      children.push(el('div', { class: 'sheet-actions' }, [button]));
     } else {
       children.push(`There are no scores for ${selected.name} on this measure.`);
     }

@@ -12,7 +12,7 @@ export const METRIC_LABELS: Readonly<Record<Metric, string>> = {
 export const METRIC_HELP: Readonly<Record<Metric, string>> = {
   'words-exact': 'Share of everyday words spelled the same in both languages, whatever they mean.',
   'words-fuzzy': 'Share of everyday words spelled the same or nearly the same, whatever they mean.',
-  concepts: 'How alike the two languages spell their words for 207 basic meanings, like water, two, to eat.',
+  concepts: 'How alike the words for 207 basic meanings (water, two, to eat) are spelled.',
 };
 
 export const MODE_LABELS: Readonly<Record<ScriptMode, string>> = {
@@ -42,8 +42,8 @@ export function metricHelp(metric: Metric, language: LanguageInfo | undefined): 
   const off = METRICS.filter((m) => !metricAvailable(m, language));
   if (off.length === 0) return METRIC_HELP[metric];
   const reason = off.includes('concepts')
-    ? `${language.name} has no basic-meaning list, so “Same meaning” is switched off.`
-    : `${language.name} has no word list, so the two word measures are switched off.`;
+    ? `No basic-meaning list for ${language.name}: “Same meaning” is off.`
+    : `No word list for ${language.name}: the word measures are off.`;
   return `${METRIC_HELP[metric]} ${reason}`;
 }
 

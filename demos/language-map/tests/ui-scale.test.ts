@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { METRICS } from '../src/core/index.ts';
 import {
@@ -99,15 +100,33 @@ test('percentages keep one decimal below ten percent', () => {
 test('the legend shows the real class boundaries', () => {
   assert.deepEqual(
     legendClasses('words-exact').map((c) => c.label),
-    ['under 3', '3–6', '6–12', '12–25', '25–50', '50+'],
+    ['0–3', '3–6', '6–12', '12–25', '25–50', '50+'],
   );
   assert.deepEqual(
     legendClasses('concepts').map((c) => c.label),
-    ['under 5', '5–10', '10–20', '20–40', '40–70', '70+'],
+    ['0–5', '5–10', '10–20', '20–40', '40–70', '70+'],
   );
   assert.deepEqual(legendClasses('words-fuzzy'), legendClasses('concepts'));
+  assert.equal(legendClasses('words-exact')[0]!.longLabel, 'under 3 percent');
   assert.equal(legendClasses('words-exact')[1]!.longLabel, '3 to 6 percent');
   assert.equal(legendClasses('words-exact')[5]!.longLabel, '50 percent or more');
   // The same number of entries for every metric, so the legend never changes size.
   for (const metric of METRICS) assert.equal(legendClasses(metric).length, CLASS_COUNT);
+});
+
+test('style.css declares the same map colours as scale.ts', () => {
+  const css = readFileSync(new URL('../src/style.css', import.meta.url), 'utf8');
+  const darkStart = css.indexOf('@media (prefers-color-scheme: dark)');
+  assert.ok(darkStart > 0);
+  const blocks = { light: css.slice(0, darkStart), dark: css.slice(darkStart, css.indexOf('*,', darkStart)) };
+  for (const theme of ['light', 'dark'] as const) {
+    const palette = MAP_PALETTES[theme];
+    const declared = (name: string) => new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`).exec(blocks[theme])?.[1];
+    palette.classes.forEach((color, i) => assert.equal(declared(`shade-${i}`), color, `${theme} --shade-${i}`));
+    assert.equal(declared('shade-self'), palette.self);
+    assert.equal(declared('shade-none'), palette.noData);
+    assert.equal(declared('hatch'), palette.noDataHatch);
+    assert.equal(declared('ocean'), palette.surface);
+    assert.equal(declared('outline'), palette.outline);
+  }
 });

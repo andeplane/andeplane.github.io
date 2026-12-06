@@ -62,7 +62,7 @@ export function formatPercent(score: number): string {
 
 export interface LegendClass {
   readonly index: number;
-  /** Short label for under a swatch: "under 3", "3–6", … "50 +". */
+  /** Short label for under a swatch: "0–3", "3–6", … "50+". */
   readonly label: string;
   /** Full label for assistive technology: "3 to 6 percent". */
   readonly longLabel: string;
@@ -76,7 +76,7 @@ export function legendClasses(metric: Metric): LegendClass[] {
     const low = bounds[index - 1];
     const high = bounds[index];
     if (low === undefined) {
-      out.push({ index, label: `under ${high}`, longLabel: `under ${high} percent` });
+      out.push({ index, label: `0–${high}`, longLabel: `under ${high} percent` });
     } else if (high === undefined) {
       out.push({ index, label: `${low}+`, longLabel: `${low} percent or more` });
     } else {

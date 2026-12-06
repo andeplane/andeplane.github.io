@@ -81,8 +81,11 @@ export class MapView {
 
     canvas.addEventListener('pointerdown', (event) => this.pointerDown(event));
     canvas.addEventListener('pointermove', (event) => this.pointerMove(event));
-    canvas.addEventListener('pointerup', (event) => this.pointerUp(event, true));
-    canvas.addEventListener('pointercancel', (event) => this.pointerUp(event, false));
+    canvas.addEventListener('pointerup', (event) => this.pointerUp(event));
+    canvas.addEventListener('pointercancel', (event) => this.pointerUp(event));
+    // Picking happens on `click`, not on pointerup: a detail that opens under the finger
+    // on pointerup would receive the click that the browser sends afterwards.
+    canvas.addEventListener('click', (event) => this.click(event));
     canvas.addEventListener('pointerleave', () => this.setHover(null));
     canvas.addEventListener('wheel', (event) => this.wheel(event), { passive: false });
     canvas.addEventListener('keydown', (event) => this.key(event));
@@ -297,7 +300,7 @@ export class MapView {
 
   private hatchPattern(): CanvasPattern | null {
     if (this.hatch) return this.hatch;
-    const size = Math.round(6 * this.dpr);
+    const size = Math.round(7 * this.dpr);
     const tile = document.createElement('canvas');
     tile.width = size;
     tile.height = size;
@@ -383,13 +386,17 @@ export class MapView {
     ctx.stroke(geometry.borders);
 
     // Countries that speak the selected language: the far end of the ramp plus an outline.
+    // Outlines are thinner at world zoom, where a small country is only a few pixels wide
+    // and a full-width outline would turn it into a blot.
+    const thin = Math.min(1, 0.4 + this.view.k * 0.1);
     if (selves.length > 0) {
-      ctx.lineWidth = 1.25 / scale;
+      ctx.lineWidth = (1.25 * thin) / scale;
       ctx.strokeStyle = palette.outline;
       for (const feature of selves) ctx.stroke(feature.path);
     }
-    const ring = (features: readonly MapFeature[], widthPx: number) => {
-      ctx.lineWidth = (widthPx + 2.5) / scale;
+    const ring = (features: readonly MapFeature[], fullWidth: number) => {
+      const widthPx = fullWidth * thin;
+      ctx.lineWidth = (widthPx + 2 * thin) / scale;
       ctx.strokeStyle = palette.surface;
       for (const feature of features) ctx.stroke(feature.path);
       ctx.lineWidth = widthPx / scale;
@@ -397,7 +404,7 @@ export class MapView {
       for (const feature of features) ctx.stroke(feature.path);
     };
     if (this.hovered && !focused.includes(this.hovered)) ring([this.hovered], 1.5);
-    if (focused.length > 0) ring(focused, 2.5);
+    if (focused.length > 0) ring(focused, 2);
 
     this.lastFrameMs = performance.now() - started;
   }
@@ -497,20 +504,20 @@ export class MapView {
     }
   }
 
-  private pointerUp(event: PointerEvent, completed: boolean): void {
+  private pointerUp(event: PointerEvent): void {
     const tracked = this.pointers.delete(event.pointerId);
     if (this.canvas.hasPointerCapture(event.pointerId)) this.canvas.releasePointerCapture(event.pointerId);
     if (!tracked) return;
-    if (this.pointers.size === 0) {
-      this.canvas.classList.remove('dragging');
-      if (completed && !this.dragMoved) {
-        const point = this.localPoint(event);
-        const feature = this.hit(point.x, point.y);
-        this.handlers.onPick(feature ? { code: feature.code, name: feature.name } : null);
-      }
-    } else {
-      this.pinchDistance = 0;
-    }
+    if (this.pointers.size === 0) this.canvas.classList.remove('dragging');
+    else this.pinchDistance = 0;
+  }
+
+  private click(event: MouseEvent): void {
+    // A click also ends a mouse drag; only a press that stayed in place picks.
+    if (this.dragMoved) return;
+    const point = this.localPoint(event);
+    const feature = this.hit(point.x, point.y);
+    this.handlers.onPick(feature ? { code: feature.code, name: feature.name } : null);
   }
 
   private wheel(event: WheelEvent): void {

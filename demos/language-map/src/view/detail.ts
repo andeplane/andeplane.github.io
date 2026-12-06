@@ -351,7 +351,7 @@ export class DetailView {
         conceptTable(pairs, selected, target, `The ${pairs.length} closest of ${shared} meanings both lists have`),
         el('p', {
           class: 'hint',
-          text: 'The percentage is how alike the two spellings are once simplified. The lists are collected from many dictionaries and contain some odd entries.',
+          text: `The percentage is how alike the two spellings are once simplified. ${KEY_HINT} The lists are collected from many dictionaries and contain some odd entries.`,
         }),
       ];
     }
@@ -363,17 +363,19 @@ export class DetailView {
       out.push(wordTable(exact, selected, target, 'The same spelling once simplified, most common first'));
     }
     if (out.length === 0) out.push(el('p', { text: 'None of the common words of the two languages match.' }));
-    out.push(el('p', { class: 'hint', text: SUBTITLE_NOTE }));
+    out.push(el('p', { class: 'hint', text: `${KEY_HINT} ${SUBTITLE_NOTE}` }));
     return out;
   }
 }
+
+const KEY_HINT = 'An arrow under a word shows the simplified spelling that was compared.';
 
 /** A word with, underneath, the spelling that was compared when it differs from the word. */
 function wordCell(word: string, key: string, language: LanguageInfo): HTMLElement {
   const showKey = key !== word.toLowerCase().normalize('NFC');
   return el('td', {}, [
     el('span', { class: 'word', text: word, attrs: { lang: language.id } }),
-    showKey ? el('span', { class: 'key', text: `compared as ${key}` }) : null,
+    showKey ? el('span', { class: 'key', text: `→ ${key}` }) : null,
   ]);
 }
 
