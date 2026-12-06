@@ -181,12 +181,19 @@ export class DataLoader {
     return this.json('concepts.json');
   }
 
-  /** Word list of a language with `hasWords`; fetched once, then cached. */
+  /**
+   * Word list of a language with `hasWords`; fetched once, then cached. A failed fetch is
+   * not cached, so calling again retries.
+   */
   words(id: string): Promise<WordList> {
     let list = this.wordLists.get(id);
     if (!list) {
-      list = this.json<WordsFile>(`words/${id}.json`).then(wordListFromFile);
-      this.wordLists.set(id, list);
+      const request = this.json<WordsFile>(`words/${id}.json`).then(wordListFromFile);
+      list = request;
+      this.wordLists.set(id, request);
+      request.catch(() => {
+        if (this.wordLists.get(id) === request) this.wordLists.delete(id);
+      });
     }
     return list;
   }
