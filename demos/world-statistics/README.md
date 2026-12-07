@@ -113,6 +113,10 @@ public/data/
   Antarctica is left out. Kosovo, Northern Cyprus, Somaliland and the British Indian
   Ocean Territory have no ISO id in the atlas and are matched by name (to `XK`, `CY`,
   `SO`, `IO`): Northern Cyprus and Somaliland take the figures of Cyprus and Somalia.
+  The Siachen Glacier, which Natural Earth draws as nobody's, stays "no data". Places
+  with a figure but no shape of their own (the French overseas departments, which are
+  part of France's shape, Gibraltar, Tokelau, Tuvalu, the Caribbean Netherlands) are in
+  the ranking only. A test lists both groups for life expectancy.
 - **Colour.** Six classes in **magma** (`d3-scale-chromatic`'s `interpolateMagma`; a
   test checks the samples): on the dark theme low is a deep purple that recedes and high
   glows, on the light theme the direction is reversed. No data is neutral grey **and**

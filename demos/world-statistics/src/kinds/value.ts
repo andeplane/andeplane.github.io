@@ -69,8 +69,8 @@ export function createValueController(shell: Shell, stat: ValueStatistic): StatC
   let rankingQuery = '';
   let searchReported = false;
   let active = false;
-  /** What opened the detail, so that closing it can put the focus back. */
-  let opener: HTMLElement | null = null;
+  /** What opened the detail, so that closing it can put the focus back there. */
+  let opener: { readonly from: 'map' | 'ranking' | 'highlight' | 'neighbour'; readonly code: string } | null = null;
   let lastFigure = 0;
 
   const classShade = (index: number): Shade => ({ kind: 'class', index });
@@ -182,10 +182,10 @@ export function createValueController(shell: Shell, stat: ValueStatistic): StatC
 
   // ------------------------------------------------------------------- detail
 
-  function openCountry(code: string, from: 'map' | 'ranking' | 'highlight' | 'neighbour', source: HTMLElement | null): void {
+  function openCountry(code: string, from: 'map' | 'ranking' | 'highlight' | 'neighbour'): void {
     shell.skipOpening();
     if (code !== country) shell.track('Country Opened', { country: code, from, statistic: stat.id });
-    if (!detailOpen) opener = source;
+    if (!detailOpen) opener = { from, code };
     const wasOpen = country !== null;
     country = code;
     shell.commit(wasOpen ? 'replace' : 'push', !wasOpen);
@@ -205,12 +205,20 @@ export function createValueController(shell: Shell, stat: ValueStatistic): StatC
     }
   }
 
+  /** The element the detail was opened from, as it is on the page now (the lists are redrawn in between). */
+  function returnTarget(): HTMLElement | null {
+    if (!opener) return null;
+    if (opener.from === 'map') return dom.canvas;
+    const host = opener.from === 'highlight' ? dom.highlights : dom.rankingList;
+    return host.querySelector<HTMLElement>(`[data-code="${CSS.escape(opener.code)}"]`) ?? dom.rankingSearch;
+  }
+
   function renderDetail(): void {
     if (!view || country === null) {
       shell.frame.dismiss();
       if (detailOpen) {
         detailOpen = false;
-        shell.detailChanged(false, { country: null, returnTo: opener });
+        shell.detailChanged(false, { country: null, returnTo: returnTarget() });
         opener = null;
       }
       return;
@@ -346,7 +354,7 @@ export function createValueController(shell: Shell, stat: ValueStatistic): StatC
         ]),
       ],
     );
-    button.addEventListener('click', () => openCountry(entry.code, from, from === 'ranking' ? button : null));
+    button.addEventListener('click', () => openCountry(entry.code, from));
     return button;
   }
 
@@ -417,8 +425,8 @@ export function createValueController(shell: Shell, stat: ValueStatistic): StatC
     ];
     if (highlight.code === null) return staggered(el('div', { class: 'highlight is-static' }, children), index);
     const code = highlight.code;
-    const card = el('button', { class: 'highlight', attrs: { type: 'button' } }, children);
-    card.addEventListener('click', () => openCountry(code, 'highlight', card));
+    const card = el('button', { class: 'highlight', attrs: { type: 'button', 'data-code': code } }, children);
+    card.addEventListener('click', () => openCountry(code, 'highlight'));
     return staggered(card, index);
   }
 
@@ -582,7 +590,7 @@ export function createValueController(shell: Shell, stat: ValueStatistic): StatC
         if (country !== null) closeDetail();
         return;
       }
-      openCountry(hit.code, 'map', dom.canvas);
+      openCountry(hit.code, 'map');
     },
     tip(code, name) {
       const known = code ? shell.countries[code] : undefined;

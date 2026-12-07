@@ -169,3 +169,49 @@ test('no statistic, and no build tool, leans on Wikipedia: figures are traceable
     assert.doesNotMatch(text, /wiki(pedia|media|data)/i, `tools/stats/${name} mentions Wikipedia`);
   }
 });
+
+// The map's shapes are Natural Earth's; each is joined to a country code by its ISO
+// numeric id, a few by name. Every statistic is drawn through this join.
+test('the map shapes join to country codes, including the shapes without an ISO id', async () => {
+  const { NAMED_FEATURES, LEFT_OUT, featureCode, numericIndex } = await import('../src/stats/join.ts');
+  const atlas = read<{ objects: { countries: { geometries: { id?: string; properties: { name: string } }[] } } }>(
+    join(root, 'node_modules', 'world-atlas', 'countries-50m.json'),
+  );
+  const byNumeric = numericIndex(countries);
+  const shapes = atlas.objects.countries.geometries.map((shape) => ({ id: shape.id, name: shape.properties.name }));
+  const codes = shapes.map((shape) => featureCode(shape, byNumeric));
+
+  // Five shapes have no ISO id. Four are matched by name; the Siachen Glacier, which
+  // Natural Earth draws as nobody's, belongs to no country and stays "no data".
+  const withoutId = shapes.filter((shape) => shape.id === undefined).map((shape) => shape.name).sort();
+  assert.deepEqual(withoutId, ['Indian Ocean Ter.', 'Kosovo', 'N. Cyprus', 'Siachen Glacier', 'Somaliland']);
+  assert.equal(featureCode({ name: 'Indian Ocean Ter.' }, byNumeric), 'IO');
+  assert.equal(featureCode({ name: 'Kosovo' }, byNumeric), 'XK');
+  assert.equal(featureCode({ name: 'N. Cyprus' }, byNumeric), 'CY');
+  assert.equal(featureCode({ name: 'Somaliland' }, byNumeric), 'SO');
+  assert.equal(featureCode({ name: 'Atlantis' }, byNumeric), null);
+  assert.equal(featureCode({ id: 578, name: 'Norway' }, byNumeric), 'NO');
+  assert.equal(featureCode({ id: '004', name: 'Afghanistan' }, byNumeric), 'AF');
+  assert.equal(featureCode({ id: 4, name: 'Afghanistan' }, byNumeric), 'AF');
+  for (const name of Object.keys(NAMED_FEATURES)) assert.ok(countries[NAMED_FEATURES[name]!], name);
+  const unmatched = shapes.filter((_, i) => codes[i] === null).map((shape) => shape.name);
+  assert.deepEqual(unmatched, ['Siachen Glacier'], 'shapes that belong to no country in countries.json');
+  assert.ok(codes.includes(LEFT_OUT), 'Antarctica is in the atlas (and is not drawn)');
+
+  // Life expectancy on the map: which shapes stay grey, and which figures have no shape.
+  const stat = valueStats.find((entry) => entry.id === 'life-expectancy')!;
+  const values = fileOf(defaultSeries(stat)).values;
+  const drawn = new Set(codes.filter((code): code is string => code !== null && code !== LEFT_OUT));
+  const byName = (a: string, b: string) => a.localeCompare(b, 'en');
+  const grey = [...drawn].filter((code) => values[code] === undefined).map((code) => countries[code]!.name).sort(byName);
+  assert.deepEqual(grey, [
+    'Åland Islands', 'British Indian Ocean Territory', 'French Southern and Antarctic Lands', 'Heard Island & McDonald Islands',
+    'Norfolk Island', 'Pitcairn Islands', 'South Georgia & South Sandwich Islands', 'Vatican City',
+  ]);
+  // Places with a figure that the atlas does not draw as shapes of their own (the French
+  // overseas departments are part of France's shape): they are in the ranking only.
+  const unseen = Object.keys(values).filter((code) => !drawn.has(code)).map((code) => countries[code]!.name).sort(byName);
+  assert.deepEqual(unseen, [
+    'Caribbean Netherlands', 'French Guiana', 'Gibraltar', 'Guadeloupe', 'Martinique', 'Mayotte', 'Réunion', 'Tokelau', 'Tuvalu',
+  ]);
+});
