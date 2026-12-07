@@ -64,7 +64,36 @@ const MENU_CSS = /* css */ `
   text-transform: uppercase; background: none; border: none;
 }
 .fd-menubtn:hover { opacity: 1; text-shadow: 0 0 8px rgba(120, 210, 255, 0.9); }
+/* Who made this, and where the rest of it is: the last line of the title screen. */
+.fd-credit {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+  column-gap: 0.9em; width: fit-content; margin: 12px auto 0; padding: 0 10px;
+  font-size: 11px; letter-spacing: 0.12em;
+  /* A soft dark halo: in a match the menu lies over the HUD and its hints, which would
+     otherwise show through the words. */
+  background: rgba(3, 6, 12, 0.8); box-shadow: 0 0 12px 8px rgba(3, 6, 12, 0.8); border-radius: 8px;
+}
+.fd-credit a {
+  display: inline-flex; align-items: center; min-height: 44px; color: #eaf6ff;
+  text-decoration-color: rgba(130, 200, 255, 0.55); text-underline-offset: 4px;
+}
+.fd-credit a:hover { text-decoration-color: currentColor; text-shadow: 0 0 8px rgba(120, 210, 255, 0.9); }
+.fd-credit a:focus-visible { outline: 2px solid #8fd0ff; outline-offset: 2px; border-radius: 3px; }
+/* Where the line wraps, the separator would be left hanging at the end of the first row. */
+@media (max-width: 480px) { .fd-credit .fd-dot { display: none; } }
+/* On a short screen the menu is taller than the viewport: scroll it rather than clip its
+   first and last rows (the auto margins centre it whenever it does fit). */
+.fd-menu { place-items: start center; overflow-y: auto; }
+.fd-menu-inner { margin: auto 0; padding: 12px 0; }
 `
+
+// Shown on the title screen (which is also the in-game menu).
+const CREDIT_HTML = /* html */ `
+      <p class="fd-credit">
+        <span>made by <a href="/">Anders Hafreager</a></span>
+        <span class="fd-dot" aria-hidden="true">·</span>
+        <a href="/projects">see my other projects</a>
+      </p>`
 
 function howToPlayHtml(): string {
   const { match, build } = CONFIG
@@ -215,7 +244,7 @@ export class Menu {
       <div class="fd-menu-row">
         ${this.inGame ? '<button class="fd-btn" data-action="resume">Resume</button>' : ''}
         <button class="fd-btn" data-action="howto">How to play</button>
-      </div>
+      </div>${CREDIT_HTML}
     `
     this.inner.querySelectorAll<HTMLElement>('.fd-level').forEach((el) =>
       el.addEventListener('click', () => {
