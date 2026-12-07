@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!--shell:head-->
+  </head>
+  <body>
+    <!--shell:header-->
+    <main class="chapter" id="content">
+      <!--shell:title-->
+
+      <p>Every engine so far has been judged on the way up: a few minutes of flight, thick air at the start, gravity pulling back the whole time. In orbit all of that is gone. There is no air outside the nozzle, nothing falls back if the engine is slow, and the engine may sit cold for months before it has to light again.</p>
+      <p>So the best engine for space is often not the best engine for launch. Sometimes it is the same machine with a much bigger nozzle. Sometimes it is a simpler machine, chosen because it cannot fail to light. And sometimes it pushes about as hard as a sheet of paper presses on your hand, and still wins.</p>
+
+      <aside class="predict" data-id="trip" data-answer="c" data-next="Locked in. Fly the trip in the first experiment to find out.">
+        <p class="predict-kicker">Predict first</p>
+        <p class="predict-q">A chemical engine and an ion engine each take the same 2-tonne spacecraft from low orbit to geostationary orbit. Which uses less propellant?</p>
+        <ul class="options">
+          <li><button type="button" data-opt="a">The chemical engine. The ion engine is so weak it has to run for months.</button></li>
+          <li><button type="button" data-opt="b">About the same. It is the same trip.</button></li>
+          <li><button type="button" data-opt="c">The ion engine, by a factor of about three.</button></li>
+          <li><button type="button" data-opt="d">The ion engine, but only by a few percent.</button></li>
+        </ul>
+        <div class="predict-after" hidden>
+          <p>The ion engine, by about three times, although its trip needs more speed change and takes hundreds of times as long. Running for months feels as if it must cost more. But how much propellant a trip costs is set by the exhaust speed, not by the thrust or the time.</p>
+        </div>
+      </aside>
+
+      <h2>No air to push back</h2>
+      <p>In <a href="~/nozzle/">chapter 4</a> a nozzle had to stop widening where the exhaust pressure matched the air outside, or the air would squeeze the flow and cost thrust. In space there is no air outside. Every bit of extra widening turns a little more of the gas's leftover heat into speed, so a vacuum nozzle is as big as the designer can afford to carry and fit on the rocket.</p>
+      <p>The Merlin Vacuum on the second stage of a Falcon 9 has a nozzle whose exit is <span class="num" data-fact="mvac-ratio"></span> times the area of its throat.<sup class="cite"><a href="#src-9">9</a></sup> The RL10B-2, a hydrogen engine for upper stages, is <span class="num" data-fact="rl10-stowed"></span> long when it is packed onto the rocket and <span class="num" data-fact="rl10-deployed"></span> once its nozzle extension has slid into place in space.<sup class="cite"><a href="#src-7">7</a></sup> It pushes with <span class="num" data-fact="rl10-thrust"></span><sup class="cite"><a href="#src-6">6</a></sup> at a specific impulse of <span class="num" data-fact="rl10-isp"></span>, an exhaust speed of <span class="num" data-model="rl10-ve"></span>.<sup class="cite"><a href="#src-7">7</a></sup> NASA notes that the RL10's specific impulse has risen from <span class="num" data-fact="rl10-original"></span> in its first version to about 465 s today.<sup class="cite"><a href="#src-8">8</a></sup></p>
+      <p>The gain flattens out, though. The table shows, for an ideal nozzle, how much of the thrust that an endless nozzle could give is reached at each ratio of exit to throat area. Each doubling buys less, and at some point the extra metal weighs more than the extra speed is worth.</p>
+
+      <div class="table-wrap">
+        <table class="data" id="nozzle-table">
+          <caption>Ideal nozzle in vacuum, γ = 1.2</caption>
+          <thead><tr><th class="n">Exit ÷ throat area</th><th class="n">Share of the most possible</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <h2>An engine that must light every time</h2>
+      <p>A launch engine fires once, for a few minutes, with engineers watching. An engine in space may have to light dozens of times over years, alone, and a failure to light can lose the mission. That changes what a good engine is.</p>
+      <p>The classic answer has no pumps. Gas at high pressure pushes the propellants straight into the chamber, as in the first cycle of <a href="~/cycles/">chapter 6</a>. The propellants are <em>hypergolic</em>: a fuel and an oxidizer that ignite the moment they touch, so there is no igniter to fail. Open two valves and it runs; close them and it stops. SpaceX's Draco thrusters burn such a pair, monomethylhydrazine with nitrogen tetroxide, and push with <span class="num" data-fact="draco-thrust"></span> each.<sup class="cite"><a href="#src-10">10</a></sup> A Dragon carries <span data-fact="draco-count"></span> of them, for raising and lowering its orbit and for turning.<sup class="cite"><a href="#src-11">11</a></sup></p>
+      <p>The price is performance. Tanks that hold the feed pressure must be thick, so the chamber pressure stays low, and storable propellants give a slower exhaust than kerosene or hydrogen burned with oxygen. They are also toxic and corrosive. For an engine that must work after years in orbit, the price is worth paying.</p>
+      <p>Restarting in weightlessness has its own odd problem. In a half-empty tank floating in orbit, the liquid may be anywhere, clinging to the walls with bubbles in the middle, and an engine that swallows gas can fail. So stages first give a small push with little thrusters to settle the liquid to the back of the tank, or carry screens and vanes inside that hold liquid over the outlet by surface tension. And very cold propellants, liquid hydrogen above all, slowly boil away in sunlight: a hydrogen stage has hours, not years.</p>
+      <p>Turning a spacecraft needs only tiny, precise pushes. The simplest thruster is cold gas: a valve lets compressed nitrogen out of a small nozzle. It is clean and simple, and its exhaust is slow. Many satellites instead use one liquid, hydrazine, that breaks down into hot gas when it flows over a catalyst: one tank, one valve, nothing to ignite.</p>
+
+      <h2>Ion engines: the opposite trade</h2>
+      <p><a href="~/combustion/">Chapter 3</a> showed that a flame's exhaust speed comes from heat, and heat runs out. Hydrogen and oxygen give the RL10B-2 an exhaust speed of <span class="num" data-model="rl10-ve"></span>, and a flame cannot do a great deal better: there is only so much energy in each kilogram of propellant. An electric thruster skips the flame. It strips an electron from each atom of a heavy gas, usually xenon, and pulls the charged atom, the ion, through a voltage. A xenon ion falling through 1,100 volts leaves at <span class="num" data-model="xe-1100"></span>, about nine times faster than the RL10's exhaust.</p>
+      <p>The catch is power. The beam's energy per second is half the thrust times the exhaust speed, and it all comes from the solar panels. With a fixed amount of electricity, a faster exhaust must mean less thrust. The ion engines on NASA's Dawn spacecraft each pushed with <span class="num" data-fact="dawn-thrust"></span>.<sup class="cite"><a href="#src-1">1</a></sup> At full thrust that is the weight of <span class="num" data-fact="dawn-grams"></span>; NASA's own comparison is <span data-fact="dawn-paper"></span>.<sup class="cite"><a href="#src-1">1</a></sup> Pushing a spacecraft of <span class="num" data-fact="dawn-mass"></span>,<sup class="cite"><a href="#src-2">2</a></sup> it took <span data-fact="dawn-60mph"></span> to go from 0 to 60 miles an hour.<sup class="cite"><a href="#src-1">1</a></sup></p>
+      <p>But that push never stops. Dawn launched with <span class="num" data-fact="dawn-xenon"></span> of xenon<sup class="cite"><a href="#src-1">1</a>,<a href="#src-2">2</a></sup>, <span class="num" data-fact="dawn-xenon-share"></span> of its mass, and its ion engines gave it a total change in speed of <span data-fact="dawn-dv"></span>,<sup class="cite"><a href="#src-3">3</a></sup> With even the RL10B-2's exhaust, that speed change needs a mass ratio of <span class="num" data-fact="dawn-chem-ratio"></span>: a spacecraft that is <span class="num" data-fact="dawn-chem-share"></span> propellant.</p>
+
+      <figure class="plate" id="trip">
+        <div class="plate-head">
+          <h3 class="plate-title">The same trip, two engines</h3>
+          <span class="plate-fig">Experiment 10.1</span>
+        </div>
+        <div class="plate-stage" data-label="Earth drawn to scale with low orbit and geostationary orbit. A chemical stage reaches geostationary orbit on half an ellipse; an ion-engine spacecraft spirals out. Below, propellant used is plotted against time on a scale from minutes to years."></div>
+        <div class="plate-readouts"></div>
+        <div class="plate-controls"></div>
+        <figcaption><strong>Try this.</strong> Press Fly both. The chemical stage is there in hours; the ion engine is still spiralling for months, yet ends far lower on the propellant graph. Raise the ion engine's specific impulse: the propellant falls but the trip gets longer. Then add power: the trip shortens and the propellant stays the same. The time axis and the clock stretch, so that hours and years both fit; the ion engine's steady use of propellant therefore bunches up toward the right. A 2-tonne spacecraft leaves a 400 km orbit inclined 28.5° (a launch from Florida); the plane change is part of both trips but is not drawn.</figcaption>
+      </figure>
+
+      <p>With the starting settings the chemical stage needs <span class="num" data-model="dv-chem"></span> of speed change, burns <span class="num" data-model="chem-prop"></span> of its 2 tonnes and arrives in <span class="num" data-model="chem-hours"></span>. The ion engine needs more, <span class="num" data-model="dv-ion"></span>, because a slow spiral cannot use the trick of burning only at the low point and the high point. It pushes with <span class="num" data-model="ion-thrust"></span>, takes <span class="num" data-model="ion-days"></span>, and uses <span class="num" data-model="ion-prop"></span>. NASA's analysis of such spirals gives <span class="num" data-fact="edelbaum-nasa"></span> for a similar trip,<sup class="cite"><a href="#src-12">12</a></sup> and another NASA report says such a transfer can take <span data-fact="weeks-months"></span>.<sup class="cite"><a href="#src-13">13</a></sup></p>
+
+      <h2>More exhaust speed, less thrust</h2>
+      <p>For a given power, then, the designer chooses where to sit: fast exhaust and little thrust, or slower exhaust and more. The experiment below holds the power fixed. Three real thrusters are on the same graph, each divided by its own power so they can share one axis: NASA's NSTAR, which flew on Dawn, and its successor NEXT, which went to <span data-fact="next-dart"></span>;<sup class="cite"><a href="#src-4">4</a></sup> and the argon Hall thruster that SpaceX announced for its Starlink satellites on <span data-fact="starlink-date"></span>, with figures that are SpaceX's own.<sup class="cite"><a href="#src-5">5</a></sup> A Hall thruster accelerates its ions in a different way, at a lower voltage; its exhaust is slower, which buys more thrust for each kilowatt.</p>
+
+      <figure class="plate" id="power">
+        <div class="plate-head">
+          <h3 class="plate-title">More exhaust speed, less thrust</h3>
+          <span class="plate-fig">Experiment 10.2</span>
+        </div>
+        <div class="plate-stage" data-label="A graph of thrust per kilowatt against specific impulse, falling as a curve, with three real thrusters marked near it. Beside it, two bars show thrust and propellant use compared with their values at 1,000 seconds."></div>
+        <div class="plate-readouts"></div>
+        <div class="plate-controls"></div>
+        <figcaption><strong>Try this.</strong> Slide the specific impulse from 1,000 to 5,000 s. The thrust falls to a fifth; the propellant used each day falls to a twenty-fifth. Then find the efficiency at which the curve passes through each real thruster: all three sit in the band from 0.5 to 0.7 or on its edge. Their efficiencies, η, are worked out from their published power, thrust and specific impulse.</figcaption>
+      </figure>
+
+      <p>So weak is not worse. Thrust buys time; exhaust speed buys mass. When time is cheap and every kilogram costs money, the ion engine wins. When you have to climb off a planet before you fall back, only high thrust will do, which is why ion engines are only ever lit in space.</p>
+
+      <section class="equation" aria-labelledby="eq-title">
+        <h2 id="eq-title">The one equation</h2>
+        <x-tex block>F = \frac{2\,\eta\,P}{v_e}</x-tex>
+        <ul class="symbols">
+          <li><span><x-tex>F</x-tex></span><span>Thrust, in newtons. The thrust readouts in both experiments.</span></li>
+          <li><span><x-tex>P</x-tex></span><span>Electrical power into the thruster, in watts. The power sliders.</span></li>
+          <li><span><x-tex>\eta</x-tex></span><span>Efficiency: the share of that power that ends up as kinetic energy of the beam. The efficiency sliders.</span></li>
+          <li><span><x-tex>v_e</x-tex></span><span>Exhaust speed, specific impulse times <x-tex>g_0</x-tex>. The specific impulse sliders.</span></li>
+        </ul>
+      </section>
+
+      <details class="derivation">
+        <summary>Show the maths: thrust at fixed power, the trip's time, and the two transfers</summary>
+        <div class="derivation-body">
+          <p><strong>Ion speed.</strong> An ion of charge <x-tex>q</x-tex> and mass <x-tex>m</x-tex> falling through a voltage <x-tex>V</x-tex> gains energy <x-tex>qV = \tfrac12 m v^2</x-tex>, so <x-tex>v = \sqrt{2qV/m}</x-tex>. For singly charged xenon (131.293 u) 1,100 V gives 40.2 km/s. Real thrusters fall short of this: the beam spreads, some ions carry two charges, and some propellant leaves without being ionised.</p>
+          <p><strong>Thrust at fixed power.</strong> The jet carries kinetic power <x-tex>P_j = \tfrac12 \dot m v_e^2</x-tex> and thrust <x-tex>F = \dot m v_e</x-tex>. Eliminating <x-tex>\dot m</x-tex> gives <x-tex>P_j = \tfrac12 F v_e</x-tex>, and with <x-tex>P_j = \eta P</x-tex>, <x-tex>F = 2\eta P / v_e</x-tex>. The mass flow is <x-tex>\dot m = F/v_e = 2\eta P / v_e^2</x-tex>: it falls as the square.</p>
+          <p><strong>Propellant and time.</strong> The rocket equation of <a href="~/rocket-equation/">chapter 2</a> gives the propellant, <x-tex>m_p = m_0\,(1 - e^{-\Delta v/v_e})</x-tex>. At constant power the mass flow is constant, so the engine runs for <x-tex>t = m_p / \dot m</x-tex>:</p>
+          <x-tex block>t = \frac{m_0 v_e^2}{2\eta P}\left(1 - e^{-\Delta v/v_e}\right) \approx \frac{m_0\, v_e\, \Delta v}{2\eta P} \quad (v_e \gg \Delta v).</x-tex>
+          <p>Time grows in proportion to <x-tex>v_e</x-tex> while propellant falls as <x-tex>1/v_e</x-tex>. That is the trade in one line.</p>
+          <p><strong>The chemical transfer.</strong> Two burns put the spacecraft on an ellipse that touches both orbits, then make the orbit round at the top. The speeds come from <x-tex>v^2 = \mu(2/r - 1/a)</x-tex>. A burn that also turns the orbit's plane through <x-tex>\Delta i</x-tex> costs <x-tex>\sqrt{v_a^2 + v_b^2 - 2 v_a v_b \cos\Delta i}</x-tex>; the experiment splits the 28.5° between the two burns for the least total, which puts most of it at the top, where the spacecraft is slowest.</p>
+          <p><strong>The spiral.</strong> With thrust far smaller than gravity the orbit stays nearly circular and the spacecraft spirals outward. Edelbaum's result for the best steering at constant acceleration, as used in NASA's study of electric orbit transfer,<sup class="cite"><a href="#src-12">12</a></sup> is</p>
+          <x-tex block>\Delta v = \sqrt{v_0^2 + v_1^2 - 2 v_0 v_1 \cos\!\left(\tfrac{\pi}{2}\,\Delta i\right)},</x-tex>
+          <p>where <x-tex>v_0</x-tex> and <x-tex>v_1</x-tex> are the circular speeds of the two orbits. With no plane change it is just <x-tex>v_0 - v_1</x-tex>: the spacecraft ends up slower than it started, its thrust having been spent on climbing.</p>
+        </div>
+      </details>
+
+      <aside class="limits">
+        <h3>What these models leave out</h3>
+        <p>In low orbit a solar-powered spacecraft spends a large part of each orbit in Earth's shadow, with no power and no thrust, so real spirals from low orbit take longer than the formula says. Spiralling slowly through the radiation belts wears out solar cells, which is why real missions often let a chemical stage do the first part. The solar panels and power electronics have mass, and it grows with power; here they are free, and that mass is what really limits power and makes very high exhaust speeds a poor choice. Edelbaum's formula assumes constant acceleration and a circular orbit throughout, and ignores Earth's flattening. The chemical burns are taken as instantaneous. Efficiency is a constant here; in real thrusters it falls at low specific impulse and at low power. The spiral is drawn with far fewer turns than it really makes, and its plane change is not drawn.</p>
+      </aside>
+
+      <section class="check">
+        <h2>Check yourself</h2>
+        <p>Three questions that need the idea, not the wording.</p>
+
+        <div class="check-q" data-id="double" data-answer="b">
+          <p>At fixed electrical power, you double the exhaust speed of an electric thruster. What happens to its thrust?</p>
+          <ul class="options">
+            <li><button type="button" data-opt="a">It doubles.</button></li>
+            <li><button type="button" data-opt="b">It halves.</button></li>
+            <li><button type="button" data-opt="c">It stays the same.</button></li>
+          </ul>
+          <div class="check-why" hidden><p>It halves. The beam's power is half the thrust times the exhaust speed; with the power fixed, thrust must fall as exhaust speed rises. The propellant it uses each second falls to a quarter.</p></div>
+        </div>
+
+        <div class="check-q" data-id="hypergolic" data-answer="c">
+          <p>Why do spacecraft engines often use pressure-fed hypergolic propellants, with a slower exhaust than a launch engine's?</p>
+          <ul class="options">
+            <li><button type="button" data-opt="a">Because thrust matters more than exhaust speed in space.</button></li>
+            <li><button type="button" data-opt="b">Because hydrogen and oxygen do not burn in a vacuum.</button></li>
+            <li><button type="button" data-opt="c">Because they must light reliably many times, alone, after months in orbit.</button></li>
+          </ul>
+          <div class="check-why" hidden><p>Propellants that ignite on contact, pushed by gas through two valves, have few parts that can fail and keep in their tanks for years. The cost is a slower exhaust, accepted for an engine that cannot be repaired and must not fail to start.</p></div>
+        </div>
+
+        <div class="check-q" data-id="bell" data-answer="a">
+          <p>Why is a vacuum engine's nozzle so much bigger than a sea-level one's?</p>
+          <ul class="options">
+            <li><button type="button" data-opt="a">With no air outside, expanding the gas further always adds speed; at sea level the same nozzle would over-expand and the flow would tear away from the wall.</button></li>
+            <li><button type="button" data-opt="b">The exhaust needs more room to spread out in a vacuum.</button></li>
+            <li><button type="button" data-opt="c">A bigger nozzle makes more gas.</button></li>
+          </ul>
+          <div class="check-why" hidden><p>Expansion turns heat into directed speed. In vacuum there is no outside pressure to match, so every extra bit of area adds a little more speed, until the nozzle's own weight stops paying for itself. At sea level, as chapter 4 showed, the air would squeeze the over-expanded flow off the wall.</p></div>
+        </div>
+      </section>
+
+      <section class="handover">
+        <h2>What you can now explain</h2>
+        <p>In space a nozzle can open wide, reliability and restarts can matter more than the last bit of performance, and with electric power thrust can be traded for exhaust speed. An ion engine is weak and slow and wins whenever time is cheap and mass is dear.</p>
+        <p>None of this helps on the way up. Getting off the ground needs thrust greater than the rocket's weight, and the rocket equation still punishes every kilogram. The answer every orbital rocket has used so far is to throw away parts of itself on the way.</p>
+      </section>
+
+      <!--shell:pager-->
+
+      <section class="sources" aria-labelledby="sources-title">
+        <h2 id="sources-title">Sources</h2>
+        <ol>
+          <li id="src-1">NASA Science, “Dawn: Ion Propulsion”. Xenon carried, thrust of one engine, the notebook-paper comparison, 0 to 60 mph in four days. <a href="https://science.nasa.gov/mission/dawn/technology/ion-propulsion/">science.nasa.gov</a></li>
+          <li id="src-2">JPL, “Dawn Launch” press kit, September 2007. Launch mass: 747.1 kg spacecraft, 425 kg xenon, 45.6 kg hydrazine. <a href="https://www.jpl.nasa.gov/news/press_kits/dawn-launch.pdf">jpl.nasa.gov</a></li>
+          <li id="src-3">JPL DESCANSO, “Dawn Telecommunications”. Total velocity change from the ion engines. <a href="https://descanso.jpl.nasa.gov/DPSummary/090924dawn-FinalCorrex--update5G.pdf">descanso.jpl.nasa.gov</a></li>
+          <li id="src-4">NASA Glenn Research Center, “NEXT: NASA's Evolutionary Xenon Thruster” (NTRS 20080010688 and 20140010484), and D. A. Herman, G. C. Soulas and M. J. Patterson, “Performance Evaluation of the Prototype Model NEXT Ion Thruster”, NASA/TM-2008-215029. NSTAR and NEXT power, thrust, specific impulse and efficiency; NEXT-C selected for DART (NTRS 20190025256). <a href="https://ntrs.nasa.gov/api/citations/20080012739/downloads/20080012739.pdf">ntrs.nasa.gov</a></li>
+          <li id="src-5">SpaceX, posts on X, 26 February 2023, as quoted in full by SpaceNews: argon Hall thrusters on Starlink V2 Mini satellites, 170 mN, 2,500 s, 4.2 kW. The builder's own figures.</li>
+          <li id="src-6">NASA, “Space Launch System RL10 Engine”. RL10B-2 thrust, 24,750 lbf. <a href="https://www.nasa.gov/reference/space-launch-system-rl10-engine/">nasa.gov</a></li>
+          <li id="src-7">United Launch Alliance, Delta IV. RL10B-2 specific impulse 465.5 s; length 86.5 in stowed and 163.5 in deployed. <a href="https://www.ulalaunch.com/about/heritage-rockets/delta-iv">ulalaunch.com</a></li>
+          <li id="src-8">NASA Spinoff 2018, RL10 and the expander cycle. <a href="https://spinoff.nasa.gov/Spinoff2018/t_3.html">spinoff.nasa.gov</a></li>
+          <li id="src-9">SpaceX, <cite>Falcon User's Guide</cite>, September 2021. Merlin Vacuum nozzle expansion ratio 165:1 (p. 8). <a href="https://www.spacex.com/media/falcon-users-guide-2021-09.pdf">spacex.com</a></li>
+          <li id="src-10">SpaceX, CRS-5 Mission Press Kit (hosted by NASA). Draco thrusters: nitrogen tetroxide and monomethylhydrazine, 90 lbf each. <a href="https://www.nasa.gov/wp-content/uploads/2018/07/spacex_nasa_crs-5_presskit-105.pdf">nasa.gov</a></li>
+          <li id="src-11">SpaceX, Dragon. Sixteen Draco thrusters for orbit changes and attitude control. <a href="https://www.spacex.com/vehicles/dragon">spacex.com</a></li>
+          <li id="src-12">J. Gilland et al., “An Analytical Optimization of Electric Propulsion Orbit Transfer Vehicles”, NASA Contractor Report 191129, 1993. Edelbaum's formula and 5.86 km/s for its low-orbit-to-geostationary case. <a href="https://ntrs.nasa.gov/api/citations/19930017871/downloads/19930017871.pdf">ntrs.nasa.gov</a></li>
+          <li id="src-13">NASA Innovative Advanced Concepts (NIAC) report, NTRS 20170002796. A low-thrust transfer from low orbit to geostationary orbit can take from weeks to months.</li>
+        </ol>
+      </section>
+    </main>
+    <!--shell:footer-->
+    <script type="module" src="/src/chapters/space-engines/main.ts"></script>
+  </body>
+</html>

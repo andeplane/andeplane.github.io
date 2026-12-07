@@ -593,6 +593,11 @@ sup.cite a {
   --thumb: var(--stage-hot);
 }
 
+.ctl input[type='range']:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
 .ctl input[type='range']::-webkit-slider-runnable-track {
   height: 4px;
   border-radius: 2px;
