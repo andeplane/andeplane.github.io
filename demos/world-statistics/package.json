@@ -12,6 +12,8 @@
     "test": "node --experimental-strip-types --no-warnings --test tests/*.test.ts",
     "fetch-data": "tsx tools/fetch-data.ts",
     "build-data": "tsx tools/build-data.ts",
+    "build-stat": "tsx tools/build-stat.ts",
+    "build-preview": "tsx tools/build-preview.ts",
     "build-timezones": "tsx tools/build-timezones.ts",
     "report": "tsx tools/report.ts"
   },
@@ -31,6 +33,7 @@
     "@types/geojson": "^7946.0.16",
     "@types/node": "^24.19.4",
     "@types/topojson-client": "^3.1.5",
+    "bz2": "^1.0.1",
     "countries-and-timezones": "^3.11.0",
     "d3-scale-chromatic": "^3.1.1",
     "fflate": "^0.8.3",
