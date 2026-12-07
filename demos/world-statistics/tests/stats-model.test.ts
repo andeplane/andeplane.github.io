@@ -101,6 +101,9 @@ test('ranking: neighbours, extremes and the place in words', () => {
   assert.equal(rankPhrase('higher-better', { rank: 82, tied: false }, 236), '82nd of 236');
   assert.equal(rankPhrase('neutral', { rank: 82, tied: false }, 236), '82nd highest of 236');
   assert.equal(rankPhrase('higher-worse', { rank: 3, tied: true }, 236), 'joint 3rd highest of 236');
+  assert.equal(rankPhrase('neutral', { rank: 1, tied: false }, 236), 'highest of 236');
+  assert.equal(rankPhrase('neutral', { rank: 1, tied: true }, 236), 'joint highest of 236');
+  assert.equal(rankPhrase('higher-better', { rank: 1, tied: false }, 236), '1st of 236');
 });
 
 test('comparisons use the numbers as shown and never judge', () => {
@@ -160,7 +163,7 @@ test('a neutral statistic is never described with a judgement', () => {
   const neutral = buildValueView(sampleStatistic(), { ...file, values: { NO: 10, SE: 20, MX: 30 }, aggregates: { world: 18 } }, countries);
   const text = [callout(neutral, 'MX').lead, callout(neutral, 'MX').more, ...valueHighlights(neutral, 'SE').flatMap((card) => [card.label, card.text]), JSON.stringify(countryFacts(neutral, 'NO', 'MX'))].join(' ');
   assert.doesNotMatch(text, /\b(best|worst|better|worse|good|bad)\b/i);
-  assert.match(callout(neutral, 'MX').lead, /1st highest of 3/);
+  assert.match(callout(neutral, 'MX').lead, /Mexico: 30\.0 units, highest of 3\./);
 });
 
 test('the detail of a country: value, rank, both comparisons, neighbours, and an explained gap', () => {

@@ -92,7 +92,8 @@ export async function renderCard(map: MapView, content: CardContent, width: numb
   let y = pad + 4.4 * unit;
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = ink2;
-  ctx.font = `500 ${4.1 * unit}px ${SANS}`;
+  const leadSize = fitted(ctx, content.lead, 500, 4.1 * unit, SANS, wide ? textWidth : width - 2 * pad);
+  ctx.font = `500 ${leadSize}px ${SANS}`;
   ctx.fillText(content.lead, pad, y);
   const titleSize = fitted(ctx, content.title, 700, (wide ? 9.6 : 11.5) * unit, SERIF, textWidth);
   y += titleSize * 1.02;
@@ -105,9 +106,11 @@ export async function renderCard(map: MapView, content: CardContent, width: numb
 
   // Tall: title, map, legend, list, address. Wide: text column on the left, map on the
   // right with the legend under it, address under the list.
+  // A list without bars has more rows: the map gives it a little of its height.
+  const bars = content.rows.some((row) => row.ratio !== null);
   const mapBox = wide
     ? { x: width * 0.41, y: pad * 0.8, width: width * 0.59 - pad * 0.6, height: height - pad * 1.6 - 7 * unit }
-    : { x: pad * 0.4, y: y + 1.5 * unit, width: width - pad * 0.8, height: height * 0.36 };
+    : { x: pad * 0.4, y: y + 1.5 * unit, width: width - pad * 0.8, height: height * (bars ? 0.36 : 0.31) };
   map.renderTo(ctx, mapBox, palette);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
 
@@ -125,38 +128,46 @@ export async function renderCard(map: MapView, content: CardContent, width: numb
   });
   ctx.fillStyle = ink2;
   ctx.font = `500 ${2.5 * unit}px ${SANS}`;
-  // The range that occurs, in words after the unit: "years, from 54.8 to 86.6".
+  // The range that occurs, in words after the unit: "years, from 54.8 to 86.6". Beside
+  // the ramp when there is room, under its numbers when the unit is a long one.
   const range = content.legendEnds ? `, from ${content.legendEnds.low} to ${content.legendEnds.high}` : '';
-  ctx.fillText(content.legendLabel + range, rampEnd + 1.6 * unit, legendY + 1.5 * unit);
+  const legendText = content.legendLabel + range;
+  const legendRoom = (wide ? width - pad * 0.6 : width - pad) - (rampEnd + 1.6 * unit);
+  const legendBeside = ctx.measureText(legendText).width <= legendRoom;
+  if (legendBeside) ctx.fillText(legendText, rampEnd + 1.6 * unit, legendY + 1.5 * unit);
+  else ctx.fillText(legendText, legendX, legendY + (wide ? -1.4 : 7.8) * unit);
 
   // The list.
-  let listY = wide ? y + 5 * unit : legendY + 11 * unit;
+  let listY = wide ? y + 5 * unit : legendY + (legendBeside ? 11 : 14) * unit;
   ctx.fillStyle = ink2;
   ctx.font = `500 ${3.5 * unit}px ${SANS}`;
   ctx.fillText(content.caption, pad, listY);
   listY += 2.6 * unit;
   const barWidth = textWidth;
   // The source and the address sit at the foot; the rows share what is left above them.
-  const footTop = height - pad * 0.8 - 8.6 * unit;
-  const bars = content.rows.some((row) => row.ratio !== null);
+  const footTop = height - pad * 0.8 - 9.6 * unit;
   const rowHeight = Math.min((bars ? 9.4 : 7.6) * unit, (footTop - listY) / Math.max(1, content.rows.length));
+  // Rows without a bar are one line each: the type follows the room a row has.
+  const nameMax = bars ? 5.4 * unit : Math.min(5.4 * unit, rowHeight * 0.74);
+  const valueSize = bars ? 4.8 * unit : Math.min(4.8 * unit, rowHeight * 0.66);
+  const baseline = bars ? 5.6 * unit : rowHeight * 0.76;
   content.rows.forEach((row, i) => {
     const top = listY + i * rowHeight;
-    ctx.font = `700 ${4.8 * unit}px ${SANS}`;
+    ctx.font = `700 ${valueSize}px ${SANS}`;
     const valueWidth = ctx.measureText(row.value).width;
-    const nameSize = fitted(ctx, row.name, 700, 5.4 * unit, SERIF, textWidth - valueWidth - 3 * unit);
+    const nameSize = fitted(ctx, row.name, 700, nameMax, SERIF, textWidth - valueWidth - 6 * unit);
     ctx.fillStyle = ink;
     ctx.font = `700 ${nameSize}px ${SERIF}`;
-    ctx.fillText(row.name, pad + (bars ? 0 : 3.4 * unit), top + 5.6 * unit);
-    ctx.font = `700 ${4.8 * unit}px ${SANS}`;
+    ctx.fillText(row.name, pad + (bars ? 0 : 3.4 * unit), top + baseline);
+    ctx.font = `700 ${valueSize}px ${SANS}`;
     ctx.textAlign = 'right';
-    ctx.fillText(row.value, pad + barWidth, top + 5.6 * unit);
+    ctx.fillText(row.value, pad + barWidth, top + baseline);
     ctx.textAlign = 'left';
     if (row.ratio === null) {
       // No bar: a dot in the country's colour on the map.
       ctx.fillStyle = row.color;
       ctx.beginPath();
-      ctx.arc(pad + 1.1 * unit, top + 3.9 * unit, 1.1 * unit, 0, Math.PI * 2);
+      ctx.arc(pad + 1.1 * unit, top + baseline - nameMax * 0.3, 1.1 * unit, 0, Math.PI * 2);
       ctx.fill();
       return;
     }

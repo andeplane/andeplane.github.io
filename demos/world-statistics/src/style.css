@@ -2366,7 +2366,7 @@ h2 {
 }
 
 .source-line {
-  margin-top: 6px;
+  margin: -8px 0 -10px;
   font-size: 0.8125rem;
   color: var(--ink-2);
 }
@@ -2384,6 +2384,14 @@ h2 {
 .highlight-figure,
 .value-summary .big {
   font-variant-numeric: lining-nums;
+}
+
+/* A link on a line of its own: tall enough to tap. */
+.insight-actions .link-button,
+.section-head .link-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 
 .insight-more {
@@ -2497,14 +2505,29 @@ h2 {
   box-shadow: inset 3px 0 0 var(--accent);
 }
 
-.rank-row[aria-current='true'] .rank-n {
-  padding-left: 6px;
-}
-
 /* ------------------------------------------- the detail of a value statistic */
 
 .value-summary {
   flex-wrap: wrap;
+}
+
+/* The filters inside a detail: one row that scrolls sideways when there are many. */
+.sheet-filters {
+  flex-wrap: nowrap;
+  /* A row that scrolls has no height of its own in the sheet's grid: give it one. */
+  min-height: 46px;
+  margin-top: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.sheet-filters::-webkit-scrollbar {
+  display: none;
+}
+
+.sheet-filters .chip {
+  flex: none;
+  white-space: nowrap;
 }
 
 .value-swatch {
@@ -2603,6 +2626,11 @@ h2 {
 .source-cite,
 .source-via {
   color: var(--ink-2);
+}
+
+/* The route the files came by, under the date: secondary to the publisher above. */
+.source-via {
+  display: block;
 }
 
 .source-notes {
@@ -2954,6 +2982,22 @@ h2 {
   }
 }
 
+/* A phone on its side: the headline makes room for the first maps. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .gallery {
+    gap: 22px;
+  }
+
+  #gallery-title {
+    font-size: 2.125rem;
+  }
+
+  .gallery-lead {
+    max-width: 60ch;
+    font-size: 1.0625rem;
+  }
+}
+
 @media (min-width: 1100px) {
   .cards:not([data-count='1']):not([data-count='2']) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2967,6 +3011,17 @@ h2 {
   align-content: start;
   gap: 14px;
   padding: 14px max(var(--gutter), var(--safe-right)) calc(18px + var(--safe-bottom)) max(var(--gutter), var(--safe-left));
+}
+
+.switcher .gallery-tools {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.switcher .gallery-tools .chips {
+  flex-wrap: nowrap;
+  margin: 0 calc(-1 * max(var(--gutter), var(--safe-right))) 0 calc(-1 * max(var(--gutter), var(--safe-left)));
+  padding: 3px max(var(--gutter), var(--safe-right)) 3px max(var(--gutter), var(--safe-left));
+  overflow-x: auto;
 }
 
 .switcher .gallery-section {

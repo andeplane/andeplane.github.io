@@ -53,11 +53,13 @@ export function neighbours(
 
 /**
  * A place in the ranking, in words: "82nd of 236" where higher is better (a league
- * table), "82nd highest of 236" otherwise, "joint 82nd …" for a shared place.
+ * table), "82nd highest of 236" otherwise ("highest of 236" for the first), "joint 82nd …"
+ * for a shared place.
  */
 export function rankPhrase(direction: Direction, entry: Pick<RankedCountry, 'rank' | 'tied'>, total: number): string {
-  const place = `${entry.tied ? 'joint ' : ''}${ordinal(entry.rank)}`;
-  return direction === 'higher-better' ? `${place} of ${total}` : `${place} highest of ${total}`;
+  const joint = entry.tied ? 'joint ' : '';
+  if (direction === 'higher-better') return `${joint}${ordinal(entry.rank)} of ${total}`;
+  return entry.rank === 1 ? `${joint}highest of ${total}` : `${joint}${ordinal(entry.rank)} highest of ${total}`;
 }
 
 export interface Comparison {

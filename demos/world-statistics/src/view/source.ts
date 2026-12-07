@@ -29,9 +29,8 @@ function sourceEntry(source: StatSource, several: boolean): HTMLElement {
     el('dd', {}, [
       longDate(source.retrieved),
       // The route the files came by is secondary: the source is the publisher above.
-      source.retrievedVia
-        ? el('span', { class: 'source-via' }, [' via ', link(source.retrievedVia.name, source.retrievedVia.url), `. ${source.retrievedVia.what}`])
-        : null,
+      source.retrievedVia ? el('span', { class: 'source-via' }, ['Retrieved via ', link(source.retrievedVia.name, source.retrievedVia.url)]) : null,
+      source.retrievedVia ? el('span', { class: 'source-via', text: source.retrievedVia.what }) : null,
     ]),
     el('dt', { text: 'What we did' }),
     el('dd', { text: source.processing }),

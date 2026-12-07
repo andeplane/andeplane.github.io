@@ -221,6 +221,26 @@ export function createValueController(shell: Shell, stat: ValueStatistic): StatC
     const home = shell.home();
     const body: (HTMLElement | null)[] = [];
 
+    // The filters, within reach while the detail covers the bar at the thumb: the same
+    // country through another series.
+    for (const dimension of dimensions) {
+      body.push(
+        el(
+          'div',
+          { class: 'chips sheet-filters', attrs: { role: 'group', 'aria-label': dimension.label } },
+          dimension.options.map((option) => {
+            const chip = el('button', {
+              class: 'chip',
+              text: option.label,
+              attrs: { type: 'button', 'aria-pressed': String(series.selection[dimension.id] === option.id), 'data-code': `${dimension.id}:${option.id}` },
+            });
+            chip.addEventListener('click', () => void choose(dimension, option.id));
+            return chip;
+          }),
+        ),
+      );
+    }
+
     if (facts.entry) {
       const swatch = el('i', { class: 'value-swatch', attrs: { 'aria-hidden': 'true' } });
       swatch.style.background = shadeVar(facts.classIndex);
