@@ -57,6 +57,10 @@ export function showWelcome(tc: number): Promise<void> {
         story is under “How does it work?”, top left.
       </p>
       <button type="button" class="welcome-go">Let’s go</button>
+      <p class="credit">
+        Made by <a href="/">Anders Hafreager</a> <span aria-hidden="true">·</span>
+        <a href="/projects">See my other projects</a>
+      </p>
     `;
     // The flag is only stamped on an explicit dismissal. Stamping it on show would
     // let any unattended appearance (e.g. an auto-reload) permanently swallow the

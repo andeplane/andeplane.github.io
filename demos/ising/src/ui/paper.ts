@@ -6,6 +6,10 @@
 export const PAPER = `
 <h1>Millions of coin flips, one knob, and a genuine phase transition</h1>
 <p class="byline">On the Ising model, the Metropolis algorithm, and what your GPU is doing right now.</p>
+<p class="credit">
+  Made by <a href="/">Anders Hafreager</a> <span aria-hidden="true">·</span>
+  <a href="/projects">See my other projects</a>
+</p>
 
 <section>
   <h2>Abstract</h2>
@@ -168,4 +172,9 @@ export const PAPER = `
     $m(T)$, $\\chi$ — do not care. Movies do.
   </p>
 </section>
+
+<p class="credit credit--closing">
+  Made by <a href="/">Anders Hafreager</a> <span aria-hidden="true">·</span>
+  <a href="/projects">See my other projects</a>
+</p>
 `;
