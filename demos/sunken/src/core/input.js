@@ -91,8 +91,9 @@ export class Input {
 
 		if ( TAPS[ e.code ] ) {
 
-			// Tab would move focus out of the canvas.
-			e.preventDefault();
+			// Tab would move focus out of the canvas. Only while diving, though: with
+			// the pointer free (start and pause screens) Tab has to reach their links.
+			if ( this.locked ) e.preventDefault();
 			if ( ! e.repeat && this.enabled ) emit( 'input:' + TAPS[ e.code ] );
 
 		}

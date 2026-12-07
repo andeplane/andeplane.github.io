@@ -89,6 +89,57 @@ kbd {
 
 #start { cursor: pointer; }
 
+/* ---------- site links: the way back and the credit, over every screen ---------- */
+
+#site-links {
+	position: fixed; inset: 0;
+	z-index: 101;
+	pointer-events: none;	/* the start screen under it is one big button; only the links take clicks */
+	font-size: .7rem; letter-spacing: .18em; text-transform: uppercase;
+	color: #8fb0be;
+	transition: opacity .8s ease, visibility 0s;
+}
+#site-links.hidden { opacity: 0; visibility: hidden; transition: opacity .8s ease, visibility 0s .8s; }
+#site-links.hidden a { pointer-events: none; }	/* at once, not after the fade */
+
+#site-links a {
+	display: inline-flex; align-items: center;
+	min-height: 44px; padding: 0 .7rem;
+	border-radius: 4px;
+	color: var(--ink);
+	text-decoration: none;
+	pointer-events: auto;
+	transition: color .2s ease;
+}
+#site-links a:hover { color: var(--accent); }
+#site-links a:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
+
+#site-links .home-link { position: absolute; top: .4rem; left: .5rem; }
+
+#site-links .credit {
+	position: absolute; left: 0; right: 0; bottom: .5rem;
+	display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+	padding: 0 .5rem;
+}
+#site-links .credit span:first-child { padding-left: .7rem; }
+#site-links .dot { margin-right: .35rem; }
+#site-links .credit a {
+	padding-left: .35rem;
+	text-decoration: underline;
+	text-decoration-color: rgba(127, 227, 208, .45);
+	text-underline-offset: .4em;
+}
+
+/* Narrow: the two halves stack, and the dot between them would dangle. */
+@media (max-width: 34rem) {
+	#site-links .dot { display: none; }
+}
+/* Short and wide: the controls reach the bottom edge, so the halves move out to the corners. */
+@media (min-width: 34.01rem) and (max-height: 30rem) {
+	#site-links .credit { justify-content: space-between; }
+	#site-links .dot { display: none; }
+}
+
 /* ---------- HUD ---------- */
 
 #hud {
