@@ -4,11 +4,12 @@
  * matter: the gallery shows the newest first.
  */
 import { co2Emissions } from './entries/co2-emissions.ts';
+import { electricityGeneration } from './entries/electricity-generation.ts';
 import { languageSimilarity } from './entries/language-similarity.ts';
 import { lifeExpectancy } from './entries/life-expectancy.ts';
 import type { Statistic } from './types.ts';
 
-export const STATISTICS: readonly Statistic[] = [co2Emissions, lifeExpectancy, languageSimilarity];
+export const STATISTICS: readonly Statistic[] = [electricityGeneration, co2Emissions, lifeExpectancy, languageSimilarity];
 
 /**
  * Ids that were renamed: old id → the id it has now. A shared link with an old id then
