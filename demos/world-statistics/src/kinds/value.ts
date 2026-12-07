@@ -259,6 +259,7 @@ export function createValueController(shell: Shell, stat: ValueStatistic): StatC
           el('span', { text: facts.rank! }),
         ]),
       );
+      if (facts.year) body.push(el('p', { class: 'hint figure-year', text: facts.year }));
       const lines = [facts.versusWorld, facts.versusHome].filter((line): line is string => !!line);
       if (lines.length > 0) {
         body.push(el('ul', { class: 'facts' }, lines.map((line) => el('li', { text: `${line[0]!.toUpperCase()}${line.slice(1)}.` }))));

@@ -21,6 +21,8 @@ export interface ValueView {
   readonly breaks: readonly number[];
   readonly coverage: Coverage;
   readonly countries: AtlasCountries;
+  /** The year of each figure, when the figures are not all of one year (the latest a source has). */
+  readonly years: Readonly<Record<string, number>> | null;
 }
 
 export function buildValueView(stat: ValueStatistic, file: StatDataFile, countries: AtlasCountries): ValueView {
@@ -33,6 +35,7 @@ export function buildValueView(stat: ValueStatistic, file: StatDataFile, countri
     breaks: breaksFor(stat.scale, ranked.map((entry) => entry.value), stat.format.decimals),
     coverage: coverageOf(ranked.map((entry) => entry.code)),
     countries,
+    years: file.years ?? null,
   };
 }
 
@@ -173,6 +176,8 @@ export interface CountryFacts {
   readonly below: readonly RankedCountry[];
   /** Why there is no figure, when there is none. */
   readonly missing: string | null;
+  /** "The figure is for 2023.", when the figures of this series are of different years. */
+  readonly year: string | null;
 }
 
 /** Everything the detail of a country shows. */
@@ -193,6 +198,7 @@ export function countryFacts(view: ValueView, code: string, home: string | null)
       versusHome: null,
       above: [],
       below: [],
+      year: null,
       missing: `${stat.sources[0]!.shortName} has no figure for ${country.name}. Places the source does not list separately, or lists without a figure, stay grey on the map.`,
     };
   }
@@ -210,6 +216,7 @@ export function countryFacts(view: ValueView, code: string, home: string | null)
     above: near.above,
     below: near.below,
     missing: null,
+    year: view.years?.[code] !== undefined ? `The figure is for ${view.years[code]}, the latest the source has for ${country.name}.` : null,
   };
 }
 

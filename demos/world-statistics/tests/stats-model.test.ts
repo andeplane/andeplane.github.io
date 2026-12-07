@@ -184,6 +184,10 @@ test('the detail of a country: value, rank, both comparisons, neighbours, and an
   assert.equal(countryFacts(view, 'NO', 'NO')!.versusHome, null);
   assert.equal(countryFacts(view, 'US', null)!.versusHome, null);
   assert.equal(countryFacts(view, 'US', 'VA')!.versusHome, null, 'a home country without a figure');
+  assert.equal(facts.year, null, 'figures of one year need no year');
+  const mixed = buildValueView(stat, { ...file, years: Object.fromEntries(Object.keys(sample).map((code) => [code, code === 'US' ? 2022 : 2024])) }, countries);
+  assert.equal(countryFacts(mixed, 'US', 'NO')!.year, 'The figure is for 2022, the latest the source has for United States.');
+  assert.equal(countryFacts(mixed, 'VA', 'NO')!.year, null);
   const gap = countryFacts(view, 'VA', 'NO')!;
   assert.equal(gap.value, null);
   assert.match(gap.missing!, /Sample data has no figure for Vatican City/);

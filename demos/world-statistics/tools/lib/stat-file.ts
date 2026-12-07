@@ -19,6 +19,10 @@ export function statFileText(file: StatDataFile): string {
     .join(',\n');
   const lines = [`  "id": ${JSON.stringify(file.id)}`];
   if (file.series) lines.push(`  "series": ${JSON.stringify(file.series)}`);
+  if (file.years) {
+    const years = Object.fromEntries(Object.entries(file.years).sort(([a], [b]) => (a < b ? -1 : 1)));
+    lines.push(`  "years": ${JSON.stringify(years)}`);
+  }
   if (file.aggregates) lines.push(`  "aggregates": ${JSON.stringify(file.aggregates)}`);
   lines.push(`  "builtFrom": [\n${file.builtFrom.map((part) => `    ${JSON.stringify(part)}`).join(',\n')}\n  ]`);
   lines.push(`  "values": {\n${values}\n  }`);

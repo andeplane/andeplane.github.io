@@ -30,9 +30,10 @@ npm run build-preview  # language similarity: rewrite its gallery thumbnail from
 npm run report       # language similarity: nearest languages and score distributions
 ```
 
-`build-stat` and `fetch-data` need access to `raw.githubusercontent.com`; behind an HTTPS
-proxy run them as `NODE_USE_ENV_PROXY=1 npm run build-stat -- <id>`. Every source is
-pinned to a commit, so a re-fetch gives byte-identical files and the committed data can
+A statistic built from a staged folder (`sources/<id>/`) needs no network. One built from
+pinned files, and `fetch-data`, need access to `raw.githubusercontent.com`; behind an
+HTTPS proxy run them as `NODE_USE_ENV_PROXY=1 npm run build-stat -- <id>`. Every source is
+pinned to a commit or committed, so a re-fetch gives byte-identical files and the committed data can
 be reproduced exactly. Downloads are kept in `data-cache/` (gitignored). The build and the
 tests never touch the network: the processed numbers are committed.
 
@@ -71,9 +72,11 @@ src/view/      the DOM: map (map.ts, paint.ts, geometry.ts), gallery, thumbnails
 tools/
   build-stat.ts  builds one value statistic (see below)
   stats/<id>.ts  the build of each value statistic
-  lib/           pinned GitHub downloads, the R data reader, UN codes, data file writer
+  lib/           staged tables (staged.ts), pinned GitHub downloads, the R data reader,
+                 UN codes, data file writer
   …              the language similarity pipeline (fetch-data, build-data, build-preview, report)
 tests/         node --test
+sources/<id>/  staged folders: the tables a statistic is built from, with SOURCE.md and CHECKS.md
 public/data/
   countries.json            codes, names and ISO numbers of 257 territories (shared)
   stats/                    the numbers of the value statistics
@@ -178,68 +181,137 @@ A statistic is a registry entry, a build tool, and the data files the tool write
 tests then hold it to the rules. Nothing else needs to change: the gallery, the map, the
 ranking, the detail, the address, sharing and tracking all follow the registry.
 
+There are two routes for the numbers. **From a staged folder** (the usual one): the
+tables were prepared and checked outside this repository in a fixed format, and the
+folder is committed under `sources/<id>/`. **From pinned files**: the build tool downloads
+files of a public GitHub repository at a fixed commit and reads them itself (life
+expectancy is built this way). The entry, the tests and the checklist are the same.
+
 ### The standard for sources
 
 **Primary sources only.** The source of a statistic is the body that produced the
 numbers: an official statistics office or international organisation (UN, World Bank,
 WHO, IEA, Eurostat, a national statistics office), or an established scientific dataset
 with a citable publication. A mirror, a data package or an aggregator (a GitHub mirror,
-Our World in Data) may be the *route* the files are fetched by; it goes into
-`retrievedVia`, and the primary publisher is still the one named, cited, linked and
-licensed. **Never Wikipedia** (or Wikidata, or Wikimedia), and never a news article, a
-listicle or an infographic, neither for the data nor for the cross-check. Every value
-must be traceable to the primary source: the tool names the table and the column.
+DataHub, Our World in Data) may be the *route* the files are fetched by; it goes into
+`retrievedVia`, with what it did to the data, and the primary publisher is still the one
+named, cited, linked and licensed. **Never Wikipedia** (or Wikidata, or Wikimedia), and
+never a news article, a listicle or an infographic, neither for the data nor for the
+cross-check. Every value must be traceable to the primary source.
 
-### The steps
+### From a staged folder
+
+A staged folder `<stat-id>/` holds:
+
+```
+SOURCE.md        the primary source, the route, the licence, the citation, the year, the series
+CHECKS.md        the checks that were run, with independent reference figures
+fetch.py         the script that made the tables from pinned downloads (kept, not run here)
+aggregates.csv   series,region,value,year,source_code,note    (region "World" is used)
+data/<table>.csv iso2,iso3,name,value,year,source_code        (one table per series)
+```
+
+1. **Copy the folder** as it is to `sources/<stat-id>/` (the folder name is the statistic
+   id). Leave out downloads and caches; keep `SOURCE.md`, `CHECKS.md`, the scripts,
+   `aggregates.csv` and `data/`. Read `SOURCE.md` and `CHECKS.md` in full: they say which
+   year, which series, which countries are missing and why, and often recommend a caveat.
+2. **Write the entry** `src/stats/entries/<id>.ts` (see [The entry](#the-entry)) from
+   `SOURCE.md`: the producer is `publisher` and goes into `citation`, `url` and `licence`;
+   the repository or mirror it was fetched from is `retrievedVia`, with what that route
+   did to the data. Add it to `STATISTICS` in `src/stats/registry.ts`.
+3. **Write the build tool** `tools/stats/<id>.ts`. It is a list, nothing more:
+
+   ```ts
+   /** CO₂ emissions: the staged folder sources/co2-emissions/ (see its SOURCE.md and CHECKS.md). */
+   import { stagedStatistic } from '../lib/staged.ts';
+
+   export default stagedStatistic({
+     // series key (as in the entry: '' without filters) → table in data/, without .csv
+     series: { 'all.total': 'co2-total', 'all.per-person': 'co2-per-capita', /* … every series */ },
+     // at least three, from CHECKS.md: independent primary publishers, never Wikipedia
+     references: [
+       { series: 'all.total', where: 'DE', expected: 573.7, tolerance: 5, from: 'Umweltbundesamt, 2025' },
+       { series: 'all.total', where: 'NO', expected: 36.2, tolerance: 1, from: 'Statistics Norway, 2025' },
+       { series: 'all.total', where: 'world', expected: 38400, tolerance: 1500, from: 'IEA Global Energy Review 2026' },
+     ],
+     // optional: codes to leave out, with the reason; and `noWorld: '<reason>'` to skip the world row
+     drop: { AQ: 'uninhabited; the source gives 0' },
+   });
+   ```
+
+   The world figure of each table is the row of `aggregates.csv` whose `series` is the
+   table name and whose `region` is `World`. Tables in the folder that no series uses
+   are fine; they stay as part of the record.
+4. **Build**: `npm run build-stat -- <id>` (no network needed). It reads the tables
+   strictly (an unknown country code, a duplicate, an empty or non-numeric value, a bad
+   year stop it with every problem listed), checks every series with the rules of the
+   tests, compares the reference figures, and prints the report: per series the coverage,
+   the year or years, the world figure, the range, how many countries fall into each
+   colour class, the five highest and lowest. Fix the entry and run it again until it
+   writes the files. They record the sha256 of every table read (`builtFrom`); when the
+   countries' years differ ("latest available"), the year of each value is stored too
+   and a country's detail says which year its figure is from.
+5. Continue with [Look, test, finish](#look-test-finish).
+
+What usually needs a decision, as the report and the rules show it:
+
+- **Codes.** `iso2` must be a code of `public/data/countries.json` (257 territories,
+  Kosovo is `XK`). A code that is not there and should not be: `drop` with the reason.
+- **The scale.** At least five of the six colour classes must be used, in every series.
+  Series with another unit or another spread (a total next to a per-person figure, coal
+  next to all fuels) need their own `scale` and often their own `format`. `quantile`
+  fails on data with many equal values (zeros): give round `breaks` instead. The
+  `domain` must hold every value **and** the world figure.
+- **Decimals.** Choose them so that the countries a reader compares do not all show the
+  same number (0.1 tonnes per person needs two decimals).
+- **Coverage.** Under 90% of the 193 UN member states (coal and gas use, house prices,
+  consumption-based figures) needs `lowCoverageNote`, saying why in plain words.
+- **Years.** When `SOURCE.md` says "latest available", write the `period` that way
+  ("Latest available, 2020–2024"). If a series mixes estimates and projections, say so.
+
+### From pinned files
 
 1. **Find the data** in a public GitHub repository and pin it: note the full commit hash.
    Read the licence. It must allow redistribution (CC0, CC BY, CC BY-SA, an open
    government licence …); if it does not, stop.
-2. **Write the entry**: `src/stats/entries/<id>.ts`, exporting a `ValueStatistic`
-   (copy `life-expectancy.ts`). Add it to `STATISTICS` in `src/stats/registry.ts`.
-
-   | Field | What goes in |
-   |---|---|
-   | `id` | the URL slug: lower-case words joined by hyphens; never reuse a retired id |
-   | `title`, `question`, `hook` | the name, the headline as a question, one line for the card |
-   | `category` | one id from `src/stats/categories.ts` |
-   | `tags` | lower-case words for the search |
-   | `measure` | what the number is, in full, with the unit |
-   | `period` | the time the numbers describe, honestly ("2025, UN medium projection") |
-   | `added` | today, `YYYY-MM-DD` |
-   | `format` | `decimals`, optional `prefix` / `suffix` (`$`, `%`), the `unit` as words (`{ one: 'year', other: 'years' }`, or `null` when the suffix says it), `legendUnit` |
-   | `inSentence` | a clause with `{value}` that follows "In Mexico, ": `life expectancy at birth is {value}` |
-   | `direction` | `higher-better`, `higher-worse` or `neutral`. It only steers wording; the page never says "best" or "worst". When in doubt, `neutral`. |
-   | `extremes` | optional names of the two ends ("Longest" / "Shortest") |
-   | `scale` | `{ kind: 'sequential', type, domain, breaks? }`: `domain` is the range every value must fall into (a unit mix-up then fails validation); give five round `breaks`, or let `type` (`linear`, `sqrt`, `log`, `quantile`) derive them |
-   | `sources` | at least one primary source: `publisher`, `shortName`, `dataset`, `url`, `licence` (name and URL), `retrievedVia` (name, URL, what the route did to the data) when the files did not come from the publisher's own site, `retrieved` (the day), `citation`, `processing` (what was done to the numbers, in plain words) |
-   | `coverage` | what is and is not covered, beyond the count the page works out itself |
-   | `caveats` | what a reader should keep in mind; at least one |
-   | `lowCoverageNote` | required when fewer than 90% of the UN member states have a value |
-
+2. **Write the entry**, as below.
 3. **Write the build tool**: `tools/stats/<id>.ts`, default-exporting a `StatBuilder`
    (copy `life-expectancy.ts`). It receives `fetch({ repo, commit, path })` (bytes of a
    file at the pinned commit), `countries` and `isoForM49` (UN location code → alpha-2),
    and returns `{ series, references, notes }`. `series` maps each series key to
-   `{ values, aggregates }`: alpha-2 code → number, unrounded, for every country or area
-   the source reports, plus the source's own world figure when it publishes one (never
-   compute one). A statistic without filters has one series with the key `''`.
+   `{ values, aggregates, years? }`: alpha-2 code → number, unrounded, for every country
+   or area the source reports, plus the source's own world figure when it publishes one
+   (never compute one). A statistic without filters has one series with the key `''`.
    `references` are at least three figures from an independent primary source (the
    publisher's own summary report, another edition, another official body) with a
    tolerance; the build fails when the numbers are off. Helpers: `tools/lib/rdata.ts`
-   reads tables from R `.rda` files; CSV and JSON need no helper.
-4. **Build**: `NODE_USE_ENV_PROXY=1 npm run build-stat -- <id>`. Read the report: the
-   coverage, the range, how many countries fall into each colour class, the five highest
-   and lowest, the reference figures. It writes `public/data/stats/<id>.json`.
-5. **Look at it**: `npm run dev`, open the card and the map. Change the `scale` until
-   the classes tell the story (no class empty, the legend readable), and rebuild.
-6. **Test**: `npm test`, then `npm run build`.
-7. **Pictures**: none to regenerate. The gallery thumbnail is drawn live from the data.
-   `public/og.png` shows the statistic it was made from; remake it only if the new one
-   should be the face of the atlas (`tools`-free: open the page with `?debug` and call
-   `__worldStatistics.card(1200, 630)`).
-8. Add the statistic to the table at the top of this README and to the project
-   description (`src/content/projects/world-statistics.ts` in the repository root).
+   reads tables from R `.rda` files, `parseCsv` in `tools/lib/staged.ts` reads CSV.
+4. **Build**: `NODE_USE_ENV_PROXY=1 npm run build-stat -- <id>` (it downloads into
+   `data-cache/`). Read the report as above.
+5. Continue with [Look, test, finish](#look-test-finish).
+
+### The entry
+
+`src/stats/entries/<id>.ts`, exporting a `ValueStatistic` (copy `life-expectancy.ts`).
+
+| Field | What goes in |
+|---|---|
+| `id` | the URL slug: lower-case words joined by hyphens; never reuse a retired id |
+| `title`, `question`, `hook` | the name, the headline as a question, one line for the card |
+| `category` | one id from `src/stats/categories.ts` |
+| `tags` | lower-case words for the search |
+| `measure` | what the number is, in full, with the unit |
+| `period` | the time the numbers describe, honestly ("2025, UN medium projection", "Latest available, 2020–2024") |
+| `added` | today, `YYYY-MM-DD` (not in the future); the newest statistic is marked "New" for 30 days |
+| `format` | `decimals`, optional `prefix` / `suffix` (`$`, `%`), the `unit` as words (`{ one: 'year', other: 'years' }`, or `null` when the suffix says it), `legendUnit` |
+| `inSentence` | a clause with `{value}` that follows "In Mexico, ": `life expectancy at birth is {value}` |
+| `direction` | `higher-better`, `higher-worse` or `neutral`. It only steers wording; the page never says "best" or "worst". When in doubt, `neutral`. |
+| `extremes` | optional names of the two ends ("Longest" / "Shortest") |
+| `scale` | `{ kind: 'sequential', type, domain, breaks? }`: `domain` is the range every value must fall into (a unit mix-up then fails validation); give five round `breaks`, or let `type` (`linear`, `sqrt`, `log`, `quantile`) derive them |
+| `sources` | at least one primary source: `publisher`, `shortName`, `dataset`, `url`, `licence` (name and URL), `retrievedVia` (name, URL, what the route did to the data) when the files did not come from the publisher's own site, `retrieved` (the day), `citation`, `processing` (what was done to the numbers, in plain words) |
+| `coverage` | what is and is not covered, beyond the count the page works out itself |
+| `caveats` | what a reader should keep in mind; at least one |
+| `lowCoverageNote` | required when fewer than 90% of the UN member states have a value |
 
 ### A statistic with filters (several series)
 
@@ -265,7 +337,7 @@ series: {
   `caveats` are added to the statistic's. What it does not override is the statistic's.
   Give series with different units their own `format` and `scale`; series on one unit
   are best left on one scale, so the maps can be compared by eye.
-- The build tool returns every series: `series: { 'all.total': {…}, 'coal.total': {…}, … }`.
+- The build tool returns every series (`stagedStatistic` maps each key to its table).
   The files go to `public/data/stats/<id>/<key>.json`. Only the series on screen is
   fetched; those one change of filter away are fetched when the browser is idle.
 - The gallery card shows the default series and says "Also by fuel and measure".
@@ -274,11 +346,28 @@ series: {
 - A dimension id must not be a parameter the page already uses (`stat`, `country`,
   `category`, `lang`, `metric`, `script` … see `RESERVED_PARAMS`).
 
+### Look, test, finish
+
+1. **Look at it**: `npm run dev`, open the card and the map, every series. Change the
+   `scale` until the classes tell the story (no class empty, the legend readable), and
+   build again.
+2. **Test**: `npm test`, then `npm run build`, then `npm run build-stat -- <id> --check`
+   (it rebuilds and compares with the committed files).
+3. **Pictures**: none to regenerate. The gallery thumbnail is drawn live from the data.
+   `public/og.png` shows the statistic it was made from; remake it only if the new one
+   should be the face of the atlas (open the page with `?debug` and call
+   `__worldStatistics.card(1200, 630)`).
+4. Add the statistic to the table at the top of this README and to the project
+   description (`src/content/projects/world-statistics.ts` in the repository root), and
+   its source to "Credits and licences" below and to "Data and credits" on the page if
+   it adds a publisher that is not yet named there.
+
 ### Categories
 
 `src/stats/categories.ts` is the one place they are defined: id, label and a one-line
 description, in the order of the gallery. Rename or reorder them there; keep an id once
-statistics use it (it is in shared links).
+statistics use it (it is in shared links). Only categories with a statistic are offered
+on the page; from 7 statistics on the gallery shows the category filter and the search.
 
 ### What the tests check
 
@@ -297,23 +386,30 @@ statistics use it (it is in shared links).
   combination;
 - data: a file for every series and no file without one; an entry file and a build tool
   for every statistic and none without; the right id and series key; only country codes
-  of `countries.json`; finite values inside the declared domain; class boundaries that
-  rise; at least 90% of the UN member states or a `lowCoverageNote`; at least five of the
-  six colour classes in use; the pinned files the numbers were built from.
+  of `countries.json`; finite values inside the declared domain, the world figure too;
+  class boundaries that rise; at least 90% of the UN member states or a
+  `lowCoverageNote`; at least five of the six colour classes in use; years, when given,
+  for every value and not all the same;
+- origins: every file names what it was built from, pinned files with a full commit, or
+  tables under `sources/<id>/` that are still byte for byte what was read (sha256), with
+  `SOURCE.md` and `CHECKS.md` beside them, and no folder in `sources/` that no statistic
+  uses.
 
 ### Checklist
 
 - [ ] The source is the primary publisher; a mirror or aggregator, if used, is only in
       `retrievedVia`. Nothing comes from Wikipedia, a news site or an infographic.
 - [ ] The licence allows redistribution, and its name and URL are in the entry.
-- [ ] The sources are pinned to a full commit hash, and `build-stat -- <id> --check`
+- [ ] The numbers are traceable: a staged folder committed under `sources/<id>/` with its
+      notes, or sources pinned to a full commit hash; `build-stat -- <id> --check`
       reproduces the committed files.
 - [ ] At least three values were checked against an independent primary reference, and
       the references are in the tool.
 - [ ] The period is labelled honestly (estimate, projection, survey year, "latest
       available between … and …").
 - [ ] Coverage is stated: which countries are missing and why.
-- [ ] Caveats are written: what the number is not, how it is measured, where it is weak.
+- [ ] Caveats are written: what the number is not, how it is measured, where it is weak
+      (including what `SOURCE.md` recommends).
 - [ ] `direction` is right, and `neutral` when a high value is neither good nor bad.
 - [ ] The colour scale was chosen and looked at, in the light and the dark theme, on a
       phone and on a wide screen.
@@ -330,8 +426,9 @@ line so that a change of data is a readable diff:
 ```ts
 { id: string,
   series?: string,                         // the series key, for a statistic with filters
+  years?: { [alpha2: string]: number },    // only when the values are of different years
   aggregates?: { world?: number },         // the source's own aggregates, never computed here
-  builtFrom: { repo, commit, path, sha256 }[],   // the pinned files the numbers come from
+  builtFrom: ({ repo, commit, path, sha256 } | { file, sha256 })[],  // pinned files, or tables under sources/<id>/
   values: { [alpha2: string]: number } }   // countries without a figure are left out
 ```
 

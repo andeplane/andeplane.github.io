@@ -78,6 +78,30 @@ test('data: unknown codes, non-finite values, values outside the domain and a wr
   has(dataProblems(stat, { ...good, aggregates: { world: 400 } }, countries), /world aggregate 400 is outside/);
   has(dataProblems(stat, { ...good, builtFrom: [] }, countries), /builtFrom/);
   has(dataProblems(stat, { ...good, builtFrom: [{ repo: 'a/b', commit: 'main', path: 'x', sha256: '0'.repeat(64) }] }, countries), /full commit hash/);
+  has(dataProblems(stat, { ...good, builtFrom: [{ repo: 'a/b', commit: '0'.repeat(40), path: 'x', sha256: 'nope' }] }, countries), /sha256/);
+});
+
+test('data: a staged origin lies in the statistic\'s own folder under sources/', () => {
+  const stat = sampleStatistic();
+  const good = fixtureData(stat, countries);
+  const staged = (file: string) => ({ ...good, builtFrom: [{ file, sha256: 'f'.repeat(64) }] });
+  assert.deepEqual(dataProblems(stat, staged(`sources/${stat.id}/data/x.csv`), countries), []);
+  has(dataProblems(stat, staged('sources/other/data/x.csv'), countries), new RegExp(`must be under sources/${stat.id}/`));
+  has(dataProblems(stat, staged(`sources/${stat.id}/../other/x.csv`), countries), /must be under/);
+  has(dataProblems(stat, { ...good, builtFrom: [{ file: `sources/${stat.id}/x.csv`, sha256: '' }] }, countries), /sha256/);
+});
+
+test('data: years, when given, cover every value with a real year and differ', () => {
+  const stat = sampleStatistic();
+  const good = fixtureData(stat, countries);
+  const codes = Object.keys(good.values);
+  const years = Object.fromEntries(codes.map((code, i) => [code, i === 0 ? 2023 : 2024]));
+  assert.deepEqual(dataProblems(stat, { ...good, years }, countries), []);
+  has(dataProblems(stat, { ...good, years: { ...years, [codes[0]!]: 24 } }, countries), new RegExp(`${codes[0]} has no year, or not a year \\(24\\)`));
+  const { [codes[1]!]: _gone, ...short } = years;
+  has(dataProblems(stat, { ...good, years: short }, countries), new RegExp(`${codes[1]} has no year`));
+  has(dataProblems(stat, { ...good, years: { ...years, ZZ: 2024 } }, countries), /a year for ZZ, which has no value/);
+  has(dataProblems(stat, { ...good, years: Object.fromEntries(codes.map((code) => [code, 2024])) }, countries), /all the same; leave them out/);
 });
 
 test('data: thin coverage needs an explicit note', () => {

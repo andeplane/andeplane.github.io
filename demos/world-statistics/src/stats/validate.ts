@@ -10,7 +10,7 @@ import { CATEGORIES } from './categories.ts';
 import { type AtlasCountries, coverageOf } from './countries.ts';
 import { BREAK_COUNT, breaksFor } from './scale.ts';
 import { RESERVED_PARAMS, type Series, allSelections, seriesKey, seriesOf } from './series.ts';
-import type { StatDataFile, StatSource, Statistic, ValueStatistic } from './types.ts';
+import type { DataOrigin, PinnedOrigin, StagedOrigin, StatDataFile, StatSource, Statistic, ValueStatistic } from './types.ts';
 
 /** Below this share of the UN member states a statistic must explain its gaps. */
 export const MIN_MEMBER_COVERAGE = 0.9;
@@ -259,14 +259,45 @@ export function dataProblems(stat: ValueStatistic | Series, file: StatDataFile, 
   if (breaks.some((value, i) => i > 0 && !(value > breaks[i - 1]!))) {
     problems.push(`${where}: the class boundaries ${breaks.join(', ')} do not rise; choose another scale or give breaks`);
   }
-  if (!Array.isArray(file.builtFrom) || file.builtFrom.length === 0) {
-    problems.push(`${where}: builtFrom must name the pinned files the numbers come from`);
-  } else {
-    for (const part of file.builtFrom) {
-      if (!filled(part.repo) || !filled(part.path) || !COMMIT.test(part.commit ?? '') || !/^[0-9a-f]{64}$/.test(part.sha256 ?? '')) {
-        problems.push(`${where}: builtFrom entries need repo, path, a full commit hash and a sha256`);
+  if (file.years !== undefined) {
+    const yearOf = file.years as Readonly<Record<string, unknown>>;
+    for (const [code] of entries) {
+      const year = yearOf[code];
+      if (typeof year !== 'number' || !Number.isInteger(year) || year < 1900 || year > 2100) {
+        problems.push(`${where}: ${code} has no year, or not a year (${String(year)})`);
       }
     }
+    for (const code of Object.keys(yearOf)) {
+      if (!Object.hasOwn(file.values, code)) problems.push(`${where}: a year for ${code}, which has no value`);
+    }
+    if (new Set(Object.values(yearOf)).size < 2) problems.push(`${where}: years are given but all the same; leave them out`);
+  }
+  if (!Array.isArray(file.builtFrom) || file.builtFrom.length === 0) {
+    problems.push(`${where}: builtFrom must name the files the numbers come from`);
+  } else {
+    for (const part of file.builtFrom) problems.push(...originProblems(part, stat.id, where));
   }
   return problems;
+}
+
+/**
+ * An origin is either a file of a GitHub repository at a full commit, or a table committed
+ * under `sources/<id>/` of this demo; both with the sha256 of the bytes that were read.
+ * (Whether a staged file still has that hash is checked by the registry tests, which can
+ * read the disk.)
+ */
+function originProblems(part: DataOrigin, id: string, where: string): string[] {
+  const loose = part as Partial<PinnedOrigin & StagedOrigin>;
+  if (!/^[0-9a-f]{64}$/.test(loose.sha256 ?? '')) return [`${where}: every builtFrom entry needs the sha256 of the file`];
+  if ('file' in part) {
+    const inside = `sources/${id}/`;
+    if (typeof loose.file !== 'string' || !loose.file.startsWith(inside) || loose.file.split('/').includes('..')) {
+      return [`${where}: a staged file must be under ${inside}, not "${String(loose.file)}"`];
+    }
+    return [];
+  }
+  if (!filled(loose.repo) || !filled(loose.path) || !COMMIT.test(loose.commit ?? '')) {
+    return [`${where}: builtFrom entries need repo, path and a full commit hash (or a staged file under sources/${id}/)`];
+  }
+  return [];
 }

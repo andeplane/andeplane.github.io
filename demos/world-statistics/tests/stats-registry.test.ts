@@ -4,6 +4,7 @@
  * not know. These are the checks a new statistic has to pass.
  */
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
@@ -83,6 +84,26 @@ test('the series of a statistic come from the same pinned sources', () => {
   }
 });
 
+// A statistic built from a staged folder keeps it under sources/<id>/: the tables the
+// numbers were read from, unchanged since (the hash), and the notes on their origin.
+test('staged tables are committed, unchanged, with their notes, and no staged folder is left over', () => {
+  const used = new Set<string>();
+  for (const series of everySeries) {
+    for (const origin of fileOf(series).builtFrom) {
+      if (!('file' in origin)) continue;
+      used.add(series.id);
+      const path = join(root, origin.file);
+      assert.ok(existsSync(path), `${origin.file} is missing`);
+      assert.equal(createHash('sha256').update(readFileSync(path)).digest('hex'), origin.sha256, `${origin.file} changed: npm run build-stat -- ${series.id}`);
+    }
+  }
+  for (const id of used) {
+    for (const note of ['SOURCE.md', 'CHECKS.md']) assert.ok(existsSync(join(root, 'sources', id, note)), `sources/${id}/${note} is missing`);
+  }
+  const folders = existsSync(join(root, 'sources')) ? readdirSync(join(root, 'sources')).sort() : [];
+  assert.deepEqual(folders, [...used].sort(), 'folders in sources/ and the statistics built from them');
+});
+
 test('every entry file is in the registry, and every value statistic has a build tool', () => {
   const entries = readdirSync(join(root, 'src', 'stats', 'entries')).map((name) => name.replace(/\.ts$/, '')).sort();
   assert.deepEqual(entries, STATISTICS.map((stat) => stat.id).sort(), 'src/stats/entries/ and the registry');
@@ -145,7 +166,7 @@ test('life expectancy: the UN figures for 2025 as published, for both sexes, wom
   // Shown with one decimal, rounded once from the published figure: Mexico is 75.4456.
   assert.equal(callout(view, 'MX').lead, 'Mexico: 75.4 years, 121st of 236.');
   assert.match(stat.period, /projection/);
-  assert.equal(both.builtFrom.every((part) => part.repo === 'PPgp/wpp2024'), true);
+  assert.equal(both.builtFrom.every((part) => 'repo' in part && part.repo === 'PPgp/wpp2024'), true);
 });
 
 test('the language map preview is what the committed scores give', () => {

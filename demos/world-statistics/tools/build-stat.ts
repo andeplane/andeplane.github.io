@@ -10,9 +10,12 @@
  * report to read before committing, and writes `public/data/stats/<id>.json` (or, for a
  * statistic with filters, one file per series in `public/data/stats/<id>/`).
  *
- * Needs network access to raw.githubusercontent.com unless `data-cache/` already has the
- * files; behind an HTTPS proxy run it as `NODE_USE_ENV_PROXY=1 npm run build-stat -- <id>`.
+ * A tool reads its numbers either from pinned GitHub files (`fetch`) or from a staged
+ * folder committed under `sources/<id>/` (`readStaged`, see `tools/lib/staged.ts`).
+ * Pinned files need network access to raw.githubusercontent.com unless `data-cache/`
+ * already has them; behind an HTTPS proxy run it as `NODE_USE_ENV_PROXY=1 npm run build-stat -- <id>`.
  */
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { coverageOf, coverageSentence } from '../src/stats/countries.ts';
@@ -21,10 +24,10 @@ import { rankValues } from '../src/stats/ranking.ts';
 import { STATISTICS } from '../src/stats/registry.ts';
 import { breaksFor, classCounts, legendFor } from '../src/stats/scale.ts';
 import { allSelections, defaultSeries, seriesFile, seriesOf } from '../src/stats/series.ts';
-import type { StatDataFile } from '../src/stats/types.ts';
+import type { DataOrigin, StatDataFile } from '../src/stats/types.ts';
 import { dataProblems, namesForbiddenSource, registryProblems } from '../src/stats/validate.ts';
 import type { BuildContext, StatBuilder } from './lib/builder.ts';
-import { type FetchedFile, type PinnedFile, fetchPinned } from './lib/github.ts';
+import { fetchPinned } from './lib/github.ts';
 import { m49Lookup } from './lib/m49.ts';
 import { readCountries, statFileText, statsDir, writeStatFile } from './lib/stat-file.ts';
 
@@ -52,22 +55,38 @@ if (!existsSync(builderPath)) fail(`tools/stats/${id}.ts does not exist`);
 const { default: build } = (await import(builderPath)) as { default: StatBuilder };
 
 const countries = readCountries();
-const fetched: (PinnedFile & FetchedFile)[] = [];
+const origins: DataOrigin[] = [];
+const demoDir = join(import.meta.dirname, '..');
+const stagedDir = join('sources', id);
 const context: BuildContext = {
   countries,
   isoForM49: m49Lookup(countries),
   async fetch(file) {
     const result = await fetchPinned(file, { force });
-    fetched.push({ ...file, ...result });
+    origins.push({ repo: file.repo, commit: file.commit, path: file.path, sha256: result.sha256 });
     console.log(`${result.fromCache ? 'cached    ' : 'downloaded'} ${file.repo}@${file.commit.slice(0, 7)} ${file.path}`);
     return result.bytes;
+  },
+  readStaged(path) {
+    if (path.startsWith('/') || path.split('/').includes('..')) fail(`"${path}" is not a path inside ${stagedDir}/`);
+    const file = join(stagedDir, path).split('\\').join('/');
+    if (!existsSync(join(demoDir, file))) fail(`${file} does not exist: copy the staged folder to ${stagedDir}/ first`);
+    const bytes = readFileSync(join(demoDir, file));
+    if (!origins.some((origin) => 'file' in origin && origin.file === file)) {
+      origins.push({ file, sha256: createHash('sha256').update(bytes).digest('hex') });
+      console.log(`read       ${file}`);
+    }
+    return bytes;
   },
 };
 
 const result = await build(context);
-if (fetched.length === 0) fail('the tool fetched no pinned file, so the numbers have no recorded origin');
+if (origins.length === 0) fail('the tool read no pinned or staged file, so the numbers have no recorded origin');
+if (origins.some((origin) => 'file' in origin) && !existsSync(join(demoDir, stagedDir, 'SOURCE.md'))) {
+  fail(`${stagedDir}/SOURCE.md is missing: a staged folder is committed with its notes`);
+}
 
-const builtFrom = fetched.map(({ repo, commit, path, sha256 }) => ({ repo, commit, path, sha256 }));
+const builtFrom = origins;
 const allSeries = allSelections(stat).map((selection) => seriesOf(stat, selection));
 const expectedKeys = allSeries.map((series) => series.key).sort();
 const builtKeys = Object.keys(result.series).sort();
@@ -87,6 +106,7 @@ for (const series of allSeries) {
     id: stat.id,
     ...(series.key ? { series: series.key } : {}),
     values: built.values,
+    ...(built.years ? { years: built.years } : {}),
     ...(built.aggregates ? { aggregates: built.aggregates } : {}),
     builtFrom,
   };
@@ -149,7 +169,7 @@ if (checkOnly) {
     const committed = existsSync(target) ? readFileSync(target, 'utf8') : null;
     if (committed !== statFileText(file)) fail(`public/data/stats/${name} differs from what the sources give now`);
   }
-  console.log(`\n${files.size} file(s) under public/data/stats/ are exactly what the pinned sources give`);
+  console.log(`\n${files.size} file(s) under public/data/stats/ are exactly what the sources give`);
 } else {
   // Files of series that no longer exist must not stay behind.
   rmSync(join(statsDir, `${stat.id}.json`), { force: true });

@@ -202,6 +202,27 @@ export interface LanguageSimilarityStatistic extends StatisticBase {
 export type Statistic = ValueStatistic | LanguageSimilarityStatistic;
 export type StatKind = Statistic['kind'];
 
+/** A file of a public GitHub repository at a pinned commit, as `tools/lib/github.ts` fetched it. */
+export interface PinnedOrigin {
+  readonly repo: string;
+  readonly commit: string;
+  readonly path: string;
+  readonly sha256: string;
+}
+
+/**
+ * A file committed in this demo under `sources/<id>/`: a cleaned table prepared outside
+ * the build (see "From a staged folder" in the README), kept with the notes that say where
+ * it came from (`SOURCE.md`), how it was checked (`CHECKS.md`) and the script that made it.
+ */
+export interface StagedOrigin {
+  /** Path relative to the demo folder: `sources/median-age/data/median-age.csv`. */
+  readonly file: string;
+  readonly sha256: string;
+}
+
+export type DataOrigin = PinnedOrigin | StagedOrigin;
+
 /**
  * The numbers of one series of a value statistic, written by `npm run build-stat`:
  * `public/data/stats/<id>.json`, or `public/data/stats/<id>/<series key>.json` for a
@@ -213,8 +234,14 @@ export interface StatDataFile {
   readonly series?: string;
   /** ISO 3166-1 alpha-2 code (as in `countries.json`) → value. Countries without a figure are left out. */
   readonly values: Readonly<Record<string, number>>;
+  /**
+   * The year of each value, only when they are not all of one year (the latest figure a
+   * source has for each country): every country with a value has one. The detail of a
+   * country then says which year its figure is from.
+   */
+  readonly years?: Readonly<Record<string, number>>;
   /** Aggregates the source itself publishes. Never computed here: an average of countries is not a world average. */
   readonly aggregates?: { readonly world?: number };
-  /** The pinned files the numbers were built from. */
-  readonly builtFrom: readonly { readonly repo: string; readonly commit: string; readonly path: string; readonly sha256: string }[];
+  /** The files the numbers were built from: pinned downloads, or tables committed under `sources/<id>/`. */
+  readonly builtFrom: readonly DataOrigin[];
 }

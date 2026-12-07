@@ -8,6 +8,12 @@ import type { PinnedFile } from './github.ts';
 export interface BuildContext {
   /** The bytes of a file of a public GitHub repository at a pinned commit (cached in `data-cache/`). */
   fetch(file: PinnedFile): Promise<Buffer>;
+  /**
+   * The bytes of a file committed under `sources/<id>/` of this demo (`data/median-age.csv`,
+   * `aggregates.csv`): a table prepared outside the build, kept with its notes. See
+   * `tools/lib/staged.ts` and "From a staged folder" in the README.
+   */
+  readStaged(path: string): Buffer;
   /** `countries.json`: the codes a value may be given for. */
   readonly countries: AtlasCountries;
   /** UN location code (M49) → alpha-2 code, or null. */
@@ -31,6 +37,8 @@ export interface ReferencePoint {
 export interface SeriesResult {
   /** alpha-2 code → value, as the source gives it: no rounding here, the page rounds once when it shows a number. */
   readonly values: Readonly<Record<string, number>>;
+  /** The year of each value, when they are not all of one year; left out otherwise. */
+  readonly years?: Readonly<Record<string, number>>;
   /** Aggregates the source itself publishes; never computed from the countries. */
   readonly aggregates?: { readonly world?: number };
 }
