@@ -4,17 +4,20 @@ const project: ProjectMeta = {
   slug: 'language-map',
   title: 'Language Similarity Map',
   description:
-    'Pick a language or a country, and the world map is coloured by how similar each country’s language is to it: shared everyday words, look-alike spellings, or the words for 207 basic meanings.',
+    'How close is the world to your language? The map starts from yours and lights up by how similar each country’s language is: shared everyday words, look-alike spellings, or the words for 207 basic meanings.',
   tags: ['TypeScript', 'Data Visualization', 'Linguistics', 'Maps', 'Canvas'],
   liveUrl: '/demos/language-map/',
   repoUrl: 'https://github.com/andeplane/andeplane.github.io/tree/main/demos/language-map',
   screenshot: '/projects/language-map/preview.png',
   screenshotAlt:
-    'World map coloured by similarity to Norwegian Bokmål, beside a ranked list with Danish at 66% and Swedish at 44%',
+    'Dark world map glowing from purple to pale yellow by similarity to English, beside the finding that French is the closest language at 26% of everyday words',
   longDescription: `
-How close is the rest of the world to your language? Pick one (or pick a country) and
-every country takes the colour of its closest national language. Tap a country to see the
-actual words behind the number, then make that language the new starting point.
+How close is the rest of the world to your language? The page starts from yours (the
+language of your browser, and the country of its time zone, both worked out on your
+device) and every country takes the colour of its closest national language. It tells you
+your closest neighbour in words, with real word pairs. Tap a country to see the actual
+words behind the number, make that language the new starting point, or pick any language
+or country from the headline. Any map can be sent as a link or saved as a picture.
 
 ## Three ways to measure
 
@@ -61,7 +64,8 @@ Vanilla TypeScript, no framework. The scores are precomputed by a small pipeline
 repository; the page loads them as JSON and fetches word lists only when you open a
 detail. The map is Natural Earth geometry in an Equal Earth projection on a canvas,
 drawn at a level of detail that follows the zoom so that panning stays smooth on a phone.
-The view lives in the URL, so any map can be shared.
+The colours are the magma scale. The view lives in the URL, so any map can be shared, and
+nothing about the visitor leaves the browser.
 
 ## Data and credits
 
