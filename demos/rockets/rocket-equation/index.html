@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!--shell:head-->
+  </head>
+  <body>
+    <!--shell:header-->
+    <main class="chapter" id="content">
+      <!--shell:title-->
+
+      <p data-needs="apollo12Liftoff apollo12Orbit">On the launch pad, the Saturn V that sent Apollo 12 to the Moon weighed <span class="num" data-fact="v-liftoff">2,941 t</span>. When its third stage reached Earth orbit, everything that was still flying weighed <span class="num" data-fact="v-orbit">136 t</span>: the third stage with the propellant it still needed for the Moon, plus the spacecraft.<sup class="cite"><a href="#src-3">3</a></sup> The rocket on the pad was <span class="num" data-fact="v-ratio">21.6</span> times heavier than what reached orbit. Only <span class="num" data-fact="v-left">4.6 %</span> of it got there; the rest was burned or thrown away on the way.</p>
+      <p data-needs="sicGross sicDry sicPropellant sicHeight sicDiameter">The first stage on its own shows the same thing. It weighed about <span class="num" data-fact="sic-gross">2,174 t</span> when it lit, and <span class="num" data-fact="sic-prop">2,008 t</span> of that was kerosene and liquid oxygen it would burn. Empty, the stage weighed about <span class="num" data-fact="sic-dry">138 t</span>.<sup class="cite"><a href="#src-1">1</a></sup> A stage <span class="num" data-fact="sic-height">42 m</span> tall and <span class="num" data-fact="sic-width">10 m</span> wide<sup class="cite"><a href="#src-2">2</a></sup> was, by weight, a thin metal skin around its propellant.</p>
+      <p>Chapter 1 made thrust look easy. The trouble is not thrust. It is that a rocket carries everything it will throw, and the mass it throws later has to be pushed now.</p>
+
+      <aside class="predict" data-id="double" data-answer="c" data-next="Locked in. The first experiment settles it: burn once, double the propellant, burn again.">
+        <p class="predict-kicker">Predict first</p>
+        <p class="predict-q">A rocket with a full tank reaches 3 km/s. You double the propellant and, to keep it simple, the tank weighs nothing extra. How fast does it go now?</p>
+        <ul class="options">
+          <li><button type="button" data-opt="a">6 km/s.</button></li>
+          <li><button type="button" data-opt="b">A bit more than 6 km/s, because it is lighter at the end.</button></li>
+          <li><button type="button" data-opt="c">Less than 6 km/s.</button></li>
+          <li><button type="button" data-opt="d">Still 3 km/s.</button></li>
+        </ul>
+        <div class="predict-after" hidden>
+          <p>Less than 6 km/s: about 4.5. The extra propellant has to be carried while the first half burns, so the first half now pushes a much heavier rocket and adds less speed than it did before. For a car, twice the fuel really is twice the range, because the car never has to speed its fuel up to its own top speed. A rocket does.</p>
+        </div>
+      </aside>
+
+      <h2>Every kilogram carries the ones after it</h2>
+      <p>In the first experiment of chapter 1, a cart threw ten balls, and the last throws added more speed than the first, although every throw was the same. The cart was lighter by then. A rocket is that cart with ten thousand balls, thrown one after another so fast that they make a stream.</p>
+      <p>Think about the very last kilogram of propellant the rocket burns. By then the rocket is light, and that kilogram gives a good kick. But it has been riding along since the start, and every kilogram burned before it had to speed it up too. The one before it had to carry it, and the one before that had to carry both. Each kilogram of propellant is partly spent carrying other propellant.</p>
+
+      <figure class="plate" id="fill">
+        <div class="plate-head">
+          <h3 class="plate-title">Fill a rocket and burn it</h3>
+          <span class="plate-fig">Experiment 2.1</span>
+        </div>
+        <div class="plate-stage" data-label="A rocket drawn as three blocks stacked to scale by mass: payload on top, propellant in the middle, structure at the bottom. Beside it, ten bars show how much speed each tenth of the propellant added during the burn, growing from the first tenth to the last."></div>
+        <div class="plate-readouts"></div>
+        <div class="plate-controls"></div>
+        <figcaption><strong>Try this.</strong> Press <em>Burn</em> and watch the ten bars: every tenth of the tank is the same mass, yet the last adds well over twice what the first did. Then press <em>Double the propellant</em> and burn again: the white lines mark the first burn. The payload and structure stay at 10 t here, as if a bigger tank weighed nothing.</figcaption>
+      </figure>
+
+      <p>The rocket is drawn to scale by mass, and it is mostly propellant. Slide the propellant up and the payload becomes a sliver; the speed when the tank is empty creeps up much more slowly than the tank grows.</p>
+
+      <h2>The equation</h2>
+      <p>The arithmetic of that chain is the rocket equation. The speed change a rocket can give itself, called <strong>Δv</strong> ("delta-v"), is the exhaust speed times the natural logarithm of the <strong>mass ratio</strong>: the mass when full divided by the mass when empty.</p>
+      <p>Read it the other way round and the exponential shows. To gain a speed equal to one exhaust speed, the rocket must be <span class="num">2.7</span> times heavier full than empty. Two exhaust speeds need <span class="num">7.4</span> times. Three need <span class="num">20</span>. Each extra exhaust speed of Δv multiplies the full mass by another 2.7.</p>
+      <p>The equation has nothing in it about how hard the engine pushes, how long it burns, or how the propellant is pumped. Only two numbers count: how fast the exhaust leaves, and what share of the rocket is propellant. That is why chapter 1 called exhaust speed the number worth fighting for.</p>
+
+      <h2>What a little more speed costs</h2>
+      <p>Take a rocket that is 10 t empty with 20 t of propellant. Full, it is 30 t; the mass ratio is 3. Double the propellant to 40 t and the mass ratio becomes 5. The logarithm of 3 is 1.10, the logarithm of 5 is 1.61. Twice the propellant bought less than half as much speed again, and that is before counting the bigger tank needed to hold it.</p>
+      <p>Turn the question round: ask for a speed, and see what it costs.</p>
+
+      <figure class="plate" id="cost">
+        <div class="plate-head">
+          <h3 class="plate-title">The price of speed</h3>
+          <span class="plate-fig">Experiment 2.2</span>
+        </div>
+        <div class="plate-stage" data-label="Two rockets, each with one tonne of payload and structure, and the propellant each needs for the chosen speed drawn to scale above it. Below or beside them, a graph of propellant needed against speed for two exhaust speeds, both curves turning sharply upward, with the speed of orbit marked."></div>
+        <div class="plate-readouts"></div>
+        <div class="plate-controls"></div>
+        <figcaption><strong>Try this.</strong> Ask for 3 km/s, then 6: twice the speed, and the kerosene-class rocket needs almost four times the propellant. Keep going to the lines for orbit and watch the tank run off the top of the picture. The two exhaust speeds are the F-1's and the RS-25's in vacuum.</figcaption>
+      </figure>
+
+      <p data-needs="f1VacuumSpeed rs25VacuumSpeed">The two curves use real exhaust speeds: <span class="num" data-fact="f1-vac">2.98 km/s</span> for the F-1, the Saturn V's kerosene engine, in vacuum,<sup class="cite"><a href="#src-6">6</a></sup> and <span class="num" data-fact="rs25-vac">4.44 km/s</span> for the RS-25, the Space Shuttle's hydrogen engine.<sup class="cite"><a href="#src-7">7</a></sup> With the kerosene engine, 3 km/s costs <span class="num" data-fact="cost-3">1.7 t</span> of propellant for every tonne of everything else, and 6 km/s costs <span class="num" data-fact="cost-6">6.5 t</span>. The hydrogen curve rises the same way, only later. Faster exhaust does not change the shape. It stretches it.</p>
+
+      <h2>What orbit asks for</h2>
+      <p data-needs="orbitSpeed launchIdeal launchLosses eastBonus">To stay in a low orbit you must be going sideways at about <span class="num" data-fact="orbit-speed">7.85 km/s</span>. The climb costs more than that. For as long as the rocket points partly upward, part of its thrust only holds it up against gravity and buys no speed, and the air drags on it too. A NASA teaching text from the 1960s puts the speed a typical launch must supply at about 30,000 feet per second, <span class="num" data-fact="launch">9.1 km/s</span>, of which about <span class="num" data-fact="losses">1.2 km/s</span> is lost on the way up.<sup class="cite"><a href="#src-4">4</a></sup> Launching eastward from Florida gets about <span class="num" data-fact="east">0.47 km/s</span> back from the Earth's turning.<sup class="cite"><a href="#src-5">5</a></sup></p>
+      <p data-needs="launchIdeal f1VacuumSpeed sicDry sicGross">Put <span class="num" data-fact="launch">9.1 km/s</span> into the rocket equation with the F-1's exhaust speed and the rocket must be <span class="num" data-fact="kero-ratio">21</span> times heavier full than empty: <span class="num" data-fact="kero-share">95.3 %</span> propellant, with tanks, engines, computers and payload all fitting in what is left. The Saturn V's first stage, a light structure by any standard, was <span class="num" data-fact="sic-dry-share">6.4 %</span> structure before anything was put on top of it.</p>
+
+      <figure class="plate" id="single">
+        <div class="plate-head">
+          <h3 class="plate-title">One stage to orbit?</h3>
+          <span class="plate-fig">Experiment 2.3</span>
+        </div>
+        <div class="plate-stage" data-label="A bar showing the liftoff mass of a single stage split into propellant, structure and payload. Below it, a graph of the payload share against the structure share; the curve falls below zero, where no payload is left. The three Saturn V stages are marked."></div>
+        <div class="plate-readouts"></div>
+        <div class="plate-controls"></div>
+        <figcaption><strong>Try this.</strong> The stage starts as light as the Saturn V's first stage, with the F-1's exhaust speed. Is anything left for payload? Lower the structure share until there is. Then switch to hydrogen, and to plain orbital speed without the losses. The dotted lines mark the Saturn V's three stages.</figcaption>
+      </figure>
+
+      <p data-needs="f1VacuumSpeed sicDry sicGross">With the first stage's structure share and the F-1's exhaust speed, a single stage carrying nothing at all could reach at most <span class="num" data-fact="sic-limit">8.2 km/s</span>. Less than orbit asks for, however big you build it: a bigger tank brings a proportionally bigger structure with it.</p>
+      <p data-needs="singleStageIsp singleStageRatio launchIdeal">Hydrogen helps a great deal on paper, and the model leaves out a lot: on the ground the exhaust is slower than in vacuum, and the engines that lift the whole stage weigh more than the ones on an upper stage. The same NASA text works the sum for a single stage with a specific impulse of <span class="num" data-fact="ss-isp">390 s</span>: it needs a full-to-empty ratio of <span class="num" data-fact="ss-ratio">11</span>, and it finds "no weight for payload".<sup class="cite"><a href="#src-4">4</a></sup> That is why nobody flies to orbit on one stage, and chapter 11 shows the way out: drop the empty tanks on the way.</p>
+
+      <section class="equation" aria-labelledby="eq-title">
+        <h2 id="eq-title">The one equation</h2>
+        <x-tex block>\Delta v = v_e \ln\frac{m_0}{m_f}</x-tex>
+        <ul class="symbols">
+          <li><span><x-tex>\Delta v</x-tex></span><span>The speed change the rocket can give itself, with no gravity and no air. The green readout in experiment 2.1.</span></li>
+          <li><span><x-tex>v_e</x-tex></span><span>Exhaust speed, in metres per second. The exhaust-speed slider.</span></li>
+          <li><span><x-tex>m_0</x-tex></span><span>Mass when full: payload, structure and propellant. The whole stack before the burn.</span></li>
+          <li><span><x-tex>m_f</x-tex></span><span>Mass when empty: payload and structure. What is left when the tank is dry.</span></li>
+        </ul>
+      </section>
+
+      <details class="derivation">
+        <summary>Show the maths: from chapter 1's momentum balance to the equation, and the limit of one stage</summary>
+        <div class="derivation-body">
+          <p>Chapter 1 showed that when a rocket of mass <x-tex>m</x-tex> throws out a small mass <x-tex>dm_p</x-tex> at speed <x-tex>v_e</x-tex> relative to itself, momentum balance gives <x-tex>m\,dv = v_e\,dm_p</x-tex>. The rocket's own mass falls by what it throws, <x-tex>dm = -dm_p</x-tex>, so</p>
+          <x-tex block>dv = -v_e\,\frac{dm}{m}.</x-tex>
+          <p>Add up all the small steps from full (<x-tex>m_0</x-tex>) to empty (<x-tex>m_f</x-tex>), with <x-tex>v_e</x-tex> constant and no outside forces:</p>
+          <x-tex block>\Delta v = -v_e \int_{m_0}^{m_f} \frac{dm}{m} = v_e \ln\frac{m_0}{m_f}.</x-tex>
+          <p>The <x-tex>1/m</x-tex> inside the integral is the whole story of experiment 2.1: the same <x-tex>dm</x-tex> buys more <x-tex>dv</x-tex> when <x-tex>m</x-tex> is small, at the end of the burn. Turned round, the mass ratio for a speed is <x-tex>m_0/m_f = e^{\Delta v/v_e}</x-tex>, and the propellant per kilogram of everything else is <x-tex>e^{\Delta v/v_e} - 1</x-tex>: the curves of experiment 2.2.</p>
+          <p><strong>One stage.</strong> Let the empty stage be a share <x-tex>\sigma</x-tex> of the full stage (structure over structure plus propellant), and the payload a share <x-tex>\lambda</x-tex> of the liftoff mass. What is left at burnout is the payload and the structure:</p>
+          <x-tex block>\frac{m_f}{m_0} = \lambda + \sigma(1-\lambda) = e^{-\Delta v/v_e},</x-tex>
+          <p>so</p>
+          <x-tex block>\lambda = \frac{e^{-\Delta v/v_e} - \sigma}{1-\sigma}.</x-tex>
+          <p>The payload share reaches zero when <x-tex>\sigma = e^{-\Delta v/v_e}</x-tex>, so a stage with nothing on top can reach at most <x-tex>\Delta v_{\max} = v_e \ln(1/\sigma)</x-tex>, however large it is. That is the readout "top speed with no payload" in experiment 2.3.</p>
+          <p><strong>With gravity</strong> (chapter 11). Flying straight up in uniform gravity <x-tex>g</x-tex> with a steady mass flow for a burn time <x-tex>t_b</x-tex>, the same steps give <x-tex>\Delta v = v_e\ln(m_0/m_f) - g\,t_b</x-tex>. The second term is the speed lost to gravity, and it is why a long, gentle burn near the ground is expensive.</p>
+        </div>
+      </details>
+
+      <aside class="limits">
+        <h3>What these models leave out</h3>
+        <p>All three experiments fly in empty space with no gravity and no air; those losses are why a real launch needs more than orbital speed, and they belong to chapter 11. The exhaust speed is held constant, but a first-stage engine's exhaust is slower at sea level than in vacuum (chapter 1). Real stages never burn their tanks quite dry; here "propellant" means the propellant that is actually used. In experiment 2.1 the structure stays the same however big the tank, which flatters large tanks; experiment 2.3 makes structure a fixed share of the stage instead, which is closer, though real tanks scale with volume and pressure and engines with thrust. The tank pictures split propellant into fuel and oxidizer only for the look.</p>
+      </aside>
+
+      <section class="check">
+        <h2>Check yourself</h2>
+        <p>Three questions that need the idea, not the wording.</p>
+
+        <div class="check-q" data-id="ratio" data-answer="b">
+          <p>Rocket A has a mass ratio of 4, rocket B a mass ratio of 8, with the same engine. How does B's Δv compare with A's?</p>
+          <ul class="options">
+            <li><button type="button" data-opt="a">Twice as much.</button></li>
+            <li><button type="button" data-opt="b">One and a half times as much.</button></li>
+            <li><button type="button" data-opt="c">The same: the engine sets the speed.</button></li>
+          </ul>
+          <div class="check-why" hidden><p>The logarithm of 8 is three times that of 2, and the logarithm of 4 is twice it, so B gets 1.5 times as much. Doubling the mass ratio always adds the same amount, about 0.69 exhaust speeds, however big the rocket already is.</p></div>
+        </div>
+
+        <div class="check-q" data-id="offer" data-answer="a">
+          <p>A rocket has a mass ratio of 10. The engineers offer you either 10 % faster exhaust, or 10 % more propellant in the same tank. Which buys more Δv?</p>
+          <ul class="options">
+            <li><button type="button" data-opt="a">The faster exhaust.</button></li>
+            <li><button type="button" data-opt="b">The extra propellant.</button></li>
+            <li><button type="button" data-opt="c">They are worth the same.</button></li>
+          </ul>
+          <div class="check-why" hidden><p>Faster exhaust adds 10 % to Δv directly. With a mass ratio of 10, propellant is 90 % of the full rocket, so 10 % more raises the mass ratio only to about 10.9 and adds about 4 % to Δv.</p></div>
+        </div>
+
+        <div class="check-q" data-id="ceiling" data-answer="c">
+          <p>A single stage's structure is a tenth of its propellant, and its exhaust leaves at 3 km/s. You may make it as big as you like. What is the most Δv it can ever have?</p>
+          <ul class="options">
+            <li><button type="button" data-opt="a">There is no limit if it is big enough.</button></li>
+            <li><button type="button" data-opt="b">3 km/s, the exhaust speed.</button></li>
+            <li><button type="button" data-opt="c">About 7.2 km/s.</button></li>
+          </ul>
+          <div class="check-why" hidden><p>Full, the stage is 11 parts (10 of propellant, 1 of structure); empty, it is 1. The mass ratio can never pass 11, so Δv can never pass 3 km/s × ln 11 ≈ 7.2 km/s, even with no payload. Making it bigger adds structure in proportion. That is short of what a launch to orbit needs.</p></div>
+        </div>
+      </section>
+
+      <section class="handover">
+        <h2>What you can now explain</h2>
+        <p>A rocket is almost all propellant because the propellant burned early has to carry the propellant burned late. The speed a rocket can reach is its exhaust speed times the logarithm of its mass ratio, so the propellant needed grows exponentially with the speed asked for. Doubling the fuel does not double the speed, and one stage built of real materials cannot quite reach orbit.</p>
+        <p>The one cheap way to more speed is faster exhaust: in experiment 2.2 the hydrogen engine needed about a third as much propellant as the kerosene engine for a launch's worth of speed. So what decides how fast the exhaust leaves, and why is the hydrogen engine's half again as fast as the kerosene engine's?</p>
+      </section>
+
+      <!--shell:pager-->
+
+      <section class="sources" aria-labelledby="sources-title">
+        <h2 id="sources-title">Sources</h2>
+        <ol>
+          <li id="src-1">NASA Marshall Space Flight Center, <cite>Saturn V Flight Manual SA-503</cite> (MSFC-MAN-503), 1968. Stage weights (p. 1-6, pp. 4-1, 5-1, 6-1) and propellant consumed (fig. 2-21). <a href="https://www.nasa.gov/wp-content/uploads/static/history/afj/ap08fj/pdf/sa503-flightmanual.pdf">nasa.gov</a></li>
+          <li id="src-2">Orloff, Richard W., <cite>Apollo by the Numbers: A Statistical Reference</cite>, NASA SP-2000-4029, “Launch Vehicle/Spacecraft Key Facts”. S-IC height and diameter. <a href="https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_18-11_Launch_Vehicle-Spacecraft_Key_Facts.htm">nasa.gov</a></li>
+          <li id="src-3">NASA Marshall Space Flight Center, <cite>Saturn V Launch Vehicle Flight Evaluation Report, AS-507, Apollo 12 Mission</cite>, 1970, p. xxv. Vehicle mass at first-stage ignition and at orbit insertion. <a href="https://www.nasa.gov/wp-content/uploads/static/history/afj/ap12fj/pdf/a12-saturn-v-fer.pdf">nasa.gov</a></li>
+          <li id="src-4">Zimmerman, Arthur V., “Launch Vehicles”, chapter 11 of <cite>Exploring in Aerospace Rocketry</cite>, NASA TM X-52398, NASA Lewis Research Center, 1966–67, pp. 7–13. Orbital speed, ideal velocity needed to reach orbit, losses, and the single-stage example. <a href="https://ntrs.nasa.gov/api/citations/19680010821/downloads/19680010821.pdf">ntrs.nasa.gov</a></li>
+          <li id="src-5">MacKay, John S., and Weber, Richard J., <cite>Performance Charts for Multistage Rocket Boosters</cite>, NASA TN D-582, 1961. Benefit of a due-east launch from Cape Canaveral, 1,550 ft/s. <a href="https://ntrs.nasa.gov/api/citations/20020060129/downloads/20020060129.pdf">ntrs.nasa.gov</a></li>
+          <li id="src-6">NASA Marshall Space Flight Center, “Waking a Giant: Bringing the Saturn F-1 Engine Back to Life”, 2014. F-1 specific impulse in vacuum, 304.1 s. <a href="https://ntrs.nasa.gov/api/citations/20140011656/downloads/20140011656.pdf">ntrs.nasa.gov</a></li>
+          <li id="src-7">L3Harris (Aerojet Rocketdyne), “RS-25 Propulsion System” specification sheet, July 2024. Specific impulse in vacuum, 452.3 s. <a href="https://www.l3harris.com/sites/default/files/2024-07/l3harris-ar-rs-25-spec-sheet.pdf">l3harris.com</a></li>
+        </ol>
+      </section>
+    </main>
+    <!--shell:footer-->
+    <script type="module" src="/src/chapters/rocket-equation/main.ts"></script>
+  </body>
+</html>

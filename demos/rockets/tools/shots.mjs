@@ -99,6 +99,8 @@ for (const name of pages) {
       const wide = [];
       const limit = document.documentElement.clientWidth;
       for (const element of document.querySelectorAll('body *')) {
+        // KaTeX's hidden MathML copy and the inner parts of SVG drawings are not laid out boxes.
+        if (element.closest('.katex-mathml') || (element instanceof SVGElement && !(element instanceof SVGSVGElement))) continue;
         const box = element.getBoundingClientRect();
         if (box.width > 0 && (box.right > limit + 1 || box.left < -1)) {
           // Scrollable containers may hold wide content on purpose.
