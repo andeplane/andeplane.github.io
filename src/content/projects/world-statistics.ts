@@ -4,7 +4,7 @@ const project: ProjectMeta = {
   slug: 'world-statistics',
   title: 'World Statistics',
   description:
-    'The world, one map at a time. Pick a statistic and see where every country stands, yours included: life expectancy by sex from the UN, how close each country’s language is to yours, and more to come. Every map names its source.',
+    'The world, one map at a time. Pick a statistic and see where every country stands, yours included: life expectancy by sex from the UN, CO₂ emissions by fuel from the Global Carbon Project, how close each country’s language is to yours, and more to come. Every map names its source.',
   tags: ['TypeScript', 'Data Visualization', 'Maps', 'Statistics', 'Canvas'],
   liveUrl: '/demos/world-statistics/',
   repoUrl: 'https://github.com/andeplane/andeplane.github.io/tree/main/demos/world-statistics',
@@ -27,6 +27,13 @@ countries and areas, for both sexes combined, for women and for men. The figures
 medium projection of the United Nations' World Population Prospects 2024, so they are a
 projection, not a measurement, and the page says so.
 
+**CO₂ emissions.** How much CO₂ does each country emit? Fossil carbon dioxide emitted
+within each country in 2025, per person or in total, for all sources together or for
+coal, oil, gas, cement and gas flaring alone. The figures are the Global Carbon Project's
+first estimate for 2025 from the Global Carbon Budget 2026, and the figures per person
+divide them by the UN's population estimate. International aviation and shipping belong
+to no country, so the world figure is larger than the sum of the countries.
+
 **Language similarity.** How close is the world to your language? Pick a language and
 every country takes the colour of its closest national language, by three measures:
 identical everyday words, look-alike words, and the words for 207 basic meanings. Tap a
@@ -36,7 +43,8 @@ understanding, and the page lists what to keep in mind.
 
 More statistics are added over time. They are sorted into categories (health, people,
 language and culture, economy, environment and energy, technology, education, society),
-and a statistic can have filters, such as the one for sex on life expectancy.
+and a statistic can have filters, such as the one for sex on life expectancy or for fuel
+and measure on CO₂ emissions.
 
 ## Under the hood
 
@@ -53,7 +61,10 @@ this site, the page records anonymous usage statistics with Mixpanel.
 
 Life expectancy: United Nations, Department of Economic and Social Affairs, Population
 Division, [World Population Prospects 2024](https://population.un.org/wpp/) (CC BY 3.0
-IGO), read from the wpp2024 R package. Language similarity:
+IGO), read from the wpp2024 R package. CO₂ emissions: Global Carbon Project,
+[Global Carbon Budget 2026](https://globalcarbonbudget.org/carbonbudget/) (CC BY 4.0),
+with UN World Population Prospects 2024 for the figures per person, retrieved via Our
+World in Data. Language similarity:
 [FrequencyWords](https://github.com/hermitdave/FrequencyWords) by Hermit Dave (CC BY-SA
 4.0), built from OpenSubtitles 2018, with the derived word lists and scores shared under
 the same licence; the PanLex Swadesh Corpus (CC0); and Unicode CLDR for the languages of
