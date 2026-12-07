@@ -9,20 +9,33 @@
  */
 import type { CategoryId } from './categories.ts';
 
-/** Where a statistic's numbers come from. Shown in full on the page: a source is part of the statistic. */
+/**
+ * Where a statistic's numbers come from. Shown in full on the page: a source is part of
+ * the statistic.
+ *
+ * The source is always the primary one: the publisher that produced the numbers (an
+ * official statistics body, or an established scientific dataset). A mirror or an
+ * aggregator may be the route the files were fetched by, never the source: it goes into
+ * `retrievedVia`, and the primary publisher is still the one named, cited and linked.
+ * Wikipedia and its sister projects are never a source, a route or a cross-check.
+ */
 export interface StatSource {
-  /** Who published it: "United Nations, Department of Economic and Social Affairs, Population Division". */
+  /** Who produced the numbers: "United Nations, Department of Economic and Social Affairs, Population Division". */
   readonly publisher: string;
   /** The short name used on gallery cards and in the saved picture: "UN World Population Prospects 2024". */
   readonly shortName: string;
   /** The dataset and its edition, in full. */
   readonly dataset: string;
-  /** Where a visitor can find the dataset. */
+  /** The publisher's own page for the dataset. */
   readonly url: string;
   /** The licence the data is published under; it must allow redistribution. */
   readonly licence: { readonly name: string; readonly url: string };
-  /** Where the files were taken from, when that is not the publisher's own site (a pinned repository). */
-  readonly obtainedFrom?: { readonly name: string; readonly url: string };
+  /**
+   * The route the files were fetched by, when that is not the publisher's own site: a
+   * mirror, a data package, an aggregator. `what` says what the route did to the data
+   * ("an unchanged copy", "reshaped into one table per indicator").
+   */
+  readonly retrievedVia?: { readonly name: string; readonly url: string; readonly what: string };
   /** The day the data was fetched, `YYYY-MM-DD`. */
   readonly retrieved: string;
   /** How the publisher asks to be cited. */

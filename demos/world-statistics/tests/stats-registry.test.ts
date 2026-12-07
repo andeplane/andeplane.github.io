@@ -153,3 +153,19 @@ test('the language map preview is what the committed scores give', () => {
   const expected = languagePreviewText(languagePreview(countries as unknown as CountriesData, scores));
   assert.equal(readFileSync(join(dataDir, 'language-similarity', 'preview.json'), 'utf8'), expected, 'run npm run build-preview');
 });
+
+test('no statistic, and no build tool, leans on Wikipedia: figures are traceable to their primary source', () => {
+  for (const stat of STATISTICS) {
+    assert.ok(stat.sources.length >= 1, `${stat.id} has no primary source`);
+    for (const source of stat.sources) {
+      for (const address of [source.url, source.licence.url, source.retrievedVia?.url]) {
+        assert.ok(!address || !/wiki(pedia|media|data)/i.test(address), `${stat.id}: ${address}`);
+      }
+    }
+  }
+  // The build tools name where every figure and every cross-check comes from.
+  for (const name of readdirSync(join(root, 'tools', 'stats'))) {
+    const text = readFileSync(join(root, 'tools', 'stats', name), 'utf8');
+    assert.doesNotMatch(text, /wiki(pedia|media|data)/i, `tools/stats/${name} mentions Wikipedia`);
+  }
+});

@@ -48,9 +48,10 @@ export const lifeExpectancy: ValueStatistic = {
       dataset: 'World Population Prospects 2024: life expectancy at birth, both sexes combined and by sex, medium-variant projection for 2025',
       url: 'https://population.un.org/wpp/',
       licence: { name: 'CC BY 3.0 IGO', url: 'https://creativecommons.org/licenses/by/3.0/igo/' },
-      obtainedFrom: {
-        name: 'the R package wpp2024 (PPgp/wpp2024 on GitHub), version 1.1-3',
+      retrievedVia: {
+        name: 'wpp2024, the UN Population Division’s R data package, version 1.1-3 (PPgp/wpp2024 on GitHub)',
         url: 'https://github.com/PPgp/wpp2024',
+        what: 'It holds the UN’s published tables unchanged, as R data files.',
       },
       retrieved: '2026-12-07',
       citation:

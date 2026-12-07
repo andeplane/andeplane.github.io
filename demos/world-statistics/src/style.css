@@ -2600,7 +2600,8 @@ h2 {
   padding-block: 3px;
 }
 
-.source-cite {
+.source-cite,
+.source-via {
   color: var(--ink-2);
 }
 

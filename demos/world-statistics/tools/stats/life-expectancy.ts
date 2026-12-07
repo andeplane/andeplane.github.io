@@ -94,23 +94,23 @@ const build: StatBuilder = async ({ fetch, isoForM49 }) => {
       KEYS.map((key) => [key, { values: values[key], aggregates: { world: columns[key][worldRow]! } }]),
     ),
     notes,
-    // Both sexes: the infographic this statistic was asked for ("Life expectancy around
-    // the world in 2025", crediting UN World Population Prospects 2024). Its figures are
-    // 0.1 to 0.2 years below the 2025 projection and agree with the UN's figures for 2024
-    // instead (Nigeria 54.63, Monaco 86.50, United States 79.46, Japan 84.85, Australia
-    // 84.07), so the tolerance is a quarter of a year: enough to catch a wrong column or
-    // unit, which would be off by years.
-    // Women and men: the UN's own summary of the 2024 revision gives 76.0 and 70.7 years
-    // for the world in 2024; a year later the projection is 0.2 higher.
+    // Cross-checks, all from the UN itself. The world figure for both sexes is the one the
+    // UN's own summary of the 2024 revision gives for 2024 (73.3 years); the country
+    // figures are the UN's estimates for 2023 (table e01dt.rda of the same package, read
+    // separately), two years before the projection, hence the tolerance of 0.6 years; the
+    // world figures for women and men are the UN's for 2024. A wrong column, year or unit
+    // would be off by years. (The figures of the infographic this statistic was asked
+    // for were compared by hand as well: they are the UN's values for 2024, 0.1 to 0.2
+    // years below the 2025 projection.)
     references: [
-      { where: 'NG', expected: 54.6, tolerance: 0.25, from: 'infographic, lowest' },
-      { where: 'MC', expected: 86.5, tolerance: 0.25, from: 'infographic, highest' },
-      { where: 'world', expected: 73.4, tolerance: 0.25, from: 'infographic, global average' },
-      { where: 'US', expected: 79.5, tolerance: 0.25, from: 'infographic' },
-      { where: 'JP', expected: 84.8, tolerance: 0.25, from: 'infographic' },
-      { where: 'AU', expected: 84.1, tolerance: 0.25, from: 'infographic' },
-      { series: 'women', where: 'world', expected: 76.0, tolerance: 0.4, from: 'UN WPP 2024, world, females, 2024' },
-      { series: 'men', where: 'world', expected: 70.7, tolerance: 0.4, from: 'UN WPP 2024, world, males, 2024' },
+      { where: 'world', expected: 73.3, tolerance: 0.3, from: 'UN WPP 2024, Summary of Results: world, 2024' },
+      { where: 'NG', expected: 54.46, tolerance: 0.6, from: 'UN WPP 2024, estimate for 2023' },
+      { where: 'MC', expected: 86.37, tolerance: 0.6, from: 'UN WPP 2024, estimate for 2023' },
+      { where: 'US', expected: 79.3, tolerance: 0.6, from: 'UN WPP 2024, estimate for 2023' },
+      { where: 'JP', expected: 84.71, tolerance: 0.6, from: 'UN WPP 2024, estimate for 2023' },
+      { where: 'AU', expected: 83.92, tolerance: 0.6, from: 'UN WPP 2024, estimate for 2023' },
+      { series: 'women', where: 'world', expected: 76.0, tolerance: 0.4, from: 'UN WPP 2024: world, females, 2024' },
+      { series: 'men', where: 'world', expected: 70.7, tolerance: 0.4, from: 'UN WPP 2024: world, males, 2024' },
     ],
   };
 };

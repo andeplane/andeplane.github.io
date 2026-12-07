@@ -38,6 +38,26 @@ function isWebAddress(text: unknown): boolean {
   }
 }
 
+/**
+ * Sites that are never a source, a route to one, or a figure to check against: the
+ * numbers must be traceable to whoever produced them.
+ */
+const NEVER_A_SOURCE = /(^|\.)(wikipedia|wikimedia|wikidata)\.org$/i;
+
+/** True for an address on Wikipedia or one of its sister projects. */
+export function isForbiddenSource(address: string): boolean {
+  try {
+    return NEVER_A_SOURCE.test(new URL(address).hostname);
+  } catch {
+    return false;
+  }
+}
+
+/** True when a text names Wikipedia or a sister project as where a figure is from. */
+export function namesForbiddenSource(text: string): boolean {
+  return /wiki(pedia|media|data)/i.test(text);
+}
+
 function sourceProblems(source: StatSource, where: string, today: string): string[] {
   const problems: string[] = [];
   const need = (value: unknown, name: string) => {
@@ -51,9 +71,20 @@ function sourceProblems(source: StatSource, where: string, today: string): strin
   if (!isWebAddress(source.url)) problems.push(`${where}: url must be an https address`);
   need(source.licence?.name, 'licence name');
   if (!isWebAddress(source.licence?.url)) problems.push(`${where}: licence url must be an https address`);
-  if (source.obtainedFrom) {
-    need(source.obtainedFrom.name, 'obtainedFrom name');
-    if (!isWebAddress(source.obtainedFrom.url)) problems.push(`${where}: obtainedFrom url must be an https address`);
+  if (source.retrievedVia) {
+    need(source.retrievedVia.name, 'retrievedVia name');
+    need(source.retrievedVia.what, 'retrievedVia what (what the route did to the data)');
+    if (!isWebAddress(source.retrievedVia.url)) problems.push(`${where}: retrievedVia url must be an https address`);
+  }
+  for (const address of [source.url, source.licence?.url, source.retrievedVia?.url]) {
+    if (typeof address === 'string' && isForbiddenSource(address)) {
+      problems.push(`${where}: ${address} is Wikipedia or a sister project; name the primary source instead`);
+    }
+  }
+  for (const text of [source.publisher, source.shortName, source.dataset, source.citation, source.retrievedVia?.name]) {
+    if (typeof text === 'string' && namesForbiddenSource(text)) {
+      problems.push(`${where}: "${text}" names Wikipedia or a sister project; name the primary source instead`);
+    }
   }
   if (!isDate(source.retrieved)) problems.push(`${where}: retrieved must be a date, YYYY-MM-DD`);
   else if (source.retrieved > today) problems.push(`${where}: retrieved (${source.retrieved}) is in the future`);
@@ -178,7 +209,7 @@ export function registryProblems(stats: readonly Statistic[], today: string): st
     }
     if (!isDate(stat.added)) problems.push(`${where}: added must be a date, YYYY-MM-DD`);
     else if (stat.added > today) problems.push(`${where}: added (${stat.added}) is in the future`);
-    if (!Array.isArray(stat.sources) || stat.sources.length === 0) problems.push(`${where}: at least one source is required`);
+    if (!Array.isArray(stat.sources) || stat.sources.length === 0) problems.push(`${where}: at least one primary source is required`);
     else stat.sources.forEach((source, i) => problems.push(...sourceProblems(source, `${where}, source ${i + 1}`, today)));
     if (!Array.isArray(stat.caveats) || stat.caveats.length === 0 || stat.caveats.some((caveat) => !filled(caveat))) {
       problems.push(`${where}: at least one caveat is required, and none may be empty`);

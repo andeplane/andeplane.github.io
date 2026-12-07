@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { AtlasCountries } from '../src/stats/countries.ts';
 import type { StatDataFile, Statistic, ValueStatistic } from '../src/stats/types.ts';
-import { dataProblems, registryProblems } from '../src/stats/validate.ts';
+import { dataProblems, isForbiddenSource, namesForbiddenSource, registryProblems } from '../src/stats/validate.ts';
 import { countries as allCountries } from './ui-fixtures.ts';
 import { allSelections, seriesOf } from '../src/stats/series.ts';
 import { FIXTURE_SOURCE, filteredStatistic, fixtureData, fixtureStatistics, sampleStatistic } from './stats-fixtures.ts';
@@ -19,7 +19,7 @@ test('a complete entry and the fixtures pass', () => {
 });
 
 test('missing or empty source and licence fields are reported', () => {
-  has(problemsOf({ sources: [] }), /at least one source/);
+  has(problemsOf({ sources: [] }), /at least one primary source/);
   for (const field of ['publisher', 'shortName', 'dataset', 'citation', 'processing'] as const) {
     has(problemsOf({ sources: [{ ...FIXTURE_SOURCE, [field]: '  ' }] }), new RegExp(field));
   }
@@ -28,7 +28,9 @@ test('missing or empty source and licence fields are reported', () => {
   has(problemsOf({ sources: [{ ...FIXTURE_SOURCE, licence: { name: 'CC BY 4.0', url: '' } }] }), /licence url/);
   has(problemsOf({ sources: [{ ...FIXTURE_SOURCE, retrieved: '7 Dec 2026' }] }), /retrieved must be a date/);
   has(problemsOf({ sources: [{ ...FIXTURE_SOURCE, retrieved: '2027-01-01' }] }), /retrieved .* is in the future/);
-  has(problemsOf({ sources: [{ ...FIXTURE_SOURCE, obtainedFrom: { name: 'somewhere', url: 'nope' } }] }), /obtainedFrom url/);
+  has(problemsOf({ sources: [{ ...FIXTURE_SOURCE, retrievedVia: { name: 'somewhere', url: 'nope', what: 'A copy.' } }] }), /retrievedVia url/);
+  has(problemsOf({ sources: [{ ...FIXTURE_SOURCE, retrievedVia: { name: 'A mirror', url: 'https://example.org/m', what: '' } }] }), /retrievedVia what/);
+  assert.deepEqual(problemsOf({ sources: [{ ...FIXTURE_SOURCE, retrievedVia: { name: 'A mirror', url: 'https://example.org/m', what: 'An unchanged copy.' } }] }), []);
 });
 
 test('ids, dates, categories, text and caveats are checked', () => {
@@ -128,4 +130,21 @@ test('data of a series: checked against that series, and labelled with its key',
   // The domain that counts is the series' own.
   const narrow = seriesOf(filteredStatistic({ series: { 'coal.per-person': { scale: { kind: 'sequential', type: 'linear', domain: [0, 1] } } } }), { fuel: 'coal', measure: 'per-person' });
   has(dataProblems(narrow, fixtureData(stat, countries, 'coal.per-person'), countries), /outside the declared domain 0…1/);
+});
+
+test('Wikipedia and its sister projects are never a source, a route to one, or a licence page', () => {
+  for (const address of ['https://en.wikipedia.org/wiki/List_of_countries_by_life_expectancy', 'https://commons.wikimedia.org/x', 'https://www.wikidata.org/wiki/Q30', 'https://WIKIPEDIA.org/']) {
+    assert.equal(isForbiddenSource(address), true, address);
+    has(problemsOf({ sources: [{ ...FIXTURE_SOURCE, url: address }] }), /is Wikipedia or a sister project/);
+    has(problemsOf({ sources: [{ ...FIXTURE_SOURCE, licence: { name: 'CC BY-SA 4.0', url: address } }] }), /is Wikipedia or a sister project/);
+    has(problemsOf({ sources: [{ ...FIXTURE_SOURCE, retrievedVia: { name: 'A copy', url: address, what: 'A copy.' } }] }), /is Wikipedia or a sister project/);
+  }
+  for (const address of ['https://population.un.org/wpp/', 'https://github.com/owid/co2-data', 'https://example.org/wikipedia', 'not an address']) {
+    assert.equal(isForbiddenSource(address), false, address);
+  }
+  has(problemsOf({ sources: [{ ...FIXTURE_SOURCE, publisher: 'Wikipedia contributors' }] }), /names Wikipedia/);
+  has(problemsOf({ sources: [{ ...FIXTURE_SOURCE, citation: 'List of countries, Wikidata, 2026' }] }), /names Wikipedia/);
+  has(problemsOf({ dimensions: [{ id: 'sex', label: 'Sex', options: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }], default: 'a' }], series: { b: { sources: [{ ...FIXTURE_SOURCE, url: 'https://de.wikipedia.org/wiki/X' }] } } }), /series "b", source 1: .* is Wikipedia/);
+  assert.equal(namesForbiddenSource('UN World Population Prospects 2024, Summary of Results'), false);
+  assert.equal(namesForbiddenSource('Wikipedia, List of countries by life expectancy'), true);
 });

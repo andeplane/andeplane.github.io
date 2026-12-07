@@ -30,7 +30,7 @@ export const languageSimilarity: LanguageSimilarityStatistic = {
       dataset: 'PanLex Swadesh Corpus, January 2017, edited by Jonathan Pool: words for 207 basic meanings',
       url: 'https://panlex.org/',
       licence: { name: 'CC0 1.0', url: 'https://creativecommons.org/publicdomain/zero/1.0/' },
-      obtainedFrom: { name: 'nltk_data on GitHub', url: 'https://github.com/nltk/nltk_data' },
+      retrievedVia: { name: 'nltk_data on GitHub', url: 'https://github.com/nltk/nltk_data', what: 'An unchanged copy of the corpus.' },
       retrieved: '2026-12-06',
       citation:
         'David Kamholz, Jonathan Pool and Susan M. Colowick (2014). PanLex: Building a Resource for Panlingual Lexical Translation. Proceedings of LREC 2014, pp. 3145–50.',
@@ -43,7 +43,11 @@ export const languageSimilarity: LanguageSimilarityStatistic = {
       dataset: 'Unicode CLDR 49, territory information: the official and de facto official languages of each country',
       url: 'https://cldr.unicode.org/',
       licence: { name: 'Unicode License v3', url: 'https://www.unicode.org/license.txt' },
-      obtainedFrom: { name: 'cldr-json on GitHub', url: 'https://github.com/unicode-org/cldr-json' },
+      retrievedVia: {
+        name: 'cldr-json, Unicode’s own JSON edition of CLDR, on GitHub',
+        url: 'https://github.com/unicode-org/cldr-json',
+        what: 'The same data as CLDR’s XML, converted to JSON by Unicode.',
+      },
       retrieved: '2026-12-06',
       citation: 'Unicode CLDR Project, CLDR 49. © Unicode, Inc.',
       processing:

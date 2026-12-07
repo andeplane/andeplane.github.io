@@ -22,7 +22,7 @@ import { STATISTICS } from '../src/stats/registry.ts';
 import { breaksFor, classCounts, legendFor } from '../src/stats/scale.ts';
 import { allSelections, defaultSeries, seriesFile, seriesOf } from '../src/stats/series.ts';
 import type { StatDataFile } from '../src/stats/types.ts';
-import { dataProblems, registryProblems } from '../src/stats/validate.ts';
+import { dataProblems, namesForbiddenSource, registryProblems } from '../src/stats/validate.ts';
 import type { BuildContext, StatBuilder } from './lib/builder.ts';
 import { type FetchedFile, type PinnedFile, fetchPinned } from './lib/github.ts';
 import { m49Lookup } from './lib/m49.ts';
@@ -137,6 +137,9 @@ for (const reference of result.references) {
 }
 
 if (result.references.length < 3) problems.push('give at least three reference figures to compare with');
+if (result.references.some((reference) => namesForbiddenSource(reference.from))) {
+  problems.push('a reference figure is from Wikipedia or a sister project: check against a primary source instead');
+}
 if (referenceFailures > 0) problems.push(`${referenceFailures} reference figure(s) are off: wrong column, year or unit?`);
 if (problems.length > 0) fail(`not written:\n  ${problems.join('\n  ')}`);
 
