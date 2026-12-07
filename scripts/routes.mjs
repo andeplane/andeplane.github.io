@@ -135,6 +135,19 @@ async function blogRoutes() {
   )
 }
 
+/**
+ * Addresses that moved: the old path and the path it forwards to. build-seo.mjs
+ * writes a forwarding page at each old path (GitHub Pages has no redirects), and
+ * the old paths stay out of the sitemap.
+ */
+export async function siteRedirects() {
+  const { PROJECT_REDIRECTS } = await import(new URL('redirects.ts', CONTENT).href)
+  return Object.entries(PROJECT_REDIRECTS).map(([from, to]) => ({
+    from: `/projects/${from}`,
+    to: `/projects/${to}`,
+  }))
+}
+
 async function projectRoutes() {
   const dir = new URL('projects/', CONTENT)
   const files = (await readdir(dir)).filter((f) => f.endsWith('.ts'))

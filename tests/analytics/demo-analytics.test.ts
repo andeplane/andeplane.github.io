@@ -15,8 +15,8 @@ import {
 } from '../../src/lib/demo-analytics.ts'
 
 const origin = 'https://andeplane.github.io'
-const pageUrl = `${origin}/demos/language-map/?lang=nb`
-const demo = 'language-map'
+const pageUrl = `${origin}/demos/world-statistics/?lang=nb`
+const demo = 'world-statistics'
 const isHomepagePath = homepageMatcher(['projects', 'blog', 'about', 'interests'])
 
 interface Sent { event: string, properties: DemoEventProperties, viaBeacon: boolean }
@@ -30,15 +30,15 @@ function recording(name = demo) {
 const page = (overrides: Partial<DemoPage> = {}): DemoPage => ({
   href: pageUrl,
   title: 'Norwegian — Language Similarity Map',
-  referrer: `${origin}/projects/language-map`,
+  referrer: `${origin}/projects/world-statistics`,
   navigation: 'navigate',
   embedded: false,
   ...overrides,
 })
 
 test('a demo page has one path, however its address is written', () => {
-  assert.equal(demoPagePath('/demos/language-map/'), '/demos/language-map')
-  assert.equal(demoPagePath('/demos/language-map/index.html'), '/demos/language-map')
+  assert.equal(demoPagePath('/demos/world-statistics/'), '/demos/world-statistics')
+  assert.equal(demoPagePath('/demos/world-statistics/index.html'), '/demos/world-statistics')
   assert.equal(demoPagePath('/demos/broadside/math/'), '/demos/broadside/math')
   assert.equal(demoPagePath('/demos/broadside/privacy.html'), '/demos/broadside/privacy.html')
   assert.equal(demoPagePath('/index.html'), '/')
@@ -55,9 +55,9 @@ test('the referrer says whether the visitor came from the homepage, a demo, this
   assert.deepEqual(from(''), { referrer_kind: 'direct', ...none })
   assert.deepEqual(from('android-app://com.slack/'), { referrer_kind: 'direct', ...none })
   assert.deepEqual(from(`${origin}/`), { referrer_kind: 'homepage', ...none, referrer_path: '/' })
-  assert.deepEqual(from(`${origin}/projects/language-map/?x=1`), { referrer_kind: 'homepage', ...none, referrer_path: '/projects/language-map' })
+  assert.deepEqual(from(`${origin}/projects/world-statistics/?x=1`), { referrer_kind: 'homepage', ...none, referrer_path: '/projects/world-statistics' })
   assert.deepEqual(from(`${origin}/demos/ising/`), { referrer_kind: 'demo', ...none, referrer_demo: 'ising', referrer_path: '/demos/ising' })
-  assert.deepEqual(from(`${origin}/demos/language-map/?lang=en`), { referrer_kind: 'same-demo', ...none, referrer_demo: 'language-map', referrer_path: '/demos/language-map' })
+  assert.deepEqual(from(`${origin}/demos/world-statistics/?lang=en`), { referrer_kind: 'same-demo', ...none, referrer_demo: 'world-statistics', referrer_path: '/demos/world-statistics' })
   assert.deepEqual(from(`${origin}/snakerace/`), { referrer_kind: 'site', ...none, referrer_path: '/snakerace' })
   // Another site: the host only, never the address or what was searched for.
   assert.deepEqual(from('https://www.google.com/search?q=secret'), { referrer_kind: 'external', ...none, referrer_host: 'www.google.com' })
@@ -81,7 +81,7 @@ test('links that leave the demo are told apart by where they go', () => {
 
 test('links inside the demo, files, mail links and garbage are not leaving clicks', () => {
   const to = (href: string) => classifyDemoLink(href, pageUrl, demo, isHomepagePath)
-  for (const href of ['#about', '?lang=en', './', 'privacy.html', '/demos/language-map/og.png', '/projects/preview.png', '/demos/site-tracker.js', 'mailto:a@example.com', 'javascript:void(0)', 'http://[bad']) {
+  for (const href of ['#about', '?lang=en', './', 'privacy.html', '/demos/world-statistics/og.png', '/projects/preview.png', '/demos/site-tracker.js', 'mailto:a@example.com', 'javascript:void(0)', 'http://[bad']) {
     assert.equal(to(href), null, href)
   }
 })
@@ -93,15 +93,15 @@ test('the page view says which demo, which page and where the visitor came from'
     event: 'Demo.Page Viewed',
     viaBeacon: false,
     properties: {
-      demo: 'language-map',
-      path: '/demos/language-map',
+      demo: 'world-statistics',
+      path: '/demos/world-statistics',
       query: '?lang=nb',
       title: 'Norwegian — Language Similarity Map',
       navigation: 'navigate',
       embedded: false,
       referrer_kind: 'homepage',
       referrer_demo: null,
-      referrer_path: '/projects/language-map',
+      referrer_path: '/projects/world-statistics',
       referrer_host: null,
     },
   }])
@@ -120,18 +120,18 @@ test('an empty query and title are null, and a long query is cut', () => {
 test('a link back to the site is a site link click, sent as a beacon when the page is replaced', () => {
   const { analytics, sent } = recording()
   analytics.linkClicked({ href: `${origin}/projects`, text: '  See my other\n projects ', newTab: false }, pageUrl)
-  analytics.linkClicked({ href: `${origin}/demos/ising/`, text: '', newTab: true }, `${origin}/demos/language-map/index.html`)
+  analytics.linkClicked({ href: `${origin}/demos/ising/`, text: '', newTab: true }, `${origin}/demos/world-statistics/index.html`)
   analytics.linkClicked({ href: '#about', text: 'How it works', newTab: false }, pageUrl)
   assert.deepEqual(sent, [
     {
       event: 'Demo.Site Link Clicked',
       viaBeacon: true,
-      properties: { demo: 'language-map', url: `${origin}/projects`, link_text: 'See my other projects', from_path: '/demos/language-map', destination: 'projects', to_path: '/projects', to_demo: null },
+      properties: { demo: 'world-statistics', url: `${origin}/projects`, link_text: 'See my other projects', from_path: '/demos/world-statistics', destination: 'projects', to_path: '/projects', to_demo: null },
     },
     {
       event: 'Demo.Site Link Clicked',
       viaBeacon: false,
-      properties: { demo: 'language-map', url: `${origin}/demos/ising/`, link_text: null, from_path: '/demos/language-map', destination: 'demo', to_path: '/demos/ising', to_demo: 'ising' },
+      properties: { demo: 'world-statistics', url: `${origin}/demos/ising/`, link_text: null, from_path: '/demos/world-statistics', destination: 'demo', to_path: '/demos/ising', to_demo: 'ising' },
     },
   ])
 })
@@ -142,7 +142,7 @@ test('a link to another site is an outbound click with its host', () => {
   assert.deepEqual(sent, [{
     event: 'Demo.Outbound Link Clicked',
     viaBeacon: true,
-    properties: { demo: 'language-map', url: 'https://github.com/andeplane/andeplane.github.io', link_text: 'Source code', from_path: '/demos/language-map', host: 'github.com' },
+    properties: { demo: 'world-statistics', url: 'https://github.com/andeplane/andeplane.github.io', link_text: 'Source code', from_path: '/demos/world-statistics', host: 'github.com' },
   }])
 })
 
@@ -156,7 +156,7 @@ test('only the first interaction is reported, with how long it took', () => {
   assert.deepEqual(sent.slice(1), [{
     event: 'Demo.First Interaction',
     viaBeacon: false,
-    properties: { demo: 'language-map', path: '/demos/language-map', input: 'touch', seconds_since_open: 3 },
+    properties: { demo: 'world-statistics', path: '/demos/world-statistics', input: 'touch', seconds_since_open: 3 },
   }])
 })
 
@@ -173,7 +173,7 @@ test('leaving is reported once, as a beacon, with the time the page was visible'
   assert.deepEqual(sent.slice(2), [{
     event: 'Demo.Page Left',
     viaBeacon: true,
-    properties: { demo: 'language-map', path: '/demos/language-map', visible_seconds: 12, interacted: true },
+    properties: { demo: 'world-statistics', path: '/demos/world-statistics', visible_seconds: 12, interacted: true },
   }])
 })
 
@@ -183,7 +183,7 @@ test('time in a background tab does not count as time on the page', () => {
   analytics.pageViewed(page(), 0, false)
   analytics.visibilityChanged(true, 60_000)
   analytics.visibilityChanged(false, 64_000)
-  assert.deepEqual(sent[1]?.properties, { demo: 'language-map', path: '/demos/language-map', visible_seconds: 4, interacted: false })
+  assert.deepEqual(sent[1]?.properties, { demo: 'world-statistics', path: '/demos/world-statistics', visible_seconds: 4, interacted: false })
   // Closed without ever being looked at.
   const unseen = recording()
   unseen.analytics.pageViewed(page(), 0, false)
@@ -238,13 +238,13 @@ test('a custom event needs a name of its own', () => {
 
 test('custom events are sent under the demo prefix with the demo and the page', () => {
   const { analytics, sent } = recording()
-  assert.equal(analytics.custom('Language Selected', { language: 'nb', demo: 'x' }, `${origin}/demos/language-map/index.html?lang=nb`), true)
+  assert.equal(analytics.custom('Language Selected', { language: 'nb', demo: 'x' }, `${origin}/demos/world-statistics/index.html?lang=nb`), true)
   assert.equal(analytics.custom('Page Viewed', {}, pageUrl), false)
   assert.equal(analytics.custom(42, {}, pageUrl), false)
   assert.deepEqual(sent, [{
     event: 'Demo.Language Selected',
     viaBeacon: false,
-    properties: { demo: 'language-map', language: 'nb', path: '/demos/language-map' },
+    properties: { demo: 'world-statistics', language: 'nb', path: '/demos/world-statistics' },
   }])
 })
 

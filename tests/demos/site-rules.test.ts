@@ -85,9 +85,9 @@ test('only the pirate games are exempt, and they have no link to the main page o
   }
 })
 
-test('the language map, the reference demo, meets the whole rule', () => {
-  assert.deepEqual(missingRequirements(join(demosDir, 'language-map')), [])
-  assert.equal(Object.hasOwn(OWNER_EXEMPT, 'language-map'), false)
+test('World Statistics, the reference demo, meets the whole rule', () => {
+  assert.deepEqual(missingRequirements(join(demosDir, 'world-statistics')), [])
+  assert.equal(Object.hasOwn(OWNER_EXEMPT, 'world-statistics'), false)
 })
 
 // The demos are separate packages and cannot import the site's types, so a
@@ -101,5 +101,5 @@ test('copies of site-track.d.ts in the demos are identical to the site\'s', () =
     copies++
     assert.equal(readFileSync(copy, 'utf8'), original, `demos/${name}/src/site-track.d.ts differs from src/demo-tracker/site-track.d.ts`)
   }
-  assert.ok(copies >= 1, 'the language map keeps a copy')
+  assert.ok(copies >= 1, 'World Statistics keeps a copy')
 })

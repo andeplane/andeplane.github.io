@@ -1,0 +1,64 @@
+import type { ProjectMeta } from '@/types'
+
+const project: ProjectMeta = {
+  slug: 'world-statistics',
+  title: 'World Statistics',
+  description:
+    'The world, one map at a time. Pick a statistic and see where every country stands, yours included: life expectancy by sex from the UN, how close each country’s language is to yours, and more to come. Every map names its source.',
+  tags: ['TypeScript', 'Data Visualization', 'Maps', 'Statistics', 'Canvas'],
+  liveUrl: '/demos/world-statistics/',
+  repoUrl: 'https://github.com/andeplane/andeplane.github.io/tree/main/demos/world-statistics',
+  screenshot: '/projects/world-statistics/preview.png',
+  screenshotAlt:
+    'Dark gallery page titled “The world, one map at a time” with two glowing world maps: life expectancy and language similarity',
+  longDescription: `
+An atlas of statistics on one world map. The front page is a gallery: every statistic is
+a small map drawn from its real numbers. Open one and it grows into the full map, which
+tells you in words where your own country stands (worked out on your device from the
+browser's time zone), ranks every country, and lets you tap any of them for its figure,
+its place and its neighbours in the ranking. Any view can be sent as a link or saved as a
+picture, and every statistic carries its source: who published it, which edition, under
+which licence, when it was fetched and what was done to the numbers.
+
+## The maps so far
+
+**Life expectancy.** How long do people live? Life expectancy at birth in 2025 for 236
+countries and areas, for both sexes combined, for women and for men. The figures are the
+medium projection of the United Nations' World Population Prospects 2024, so they are a
+projection, not a measurement, and the page says so.
+
+**Language similarity.** How close is the world to your language? Pick a language and
+every country takes the colour of its closest national language, by three measures:
+identical everyday words, look-alike words, and the words for 207 basic meanings. Tap a
+country to see the actual words behind the number. This map was the first one here, and
+the old Language Similarity Map address still leads to it. It measures spelling, not
+understanding, and the page lists what to keep in mind.
+
+More statistics are added over time. They are sorted into categories (health, people,
+language and culture, economy, environment and energy, technology, education, society),
+and a statistic can have filters, such as the one for sex on life expectancy.
+
+## Under the hood
+
+Vanilla TypeScript, no framework. Each statistic is an entry in a registry with its
+numbers in a small file that is fetched only when the map is opened; a test suite checks
+every entry and every file (a source and a licence, known country codes, plausible
+values, stated coverage) before a new statistic can be merged. The map is Natural Earth
+geometry in an Equal Earth projection on a canvas, drawn at a level of detail that
+follows the zoom, and coloured with the magma scale in six classes whose real boundaries
+are in the legend. The view lives in the URL, so any map can be shared. Like the rest of
+this site, the page records anonymous usage statistics with Mixpanel.
+
+## Data and credits
+
+Life expectancy: United Nations, Department of Economic and Social Affairs, Population
+Division, [World Population Prospects 2024](https://population.un.org/wpp/) (CC BY 3.0
+IGO), read from the wpp2024 R package. Language similarity:
+[FrequencyWords](https://github.com/hermitdave/FrequencyWords) by Hermit Dave (CC BY-SA
+4.0), built from OpenSubtitles 2018, with the derived word lists and scores shared under
+the same licence; the PanLex Swadesh Corpus (CC0); and Unicode CLDR for the languages of
+each country. Map: Natural Earth via world-atlas.
+  `.trim(),
+}
+
+export default project
