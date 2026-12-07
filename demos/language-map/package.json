@@ -12,6 +12,7 @@
     "test": "node --experimental-strip-types --no-warnings --test tests/*.test.ts",
     "fetch-data": "tsx tools/fetch-data.ts",
     "build-data": "tsx tools/build-data.ts",
+    "build-timezones": "tsx tools/build-timezones.ts",
     "report": "tsx tools/report.ts"
   },
   "dependencies": {
@@ -23,11 +24,13 @@
     "world-atlas": "^2.0.2"
   },
   "devDependencies": {
+    "@fontsource-variable/schibsted-grotesk": "^5.3.1",
     "@fontsource/gentium-book-plus": "^5.3.1",
     "@types/d3-geo": "^3.1.1",
     "@types/geojson": "^7946.0.16",
     "@types/node": "^24.19.4",
     "@types/topojson-client": "^3.1.5",
+    "countries-and-timezones": "^3.11.0",
     "fflate": "^0.8.3",
     "opencc-js": "^1.4.2",
     "tsx": "^4.23.15",

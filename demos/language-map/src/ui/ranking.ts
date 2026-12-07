@@ -111,6 +111,29 @@ export const LEAD_COUNTRIES: Readonly<Record<string, readonly string[]>> = {
 };
 
 /**
+ * Where the languages that are national nowhere (by CLDR's list) are at home: the country
+ * used for distances, and the words shown instead of "not a national language".
+ */
+export const REGIONAL_HOMES: Readonly<Record<string, { readonly country: string; readonly text: string }>> = {
+  af: { country: 'ZA', text: 'a regional language of South Africa and Namibia' },
+  br: { country: 'FR', text: 'a regional language of Brittany, France' },
+  eu: { country: 'ES', text: 'a regional language of the Basque Country' },
+  gl: { country: 'ES', text: 'a regional language of Galicia, Spain' },
+  eo: { country: '', text: 'a constructed language, national nowhere' },
+};
+
+/** The country a language is most at home in, or null. */
+export function homeCountry(languageId: string, byLanguage: ReadonlyMap<string, readonly string[]>): string | null {
+  return byLanguage.get(languageId)?.[0] ?? (REGIONAL_HOMES[languageId]?.country || null);
+}
+
+/** "Sweden, Finland and 1 more", or where a language without a country is spoken. */
+export function spokenIn(languageId: string, countryNames: readonly string[], max: number): string {
+  if (countryNames.length > 0) return summarizeNames(countryNames, max, '');
+  return REGIONAL_HOMES[languageId]?.text ?? 'not a national language anywhere';
+}
+
+/**
  * Country codes per language id: the lead countries of the language, then the countries
  * where it is listed first, then the others, each group by English name.
  */
