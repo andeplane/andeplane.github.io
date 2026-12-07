@@ -1,42 +1,14 @@
 /**
  * The statistics of the atlas. To add one, write its entry in `entries/` and add it to
- * this list (see "How to add a statistic" in the README). The order here does not
- * matter: the gallery shows the newest first.
+ * this list (see "How to add a statistic" in the README). The gallery shows the newest
+ * first; statistics added on the same day keep the order of this list.
  */
 import { co2Emissions } from './entries/co2-emissions.ts';
-<<<<<<< HEAD
 import { electricityGeneration } from './entries/electricity-generation.ts';
-=======
 import { housePrices } from './entries/house-prices.ts';
->>>>>>> worktree-agent-aac5b9e6297cf52ac
 import { languageSimilarity } from './entries/language-similarity.ts';
 import { lifeExpectancy } from './entries/life-expectancy.ts';
-<<<<<<< HEAD
 import { medianAge } from './entries/median-age.ts';
-import type { Statistic } from './types.ts';
-
-<<<<<<< HEAD
-export const STATISTICS: readonly Statistic[] = [
-  electricityGeneration,
-  medianAge,
-  housePrices,
-  trafficDeaths,
-  co2Emissions,
-  lifeExpectancy,
-  languageSimilarity,
-];
-=======
-export const STATISTICS: readonly Statistic[] = [
-  electricityGeneration,
-  medianAge,
-  housePrices,
-  trafficDeaths,
-  co2Emissions,
-  lifeExpectancy,
-  languageSimilarity,
-];
->>>>>>> worktree-agent-aac5b9e6297cf52ac
-=======
 import { trafficDeaths } from './entries/traffic-deaths.ts';
 import type { Statistic } from './types.ts';
 
@@ -49,7 +21,6 @@ export const STATISTICS: readonly Statistic[] = [
   lifeExpectancy,
   languageSimilarity,
 ];
->>>>>>> worktree-agent-a5fff76786b6cd4a0
 
 /**
  * Ids that were renamed: old id → the id it has now. A shared link with an old id then
