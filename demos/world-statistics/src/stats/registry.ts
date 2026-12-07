@@ -6,9 +6,10 @@
 import { co2Emissions } from './entries/co2-emissions.ts';
 import { languageSimilarity } from './entries/language-similarity.ts';
 import { lifeExpectancy } from './entries/life-expectancy.ts';
+import { medianAge } from './entries/median-age.ts';
 import type { Statistic } from './types.ts';
 
-export const STATISTICS: readonly Statistic[] = [co2Emissions, lifeExpectancy, languageSimilarity];
+export const STATISTICS: readonly Statistic[] = [medianAge, co2Emissions, lifeExpectancy, languageSimilarity];
 
 /**
  * Ids that were renamed: old id → the id it has now. A shared link with an old id then
