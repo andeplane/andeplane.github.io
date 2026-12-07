@@ -60,6 +60,7 @@ src/ui/        the page's decisions, DOM-free and unit-tested
   ranking.ts     country shades, the ranked list, the rows of a country's detail
   caveats.ts     the limitations that are shown next to the languages and pairs they concern
   labels.ts      the words for metrics and script modes
+  usage.ts       the anonymous usage events the page reports (see "Usage statistics")
 src/view/      the DOM: canvas map (map.ts, geometry.ts), picker, detail panel, examples,
                share link and picture (share.ts)
 tools/         fetch-data, build-data, build-timezones, report (run with tsx)
@@ -71,8 +72,9 @@ public/data/   the committed, processed data (3.96 MB)
 
 - **Start.** The page opens on the visitor: the language comes from `navigator.languages`
   and the country from the browser's time zone (`Intl.DateTimeFormat().resolvedOptions()
-  .timeZone`, looked up in a 9 kB table built from `countries-and-timezones`). Nothing is
-  sent anywhere and no IP lookup is made. If the browser's language has no data, the
+  .timeZone`, looked up in a 9 kB table built from `countries-and-timezones`). The guess is
+  made on the device and needs no IP lookup. (The page does report usage statistics, see
+  [Usage statistics](#usage-statistics).) If the browser's language has no data, the
   country's main language is used; if the two disagree, the country's language is offered
   as one tap ("You seem to be in Mexico. See it from Spanish"). The line under the
   question says what was assumed. `timeZoneCountryProvider` in `src/ui/locate.ts` is the
@@ -115,9 +117,12 @@ public/data/   the committed, processed data (3.96 MB)
   otherwise. "Save as picture" draws "The world seen from …" (map, the three closest
   languages, legend, address) on a canvas in the dark palette and shares or downloads the
   PNG. `public/og.png` (1200×630) is that same card, rendered by the page itself, and is
-  what the Open Graph and Twitter tags point to. The page reports nothing: the site
-  counts clicks on demo links on its home page and has no convention for events inside a
-  demo, so none were added.
+  what the Open Graph and Twitter tags point to.
+- **The way on.** After "Pass it on" comes "More to explore": who made the map and a
+  link to the site's projects ("See my other projects"). The footer credits the author
+  ("Made by Anders Hafreager", linking to the homepage), next to the "← Anders Hafreager"
+  link at the top. Every demo on the site must have these; see `AGENTS.md` in the
+  repository root.
 - **Layout.** On a phone: question, map from edge to edge, the finding, highlights, list;
   the measure is a bar fixed at the bottom, in reach of the thumb; a country's detail is
   a bottom sheet that can be dragged taller or away. From 700 px, or in a short landscape
@@ -128,6 +133,43 @@ public/data/   the committed, processed data (3.96 MB)
   unicode range, `font-display: swap`.
 - `?debug` in the URL exposes `window.__languageMap` (where a country is on screen, the
   zoom, the last frame time, the share card) for browser-driven review scripts.
+
+## Usage statistics
+
+Like every demo on the site, the packaged page carries the site's tracker (added by
+`scripts/build-demos.mjs` in the repository root; nothing in this folder loads it). It
+sends anonymous events to the site's Mixpanel project. In local development
+(`npm run dev`, `npm run preview`) there is no tracker and nothing is sent.
+
+Sent for every demo, with no code here: `Demo.Page Viewed`, `Demo.First Interaction`,
+`Demo.Page Left`, `Demo.Site Link Clicked` (the links to the homepage and to "See my
+other projects") and `Demo.Outbound Link Clicked`.
+
+Sent by this page through `window.siteTrack` (the whole vocabulary is typed in
+`src/ui/usage.ts`; each arrives as `Demo.<name>` with `demo: "language-map"`):
+
+| Event | Properties |
+|---|---|
+| `Language Selected` | `language`, `how` (`detected`, `remembered`, `link`, `picker`, `country-language`, `offer`, `compare-from`), `via_country`, `metric`, `mode`; `basis` when detected; `picked` and `searched` (true/false) for the picker |
+| `Measure Changed` | `metric`, `from` (`control`, `nudge`, `detail`), `language` |
+| `Script Mode Changed` | `mode`, `from` (`control`, `detail`, `ranking`), `language` |
+| `Country Opened` | `country`, `from` (`map`), `language` |
+| `Comparison Opened` | `language`, `compared_language`, `from` (`ranking`, `highlight`, `detail`), `rank` |
+| `Ranking Expanded` | `expanded`, `language` |
+| `Share Link Used` | `from` (`masthead`, `share-section`), `outcome` (`shared`, `copied`), `language` |
+| `Picture Saved` | `outcome` (`shared`, `saved`), `language` |
+| `Intro Finished` | `outcome` (`completed`, `skipped`), `seconds` |
+| `How It Works Opened` | |
+| `Error Shown` | `error` (`data-load`, `map-load`, `word-lists`, `picture`, `share-link`), `http_status` |
+
+The values are language ids, country codes and fixed words. What a visitor types in
+the picker is never sent (only whether they typed anything), and the country guessed
+from the time zone is not sent either. Mixpanel itself adds the usual technical details
+(browser, device, screen size, referrer, the page address) and an approximate location
+derived from the IP address, and keeps a random visitor id in `localStorage`.
+
+The page says so under "Data and credits" ("Usage statistics"). Keep that paragraph, this
+section and `src/ui/usage.ts` in step: what the page says must be what it sends.
 
 ## Data contract
 

@@ -2,9 +2,11 @@
  * Where the page starts: a guess at the visitor's language and country, made locally.
  *
  * The language comes from the browser's language list; the country from the device's
- * time zone. No request leaves the browser: an IP lookup would send every visitor's
- * address to a third party and would fail the day the page gets popular. A network
+ * time zone. The guess itself makes no request: an IP lookup would need a third-party
+ * service for every visit and would fail the day the page gets popular. A network
  * provider can still be plugged in later: anything that fits `CountryProvider`.
+ * (The page does report anonymous usage statistics, among them the language it started
+ * from but not the guessed country: see `usage.ts`.)
  *
  * DOM-free: the caller passes `navigator.languages` and the time zone in.
  */
