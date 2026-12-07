@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "npm run build:demos && tsc -b && vite build && npm run build:seo",
+    "build": "npm run build:demos && npm run test:demo-pages && tsc -b && vite build && npm run build:seo",
     "preview": "vite preview",
     "build:demos": "node scripts/build-demos.mjs",
     "test:neural-operators": "node --experimental-strip-types --test tests/neural-operators/*.test.ts",
@@ -13,7 +13,9 @@
     "test:seo": "node --experimental-strip-types --test tests/seo/*.test.ts",
     "test:fno-sketch": "node --experimental-strip-types --test tests/fno-sketch/*.test.ts",
     "test:pendulum-writer": "node --experimental-strip-types --test tests/pendulum-writer/*.test.ts",
-    "test:analytics": "node --experimental-strip-types --experimental-test-coverage --test-coverage-include=src/lib/analytics.ts --test-coverage-lines=95 --test-coverage-branches=95 --test-coverage-functions=95 --test tests/analytics/*.test.ts"
+    "test:demos": "node --experimental-strip-types --test tests/demos/*.test.ts",
+    "test:demo-pages": "node --experimental-strip-types --test tests/demos/packaged/*.test.ts",
+    "test:analytics": "node --experimental-strip-types --experimental-test-coverage --test-coverage-include=src/lib/analytics.ts --test-coverage-include=src/lib/demo-analytics.ts --test-coverage-lines=95 --test-coverage-branches=95 --test-coverage-functions=95 --test tests/analytics/*.test.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
