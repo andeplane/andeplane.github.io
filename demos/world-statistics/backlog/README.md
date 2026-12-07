@@ -16,7 +16,7 @@ off in this list.
 
 | # | Folder | Statistic | Primary source | Status |
 |---|---|---|---|---|
-| 1 | `co2-emissions` | CO₂ emissions, by fuel (all, coal, oil, gas, cement, flaring) and total or per person | Global Carbon Project, Global Carbon Budget 2026 | ready |
+| 1 | ~~`co2-emissions`~~ | CO₂ emissions, by fuel (all, coal, oil, gas, cement, flaring) and total or per person | Global Carbon Project, Global Carbon Budget 2026 | added 2026-12-07; now `../sources/co2-emissions/` |
 | 2 | `electricity-generation` | Electricity generation, by source, as TWh, share of the mix or kWh per person | Ember, Yearly Electricity Data | ready |
 | 3 | `median-age` | Median age | UN Population Division, World Population Prospects 2024 | ready; add the footnote in its SOURCE.md |
 | 4 | `income` | Income per person (GNI per person, PPP, as the default) | World Bank, World Development Indicators | ready |
