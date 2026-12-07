@@ -237,7 +237,8 @@ int commandSolve(const Options& o) {
                 L.masksOfLayer[t].size(), (unsigned long long)L.layerSize[t], duration(compute).c_str(),
                 duration(since(all)).c_str());
     if (t == 0)
-      std::printf("%s expected score of optimal play from the start: %.6f\n", timestamp().c_str(), double(out[0]));
+      std::printf("%s expected score of optimal play from the start: %.6f\n", timestamp().c_str(),
+                  double(out[L.offset[0] + L.classOf(0, 0)]));
     std::fflush(stdout);
     next.swap(out);
   }

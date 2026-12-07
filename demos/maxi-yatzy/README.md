@@ -67,4 +67,6 @@ with the same generator as the web engine and keeping score independently
 
 ## Results
 
-See `results/` and the summary in `ALGORITHM.md`.
+Optimal play scores **496.63** points on average (simulated: 496.33 ± 0.29
+over 50,000 games). The full solve takes about 11 minutes on two cores. See
+"Results" in `ALGORITHM.md` and `results/optimal-simulation-50k.json`.

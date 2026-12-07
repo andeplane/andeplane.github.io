@@ -144,3 +144,37 @@ the finished layers. Doubles take 5.7 GB in total (float would take 2.85 GB).
 4. **Properties.** `V` is nondecreasing in the saved rolls for every state
    (a saved reroll can always be left unused), and the final layer is zero.
    `maxi-yatzy check` verifies this over the whole full-game table.
+5. **End-to-end simulation.** `maxi-yatzy simulate` plays games with the
+   policy read from the table, rolling with the web engine's generator and
+   keeping score independently (exact upper total, bonus only at the end). At
+   every decision it also checks that the recomputed turn values equal the
+   stored table and that the upper-class transitions agree with the exact
+   total. See the results below.
+
+## Results
+
+| | value |
+| --- | --- |
+| Expected final score of optimal play | **496.633** points |
+| Same, if the upper bonus were impossible (class 0 at the start) | 425.282 points |
+| Simulated mean, 50,000 games (seed 20261207) | 496.33 ± 0.29 (sd 64.5; z = −1.05) |
+| Upper bonus reached | 97.6% of games |
+| Maxi Yatzy (100) scored | 84.0% of games |
+| Internal inconsistencies in the simulation | 0 |
+| Monotonicity in saved rolls (`check`) | 678,526,976 pairs, 0 violations |
+
+Per-box means and the score histogram are in
+`results/optimal-simulation-50k.json`.
+
+### Run time (2-core Xeon at 2.3 GHz with AVX-512, 7 GB RAM)
+
+| | time |
+| --- | --- |
+| `bench`, float, single thread (extrapolated from 40 masks per layer) | 8.7 min |
+| `bench`, double, single thread (extrapolated) | 17.0 min |
+| Full solve, double, 2 threads (actual) | 11.3 min |
+| `check` over the whole table | 5 s |
+| `simulate`, 50,000 games, 2 threads | 9.2 min |
+
+The table holds 711,999,447 doubles: 5.70 GB (5.3 GiB) on disk, the largest
+layer (t = 11) 1.07 GB.
