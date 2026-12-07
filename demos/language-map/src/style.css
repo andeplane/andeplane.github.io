@@ -1494,7 +1494,6 @@ h2 {
   display: grid;
   gap: 8px;
   justify-items: start;
-  padding-inline: 18px;
 }
 
 .more p {

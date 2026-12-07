@@ -166,7 +166,8 @@ The values are language ids, country codes and fixed words. What a visitor types
 the picker is never sent (only whether they typed anything), and the country guessed
 from the time zone is not sent either. Mixpanel itself adds the usual technical details
 (browser, device, screen size, referrer, the page address) and an approximate location
-derived from the IP address, and keeps a random visitor id in `localStorage`.
+derived from the IP address, and keeps a random visitor id in `localStorage`. A browser
+that sends "Do Not Track" is not tracked at all (Mixpanel's default, which the site keeps).
 
 The page says so under "Data and credits" ("Usage statistics"). Keep that paragraph, this
 section and `src/ui/usage.ts` in step: what the page says must be what it sends.
