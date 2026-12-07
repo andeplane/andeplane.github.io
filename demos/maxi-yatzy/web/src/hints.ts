@@ -1,0 +1,175 @@
+/**
+ * Hints for a game state: every option of the current decision with its
+ * expected final score, built from the exact turn dynamic program
+ * (turnSolver.ts) and a pluggable value function for later turns.
+ *
+ * The value source is set with `setValueSource`. Until the native solver's
+ * table is plugged in, it is the provisional source (provisionalValue.ts),
+ * and `HintResult.exact` says whether this particular hint used only exact
+ * values.
+ */
+import {
+  CATEGORY_IDS,
+  DICE_COUNT,
+  filledMask,
+  holdForKeep,
+  isGameOver,
+  keepOfHold,
+  rerollsLeft,
+  totalScore,
+  upperTotal,
+  type Action,
+  type GameState,
+} from "./engine.ts";
+import { createProvisionalSource, type ValueSource } from "./provisionalValue.ts";
+import type { BoxOption, Hint, HintOption, RerollOption } from "./solverTypes.ts";
+import {
+  fillBox,
+  KEEPS,
+  keepIndex,
+  properKeepsOf,
+  rollIndexOfDice,
+  TurnSolver,
+} from "./turnSolver.ts";
+
+export type { ValueSource } from "./provisionalValue.ts";
+
+/** A hint plus where its values came from. */
+export interface HintResult {
+  hint: Hint;
+  /** Name of the value source ("provisional" until the solver table is plugged in). */
+  source: string;
+  /** True when every value this hint used is exact, so the ranking is optimal. */
+  exact: boolean;
+}
+
+let source: ValueSource = createProvisionalSource();
+let solver = new TurnSolver(source.value);
+const MAX_CONTEXTS = 400;
+
+/** Replace the value function for later turns (for example with the solver table). */
+export function setValueSource(next: ValueSource): void {
+  source = next;
+  solver = new TurnSolver(next.value);
+}
+export const valueSource = (): ValueSource => source;
+
+function contextFor(state: GameState) {
+  if (solver.size > MAX_CONTEXTS) solver.clear();
+  return solver.context(filledMask(state), upperTotal(state));
+}
+
+/** Exact iff V is exact for every position the next turn can start from. */
+function hintIsExact(state: GameState): boolean {
+  const mask = filledMask(state);
+  return CATEGORY_IDS.every(
+    (_, c) => mask & (1 << c) || source.isExact(mask | (1 << c)),
+  );
+}
+
+const EPSILON = 1e-9;
+const kept = (option: HintOption) =>
+  option.kind === "reroll" ? option.keep.reduce((a, b) => a + b, 0) : 0;
+
+/** Best first; ties: boxes before rerolls, then category order, then fewer kept dice. */
+export function compareOptions(a: HintOption, b: HintOption): number {
+  if (Math.abs(a.expectedFinalScore - b.expectedFinalScore) > EPSILON)
+    return b.expectedFinalScore - a.expectedFinalScore;
+  if (a.kind !== b.kind) return a.kind === "box" ? -1 : 1;
+  if (a.kind === "box" && b.kind === "box")
+    return CATEGORY_IDS.indexOf(a.category) - CATEGORY_IDS.indexOf(b.category);
+  return kept(a) - kept(b);
+}
+
+export function computeHint(state: GameState): HintResult {
+  const exact = hintIsExact(state);
+  const name = source.name;
+  if (isGameOver(state))
+    return {
+      hint: { decision: "gameOver", expectedFinalScore: totalScore(state), options: [] },
+      source: name,
+      exact: true,
+    };
+  const written = totalScore(state);
+  const context = contextFor(state);
+  if (state.dice === null)
+    return {
+      hint: {
+        decision: "firstRoll",
+        expectedFinalScore: written + context.startValue(state.savedRolls),
+        options: [],
+      },
+      source: name,
+      exact,
+    };
+  const roll = rollIndexOfDice(state.dice);
+  const j = rerollsLeft(state);
+  const options: HintOption[] = [];
+  for (const c of context.open) {
+    const { points, bonus } = fillBox(context.upper, c, roll);
+    const option: BoxOption = {
+      kind: "box",
+      category: CATEGORY_IDS[c],
+      points,
+      bonusPoints: bonus,
+      savedRolls: j,
+      expectedFinalScore: written + context.boxValue(c, roll, j),
+    };
+    options.push(option);
+  }
+  if (j > 0)
+    for (const keep of properKeepsOf(roll)) {
+      const counts = KEEPS[keep];
+      const keptDice = counts.reduce((a, b) => a + b, 0);
+      const option: RerollOption = {
+        kind: "reroll",
+        keep: [...counts],
+        hold: holdForKeep(state.dice, counts),
+        rerolledDice: DICE_COUNT - keptDice,
+        expectedFinalScore: written + context.rerollValue(keep, j),
+      };
+      options.push(option);
+    }
+  options.sort(compareOptions);
+  return {
+    hint: {
+      decision: "afterRoll",
+      expectedFinalScore: options[0].expectedFinalScore,
+      options,
+    },
+    source: name,
+    exact,
+  };
+}
+
+/** The expected final score of taking `action` now (null if it is not a decision). */
+export function actionValue(state: GameState, action: Action): number | null {
+  if (isGameOver(state) || state.dice === null) return null;
+  const written = totalScore(state);
+  const context = contextFor(state);
+  const j = rerollsLeft(state);
+  if (action.type === "roll") {
+    if (j < 1 || action.hold.every(Boolean)) return null;
+    return written + context.rerollValue(keepIndex(keepOfHold(state.dice, action.hold)), j);
+  }
+  const c = CATEGORY_IDS.indexOf(action.category);
+  if (action.type === "strike") return written + context.strikeValue(c, j);
+  return written + context.boxValue(c, rollIndexOfDice(state.dice), j);
+}
+
+/** How good a decision was: the best expected final score and that of the choice. */
+export interface Evaluation {
+  best: number;
+  chosen: number;
+  /** best - chosen, never negative. */
+  loss: number;
+  exact: boolean;
+}
+
+export function evaluateAction(state: GameState, action: Action): Evaluation | null {
+  const chosen = actionValue(state, action);
+  if (chosen === null) return null;
+  const { hint, exact } = computeHint(state);
+  const best = hint.expectedFinalScore;
+  return { best, chosen, loss: Math.max(0, best - chosen), exact };
+}
