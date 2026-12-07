@@ -545,6 +545,12 @@ sup.cite a {
 
 /* ------------------------------------------------------------------ controls */
 
+.ctl[hidden],
+.seg[hidden],
+.readout[hidden] {
+  display: none;
+}
+
 .ctl {
   display: grid;
   grid-template-columns: 1fr auto;
