@@ -5,6 +5,7 @@
 //   maxi-yatzy solve [--dir D] [--threads T] [--real float|double]
 //   maxi-yatzy value [--dir D] MASK UPPER SAVED
 //   maxi-yatzy check [--dir D]
+//   maxi-yatzy simulate [--dir D] [--games N] [--seed S] [--threads T] [--output F]
 //
 // `solve` writes one file per layer (t = boxes filled) to D, newest last, and
 // resumes from the finished layers it finds there.
@@ -17,6 +18,9 @@
 #include <mutex>
 #include <random>
 #include <string>
+#include <fcntl.h>
+#include <sys/mman.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 #include "solver.hpp"
@@ -32,6 +36,9 @@ struct Options {
   int threads = static_cast<int>(std::max(1u, std::thread::hardware_concurrency()));
   int samples = 200;
   std::string real = "double";
+  long games = 10000;
+  uint32_t seed = 20261207;
+  std::string output;
   std::vector<std::string> positional;
 };
 
@@ -47,6 +54,9 @@ Options parse(int argc, char** argv, int first) {
     else if (a == "--threads") o.threads = std::stoi(need());
     else if (a == "--samples") o.samples = std::stoi(need());
     else if (a == "--real") o.real = need();
+    else if (a == "--games") o.games = std::stol(need());
+    else if (a == "--seed") o.seed = static_cast<uint32_t>(std::stoul(need()));
+    else if (a == "--output") o.output = need();
     else o.positional.push_back(a);
   }
   if (o.threads < 1 || o.threads > 64) throw std::runtime_error("--threads 1..64");
@@ -278,12 +288,199 @@ int commandCheck(const Options& o) {
   return violations ? 1 : 0;
 }
 
+
+// Every layer file mapped read-only; the page cache holds what is used.
+template <class Real>
+struct MappedLayers {
+  std::vector<const Real*> data;
+  std::vector<std::pair<void*, size_t>> maps;
+  MappedLayers(const Layout& L, const std::string& dir) : data(L.m + 1, nullptr) {
+    for (int t = 0; t <= L.m; ++t) {
+      if (!layerValid<Real>(L, dir, t)) throw std::runtime_error("missing or invalid " + layerPath(dir, t).string());
+      int fd = ::open(layerPath(dir, t).c_str(), O_RDONLY);
+      size_t size = sizeof(Header) + L.layerSize[t] * sizeof(Real);
+      void* p = ::mmap(nullptr, size, PROT_READ, MAP_SHARED, fd, 0);
+      ::close(fd);
+      if (p == MAP_FAILED) throw std::runtime_error("mmap failed");
+      maps.push_back({p, size});
+      data[t] = reinterpret_cast<const Real*>(static_cast<const char*>(p) + sizeof(Header));
+    }
+  }
+  ~MappedLayers() {
+    for (auto [p, size] : maps) ::munmap(p, size);
+  }
+};
+
+// Mulberry32 and rejection-sampled dice, exactly as web/src/engine.ts.
+struct Dice32 {
+  uint32_t state;
+  uint32_t next() {
+    uint32_t z = (state += 0x6D2B79F5u);
+    z = (z ^ (z >> 15)) * (z | 1u);
+    z ^= z + (z ^ (z >> 7)) * (z | 61u);
+    return z ^ (z >> 14);
+  }
+  int die() {
+    for (;;) {
+      uint32_t x = next();
+      if (x < 4294967292u) return int(x % 6) + 1;
+    }
+  }
+};
+
+// Plays games with the optimal policy read from the table and an
+// independent score keeper (exact upper total, bonus at the end). The mean
+// must agree with V(start) within sampling error.
+template <class Real>
+int commandSimulate(const Options& o) {
+  Multisets sets;
+  Layout L(Config::full());
+  Solver<Real> solver(L, sets);
+  MappedLayers<Real> layers(L, o.dir);
+  const double predicted = double(layers.data[0][L.offset[0] + L.classOf(0, 0)]);
+  const int six = sets.firstOfSize[6];
+  std::atomic<long> cursor{0};
+  std::atomic<long> inconsistencies{0};
+  std::mutex merge;
+  double sum = 0, sumSq = 0;
+  long bonuses = 0, maxis = 0, played = 0;
+  std::vector<long> histogram(800, 0);
+  std::vector<double> boxMean(kCategories, 0);
+  auto start = Clock::now();
+  auto worker = [&]() {
+    typename Solver<Real>::Scratch sc;
+    std::vector<Real> levels, out, E(924);
+    double s1 = 0, s2 = 0;
+    long b = 0, mx = 0, count = 0, bad = 0;
+    std::vector<long> hist(800, 0);
+    std::vector<double> boxes(kCategories, 0);
+    for (;;) {
+      long g = cursor.fetch_add(1);
+      if (g >= o.games) break;
+      Dice32 rng{uint32_t(o.seed + uint32_t(g))};
+      uint32_t mask = 0;
+      int upper = 0, saved = 0, points = 0;
+      for (int turn = 0; turn < L.m; ++turn) {
+        const int t = turn, F = L.facesOf(mask), n = L.classesOf(mask), np = padded(n);
+        const int a = L.classOf(mask, upper), J = 2 * (t + 1);
+        levels.assign(size_t(J + 1) * sets.rolls() * np, Real(0));
+        out.assign(size_t(L.rows(t)) * n, Real(0));
+        solver.solveMask(mask, layers.data[t + 1], out.data(), sc, levels.data());
+        const Real* stored = layers.data[t] + L.offset[mask];
+        for (size_t k = 0; k < out.size(); ++k)
+          if (std::abs(double(out[k]) - double(stored[k])) > 1e-9) ++bad;
+        Counts dice{};
+        for (int k = 0; k < kDice; ++k) ++dice[rng.die() - 1];
+        int j = 2 + saved;
+        for (;;) {
+          const int r = sets.rollIndex(sets.indexOf(dice));
+          // Best box.
+          double stopBest = -1e300;
+          int stopBox = -1, stopPoints = 0;
+          for (int i = 0; i < L.m; ++i) {
+            if (mask >> i & 1) continue;
+            uint32_t nm = mask | (1u << i);
+            const Real* nb = layers.data[t + 1] + L.offset[nm];
+            double v;
+            int pts = score(i, dice);
+            if (isUpper(i)) {
+              int k = dice[i];
+              const UpperMove& mv = L.moves[F][i];
+              int a2 = mv.next[k * n + a];
+              int t2 = upper + pts;
+              if (L.classOf(nm, t2) != a2 || (mv.bonus[k * n + a] != 0) != (upper < 84 && t2 >= 84)) ++bad;
+              v = pts + mv.bonus[k * n + a] + double(nb[size_t(j) * L.classesOf(nm) + a2]);
+            } else {
+              v = pts + double(nb[size_t(j) * n + a]);
+            }
+            if (v > stopBest) stopBest = v, stopBox = i, stopPoints = pts;
+          }
+          // Best reroll.
+          double keepBest = -1e300;
+          Counts keep{};
+          if (j > 0) {
+            const Real* w = levels.data() + size_t(j - 1) * sets.rolls() * np;
+            for (int q = 0; q < sets.rolls(); ++q) E[six + q] = w[size_t(q) * np + a];
+            for (int K = six - 1; K >= 0; --K) {
+              double acc = 0;
+              for (int f = 0; f < kFaces; ++f) acc += E[sets.plus[K][f]];
+              E[K] = Real(acc / 6);
+            }
+            for (int K = 0; K < six; ++K) {
+              bool sub = true;
+              for (int f = 0; f < kFaces; ++f) sub &= sets.counts[K][f] <= dice[f];
+              if (sub && double(E[K]) > keepBest) keepBest = E[K], keep = sets.counts[K];
+            }
+          }
+          double expected = double(levels[size_t(j) * sets.rolls() * np + size_t(r) * np + a]);
+          if (std::abs(std::max(stopBest, keepBest) - expected) > 1e-6) ++bad;
+          if (keepBest > stopBest + 1e-9) {
+            int kept = 0;
+            for (int x : keep) kept += x;
+            dice = keep;
+            for (int k = kept; k < kDice; ++k) ++dice[rng.die() - 1];
+            --j;
+            continue;
+          }
+          mask |= 1u << stopBox;
+          points += stopPoints;
+          boxes[stopBox] += stopPoints;
+          if (isUpper(stopBox)) upper += stopPoints;
+          if (stopBox == MaxiYatzy && stopPoints) ++mx;
+          saved = j;
+          break;
+        }
+      }
+      int final = points + (upper >= kBonusThreshold ? kBonusValue : 0);
+      if (upper >= kBonusThreshold) ++b;
+      s1 += final;
+      s2 += double(final) * final;
+      ++hist[std::min(final, 799)];
+      ++count;
+    }
+    std::lock_guard<std::mutex> lock(merge);
+    sum += s1, sumSq += s2, bonuses += b, maxis += mx, played += count;
+    inconsistencies += bad;
+    for (int k = 0; k < 800; ++k) histogram[k] += hist[k];
+    for (int k = 0; k < kCategories; ++k) boxMean[k] += boxes[k];
+  };
+  std::vector<std::thread> pool;
+  for (int k = 1; k < o.threads; ++k) pool.emplace_back(worker);
+  worker();
+  for (auto& th : pool) th.join();
+  double mean = sum / played, var = sumSq / played - mean * mean;
+  double se = std::sqrt(var / played);
+  std::printf("games %ld (seed %u), %s\n", played, o.seed, duration(since(start)).c_str());
+  std::printf("table value V(start) %.6f\n", predicted);
+  std::printf("simulated mean %.4f, sd %.3f, standard error %.4f, z = %.2f\n", mean, std::sqrt(var), se,
+              (mean - predicted) / se);
+  std::printf("bonus rate %.4f, maxi yatzy rate %.4f, internal inconsistencies %ld\n",
+              double(bonuses) / played, double(maxis) / played, long(inconsistencies));
+  if (!o.output.empty()) {
+    std::ofstream f(o.output);
+    f << "{\n  \"games\": " << played << ",\n  \"seed\": " << o.seed << ",\n";
+    f.precision(10);
+    f << "  \"expectedScore\": " << predicted << ",\n  \"mean\": " << mean << ",\n  \"sd\": " << std::sqrt(var)
+      << ",\n  \"standardError\": " << se << ",\n  \"bonusRate\": " << double(bonuses) / played
+      << ",\n  \"maxiYatzyRate\": " << double(maxis) / played << ",\n  \"meanPerBox\": {";
+    for (int k = 0; k < kCategories; ++k)
+      f << (k ? ", " : "") << "\"" << kCategoryIds[k] << "\": " << boxMean[k] / played;
+    f << "},\n  \"histogram\": {";
+    bool first = true;
+    for (int k = 0; k < 800; ++k)
+      if (histogram[k]) f << (first ? "" : ", ") << "\"" << k << "\": " << histogram[k], first = false;
+    f << "}\n}\n";
+  }
+  return inconsistencies ? 1 : 0;
+}
+
 template <class Real>
 int dispatch(const std::string& cmd, const Options& o) {
   if (cmd == "bench") return commandBench<Real>(o);
   if (cmd == "solve") return commandSolve<Real>(o);
   if (cmd == "value") return commandValue<Real>(o);
   if (cmd == "check") return commandCheck<Real>(o);
+  if (cmd == "simulate") return commandSimulate<Real>(o);
   throw std::runtime_error("unknown command " + cmd);
 }
 

@@ -208,7 +208,10 @@ class Solver {
 
   // Values of all (class, saved) for one mask with t boxes filled.
   // `next` is layer t+1 and `out` receives rows(t) x classes values.
-  void solveMask(uint32_t mask, const Real* next, Real* out, Scratch& sc) const {
+  // If `levels` is given it receives W_j for j = 0..2(t+1): for each j the
+  // 462 rolls x padded(classes) values (used to play or explain a turn).
+  void solveMask(uint32_t mask, const Real* next, Real* out, Scratch& sc,
+                 Real* levels = nullptr) const {
     const Config& cfg = layout.config;
     const int m = cfg.boxes();
     const int t = std::popcount(mask);
@@ -308,6 +311,9 @@ class Solver {
           }
         }
       }
+      if (levels)
+        std::copy(L + size_t(six) * np, L + size_t(six + sets.rolls()) * np,
+                  levels + size_t(j) * sets.rolls() * np);
       // Before the first roll with s saved rolls, the turn has R + s rerolls.
       if (j >= R) {
         Real* dst = out + size_t(j - R) * n;
