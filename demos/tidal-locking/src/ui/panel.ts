@@ -143,6 +143,18 @@ export function button(parent: HTMLElement, label: string, onClick: () => void):
   return el;
 }
 
+/** The closing line of a panel: who made this, and the way on to the rest of the site. */
+export const CREDIT =
+  '<span>Made by <a href="/">Anders Hafreager</a></span> <span class="sep">·</span> ' +
+  '<a href="/projects">See my other projects</a>';
+
+export function credit(parent: HTMLElement): void {
+  const line = document.createElement('p');
+  line.className = 'made-by';
+  line.innerHTML = CREDIT;
+  parent.append(line);
+}
+
 /** A table of live numbers. Values are only written when the text actually changes. */
 export class Readouts {
   private readonly cells = new Map<string, HTMLElement>();
