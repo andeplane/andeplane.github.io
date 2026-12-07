@@ -1,0 +1,28 @@
+series,region,value,year,source_code,note
+elec-total-twh,World,31120.779,2024,Ember World,TWh; Ember World total includes Ember estimates for non-reporting countries
+elec-coal-twh,World,10647.429,2024,Ember World,TWh; Ember World total includes Ember estimates for non-reporting countries
+elec-coal-share-pct,World,34.213,2024,Ember World,% of generation
+elec-gas-twh,World,6893.531,2024,Ember World,TWh; Ember World total includes Ember estimates for non-reporting countries
+elec-gas-share-pct,World,22.151,2024,Ember World,% of generation
+elec-other-fossil-twh,World,905.283,2024,Ember World,TWh; Ember World total includes Ember estimates for non-reporting countries
+elec-other-fossil-share-pct,World,2.909,2024,Ember World,% of generation
+elec-nuclear-twh,World,2774.962,2024,Ember World,TWh; Ember World total includes Ember estimates for non-reporting countries
+elec-nuclear-share-pct,World,8.917,2024,Ember World,% of generation
+elec-hydro-twh,World,4462.836,2024,Ember World,TWh; Ember World total includes Ember estimates for non-reporting countries
+elec-hydro-share-pct,World,14.34,2024,Ember World,% of generation
+elec-wind-twh,World,2506.231,2024,Ember World,TWh; Ember World total includes Ember estimates for non-reporting countries
+elec-wind-share-pct,World,8.053,2024,Ember World,% of generation
+elec-solar-twh,World,2205.079,2024,Ember World,TWh; Ember World total includes Ember estimates for non-reporting countries
+elec-solar-share-pct,World,7.086,2024,Ember World,% of generation
+elec-bioenergy-twh,World,636.978,2024,Ember World,TWh; Ember World total includes Ember estimates for non-reporting countries
+elec-bioenergy-share-pct,World,2.047,2024,Ember World,% of generation
+elec-other-renewables-twh,World,88.45,2024,Ember World,TWh; Ember World total includes Ember estimates for non-reporting countries
+elec-other-renewables-share-pct,World,0.284,2024,Ember World,% of generation
+elec-fossil-twh,World,18446.243,2024,Ember World,TWh; Ember World total includes Ember estimates for non-reporting countries
+elec-fossil-share-pct,World,59.273,2024,Ember World,% of generation
+elec-renewables-twh,World,9899.574,2024,Ember World,TWh; Ember World total includes Ember estimates for non-reporting countries
+elec-renewables-share-pct,World,31.81,2024,Ember World,% of generation
+elec-clean-twh,World,12674.536,2024,Ember World,TWh; Ember World total includes Ember estimates for non-reporting countries
+elec-clean-share-pct,World,40.727,2024,Ember World,% of generation
+elec-wind-and-solar-twh,World,4711.31,2024,Ember World,TWh; Ember World total includes Ember estimates for non-reporting countries
+elec-wind-and-solar-share-pct,World,15.139,2024,Ember World,% of generation
