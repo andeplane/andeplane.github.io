@@ -1,0 +1,29 @@
+/**
+ * Anonymous usage statistics: every event this page can send, in one place.
+ *
+ * The site adds its tracker to every packaged demo and gives the page
+ * `window.siteTrack` (see `site-track.d.ts`). Values are coarse on purpose:
+ * fixed words, counts and scores, never anything a visitor typed.
+ */
+export interface UsageEvents {
+  /** A game began: a new random game, a seed from the address, or a shared link. */
+  "Game Started": { how: "new" | "seed_link" | "shared_link" };
+  /** Best move was pressed, sent once per game (the first time). */
+  "Best Move Used": { decision: "first_roll" | "reroll" | "box"; turn: number };
+  "Learning Toggled": { on: boolean };
+  /** The last box of a game was filled. */
+  "Game Finished": {
+    score: number;
+    bonus: boolean;
+    learning: boolean;
+    used_best_move: boolean;
+    hints: "provisional" | "solver";
+  };
+  "Game Shared": { finished: boolean };
+  "Log Downloaded": { finished: boolean };
+  "View Opened": { view: "play" | "stats" | "theory" };
+}
+
+export function track<E extends keyof UsageEvents>(event: E, properties: UsageEvents[E]): void {
+  window.siteTrack?.(event, properties as unknown as Record<string, string | number | boolean | null>);
+}
