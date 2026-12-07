@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { F1, J2, MODEL_ENGINE_VACUUM_THRUST } from '../src/chapters/thrust/engines.ts';
 import { cartAtRest, exitAreaFromThrusts, momentum, momentumThrust, throwMass, thrustInAir } from '../src/chapters/thrust/model.ts';
 
 test('a throw conserves momentum exactly, however many are made', () => {
@@ -34,4 +35,17 @@ test('air pressure only ever subtracts from thrust', () => {
   assert.ok(Math.abs(area - 0.681) < 0.001);
   assert.ok(Math.abs(thrustInAir(914000, area, 101325) - 845000) < 1e-6);
   assert.equal(thrustInAir(914000, area, 0), 914000);
+});
+
+test('the example engines match the dossier', () => {
+  // F-1: 6.7702 MN and 265 s give 2,598.8 m/s and 2,605 kg/s.
+  assert.ok(Math.abs(F1.thrust - 6.7702e6) < 500);
+  assert.ok(Math.abs(F1.exhaustSpeed - 2598.8) < 0.1);
+  assert.ok(Math.abs(F1.massFlow - 2605) < 1);
+  // J-2: 920.59 kN at 218.87 kg/s is 4,206 m/s, which is the reported 428.9 s.
+  assert.ok(Math.abs(J2.thrust - 920.59e3) < 50);
+  assert.ok(Math.abs(J2.exhaustSpeed / 9.80665 - 428.9) < 0.05);
+  // Model engine, dossier test case C: 179.7 kN in vacuum, 163.5 kN at sea level.
+  assert.ok(Math.abs(MODEL_ENGINE_VACUUM_THRUST - 179.7e3) < 100);
+  assert.ok(Math.abs(thrustInAir(MODEL_ENGINE_VACUUM_THRUST, 0.16, 101325) - 163.5e3) < 100);
 });

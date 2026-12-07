@@ -15,8 +15,8 @@ import { STAGE, alpha } from '../../ui/palette.ts';
 import { drawPlot } from '../../ui/plot.ts';
 import { createStage } from '../../ui/stage.ts';
 import { track } from '../../usage.ts';
-import { MERLIN_1D } from './engines.ts';
-import { cartAtRest, exitAreaFromThrusts, momentum, momentumThrust, throwMass, thrustInAir, type CartState } from './model.ts';
+import { F1, J2, MODEL_ENGINE_EXIT_AREA, MODEL_ENGINE_VACUUM_THRUST } from './engines.ts';
+import { cartAtRest, momentum, momentumThrust, throwMass, thrustInAir, type CartState } from './model.ts';
 
 const chapter = initChapter('thrust');
 
@@ -298,14 +298,16 @@ const chapter = initChapter('thrust');
   const PRESETS = {
     hose: { flow: 0.3, speed: 10 },
     fire: { flow: 15, speed: 30 },
-    rocket: { flow: MERLIN_1D.massFlow, speed: MERLIN_1D.vacuumExhaustSpeed },
+    j2: { flow: J2.massFlow, speed: J2.exhaustSpeed },
+    f1: { flow: F1.massFlow, speed: F1.exhaustSpeed },
   } as const;
-  const presets = choice<'hose' | 'fire' | 'rocket' | 'none'>(controls, {
+  const presets = choice<'hose' | 'fire' | 'j2' | 'f1' | 'none'>(controls, {
     label: 'Start from',
     options: [
       { id: 'hose', label: 'Garden hose' },
       { id: 'fire', label: 'Fire hose' },
-      { id: 'rocket', label: 'Merlin 1D' },
+      { id: 'j2', label: 'J-2 engine' },
+      { id: 'f1', label: 'F-1 engine' },
     ],
     value: 'hose',
     onChange: (id) => {
@@ -465,8 +467,9 @@ const chapter = initChapter('thrust');
 {
   const { stage: stageElement, controls, readouts } = plateParts('air');
 
-  const vacuumThrust = MERLIN_1D.vacuumThrust;
-  const exitArea = exitAreaFromThrusts(MERLIN_1D.vacuumThrust, MERLIN_1D.seaLevelThrust, P_SEA_LEVEL);
+  const vacuumThrust = MODEL_ENGINE_VACUUM_THRUST;
+  const exitArea = MODEL_ENGINE_EXIT_AREA;
+  const seaLevelThrust = thrustInAir(vacuumThrust, exitArea, P_SEA_LEVEL);
   let altitude = 0; // m
   let reported = false;
 
@@ -481,7 +484,7 @@ const chapter = initChapter('thrust');
     const pressure = standardAtmosphere(altitude).pressure;
     const thrust = thrustInAir(vacuumThrust, exitArea, pressure);
     pressureOut.set(sig(pressure / 1000, 3));
-    thrustOut.set(fixed(thrust / 1000, 0));
+    thrustOut.set(fixed(thrust / 1000, 1));
     lostOut.set(fixed((vacuumThrust - thrust) / 1000, 1));
     if (altitude >= 30000) {
       chapter.reveal('air');
@@ -581,9 +584,9 @@ const chapter = initChapter('thrust');
       const thrust = thrustInAir(vacuumThrust, exitArea, pressure);
       const top = narrow ? 22 : 30;
       const left = narrow ? 14 : 24;
-      const reach = 40 + 60 * ((thrust - 800e3) / (vacuumThrust - 800e3));
+      const reach = 40 + 60 * ((thrust - 0.85 * seaLevelThrust) / (vacuumThrust - 0.85 * seaLevelThrust));
       arrow(ctx, left + reach, top, left, top, STAGE.ok, 3);
-      label(ctx, `thrust ${fixed(thrust / 1000, 0)} kN`, left + reach + 10, top + 4, { color: STAGE.ok, size: 13 });
+      label(ctx, `thrust ${fixed(thrust / 1000, 1)} kN`, left + reach + 10, top + 4, { color: STAGE.ok, size: 13 });
 
       // The graph.
       const rect = narrow ? { x: 6, y: sceneH + 4, w: w - 12, h: h - sceneH - 8 } : { x: sceneW + 4, y: 14, w: w - sceneW - 18, h: h - 28 };
@@ -591,7 +594,7 @@ const chapter = initChapter('thrust');
         xLabel: 'altitude (km)',
         yLabel: 'thrust (kN)',
         xRange: [0, 60],
-        yRange: [820, 920],
+        yRange: [160, 182],
         series: [{ points: curve, color: STAGE.hot, width: 2.5 }],
         marker: { x: altitude / 1000, color: STAGE.ink, dots: true },
         hLines: [{ y: vacuumThrust / 1000, color: STAGE.soft, label: 'in vacuum' }],
@@ -607,11 +610,14 @@ const chapter = initChapter('thrust');
   const set = (name: string, text: string) => {
     for (const element of document.querySelectorAll<HTMLElement>(`[data-fact="${name}"]`)) element.textContent = text;
   };
-  const area = exitAreaFromThrusts(MERLIN_1D.vacuumThrust, MERLIN_1D.seaLevelThrust, P_SEA_LEVEL);
-  set('merlin-sl', `${fixed(MERLIN_1D.seaLevelThrust / 1000, 0)} kN`);
-  set('merlin-vac', `${fixed(MERLIN_1D.vacuumThrust / 1000, 0)} kN`);
-  set('merlin-tonnes', `${fixed(MERLIN_1D.seaLevelThrust / G0 / 1000, 0)} tonnes`);
-  set('merlin-diff', `${fixed((MERLIN_1D.vacuumThrust - MERLIN_1D.seaLevelThrust) / 1000, 0)} kN`);
-  set('merlin-area', `${fixed(area, 2)} m²`);
-  set('merlin-diameter', `${fixed(2 * Math.sqrt(area / Math.PI), 2)} m`);
+  set('f1-thrust', `${fixed(F1.thrust / 1e6, 2)} MN`);
+  set('f1-speed', `${fixed(F1.exhaustSpeed / 1000, 1)} km/s`);
+  set('f1-flow', `${fixed(F1.massFlow / 1000, 1)} tonnes`);
+  set('j2-thrust', `${fixed(J2.thrust / 1000, 0)} kN`);
+  set('j2-flow', `${fixed(J2.massFlow, 0)} kg`);
+  set('j2-speed', `${fixed(J2.exhaustSpeed / 1000, 1)} km/s`);
+  const gain = MODEL_ENGINE_VACUUM_THRUST - thrustInAir(MODEL_ENGINE_VACUUM_THRUST, MODEL_ENGINE_EXIT_AREA, P_SEA_LEVEL);
+  set('air-gain', `${fixed(gain / 1000, 1)} kN`);
+  set('air-percent', `${fixed((100 * gain) / (MODEL_ENGINE_VACUUM_THRUST - gain), 0)}%`);
+  set('air-area', `${fixed(MODEL_ENGINE_EXIT_AREA, 2)} m²`);
 }

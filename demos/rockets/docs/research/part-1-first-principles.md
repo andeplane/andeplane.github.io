@@ -1,6 +1,6 @@
 # Part I dossier: first principles (chapters 1 to 4)
 
-Research dossier for `thrust`, `rocket-equation`, `combustion` and `nozzle`, written to
+Research dossier for `thrust`, `rocket-equation`, `combustion` and `nozzle`, following the brief in
 `demos/rockets/docs/research/BRIEF.md`.
 
 ## Read this first: how the facts were checked
@@ -435,8 +435,7 @@ Earth's rotation.
 
 Put 9.4 km/s into the rocket equation with a kerosene exhaust speed of 3 km/s and the
 rocket must be 23 times heavier full than empty: 96 % propellant, with tank, engines,
-computers and payload all fitting in the last 4 %. The Saturn V first stage, one of the
-lightest big stages ever built for its size, was about 6 % structure before anything was
+computers and payload all fitting in the last 4 %. The Saturn V first stage was about 6 % structure before anything was
 put on top of it. That is why nobody flies to orbit on one kerosene stage, and chapter 11
 shows the way out: drop the empty tanks on the way.
 
@@ -1327,3 +1326,177 @@ Uses [4], [5], [6], [7], [12], [15], [18], [19], [20], [21], [24] in the combine
   statement of which parts are shared with Merlin 1D, so the page should not claim more.
 
 ---
+
+# Sources (combined, numbered)
+
+"Read" means I opened the document in this session. "Not opened" means I found the
+document's address by search but could not open it after fetching was switched off; facts
+from it are `recalled, not re-read`.
+
+1. NIST, CODATA Internationally Recommended Values of the Fundamental Physical Constants,
+   ASCII table, https://physics.nist.gov/cuu/Constants/Table/allascii.txt. Read. Used for
+   $g_n$ = 9.806 65 m s⁻² (exact). (The value page `physics.nist.gov/cgi-bin/cuu/Value?gn`
+   failed to load twice.)
+2. NASA Glenn Research Center, Beginner's Guide to Rockets, "Rocket Thrust Equation",
+   https://www.grc.nasa.gov/www/k-12/airplane/rockth.html. Read. Thrust equation, no
+   free-stream momentum term for a rocket.
+3. NASA Glenn Research Center, "Specific Impulse",
+   https://www.grc.nasa.gov/www/k-12/airplane/specimp.html. Read. Definition of $I_{sp}$
+   (page rounds $g_0$ to 9.8 m/s²).
+4. NASA Glenn Research Center, Beginner's Guide to Aeronautics, "Thrust Equations
+   Summary", https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/thrust-equations-summary/.
+   Read. Choked mass flow, area-Mach relation, exit $T$, $p$, $V$, thrust.
+5. SpaceX, Falcon User's Guide, September 2021,
+   https://www.spacex.com/media/falcon-users-guide-2021-09.pdf. Read (first ~100k
+   characters of 158k). Merlin 1D thrust (pp. 7–9), Merlin Vacuum thrust and 165:1 nozzle
+   (pp. 8–9), Falcon 9 engine counts and propellants. No Isp or stage masses found.
+6. Biggs, Robert (Pratt & Whitney Rocketdyne), "Rocketdyne F-1 Saturn V First Stage
+   Engine", in *Remembering the Giants: Apollo Rocket Propulsion Development* (NASA
+   Monographs in Aerospace History), 2009, NTRS 20100027316,
+   https://ntrs.nasa.gov/api/citations/20100027316/downloads/20100027316.pdf. Read.
+   F-1 thrust history, Isp 265 s, chamber pressure 1,100 psi, MR 2.27, 16:1 nozzle
+   (pp. 19–20).
+7. NASA Marshall Space Flight Center, *Saturn V Flight Manual SA-503* (MSFC-MAN-503),
+   1968, https://www.nasa.gov/wp-content/uploads/static/history/afj/ap08fj/pdf/sa503-flightmanual.pdf.
+   Read (about 300k of 500k characters). Stage weights (p. 1-6, pp. 4-1, 5-1, 6-1),
+   propellant weight summaries (figs. 2-21 to 2-23), F-1 nozzle 10:1/16:1 (p. 4-4), tank
+   volumes (fig. 5-1, pp. 6-14, 6-16), J-2 mixture ratio 5.0 (p. 2-15).
+8. Orloff, Richard W., *Apollo by the Numbers: A Statistical Reference*, NASA SP-2000-4029,
+   "Launch Vehicle/Spacecraft Key Facts",
+   https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_18-11_Launch_Vehicle-Spacecraft_Key_Facts.htm.
+   Read. Apollo 11 F-1 rated thrust 1,522,000 lbf at sea level; S-IC dimensions.
+9. NASA MSFC, *Saturn V Launch Vehicle Flight Evaluation Report, AS-507, Apollo 12
+   Mission*, 1970,
+   https://www.nasa.gov/wp-content/uploads/static/history/afj/ap12fj/pdf/a12-saturn-v-fer.pdf.
+   Read (OCR text; Table 5-1 is garbled and was not used). Vehicle mass at ignition and at
+   orbit insertion (p. xxv); S-IVB Table 7-1; S-IC propellant mass history Table 5-2.
+10. Zimmerman, Arthur V., "Launch Vehicles", chapter 11 of *Exploring in Aerospace
+    Rocketry*, NASA TM X-52398, NASA Lewis Research Center, 1966–67, NTRS 19680010821,
+    https://ntrs.nasa.gov/api/citations/19680010821/downloads/19680010821.pdf. Read.
+    Orbital speed 25,750 ft/s, ideal velocity needed ≈ 30,000 ft/s, losses ≈ 4,000 ft/s,
+    single-stage example (pp. 7–13).
+11. MacKay, John S., and Weber, Richard J., *Performance Charts for Multistage Rocket
+    Boosters*, NASA TN D-582, 1961, NTRS 20020060129,
+    https://ntrs.nasa.gov/api/citations/20020060129/downloads/20020060129.pdf. Read.
+    Earth-rotation benefit 1,550 ft/s for due-east launch from Cape Canaveral.
+12. Ames Research Staff, *Equations, Tables, and Charts for Compressible Flow*, NACA
+    Report 1135, 1953, https://ntrs.nasa.gov/citations/19930091059 (NASA-hosted PDF:
+    https://www.nasa.gov/wp-content/uploads/2023/03/equations-tables-charts-compressibleflow-report-1135.pdf).
+    Not opened. Isentropic tables (cross-check for TC3).
+13. Gordon, Sanford, and McBride, Bonnie J., *Computer Program for Calculation of Complex
+    Chemical Equilibrium Compositions and Applications*, NASA RP-1311, 1994 (Part I) and
+    1996 (Part II), https://ntrs.nasa.gov/citations/19950013764. Not opened. The method
+    behind all theoretical propellant performance; frozen vs. shifting equilibrium.
+14. Huzel, Dieter K., and Huang, David H., *Design of Liquid Propellant Rocket Engines*,
+    NASA SP-125, 2nd ed., 1971 (1st ed. 1967), https://ntrs.nasa.gov/citations/19710019929.
+    Not opened. Suggested citable NASA cross-check for chapter 3 performance figures.
+15. NASA, *Liquid Rocket Engine Nozzles*, NASA SP-8120 (Space Vehicle Design Criteria),
+    1976, https://ntrs.nasa.gov/citations/19770009165. Not opened. Flow separation
+    criteria, nozzle contours.
+16. NIST Chemistry WebBook, SRD 69, "Thermophysical Properties of Fluid Systems",
+    https://webbook.nist.gov/chemistry/fluid/. Not opened. Boiling points and liquid
+    densities of O₂, H₂, CH₄.
+17. NIST (Bruno, T. J., et al.), "Thermophysical Properties Measurements and Models for
+    Rocket Propellant RP-1: Phase I",
+    https://www.nist.gov/publications/thermophysical-properties-measurements-and-models-rocket-propellant-rp-1phase-i.
+    Not opened. RP-1 density.
+18. NASA, "RS-25 Engine" SLS fact sheet, 2015,
+    https://www.nasa.gov/wp-content/uploads/2020/09/final_sls_rs25_fact_sheet_508_07312015.pdf.
+    Not opened. RS-25 area ratio.
+19. L3Harris (Aerojet Rocketdyne), RL10 specification sheet, 2024,
+    https://www.l3harris.com/sites/default/files/2024-01/AJRD-LHX_RL10_SpecSheet_CMYK_APPROVED_011024.pdf.
+    Not opened. RL10 variant area ratios.
+20. L3Harris (Aerojet Rocketdyne), RS-25 specification sheet, 2023,
+    https://www.L3Harris.com/sites/default/files/2023-07/AJRD-LHX_RS-25_SpecSheet_CMYK_061423_APPROVED.pdf.
+    Not opened. RS-25 cross-check.
+21. NASA Glenn Research Center, Beginner's Guide to Aeronautics, "Isentropic Flow" and
+    "Interactive Nozzle",
+    https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/isentrop and
+    https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/nozzle. Not opened. Readable
+    companions for the derivation layer; the nozzle simulator is a useful reference
+    implementation to compare against.
+22. (Not a source to cite.) Sutton, G. P., and Biblarz, O., *Rocket Propulsion Elements*,
+    9th ed., Wiley, 2017, Table 5-5: where my interim chapter 3 values come from, from
+    memory. Textbook, not freely readable; replace with a CEA run.
+23. NASA Glenn Research Center, "Chemical Equilibrium with Applications" (CEA program page),
+    https://www.nasa.gov/glenn/research/chemical-equilibrium-with-applications. Not opened.
+    The tool to regenerate the chapter 3 table.
+24. Schmucker, R. H., *Flow Processes in Overexpanded Chemical Rocket Nozzles. Part 1:
+    Flow Separation*, NASA TM-77396 (translation of TU München report TB-7, 1973), believed
+    to be NTRS 19840011402, https://ntrs.nasa.gov/citations/19840011402. Not opened;
+    identification of the NTRS record is itself unconfirmed. Separation criterion.
+
+Not used, deliberately: Wikipedia and its mirrors, Purdue course pages, Scribd uploads,
+enthusiast sites. The archived SpaceX Falcon 9 pages that used to list Merlin Isp could not
+be opened (web.archive.org blocked).
+
+# Appendix: calculation scripts
+
+Run with Python 3 and SciPy. These produced every `derived` number above.
+
+```python
+# nozzle.py — chapter 4 (and chapter 1 test case C)
+import math
+from scipy.optimize import brentq
+Ru = 8.314462618; g0 = 9.80665; pa_sl = 101325.0
+
+def area_ratio(M, g):
+    return (1/M) * ((2/(g+1)) * (1 + (g-1)/2*M*M))**((g+1)/(2*(g-1)))
+def mach_sup(eps, g): return brentq(lambda M: area_ratio(M, g) - eps, 1.0000001, 100)
+def mach_sub(eps, g): return brentq(lambda M: area_ratio(M, g) - eps, 1e-9, 0.9999999)
+def pr(M, g): return (1 + (g-1)/2*M*M)**(-g/(g-1))   # p/pc
+def tr(M, g): return 1/(1 + (g-1)/2*M*M)              # T/Tc
+def rr(M, g): return (1 + (g-1)/2*M*M)**(-1/(g-1))   # rho/rhoc
+def Gam(g):  return math.sqrt(g) * (2/(g+1))**((g+1)/(2*(g-1)))
+def cstar(Tc, Mw, g): return math.sqrt(Ru/Mw*Tc) / Gam(g)
+
+def cf(g, eps, pc, pa):
+    Me = mach_sup(eps, g); pepc = pr(Me, g)
+    mom = math.sqrt(2*g*g/(g-1) * (2/(g+1))**((g+1)/(g-1)) * (1 - pepc**((g-1)/g)))
+    return Me, pepc, mom, mom + pepc*eps, mom + (pepc - pa/pc)*eps  # ..., Cf_vac, Cf(pa)
+
+# TC1: g=1.2, eps=16, pc=100e5, Tc=3500, Mw=0.022, At=0.01
+#   mdot = pc*At/cstar; F = Cf*pc*At; Isp = cstar*Cf/g0
+# Separation (truncated-nozzle estimate): find eps_sep where pr(mach_sup(eps))*pc
+#   equals the criterion pressure (0.4*pa, or pa*(1.88*M-1)**-0.64), then evaluate
+#   Cf with eps = eps_sep and the given pa.
+```
+
+```python
+# chapter 1–3 helpers
+import math
+g0 = 9.80665; Ru = 8.314462618; lbf = 4.4482216152605; lb = 0.45359237
+F1 = 1522000*lbf; mdot_F1 = F1/(265*g0)                 # 6.7702e6 N, 2605 kg/s
+SIC_flow = (3099262 + 1328084)*lb/150.7                  # 13,330 kg/s
+def dv(ve, m0, mf): return ve*math.log(m0/mf)
+def prop_needed(dv, ve, m_pay, k):                       # structure = k * propellant
+    R = math.exp(dv/ve); den = 1 + k - R*k
+    return (R - 1)*m_pay/den if den > 0 else math.inf
+def vrms(T, M): return math.sqrt(3*Ru*T/M)
+def ve_ideal(Tc, M, g, pe_pc):
+    return math.sqrt(2*g/(g-1)*Ru*Tc/M*(1 - pe_pc**((g-1)/g)))
+# Ledger test: exact momentum update per step
+#   v_new = (m*v - dm*(v - ve)) / (m - dm);  P_ej += dm*(v - ve)
+```
+
+# Summary for the designer
+
+**Solid (verified in primary sources or derived from them):** the thrust and specific
+impulse definitions (NASA Glenn), $g_0$ (NIST), F-1 thrust, 265 s Isp, 1,100 psi,
+MR 2.27 and 16:1 nozzle (NASA/Rocketdyne), the derived F-1 mass flow (about 2.6 t/s per
+engine at about 2.6 km/s), Saturn V stage weights and propellant loads (SA-503 flight
+manual), Apollo 12 mass at ignition and at orbit insertion (21.6 : 1), J-2 Isp 428.9 s
+with flows (Apollo 12 FER), Merlin 1D and MVac thrust and the 165:1 MVac nozzle (SpaceX
+2021 guide), NASA's 1960s figure of about 30,000 ft/s ideal velocity to orbit, all the
+nozzle mathematics and every simulation test case.
+
+**Shaky:** chapter 3's theoretical propellant table (flame temperatures, molar masses,
+$\gamma$, $c^*$, Isp), which is recalled and partly inconsistent; NIST densities and
+boiling points (recalled, almost certainly right, one lookup each to confirm); RS-25 and
+RL10 expansion ratios; the separation criteria and their sources; whether the F-1's 265 s
+is sea level.
+
+**Do not print:** any Merlin or Raptor specific impulse; Merlin 1D or Raptor expansion
+ratio; Falcon 9 stage masses; a gravity/drag/steering breakdown of the Δv to orbit; the
+chapter 3 table values as sourced figures before a CEA run; RL10 variant ratios other than
+B-2 (and B-2 only after checking).
