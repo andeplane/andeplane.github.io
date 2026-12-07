@@ -15,7 +15,7 @@ import { STAGE, alpha } from '../../ui/palette.ts';
 import { drawPlot } from '../../ui/plot.ts';
 import { createStage } from '../../ui/stage.ts';
 import { track } from '../../usage.ts';
-import { F1, J2, MODEL_ENGINE_EXIT_AREA, MODEL_ENGINE_VACUUM_THRUST } from './engines.ts';
+import { F1, J2 } from './engines.ts';
 import { cartAtRest, momentum, momentumThrust, throwMass, thrustInAir, type CartState } from './model.ts';
 
 const chapter = initChapter('thrust');
@@ -467,25 +467,25 @@ const chapter = initChapter('thrust');
 {
   const { stage: stageElement, controls, readouts } = plateParts('air');
 
-  const vacuumThrust = MODEL_ENGINE_VACUUM_THRUST;
-  const exitArea = MODEL_ENGINE_EXIT_AREA;
-  const seaLevelThrust = thrustInAir(vacuumThrust, exitArea, P_SEA_LEVEL);
+  const vacuumThrust = F1.vacuumThrust;
+  const exitArea = F1.exitArea;
+  const seaLevelThrust = F1.seaLevelThrust;
   let altitude = 0; // m
   let reported = false;
 
   const pressureOut = readout(readouts, { label: 'Air pressure outside', unit: 'kPa', tone: 'ox' });
-  const thrustOut = readout(readouts, { label: 'Thrust', unit: 'kN', tone: 'hot' });
-  const lostOut = readout(readouts, { label: 'Taken by the air', unit: 'kN' });
+  const thrustOut = readout(readouts, { label: 'Thrust', unit: 'MN', tone: 'hot' });
+  const lostOut = readout(readouts, { label: 'Taken by the air', unit: 'MN' });
 
   const curve: [number, number][] = [];
-  for (let km = 0; km <= 60; km += 0.5) curve.push([km, thrustInAir(vacuumThrust, exitArea, standardAtmosphere(km * 1000).pressure) / 1000]);
+  for (let km = 0; km <= 60; km += 0.5) curve.push([km, thrustInAir(vacuumThrust, exitArea, standardAtmosphere(km * 1000).pressure) / 1e6]);
 
   const show = () => {
     const pressure = standardAtmosphere(altitude).pressure;
     const thrust = thrustInAir(vacuumThrust, exitArea, pressure);
     pressureOut.set(sig(pressure / 1000, 3));
-    thrustOut.set(fixed(thrust / 1000, 1));
-    lostOut.set(fixed((vacuumThrust - thrust) / 1000, 1));
+    thrustOut.set(fixed(thrust / 1e6, 2));
+    lostOut.set(fixed((vacuumThrust - thrust) / 1e6, 2));
     if (altitude >= 30000) {
       chapter.reveal('air');
       if (!reported) {
@@ -586,18 +586,18 @@ const chapter = initChapter('thrust');
       const left = narrow ? 14 : 24;
       const reach = 40 + 60 * ((thrust - 0.85 * seaLevelThrust) / (vacuumThrust - 0.85 * seaLevelThrust));
       arrow(ctx, left + reach, top, left, top, STAGE.ok, 3);
-      label(ctx, `thrust ${fixed(thrust / 1000, 1)} kN`, left + reach + 10, top + 4, { color: STAGE.ok, size: 13 });
+      label(ctx, `thrust ${fixed(thrust / 1e6, 2)} MN`, left + reach + 10, top + 4, { color: STAGE.ok, size: 13 });
 
       // The graph.
       const rect = narrow ? { x: 6, y: sceneH + 4, w: w - 12, h: h - sceneH - 8 } : { x: sceneW + 4, y: 14, w: w - sceneW - 18, h: h - 28 };
       drawPlot(ctx, rect, {
         xLabel: 'altitude (km)',
-        yLabel: 'thrust (kN)',
+        yLabel: 'thrust (MN)',
         xRange: [0, 60],
-        yRange: [160, 182],
+        yRange: [6.6, 7.9],
         series: [{ points: curve, color: STAGE.hot, width: 2.5 }],
         marker: { x: altitude / 1000, color: STAGE.ink, dots: true },
-        hLines: [{ y: vacuumThrust / 1000, color: STAGE.soft, label: 'in vacuum' }],
+        hLines: [{ y: vacuumThrust / 1e6, color: STAGE.soft, label: 'in vacuum' }],
         compact: narrow,
       });
     },
@@ -610,14 +610,18 @@ const chapter = initChapter('thrust');
   const set = (name: string, text: string) => {
     for (const element of document.querySelectorAll<HTMLElement>(`[data-fact="${name}"]`)) element.textContent = text;
   };
-  set('f1-thrust', `${fixed(F1.thrust / 1e6, 2)} MN`);
+  set('f1-thrust', `${fixed(F1.seaLevelThrust / 1e6, 2)} MN`);
+  set('f1-vacuum', `${fixed(F1.vacuumThrust / 1e6, 2)} MN`);
   set('f1-speed', `${fixed(F1.exhaustSpeed / 1000, 1)} km/s`);
   set('f1-flow', `${fixed(F1.massFlow / 1000, 1)} tonnes`);
+  set('f1-check', `${fixed((F1.massFlow * F1.exhaustSpeed) / 1e6, 2)} MN`);
   set('j2-thrust', `${fixed(J2.thrust / 1000, 0)} kN`);
   set('j2-flow', `${fixed(J2.massFlow, 0)} kg`);
   set('j2-speed', `${fixed(J2.exhaustSpeed / 1000, 1)} km/s`);
-  const gain = MODEL_ENGINE_VACUUM_THRUST - thrustInAir(MODEL_ENGINE_VACUUM_THRUST, MODEL_ENGINE_EXIT_AREA, P_SEA_LEVEL);
-  set('air-gain', `${fixed(gain / 1000, 1)} kN`);
-  set('air-percent', `${fixed((100 * gain) / (MODEL_ENGINE_VACUUM_THRUST - gain), 0)}%`);
-  set('air-area', `${fixed(MODEL_ENGINE_EXIT_AREA, 2)} m²`);
+  const gain = F1.vacuumThrust - F1.seaLevelThrust;
+  set('air-gain', `${fixed(gain / 1e6, 2)} MN`);
+  set('air-percent', `${fixed((100 * gain) / F1.seaLevelThrust, 0)}%`);
+  set('air-area', `${fixed(F1.exitArea, 1)} m²`);
+  set('air-diameter', `${fixed(2 * Math.sqrt(F1.exitArea / Math.PI), 2)} m`);
+  set('f1-width', `${fixed(F1.width, 2)} m`);
 }

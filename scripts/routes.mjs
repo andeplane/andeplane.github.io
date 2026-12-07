@@ -66,12 +66,18 @@ const STATIC_ROUTES = [
   {
     path: '/interests',
     title: 'Interests',
-    description: 'Maths, physics, 3D rendering and music, explored through things that run in a browser.',
+    description: 'Maths, physics, space, 3D rendering and music, explored through things that run in a browser.',
   },
   {
     path: '/interests/physics',
     title: 'Physics',
     description: 'Molecular dynamics, statistical mechanics and relativity, as interactive experiments rather than equations on a page.',
+  },
+  {
+    path: '/interests/space',
+    title: 'Space',
+    description: 'How rockets work, from first principles to orbit: thrust, the rocket equation, nozzles, engine cycles, SpaceX Merlin and Raptor, and the flight to orbit, as experiments you run.',
+    image: '/projects/rockets/preview.png',
   },
   {
     path: '/interests/music',

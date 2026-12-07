@@ -5,7 +5,7 @@ const project: ProjectMeta = {
   title: 'Tidal Locking',
   description:
     'A soft-body moon, Newtonian gravity, and a little internal friction. Nothing in the code says lock — it happens anyway.',
-  tags: ['TypeScript', 'Three.js', 'Physics', 'Simulation', 'WebGL'],
+  tags: ['TypeScript', 'Three.js', 'Physics', 'Space', 'Simulation', 'WebGL'],
   liveUrl: '/demos/tidal-locking/',
   repoUrl: 'https://github.com/andeplane/andeplane.github.io/tree/main/demos/tidal-locking',
   screenshot: '/projects/tidal-locking/preview.png',

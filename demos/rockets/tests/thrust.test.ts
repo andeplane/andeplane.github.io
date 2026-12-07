@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { F1, J2, MODEL_ENGINE_VACUUM_THRUST } from '../src/chapters/thrust/engines.ts';
+import { F1, J2 } from '../src/chapters/thrust/engines.ts';
 import { cartAtRest, exitAreaFromThrusts, momentum, momentumThrust, throwMass, thrustInAir } from '../src/chapters/thrust/model.ts';
 
 test('a throw conserves momentum exactly, however many are made', () => {
@@ -37,15 +37,21 @@ test('air pressure only ever subtracts from thrust', () => {
   assert.equal(thrustInAir(914000, area, 0), 914000);
 });
 
-test('the example engines match the dossier', () => {
-  // F-1: 6.7702 MN and 265 s give 2,598.8 m/s and 2,605 kg/s.
-  assert.ok(Math.abs(F1.thrust - 6.7702e6) < 500);
-  assert.ok(Math.abs(F1.exhaustSpeed - 2598.8) < 0.1);
-  assert.ok(Math.abs(F1.massFlow - 2605) < 1);
+test('the example engines are consistent with their published figures', () => {
+  // F-1: 1,522,000 lbf is 6.770 MN; 5,737 lb/s is 2,602 kg/s; 265.4 s is 2,603 m/s.
+  assert.ok(Math.abs(F1.seaLevelThrust - 6.7702e6) < 500);
+  assert.ok(Math.abs(F1.vacuumThrust - 7.7764e6) < 500);
+  assert.ok(Math.abs(F1.massFlow - 2602.3) < 0.1);
+  // Thrust recomputed from the published flow and specific impulse agrees with the
+  // published thrust to a few parts in ten thousand.
+  assert.ok(Math.abs(F1.massFlow * F1.exhaustSpeed - F1.seaLevelThrust) / F1.seaLevelThrust < 1e-3);
+  // The exit area implied by the two thrusts is a circle 3.56 m across; the engine is
+  // published as 12 ft (3.66 m) wide.
+  const diameter = 2 * Math.sqrt(F1.exitArea / Math.PI);
+  assert.ok(Math.abs(diameter - 3.56) < 0.01);
+  assert.ok(diameter < F1.width && diameter > 0.95 * F1.width);
+  assert.ok(Math.abs(thrustInAir(F1.vacuumThrust, F1.exitArea, 101325) - F1.seaLevelThrust) < 1e-6);
   // J-2: 920.59 kN at 218.87 kg/s is 4,206 m/s, which is the reported 428.9 s.
   assert.ok(Math.abs(J2.thrust - 920.59e3) < 50);
   assert.ok(Math.abs(J2.exhaustSpeed / 9.80665 - 428.9) < 0.05);
-  // Model engine, dossier test case C: 179.7 kN in vacuum, 163.5 kN at sea level.
-  assert.ok(Math.abs(MODEL_ENGINE_VACUUM_THRUST - 179.7e3) < 100);
-  assert.ok(Math.abs(thrustInAir(MODEL_ENGINE_VACUUM_THRUST, 0.16, 101325) - 163.5e3) < 100);
 });

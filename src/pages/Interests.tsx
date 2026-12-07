@@ -54,6 +54,25 @@ export default function Interests() {
           <div className="no-tags"><span>AM Radio Lab</span><span>Electromagnetism</span><span>Simulation</span></div>
         </div>
       </Link>
+      <Link className="no-interest-card" to="/interests/space">
+        <div className="no-card-art" aria-hidden="true">
+          <svg viewBox="0 0 600 180">
+            <path d="M40 165 C60 60 200 30 560 26" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="3 9" strokeLinecap="round" />
+            {[0.06, 0.2, 0.36, 0.54, 0.74, 0.94].map((t) => {
+              const x = 40 + 520 * Math.pow(t, 1.6);
+              const y = 165 - 139 * (1 - Math.pow(1 - t, 2.4));
+              return <circle key={t} cx={x} cy={y} r="7" fill="#111723" stroke="currentColor" strokeWidth="2" />;
+            })}
+          </svg>
+          <span>THRUST · ENGINES · ORBIT</span>
+        </div>
+        <div className="no-card-body">
+          <p className="no-eyebrow">Rockets, from first principles</p>
+          <h2>Space <span>↗</span></h2>
+          <p>How a rocket engine works and what it takes to reach orbit, in twelve chapters with experiments you run: thrust, nozzles, engine cycles, Merlin and Raptor, staging, and the flight up.</p>
+          <div className="no-tags"><span>To Orbit</span><span>Rocket engines</span><span>Orbital mechanics</span></div>
+        </div>
+      </Link>
       <Link className="no-interest-card" to="/interests/music">
         <div className="no-card-art" aria-hidden="true">
           <svg viewBox="0 0 600 180">

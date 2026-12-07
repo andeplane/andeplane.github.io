@@ -4,7 +4,7 @@ const project: ProjectMeta = {
   slug: 'lunarlander',
   title: 'Lunar Explorer',
   description: 'Browser-based Moon exploration with procedural terrain, LOD chunk streaming, and Three.js.',
-  tags: ['TypeScript', 'Three.js', 'Procedural Generation', 'WebGL'],
+  tags: ['TypeScript', 'Three.js', 'Space', 'Procedural Generation', 'WebGL'],
   liveUrl: 'https://andeplane.github.io/LunarLander/',
   repoUrl: 'https://github.com/andeplane/LunarLander',
   screenshot: '/projects/lunarlander/preview.png',

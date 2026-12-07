@@ -1,24 +1,31 @@
 /**
- * Published figures for the real engines used as examples in chapter 1, and the model
- * engine of experiment 1.3. Sources and their status: docs/research/part-1-first-principles.md.
+ * Published figures for the real engines used as examples in chapter 1.
+ * Sources and their status: docs/research/part-1-first-principles.md and
+ * docs/research/verified-addendum.md.
  */
-import { G0 } from '../../physics/constants.ts';
-import { nozzleState, type NozzleInput } from '../../physics/nozzle.ts';
+import { G0, P_SEA_LEVEL } from '../../physics/constants.ts';
 
 const LBF = 4.4482216152605; // newtons in a pound-force, exact
 const LB = 0.45359237; // kilograms in a pound, exact
 
 /**
- * Rocketdyne F-1, Saturn V first stage. Rated thrust at sea level for the Apollo 11
- * engines: Orloff, Apollo by the Numbers (NASA SP-2000-4029). Specific impulse: Biggs,
- * "Rocketdyne F-1 Saturn V First Stage Engine" (NASA, 2009), p. 19. Mass flow follows.
+ * Rocketdyne F-1, Saturn V first stage. NASA Marshall Space Flight Center, "Waking a
+ * Giant: Bringing the Saturn F-1 Engine Back to Life" (2014, NTRS 20140011656): thrust
+ * 1,522,000 lbf at sea level and 1,748,200 lbf in vacuum; specific impulse 265.4 s at sea
+ * level; engine propellant flow rate 5,737 lb/s; 12 ft wide.
  */
-const F1_THRUST = 1_522_000 * LBF;
-const F1_ISP = 265;
+const F1_SEA_LEVEL = 1_522_000 * LBF;
+const F1_VACUUM = 1_748_200 * LBF;
 export const F1 = {
-  thrust: F1_THRUST,
-  exhaustSpeed: F1_ISP * G0,
-  massFlow: F1_THRUST / (F1_ISP * G0),
+  seaLevelThrust: F1_SEA_LEVEL,
+  vacuumThrust: F1_VACUUM,
+  /** Effective exhaust speed at sea level, from the published specific impulse. */
+  exhaustSpeed: 265.4 * G0,
+  massFlow: 5_737 * LB,
+  /** Exit area implied by the two thrust figures: (vacuum − sea level) / sea-level pressure. */
+  exitArea: (F1_VACUUM - F1_SEA_LEVEL) / P_SEA_LEVEL,
+  /** Published overall width, m. */
+  width: 12 * 0.3048,
 } as const;
 
 /**
@@ -32,19 +39,3 @@ export const J2 = {
   massFlow: J2_FLOW,
   exhaustSpeed: J2_THRUST / J2_FLOW,
 } as const;
-
-/**
- * The model engine of experiment 1.3: not a real engine, but a small kerosene-class one
- * computed with the ideal nozzle model that chapter 4 builds (the dossier's test case C).
- */
-export const MODEL_ENGINE: Omit<NozzleInput, 'pAmbient'> = {
-  p0: 100e5,
-  T0: 3500,
-  gamma: 1.2,
-  molarMass: 0.022,
-  throatArea: 0.01,
-  exitRatio: 16,
-};
-
-export const MODEL_ENGINE_VACUUM_THRUST = nozzleState({ ...MODEL_ENGINE, pAmbient: 0 }).thrust;
-export const MODEL_ENGINE_EXIT_AREA = MODEL_ENGINE.throatArea * MODEL_ENGINE.exitRatio;

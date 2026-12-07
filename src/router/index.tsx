@@ -15,6 +15,7 @@ const Hardware = lazy(() => import('@/pages/Hardware'))
 const Kiwi = lazy(() => import('@/features/kiwi/Kiwi'))
 const Interests = lazy(() => import('@/pages/Interests'))
 const Physics = lazy(() => import('@/pages/Physics'))
+const Space = lazy(() => import('@/pages/Space'))
 const NeuralOperators = lazy(() => import('@/features/neural-operators/NeuralOperators'))
 const FnoSketch = lazy(() => import('@/features/fno-sketch/FnoSketch'))
 const Constellation = lazy(() => import('@/features/constellation/Constellation'))
@@ -35,6 +36,7 @@ export const router = createBrowserRouter([
       { path: 'hardware/kiwi/:variant', element: <Suspense fallback={<p>Loading Kiwi…</p>}><Kiwi /></Suspense> },
       { path: 'interests', element: <Suspense fallback={<p>Loading interests…</p>}><Interests /></Suspense> },
       { path: 'interests/physics', element: <Suspense fallback={<p>Loading physics…</p>}><Physics /></Suspense> },
+      { path: 'interests/space', element: <Suspense fallback={<p>Loading space…</p>}><Space /></Suspense> },
       { path: 'interests/music', element: <Music /> },
       { path: 'interests/3d-rendering', element: <Rendering /> },
       { path: 'interests/neural-operators/fno-sketch', element: <Suspense fallback={<p>Loading…</p>}><FnoSketch /></Suspense> },
