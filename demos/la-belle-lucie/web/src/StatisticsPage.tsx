@@ -18,6 +18,7 @@ import {
   type StatisticsData,
 } from "./statistics";
 import "./statistics.css";
+import { SiteCredit } from "./SiteCredit";
 
 const number = (n: number | null, digits = 1) =>
   n === null ? "—" : n.toFixed(digits);
@@ -823,6 +824,7 @@ function StatisticsExplorer({ data, entries }: Loaded) {
           </div>
         </div>
       </section>
+      <SiteCredit />
     </main>
   );
 }
