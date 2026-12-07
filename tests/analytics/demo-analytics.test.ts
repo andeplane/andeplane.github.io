@@ -66,7 +66,10 @@ test('the referrer says whether the visitor came from the homepage, a demo, this
 test('links that leave the demo are told apart by where they go', () => {
   const to = (href: string) => classifyDemoLink(href, pageUrl, demo, isHomepagePath)
   assert.deepEqual(to('/'), { kind: 'site', url: `${origin}/`, destination: 'home', toDemo: null, toPath: '/' })
-  assert.deepEqual(to('/#/projects/flute-lab'), { kind: 'site', url: `${origin}/#/projects/flute-lab`, destination: 'home', toDemo: null, toPath: '/' })
+  assert.deepEqual(to('/#about'), { kind: 'site', url: `${origin}/#about`, destination: 'home', toDemo: null, toPath: '/' })
+  // Old hash routes of the homepage lead where it redirects them.
+  assert.deepEqual(to('/#/projects/flute-lab'), { kind: 'site', url: `${origin}/#/projects/flute-lab`, destination: 'homepage', toDemo: null, toPath: '/projects/flute-lab' })
+  assert.deepEqual(to('/#/projects?tag=x'), { kind: 'site', url: `${origin}/#/projects?tag=x`, destination: 'projects', toDemo: null, toPath: '/projects' })
   assert.deepEqual(to('/projects'), { kind: 'site', url: `${origin}/projects`, destination: 'projects', toDemo: null, toPath: '/projects' })
   assert.deepEqual(to(`${origin}/projects/`), { kind: 'site', url: `${origin}/projects/`, destination: 'projects', toDemo: null, toPath: '/projects' })
   assert.deepEqual(to('/projects/calc-gpt'), { kind: 'site', url: `${origin}/projects/calc-gpt`, destination: 'homepage', toDemo: null, toPath: '/projects/calc-gpt' })

@@ -124,16 +124,19 @@ export function classifyDemoLink(
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return null
   if (url.origin !== new URL(pageUrl).origin) return { kind: 'outbound', url: url.href, host: url.host }
 
-  const toDemo = demoOf(url.pathname)
+  // Links written when the homepage still used hash routes (/#/projects/x)
+  // are redirected by it to /projects/x, so that is where they lead.
+  const pathname = url.pathname === '/' && url.hash.startsWith('#/') ? url.hash.slice(1).split('?')[0]! : url.pathname
+  const toDemo = demoOf(pathname)
   if (toDemo === demo) return null
-  if (/\.[a-z0-9]+$/i.test(url.pathname) && !url.pathname.endsWith('.html')) return null
+  if (/\.[a-z0-9]+$/i.test(pathname) && !pathname.endsWith('.html')) return null
 
-  const toPath = normalizePath(url.pathname)
+  const toPath = normalizePath(pathname)
   const site = (destination: SiteDestination) => ({ kind: 'site' as const, url: url.href, destination, toDemo, toPath })
   if (toDemo) return site('demo')
   if (toPath === '/') return site('home')
   if (toPath === '/projects') return site('projects')
-  return site(isHomepagePath(url.pathname) ? 'homepage' : 'site')
+  return site(isHomepagePath(pathname) ? 'homepage' : 'site')
 }
 
 export interface CustomEvent {
