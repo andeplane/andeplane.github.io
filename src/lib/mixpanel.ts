@@ -1,6 +1,7 @@
 import { matchRoutes } from 'react-router-dom'
 import type { router as appRouter } from '@/router'
 import { createAnalytics, type Tracker } from '@/lib/analytics'
+import { mixpanelOptions } from '@/lib/mixpanel-options'
 
 const token = import.meta.env.VITE_MIXPANEL_TOKEN
 const apiHost = import.meta.env.VITE_MIXPANEL_API_HOST
@@ -12,15 +13,8 @@ export async function startAnalytics(router: typeof appRouter): Promise<void> {
   if (!import.meta.env.PROD || !token) return
   const { default: mixpanel } = await import('mixpanel-browser')
 
-  mixpanel.init(token, {
-    ...(apiHost ? { api_host: apiHost } : {}),
-    track_pageview: false,
-    autocapture: false,
-    persistence: 'localStorage',
-    // A visit is a handful of events, often ending in a jump to a demo or a
-    // closed tab; send each one straight away instead of batching.
-    batch_requests: false,
-  })
+  // Shared with the demo tracker, so both keep one visitor identity.
+  mixpanel.init(token, mixpanelOptions(apiHost))
 
   const tracker: Tracker = {
     track(event, properties, viaBeacon) {
