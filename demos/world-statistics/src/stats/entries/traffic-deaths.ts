@@ -19,8 +19,8 @@ export const trafficDeaths: ValueStatistic = {
   measure: 'Estimated deaths from road traffic injuries in 2019, per 100,000 people (SDG indicator 3.6.1)',
   period: '2019, WHO estimates',
   added: '2026-12-07',
-  format: { decimals: 1, unit: { one: 'death', other: 'deaths' }, legendUnit: 'deaths per 100,000 people' },
-  inSentence: 'road crashes caused an estimated {value} per 100,000 people in 2019',
+  format: { decimals: 1, unit: { one: 'death per 100,000', other: 'deaths per 100,000' }, legendUnit: 'deaths per 100,000 people' },
+  inSentence: 'road crashes caused an estimated {value} people in 2019',
   // More deaths on the roads is worse by any reading; it only makes the wording "Nth highest".
   direction: 'higher-worse',
   scale: { kind: 'sequential', type: 'linear', domain: [0, 70], breaks: [5, 10, 15, 20, 30] },
