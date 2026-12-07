@@ -4,19 +4,35 @@
  * matter: the gallery shows the newest first.
  */
 import { co2Emissions } from './entries/co2-emissions.ts';
+<<<<<<< HEAD
 import { electricityGeneration } from './entries/electricity-generation.ts';
+=======
+import { housePrices } from './entries/house-prices.ts';
+>>>>>>> worktree-agent-aac5b9e6297cf52ac
 import { languageSimilarity } from './entries/language-similarity.ts';
 import { lifeExpectancy } from './entries/life-expectancy.ts';
 import { medianAge } from './entries/median-age.ts';
 import type { Statistic } from './types.ts';
 
+<<<<<<< HEAD
 export const STATISTICS: readonly Statistic[] = [
   electricityGeneration,
   medianAge,
+  housePrices,
   co2Emissions,
   lifeExpectancy,
   languageSimilarity,
 ];
+=======
+export const STATISTICS: readonly Statistic[] = [
+  electricityGeneration,
+  medianAge,
+  housePrices,
+  co2Emissions,
+  lifeExpectancy,
+  languageSimilarity,
+];
+>>>>>>> worktree-agent-aac5b9e6297cf52ac
 
 /**
  * Ids that were renamed: old id → the id it has now. A shared link with an old id then
