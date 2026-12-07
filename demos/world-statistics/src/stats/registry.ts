@@ -11,6 +11,7 @@ import { housePrices } from './entries/house-prices.ts';
 >>>>>>> worktree-agent-aac5b9e6297cf52ac
 import { languageSimilarity } from './entries/language-similarity.ts';
 import { lifeExpectancy } from './entries/life-expectancy.ts';
+<<<<<<< HEAD
 import { medianAge } from './entries/median-age.ts';
 import type { Statistic } from './types.ts';
 
@@ -19,6 +20,7 @@ export const STATISTICS: readonly Statistic[] = [
   electricityGeneration,
   medianAge,
   housePrices,
+  trafficDeaths,
   co2Emissions,
   lifeExpectancy,
   languageSimilarity,
@@ -28,11 +30,26 @@ export const STATISTICS: readonly Statistic[] = [
   electricityGeneration,
   medianAge,
   housePrices,
+  trafficDeaths,
   co2Emissions,
   lifeExpectancy,
   languageSimilarity,
 ];
 >>>>>>> worktree-agent-aac5b9e6297cf52ac
+=======
+import { trafficDeaths } from './entries/traffic-deaths.ts';
+import type { Statistic } from './types.ts';
+
+export const STATISTICS: readonly Statistic[] = [
+  electricityGeneration,
+  medianAge,
+  housePrices,
+  trafficDeaths,
+  co2Emissions,
+  lifeExpectancy,
+  languageSimilarity,
+];
+>>>>>>> worktree-agent-a5fff76786b6cd4a0
 
 /**
  * Ids that were renamed: old id → the id it has now. A shared link with an old id then
