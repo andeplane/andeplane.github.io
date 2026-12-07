@@ -51,6 +51,7 @@ import {
   sameState,
   toQuery,
 } from './ui/state.ts';
+import { type LanguageSource, type UsageEvents, type UsageName, reportUsage } from './ui/usage.ts';
 import { DetailView, languageName, scoreBar, shadeVar, staggered } from './view/detail.ts';
 import { byId, el, prefersReducedMotion } from './view/dom.ts';
 import { MapView, type ShadeChange } from './view/map.ts';
@@ -165,9 +166,19 @@ const opening = {
   /** True while the map still waits for its wave. */
   waiting: false,
   timers: [] as number[],
+  startedAt: 0,
 };
 
 // --------------------------------------------------------------------- helpers
+
+/**
+ * Anonymous usage statistics (see src/ui/usage.ts for every event). `window.siteTrack`
+ * is put there by the site when the page is packaged; it is read at each call because
+ * the tracker replaces it once it has loaded.
+ */
+function track<Name extends UsageName>(name: Name, properties: UsageEvents[Name]): void {
+  reportUsage(window.siteTrack, name, properties);
+}
 
 let toastTimer = 0;
 function toast(message: string): void {
@@ -240,13 +251,13 @@ const metricSegment = buildSegment<Metric>(
   dom.metricSeg,
   'metric',
   METRICS.map((value) => ({ value, label: METRIC_LABELS[value] })),
-  (metric) => change({ metric }, 'replace'),
+  (metric) => setMetric(metric, 'control'),
 );
 const modeSegment = buildSegment<ScriptMode>(
   dom.modeSeg,
   'mode',
   SCRIPT_MODES.map((value) => ({ value, label: MODE_LABELS[value] })),
-  (mode) => change({ mode }, 'replace'),
+  (mode) => setMode(mode, 'control'),
 );
 
 // ------------------------------------------------------------------------- map
@@ -259,6 +270,7 @@ const map = new MapView(dom.canvas, dom.tip, palette(), {
       return;
     }
     opener = { kind: 'map' };
+    if (hit.code !== state.country) track('Country Opened', { country: hit.code, from: 'map', language: state.lang });
     openDetail({ country: hit.code, detail: null });
   },
   tipFor(code, name) {
@@ -350,7 +362,9 @@ const picker = new Picker(
   },
   (entry: PickerEntry) => {
     if (!entry.languageId) return;
-    chooseLanguage(entry.languageId, entry.kind === 'country' ? entry.id : null);
+    // Whether the visitor searched is reported, never what they typed.
+    const searched = byId<HTMLInputElement>('picker-input').value.trim() !== '';
+    chooseLanguage(entry.languageId, entry.kind === 'country' ? entry.id : null, 'picker', { picked: entry.kind, searched });
   },
 );
 
@@ -419,12 +433,58 @@ function change(patch: Partial<ViewState>, how: 'push' | 'replace'): void {
   render();
 }
 
+/** Report which language the map now shows and how it came to. */
+function trackLanguage(
+  how: LanguageSource,
+  extra: Pick<UsageEvents['Language Selected'], 'basis' | 'picked' | 'searched'> = {},
+): void {
+  track('Language Selected', {
+    language: state.lang,
+    how,
+    via_country: state.via,
+    metric: state.metric,
+    mode: state.mode,
+    ...extra,
+  });
+}
+
 /** The visitor picks a language (from the picker, a chip or an offer). */
-function chooseLanguage(lang: string, via: string | null): void {
+function chooseLanguage(
+  lang: string,
+  via: string | null,
+  how: LanguageSource,
+  extra: Pick<UsageEvents['Language Selected'], 'picked' | 'searched'> = {},
+): void {
   if (!app) return;
   untouched = false;
   skipOpening();
   change({ lang, via, metric: resolveMetric(state.metric, app.languageMap.get(lang)) }, 'push');
+  trackLanguage(how, extra);
+}
+
+/** The visitor changes what is measured. */
+function setMetric(metric: Metric, from: UsageEvents['Measure Changed']['from']): void {
+  if (!app) return;
+  if (metric !== state.metric) track('Measure Changed', { metric, from, language: state.lang });
+  change({ metric }, 'replace');
+}
+
+/** The visitor changes how words are spelled before they are compared. */
+function setMode(mode: ScriptMode, from: UsageEvents['Script Mode Changed']['from']): void {
+  if (!app) return;
+  if (mode !== state.mode) track('Script Mode Changed', { mode, from, language: state.lang });
+  change({ mode }, 'replace');
+}
+
+/** The visitor opens the words shared with another language. */
+function trackComparison(compared: string, from: UsageEvents['Comparison Opened']['from'], rank?: number): void {
+  if (compared === state.detail) return;
+  track('Comparison Opened', {
+    language: state.lang,
+    compared_language: compared,
+    from,
+    ...(rank === undefined ? {} : { rank }),
+  });
 }
 
 function openDetail(target: Pick<ViewState, 'country' | 'detail'>): void {
@@ -597,7 +657,7 @@ function renderChooser(selected: LanguageInfo): void {
     const button = el('button', { class: 'offer', attrs: { type: 'button' } }, [
       el('span', {}, [lead, el('b', { text: language.name })]),
     ]);
-    button.addEventListener('click', () => chooseLanguage(lang, via));
+    button.addEventListener('click', () => chooseLanguage(lang, via, 'offer'));
     offers.push(button);
   };
   if (untouched && guess.alternative && state.lang === guess.lang) {
@@ -620,7 +680,7 @@ function renderChooser(selected: LanguageInfo): void {
         hasAnyData(language) ? null : el('small', { text: ' (no data)' }),
       ]);
       chip.disabled = !hasAnyData(language);
-      chip.addEventListener('click', () => chooseLanguage(id, state.via));
+      chip.addEventListener('click', () => chooseLanguage(id, state.via, 'country-language'));
       return chip;
     });
     dom.via.replaceChildren(
@@ -696,7 +756,7 @@ function renderInsight(selected: LanguageInfo, changed: boolean): void {
   const actions: HTMLElement[] = [];
   if (metricAvailable(next, selected)) {
     const nudge = el('button', { class: 'nudge', attrs: { type: 'button' } }, ['Now try: ', el('b', { text: METRIC_LABELS[next] })]);
-    nudge.addEventListener('click', () => change({ metric: next }, 'replace'));
+    nudge.addEventListener('click', () => setMetric(next, 'nudge'));
     actions.push(nudge);
   }
   dom.insightActions.replaceChildren(...actions);
@@ -791,6 +851,7 @@ function highlightCard(highlight: Highlight, index: number): HTMLElement {
   ]);
   card.addEventListener('click', () => {
     opener = null;
+    trackComparison(highlight.row.language.id, 'highlight');
     openDetail({ country: null, detail: highlight.row.language.id });
   });
   return staggered(card, index);
@@ -819,6 +880,7 @@ function rankingRow(row: RankingRow, position: number): HTMLElement {
   ]);
   button.addEventListener('click', () => {
     opener = { kind: 'row', lang: row.language.id };
+    trackComparison(row.language.id, 'ranking', position + 1);
     openDetail({ country: null, detail: row.language.id });
   });
   return el('li', {}, [button]);
@@ -845,7 +907,7 @@ function renderRanking(selected: LanguageInfo, reorder: boolean): void {
         }),
       );
       const button = el('button', { class: 'button secondary', text: 'Switch to Romanized', attrs: { type: 'button' } });
-      button.addEventListener('click', () => change({ mode: 'translit' }, 'replace'));
+      button.addEventListener('click', () => setMode('translit', 'ranking'));
       children.push(el('div', { class: 'sheet-actions' }, [button]));
     } else {
       children.push(`There are no scores for ${selected.name} on this measure.`);
@@ -896,7 +958,9 @@ function renderRanking(selected: LanguageInfo, reorder: boolean): void {
 
 dom.rankingMore.addEventListener('click', () => {
   rankingExpanded = !rankingExpanded;
-  if (app) renderRanking(app.languageMap.get(state.lang)!, false);
+  if (!app) return;
+  track('Ranking Expanded', { expanded: rankingExpanded, language: state.lang });
+  renderRanking(app.languageMap.get(state.lang)!, false);
 });
 
 // ---------------------------------------------------------------------- detail
@@ -946,12 +1010,16 @@ function shareData(): { title: string; text: string; url: string } {
   };
 }
 
-async function shareThisMap(): Promise<void> {
+async function shareThisMap(from: UsageEvents['Share Link Used']['from']): Promise<void> {
   if (!app) return;
   const { shareLink } = await import('./view/share.ts');
   const outcome = await shareLink(shareData());
+  if (outcome === 'shared' || outcome === 'copied') track('Share Link Used', { from, outcome, language: state.lang });
   if (outcome === 'copied') toast('Link copied');
-  else if (outcome === 'failed') toast('Copy the address from the address bar');
+  else if (outcome === 'failed') {
+    toast('Copy the address from the address bar');
+    track('Error Shown', { error: 'share-link' });
+  }
 }
 
 /** The picture of the current map: the language, the map, the three closest languages. */
@@ -990,16 +1058,18 @@ async function sharePictureOfMap(): Promise<void> {
     const { canvasBlob, sharePicture } = await import('./view/share.ts');
     const blob = await canvasBlob(await buildCard(1080, 1350));
     const outcome = await sharePicture(blob, `language-map-${state.lang}.png`, shareData());
+    if (outcome === 'shared' || outcome === 'saved') track('Picture Saved', { outcome, language: state.lang });
     if (outcome === 'saved') toast('Picture saved');
   } catch {
     toast('The picture could not be made');
+    track('Error Shown', { error: 'picture' });
   } finally {
     dom.shareImage.disabled = false;
   }
 }
 
-dom.shareLink.addEventListener('click', () => void shareThisMap());
-dom.shareView.addEventListener('click', () => void shareThisMap());
+dom.shareLink.addEventListener('click', () => void shareThisMap('masthead'));
+dom.shareView.addEventListener('click', () => void shareThisMap('share-section'));
 dom.shareImage.addEventListener('click', () => void sharePictureOfMap());
 
 // ----------------------------------------------------------------------- about
@@ -1021,12 +1091,16 @@ function fillAbout(): void {
   byId('native-rules').querySelector('tbody')!.replaceChildren(...tableRows);
 }
 fillAbout();
+byId<HTMLDetailsElement>('about').addEventListener('toggle', (event) => {
+  if ((event.currentTarget as HTMLDetailsElement).open) track('How It Works Opened', {});
+});
 
 // --------------------------------------------------------------------- opening
 
 const REVEALED = [dom.insight, dom.highlights];
 
 function beginOpening(): void {
+  opening.startedAt = performance.now();
   opening.active = true;
   opening.waiting = true;
   dom.app.classList.add('is-intro');
@@ -1049,11 +1123,12 @@ function playOpening(): void {
   at(1150, () => dom.insight.classList.add('is-in'));
   at(1600, () => dom.highlights.classList.add('is-in'));
   at(1900, () => dom.app.classList.add('intro-bar'));
-  at(2700, endOpening);
+  at(2700, () => endOpening('completed'));
 }
 
-function endOpening(): void {
+function endOpening(outcome: UsageEvents['Intro Finished']['outcome']): void {
   if (!opening.active) return;
+  track('Intro Finished', { outcome, seconds: Math.round((performance.now() - opening.startedAt) / 100) / 10 });
   opening.active = false;
   opening.waiting = false;
   for (const timer of opening.timers) window.clearTimeout(timer);
@@ -1070,7 +1145,7 @@ function skipOpening(): void {
   // Whatever the wave was waiting for, show the finished map now.
   if (opening.waiting && app) map.setShades(currentFills(), 'none');
   map.finishTransitions();
-  endOpening();
+  endOpening('skipped');
 }
 
 // ----------------------------------------------------------------------- start
@@ -1096,6 +1171,7 @@ async function loadMap(): Promise<void> {
     map.setGeometry(await loadGeometry(app.countries));
   } catch {
     showStatus('The map could not be loaded. The list of closest languages still works.', () => void loadMap());
+    track('Error Shown', { error: 'map-load' });
     skipOpening();
     return;
   }
@@ -1118,8 +1194,10 @@ async function start(): Promise<void> {
   try {
     [languages, countries, scores] = await Promise.all([loader.languages(), loader.countries(), loader.scores()]);
   } catch (error) {
-    const reason = error instanceof Error && /HTTP \d+/.test(error.message) ? ` (${error.message})` : '';
+    const status = error instanceof Error ? /HTTP (\d+)/.exec(error.message) : null;
+    const reason = status && error instanceof Error ? ` (${error.message})` : '';
     showStatus(`The language data could not be loaded${reason}. Check your connection and try again.`, () => void start());
+    track('Error Shown', { error: 'data-load', http_status: status ? Number(status[1]) : null });
     return;
   }
 
@@ -1142,16 +1220,20 @@ async function start(): Promise<void> {
     { loader, concepts, examples: () => import('./view/examples.ts') },
     {
       close: closeDetail,
-      showLanguage: (id) => change({ detail: id }, 'replace'),
+      showLanguage(id) {
+        trackComparison(id, 'detail');
+        change({ detail: id }, 'replace');
+      },
       compareFrom(id, via) {
         // The map re-centres on a new origin: back to the whole world, colours as a wave.
         untouched = false;
         change({ lang: id, metric: resolveMetric(state.metric, languageMap.get(id)), via, country: null, detail: null }, 'push');
+        trackLanguage('compare-from');
         if (wide.matches) dom.panel.scrollTo({ top: 0, behavior: scrollBehavior() });
         else window.scrollTo({ top: 0, behavior: scrollBehavior() });
       },
-      setMode: (mode) => change({ mode }, 'replace'),
-      setMetric: (metric) => change({ metric }, 'replace'),
+      setMode: (mode) => setMode(mode, 'detail'),
+      setMetric: (metric) => setMetric(metric, 'detail'),
     },
     () => !wide.matches,
   );
@@ -1181,6 +1263,9 @@ async function start(): Promise<void> {
   dom.app.classList.remove('is-loading');
   // A view opened from somebody's link is not the visitor's own choice until they change it.
   remember(store, source === 'url' ? null : state, introSeen);
+  // Which language the map starts from, and why (never the country that was guessed).
+  if (source === 'guess') trackLanguage('detected', { basis: guess.basis });
+  else trackLanguage(source === 'url' ? 'link' : 'remembered');
   render();
   void loadMap();
 }
