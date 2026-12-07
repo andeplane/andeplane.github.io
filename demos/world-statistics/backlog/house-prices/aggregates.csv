@@ -1,0 +1,17 @@
+series,region,value,year,source_code,note
+house-prices-real-index-2010,Emerging market economies,109.3322,2025,Q:4T:R:628,"index, 2010 = 100, deflated by CPI; 2025-Q4"
+house-prices-real-index-2010,Advanced economies,132.4014,2025,Q:5R:R:628,"index, 2010 = 100, deflated by CPI; 2025-Q4"
+house-prices-real-index-2010,Euro area,112.0105,2025,Q:XM:R:628,"index, 2010 = 100, deflated by CPI; 2025-Q4"
+house-prices-real-index-2010,World,119.7802,2025,Q:XW:R:628,"index, 2010 = 100, deflated by CPI; 2025-Q4"
+house-prices-real-yoy-pct,Emerging market economies,-1.3495,2025,Q:4T:R:771,"% change on a year earlier, deflated by CPI; 2025-Q4"
+house-prices-real-yoy-pct,Advanced economies,0.3814,2025,Q:5R:R:771,"% change on a year earlier, deflated by CPI; 2025-Q4"
+house-prices-real-yoy-pct,Euro area,2.9465,2025,Q:XM:R:771,"% change on a year earlier, deflated by CPI; 2025-Q4"
+house-prices-real-yoy-pct,World,-0.5649,2025,Q:XW:R:771,"% change on a year earlier, deflated by CPI; 2025-Q4"
+house-prices-nominal-index-2010,Emerging market economies,208.8339,2025,Q:4T:N:628,"index, 2010 = 100; 2025-Q4"
+house-prices-nominal-index-2010,Advanced economies,187.2052,2025,Q:5R:N:628,"index, 2010 = 100; 2025-Q4"
+house-prices-nominal-index-2010,Euro area,155.7779,2025,Q:XM:N:628,"index, 2010 = 100; 2025-Q4"
+house-prices-nominal-index-2010,World,195.9879,2025,Q:XW:N:628,"index, 2010 = 100; 2025-Q4"
+house-prices-nominal-yoy-pct,Emerging market economies,1.4712,2025,Q:4T:N:771,% change on a year earlier; 2025-Q4
+house-prices-nominal-yoy-pct,Advanced economies,2.8289,2025,Q:5R:N:771,% change on a year earlier; 2025-Q4
+house-prices-nominal-yoy-pct,Euro area,5.072,2025,Q:XM:N:771,% change on a year earlier; 2025-Q4
+house-prices-nominal-yoy-pct,World,2.0863,2025,Q:XW:N:771,% change on a year earlier; 2025-Q4

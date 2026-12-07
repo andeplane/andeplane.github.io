@@ -1,0 +1,15 @@
+series,region,value,year,source_code,note
+co2-total,World,38995.105,2025,OWID World,Mt CO2; includes international aviation & shipping (not in any country)
+co2-per-capita,World,4.737,2025,OWID World,t CO2 per person; includes international aviation & shipping (not in any country)
+co2-coal-total,World,15720.894,2025,OWID World,Mt CO2
+co2-coal-per-capita,World,1.910,2025,OWID World,t CO2 per person
+co2-oil-total,World,12836.631,2025,OWID World,Mt CO2; includes international aviation & shipping (not in any country)
+co2-oil-per-capita,World,1.559,2025,OWID World,t CO2 per person; includes international aviation & shipping (not in any country)
+co2-gas-total,World,8089.549,2025,OWID World,Mt CO2
+co2-gas-per-capita,World,0.983,2025,OWID World,t CO2 per person
+co2-cement-total,World,1476.743,2025,OWID World,Mt CO2
+co2-cement-per-capita,World,0.179,2025,OWID World,t CO2 per person
+co2-flaring-total,World,461.960,2025,OWID World,Mt CO2
+co2-flaring-per-capita,World,0.056,2025,OWID World,t CO2 per person
+co2-consumption-total,World,38647.414,2024,OWID World,Mt CO2
+co2-consumption-per-capita,World,4.735,2024,OWID World,t CO2 per person
