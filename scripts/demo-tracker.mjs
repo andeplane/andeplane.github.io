@@ -41,7 +41,8 @@ export function isExcluded(demo) {
 /**
  * The inline script for one demo.
  *
- * Enabled: defines `window.siteTrack` as a queue (at most 50 calls are kept), then
+ * Enabled: notes when the page was opened, defines `window.siteTrack` as a queue (at
+ * most 50 calls are kept), then
  * loads the tracker with an async script once the page has loaded and the browser is
  * idle, or after five seconds at the latest, so it can never delay the first render. If
  * the tracker cannot be loaded, `siteTrack` becomes a function that does nothing.
@@ -56,7 +57,7 @@ export function trackerSnippet({ demo, enabled }) {
   }
   const code =
     '(function(w,d){try{' +
-    'var q=[],t=function(n,p){q.length<50&&q.push([Date.now(),n,p])},done=0,' +
+    'var q=[],t=function(n,p){q.length<50&&q.push([n,p])},done=0,' +
     'go=function(){if(done)return;done=1;try{var s=d.createElement("script");s.async=true;' +
     `s.src=${JSON.stringify(TRACKER_URL)};` +
     's.onerror=function(){w.siteTrack=function(){}};' +

@@ -60,7 +60,8 @@ test('before the tracker loads, calls are queued (up to 50) and the page is not 
   assert.equal(w.siteTrack.demo, 'language-map')
   for (let i = 0; i < 60; i++) w.siteTrack('Language Selected', { language: 'nb' })
   assert.equal(w.siteTrack.q.length, 50)
-  assert.deepEqual(w.siteTrack.q[0].slice(1), ['Language Selected', { language: 'nb' }])
+  assert.deepEqual(w.siteTrack.q[0], ['Language Selected', { language: 'nb' }])
+  assert.equal(typeof w.siteTrack.t0, 'number', 'when the page was opened')
 
   // After the load event the tracker is fetched when the browser is idle ...
   w.requestIdleCallback = (fn: () => void) => fn()

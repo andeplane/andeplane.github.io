@@ -16,8 +16,12 @@ declare const __HOMEPAGE_SECTIONS__: readonly string[]
 
 // What the inline snippet leaves on window.siteTrack for us.
 interface Stub {
+  // Calls made before this file loaded: [event, properties].
   q?: unknown
+  // The demo's folder name.
   demo?: unknown
+  // When the page was opened (Date.now()).
+  t0?: unknown
 }
 
 const token = import.meta.env.VITE_MIXPANEL_TOKEN
@@ -80,14 +84,15 @@ function start(): void {
     embedded: embedded(),
   })
 
-  analytics.pageViewed(page(navigationType()), Date.now(), isVisible())
+  // Time on the page counts from when it was opened, not from when we loaded.
+  analytics.pageViewed(page(navigationType()), typeof stub?.t0 === 'number' ? stub.t0 : Date.now(), isVisible())
 
   // The demo's own events: first the ones queued before we loaded, then live.
   const custom = safely((name: unknown, properties: unknown) => {
     analytics.custom(name, properties, location.href)
   })
   if (Array.isArray(stub?.q)) {
-    for (const call of stub.q) if (Array.isArray(call)) custom(call[1], call[2])
+    for (const call of stub.q) if (Array.isArray(call)) custom(call[0], call[1])
   }
   window.siteTrack = custom
 
