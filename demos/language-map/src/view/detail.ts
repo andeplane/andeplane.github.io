@@ -25,11 +25,11 @@ import {
   detailLanguage,
   noScoreReason,
   noScoreText,
-  summarizeNames,
+  spokenIn,
 } from '../ui/ranking.ts';
 import { type Shade, formatPercent, shadeForScore } from '../ui/scale.ts';
 import { type ViewState, hasDetail } from '../ui/state.ts';
-import { el } from './dom.ts';
+import { el, prefersReducedMotion } from './dom.ts';
 
 export interface DetailData {
   readonly languages: LanguageMap;
@@ -77,36 +77,135 @@ export function languageName(language: LanguageInfo): HTMLElement {
   ]);
 }
 
+/** How long the sheet takes to leave, in milliseconds (the CSS transition of `.is-leaving`). */
+const LEAVE_MS = 280;
+
 export class DetailView {
   private readonly sheet: HTMLElement;
   private readonly data: DetailData;
   private readonly sources: DetailSources;
   private readonly actions: DetailActions;
+  /** True in the stacked layout, where the detail is a bottom sheet that can be dragged. */
+  private readonly isSheet: () => boolean;
   /** Identifies the examples on screen, so an unchanged pair is not loaded again. */
   private examplesKey = '';
   private examplesBox: HTMLElement | null = null;
   private request = 0;
+  private leaving = 0;
 
-  constructor(sheet: HTMLElement, data: DetailData, sources: DetailSources, actions: DetailActions) {
+  constructor(
+    sheet: HTMLElement,
+    data: DetailData,
+    sources: DetailSources,
+    actions: DetailActions,
+    isSheet: () => boolean,
+  ) {
     this.sheet = sheet;
     this.data = data;
     this.sources = sources;
     this.actions = actions;
+    this.isSheet = isSheet;
+    this.enableDrag();
   }
 
   get title(): HTMLElement | null {
     return this.sheet.querySelector<HTMLElement>('#sheet-title');
   }
 
+  /** True while the detail is on screen (including while it slides away). */
+  get visible(): boolean {
+    return !this.sheet.hidden;
+  }
+
+  /**
+   * The sheet follows the finger: down to dismiss, up to make it tall. Dragging starts
+   * on the grab bar or the header, never on the scrolling content.
+   */
+  private enableDrag(): void {
+    const sheet = this.sheet;
+    let startY = 0;
+    let lastY = 0;
+    let lastAt = 0;
+    let speed = 0;
+    let pointer = -1;
+    sheet.addEventListener('pointerdown', (event) => {
+      const target = event.target as HTMLElement;
+      if (!this.isSheet() || !target.closest('.sheet-grab, .sheet-head') || target.closest('button')) return;
+      pointer = event.pointerId;
+      startY = lastY = event.clientY;
+      lastAt = performance.now();
+      speed = 0;
+      sheet.setPointerCapture(pointer);
+    });
+    sheet.addEventListener('pointermove', (event) => {
+      if (event.pointerId !== pointer) return;
+      const now = performance.now();
+      speed = speed * 0.5 + ((event.clientY - lastY) / Math.max(1, now - lastAt)) * 0.5;
+      lastY = event.clientY;
+      lastAt = now;
+      const dy = event.clientY - startY;
+      if (dy < -36 && !sheet.classList.contains('is-tall')) {
+        sheet.classList.add('is-tall');
+        startY = event.clientY;
+        return;
+      }
+      sheet.classList.add('is-dragging');
+      // Upwards the sheet resists; downwards it follows.
+      sheet.style.setProperty('--drag', `${dy > 0 ? dy : dy / 5}px`);
+    });
+    const end = (event: PointerEvent) => {
+      if (event.pointerId !== pointer) return;
+      pointer = -1;
+      const dy = event.clientY - startY;
+      sheet.classList.remove('is-dragging');
+      if (event.type === 'pointerup' && (dy > 120 || (dy > 30 && speed > 0.55))) {
+        if (sheet.classList.contains('is-tall') && dy < 260 && speed <= 0.55) {
+          // A short pull on the tall sheet brings it back to its normal height.
+          sheet.classList.remove('is-tall');
+          sheet.style.removeProperty('--drag');
+        } else {
+          this.actions.close();
+        }
+      } else {
+        sheet.style.removeProperty('--drag');
+      }
+    };
+    sheet.addEventListener('pointerup', end);
+    sheet.addEventListener('pointercancel', end);
+  }
+
+  private hide(): void {
+    this.sheet.hidden = true;
+    this.sheet.classList.remove('is-leaving', 'is-entering', 'is-tall', 'is-dragging');
+    this.sheet.style.removeProperty('--drag');
+    this.sheet.replaceChildren();
+  }
+
   render(state: ViewState): void {
     if (!hasDetail(state)) {
-      this.sheet.hidden = true;
-      this.sheet.replaceChildren();
       this.examplesKey = '';
       this.examplesBox = null;
       this.request++;
+      if (this.sheet.hidden || this.leaving) return;
+      if (prefersReducedMotion()) {
+        this.hide();
+        return;
+      }
+      // Slide away from wherever the finger left it, then clear.
+      this.sheet.classList.add('is-leaving');
+      this.sheet.style.removeProperty('--drag');
+      this.leaving = window.setTimeout(() => {
+        this.leaving = 0;
+        this.hide();
+      }, LEAVE_MS);
       return;
     }
+    if (this.leaving) {
+      window.clearTimeout(this.leaving);
+      this.leaving = 0;
+      this.sheet.classList.remove('is-leaving');
+    }
+    const arriving = this.sheet.hidden;
     const { languages, countries, scores, byLanguage } = this.data;
     const selected = languages.get(state.lang)!;
     const context = `compared with ${selected.name}: ${comparisonLabel(state.metric, state.mode)}`;
@@ -148,12 +247,11 @@ export class DetailView {
         );
       }
       const names = (byLanguage.get(target.id) ?? []).map((code) => countries[code]!.name);
+      const where = spokenIn(target.id, names, 6);
       body.push(
         el('p', {
           class: 'hint',
-          text: names.length
-            ? `National language of ${summarizeNames(names, 6, '')}.`
-            : 'Not a national language of any country on this map.',
+          text: names.length ? `National language of ${where}.` : `${where[0]!.toUpperCase()}${where.slice(1)}.`,
         }),
       );
     }
@@ -169,7 +267,16 @@ export class DetailView {
         const targetId = target.id;
         const button = el('button', { class: 'button', text: `Compare from ${target.name}`, attrs: { type: 'button' } });
         button.addEventListener('click', () => this.actions.compareFrom(targetId, via));
-        body.push(el('div', { class: 'sheet-actions' }, [button]));
+        // The other way of measuring, one tap away (on a phone the measure bar is under the sheet).
+        const other: Metric = state.metric === 'concepts' ? 'words-fuzzy' : 'concepts';
+        let nudge: HTMLElement | null = null;
+        if (metricAvailable(other, selected) && metricAvailable(other, target)) {
+          nudge = el('button', { class: 'button secondary', attrs: { type: 'button', 'data-metric': other } }, [
+            `Now try: ${METRIC_LABELS[other]}`,
+          ]);
+          nudge.addEventListener('click', () => this.actions.setMetric(other));
+        }
+        body.push(el('div', { class: 'sheet-actions' }, [button, nudge]));
       }
     }
 
@@ -182,6 +289,7 @@ export class DetailView {
     const focusedLanguage = (document.activeElement as HTMLElement | null)?.dataset?.lang;
     const scroll = this.sheet.querySelector('.sheet-body')?.scrollTop ?? 0;
     this.sheet.replaceChildren(
+      el('div', { class: 'sheet-grab', attrs: { 'aria-hidden': 'true' } }),
       el('div', { class: 'sheet-head' }, [
         el('div', {}, [
           el('h2', { text: title, attrs: { id: 'sheet-title', tabindex: '-1' } }),
@@ -192,6 +300,13 @@ export class DetailView {
       ]),
       el('div', { class: 'sheet-body' }, body),
     );
+    if (arriving && !prefersReducedMotion()) {
+      // Start off-screen, then let the transition bring it in.
+      this.sheet.classList.add('is-entering');
+      this.sheet.hidden = false;
+      void this.sheet.offsetHeight;
+      this.sheet.classList.remove('is-entering');
+    }
     this.sheet.hidden = false;
     // A re-render (another language of the country, another metric) keeps place and focus.
     if (hadFocus) {
@@ -273,7 +388,7 @@ export class DetailView {
     const load = () => {
       const skeleton = el('div', { class: 'skeleton', attrs: { role: 'status' } }, [
         el('p', { text: metric === 'concepts' ? 'Loading the word lists for basic meanings…' : 'Loading the two word lists…' }),
-        ...Array.from({ length: 7 }, () => el('span')),
+        ...Array.from({ length: 6 }, () => el('span', { class: 'shimmer' })),
       ]);
       box.replaceChildren(box.firstElementChild!, skeleton);
       this.fetchExamples(selected, target, metric, mode).then(
@@ -379,6 +494,12 @@ function wordCell(word: string, key: string, language: LanguageInfo): HTMLElemen
   ]);
 }
 
+/** Give an element its place in a staggered entrance (`--row` in style.css). */
+export function staggered<T extends HTMLElement>(element: T, row: number): T {
+  element.style.setProperty('--row', String(row));
+  return element;
+}
+
 function tableHead(caption: string, columns: readonly (string | null)[]): HTMLElement[] {
   return [
     el('caption', { text: caption }),
@@ -400,8 +521,8 @@ function wordTable(examples: readonly SharedWordExample[], a: LanguageInfo, b: L
     el(
       'tbody',
       {},
-      examples.map((example) =>
-        el('tr', {}, [wordCell(example.wordA, example.keyA, a), wordCell(example.wordB, example.keyB, b)]),
+      examples.map((example, row) =>
+        staggered(el('tr', {}, [wordCell(example.wordA, example.keyA, a), wordCell(example.wordB, example.keyB, b)]), row),
       ),
     ),
   ]);
@@ -416,13 +537,16 @@ function conceptTable(examples: readonly ConceptExample[], a: LanguageInfo, b: L
     el(
       'tbody',
       {},
-      examples.map((example) =>
-        el('tr', {}, [
-          el('th', { class: 'gloss', text: example.gloss, attrs: { scope: 'row' } }),
-          wordCell(example.wordA, example.keyA, a),
-          wordCell(example.wordB, example.keyB, b),
-          el('td', { class: 'sim', text: `${Math.round(example.similarity * 100)}%` }),
-        ]),
+      examples.map((example, row) =>
+        staggered(
+          el('tr', {}, [
+            el('th', { class: 'gloss', text: example.gloss, attrs: { scope: 'row' } }),
+            wordCell(example.wordA, example.keyA, a),
+            wordCell(example.wordB, example.keyB, b),
+            el('td', { class: 'sim', text: `${Math.round(example.similarity * 100)}%` }),
+          ]),
+          row,
+        ),
       ),
     ),
   ]);

@@ -6,7 +6,7 @@
  * This module (with d3-geo and topojson-client) is loaded on demand, and the atlas itself
  * is fetched as a separate file.
  */
-import { geoEqualEarth, geoGraticule10, geoPath } from 'd3-geo';
+import { geoCentroid, geoEqualEarth, geoGraticule10, geoPath } from 'd3-geo';
 import type { GeoPermissibleObjects } from 'd3-geo';
 import { feature, mesh } from 'topojson-client';
 import { presimplify, simplify } from 'topojson-simplify';
@@ -30,6 +30,8 @@ export interface MapFeature {
   /** A point inside the shape, for framing and for tests. */
   readonly cx: number;
   readonly cy: number;
+  /** Centre in degrees, [longitude, latitude], for distances between countries. */
+  readonly lonLat: readonly [number, number];
 }
 
 /** A group of border or coast lines that lie close together, with their bounding box. */
@@ -166,7 +168,18 @@ export async function loadGeometry(countries: CountriesData): Promise<MapGeometr
         }
       }
     }
-    features.push({ code: codeOf(geometry), name: nameOf(geometry), path: shape, x0, y0, x1, y1, cx, cy });
+    features.push({
+      code: codeOf(geometry),
+      name: nameOf(geometry),
+      path: shape,
+      x0,
+      y0,
+      x1,
+      y1,
+      cx,
+      cy,
+      lonLat: geoCentroid(geo),
+    });
   }
 
   /** Group the lines of a mesh into cells of a coarse grid, one path per cell. */

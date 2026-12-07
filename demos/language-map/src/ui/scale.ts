@@ -1,11 +1,15 @@
 /**
  * The colour scale of the map: which class a score falls into, the legend labels with
- * the real class boundaries, and the validated colour ramps for both themes.
+ * the real class boundaries, and the colour ramps for both themes.
  *
- * DOM-free. The ramps are one hue (aniline violet, OKLCH hue 300) stepped in lightness;
- * each was checked with the dataviz palette validator (`--ordinal`) against the map
- * surface of its theme. Class 0 means "no measurable similarity" and is allowed to recede
- * towards the surface; classes 1–5 and the "your language" step clear 2:1 against it.
+ * DOM-free. The colours are samples of magma (matplotlib's perceptually uniform map by
+ * Stéfan van der Walt and Nathaniel Smith, CC0; taken from d3-scale-chromatic, a test
+ * recomputes them). Lightness rises steadily along it, so it reads in order, in
+ * greyscale and with colour-vision deficiencies. On the dark map similar countries are
+ * the bright ones — the world lights up where a language is understood — and on the
+ * light map the dark ones. Class 0 means "no measurable similarity" and recedes towards
+ * the surface; classes 1–5 and the "your language" step clear 2:1 against it (checked
+ * with the dataviz palette validator, `--ordinal`, per surface).
  */
 import { type Metric } from '../core/data.ts';
 
@@ -62,6 +66,8 @@ export function formatPercent(score: number): string {
 
 export interface LegendClass {
   readonly index: number;
+  /** The lower bound in percent, shown at the left edge of the class: "0", "5", … */
+  readonly tick: string;
   /** Short label for under a swatch: "0–3", "3–6", … "50+". */
   readonly label: string;
   /** Full label for assistive technology: "3 to 6 percent". */
@@ -76,11 +82,11 @@ export function legendClasses(metric: Metric): LegendClass[] {
     const low = bounds[index - 1];
     const high = bounds[index];
     if (low === undefined) {
-      out.push({ index, label: `0–${high}`, longLabel: `under ${high} percent` });
+      out.push({ index, tick: '0', label: `0–${high}`, longLabel: `under ${high} percent` });
     } else if (high === undefined) {
-      out.push({ index, label: `${low}+`, longLabel: `${low} percent or more` });
+      out.push({ index, tick: String(low), label: `${low}+`, longLabel: `${low} percent or more` });
     } else {
-      out.push({ index, label: `${low}–${high}`, longLabel: `${low} to ${high} percent` });
+      out.push({ index, tick: String(low), label: `${low}–${high}`, longLabel: `${low} to ${high} percent` });
     }
   }
   return out;
@@ -98,42 +104,62 @@ export interface MapPalette {
   readonly noDataHatch: string;
   /** The map surface (ocean) — what the ramps were validated against. */
   readonly surface: string;
-  /** Hairline between neighbouring countries (the surface colour: a gap, not a border). */
+  /** The page around the world: a shade away from the ocean, so the world reads as a lit plate. */
+  readonly backdrop: string;
+  /** The rim of light around the world, as `r, g, b`. */
+  readonly glow: string;
+  /** Line between neighbouring countries: a mid-tone that shows on both ends of the ramp. */
   readonly border: string;
-  /** Coastline, so that the lightest class still reads as land. */
+  /** Coastline, so that the lowest class still reads as land. */
   readonly coast: string;
   /** Outline of "your language" countries, the focused country and the hovered one. */
   readonly outline: string;
   readonly graticule: string;
+  /** True where the brightest countries get a halo (the dark map). */
+  readonly bloom: boolean;
 }
 
+/** Where along magma (0 = black, 1 = pale yellow) each colour is taken. */
+export const MAGMA_STOPS: Readonly<Record<ThemeName, { readonly classes: readonly number[]; readonly self: number }>> = {
+  // Neither end is used in full: the darkest would vanish into the dark surface, the
+  // palest into the light one.
+  dark: { classes: [0.15, 0.4, 0.54, 0.67, 0.79, 0.9], self: 0.985 },
+  light: { classes: [0.96, 0.76, 0.64, 0.52, 0.4, 0.28], self: 0.1 },
+};
+
 /**
- * Light: near zero is pale, the selected language is the darkest step.
- * Dark: the anchor flips — near zero stays close to the dark surface and similarity
- * grows brighter — with its own steps, not an automatic inversion.
+ * Dark: near zero stays close to the dark surface and similarity grows brighter, to pale
+ * yellow for the language itself. Light: the same map reversed, pale for near zero and
+ * dark purple for the language itself.
  */
 export const MAP_PALETTES: Readonly<Record<ThemeName, MapPalette>> = {
   light: {
-    classes: ['#e7e1f6', '#b7a0e4', '#a17edc', '#8b5dce', '#743fb7', '#592893'],
-    self: '#310e57',
-    noData: '#dddce2',
-    noDataHatch: '#a5a3af',
+    classes: ['#fdebac', '#fc8c63', '#ea5661', '#bf3a77', '#8c2981', '#5c167f'],
+    self: '#140e36',
+    noData: '#bfbec7',
+    noDataHatch: '#8f8d9b',
     surface: '#f6f5fa',
-    border: '#f6f5fa',
-    coast: '#9c97b0',
+    backdrop: '#efecf6',
+    glow: '148, 44, 128',
+    border: 'rgba(120, 100, 140, 0.55)',
+    coast: 'rgba(100, 84, 120, 0.7)',
     outline: '#1d1730',
-    graticule: '#e6e3ee',
+    graticule: '#e9e6f1',
+    bloom: false,
   },
   dark: {
-    classes: ['#342a46', '#59417e', '#7652ac', '#9369d4', '#ad87ed', '#c6aafa'],
-    self: '#ebe3fc',
-    noData: '#2b2a33',
-    noDataHatch: '#55535f',
-    surface: '#16151f',
-    border: '#16151f',
-    coast: '#5f5a73',
+    classes: ['#251255', '#8c2981', '#c73d73', '#f2625d', '#fd9b6b', '#fecf92'],
+    self: '#fcf7b9',
+    noData: '#44434c',
+    noDataHatch: '#6f6d7a',
+    surface: '#0f0e16',
+    backdrop: '#0a0910',
+    glow: '199, 61, 115',
+    border: 'rgba(150, 132, 178, 0.5)',
+    coast: 'rgba(160, 142, 190, 0.6)',
     outline: '#ffffff',
-    graticule: '#211f2d',
+    graticule: '#191722',
+    bloom: true,
   },
 };
 

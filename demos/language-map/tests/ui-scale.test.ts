@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { interpolateMagma } from 'd3-scale-chromatic';
 import { METRICS } from '../src/core/index.ts';
 import {
   CLASS_BOUNDS,
   CLASS_COUNT,
+  MAGMA_STOPS,
   MAP_PALETTES,
   SHADE_NONE,
   SHADE_SELF,
@@ -85,6 +87,21 @@ test('the ramps run monotonically away from their surface', () => {
   }
 });
 
+test('the map colours are magma, sampled where scale.ts says', () => {
+  for (const theme of ['light', 'dark'] as const) {
+    const stops = MAGMA_STOPS[theme];
+    assert.deepEqual(MAP_PALETTES[theme].classes, stops.classes.map((t) => interpolateMagma(t)), theme);
+    assert.equal(MAP_PALETTES[theme].self, interpolateMagma(stops.self), theme);
+    // Neither end of magma is used in full.
+    for (const t of [...stops.classes, stops.self]) assert.ok(t >= 0.08 && t <= 0.99);
+  }
+  // "No data" is a neutral grey: equal red and green, a touch of blue at most.
+  for (const palette of Object.values(MAP_PALETTES)) {
+    const [r, g, b] = [1, 3, 5].map((i) => Number.parseInt(palette.noData.slice(i, i + 2), 16));
+    assert.ok(Math.abs(r! - g!) <= 2 && Math.abs(b! - r!) <= 12, palette.noData);
+  }
+});
+
 test('percentages keep one decimal below ten percent', () => {
   assert.equal(formatPercent(0), '0%');
   assert.equal(formatPercent(0.0004), '0%');
@@ -110,6 +127,8 @@ test('the legend shows the real class boundaries', () => {
   assert.equal(legendClasses('words-exact')[0]!.longLabel, 'under 3 percent');
   assert.equal(legendClasses('words-exact')[1]!.longLabel, '3 to 6 percent');
   assert.equal(legendClasses('words-exact')[5]!.longLabel, '50 percent or more');
+  assert.deepEqual(legendClasses('words-exact').map((c) => c.tick), ['0', '3', '6', '12', '25', '50']);
+  assert.deepEqual(legendClasses('concepts').map((c) => c.tick), ['0', '5', '10', '20', '40', '70']);
   // The same number of entries for every metric, so the legend never changes size.
   for (const metric of METRICS) assert.equal(legendClasses(metric).length, CLASS_COUNT);
 });
@@ -128,5 +147,6 @@ test('style.css declares the same map colours as scale.ts', () => {
     assert.equal(declared('hatch'), palette.noDataHatch);
     assert.equal(declared('ocean'), palette.surface);
     assert.equal(declared('outline'), palette.outline);
+    assert.equal(declared('page'), palette.backdrop);
   }
 });

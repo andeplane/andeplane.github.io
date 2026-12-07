@@ -8,9 +8,19 @@ import { el } from './dom.ts';
 export interface PickerElements {
   readonly dialog: HTMLDialogElement;
   readonly input: HTMLInputElement;
+  /** The scrolling area that holds the quick picks and the list. */
+  readonly scroll: HTMLElement;
+  /** Suggestions shown before anything is typed. */
+  readonly quick: HTMLElement;
   readonly list: HTMLElement;
   readonly empty: HTMLElement;
   readonly close: HTMLButtonElement;
+}
+
+/** A group of one-tap suggestions: "For you", "Widely spoken", … */
+export interface QuickGroup {
+  readonly title: string;
+  readonly picks: readonly { readonly entry: PickerEntry; readonly hint?: string }[];
 }
 
 export class Picker {
@@ -51,6 +61,31 @@ export class Picker {
 
   setIndex(index: readonly PickerEntry[]): void {
     this.index = index;
+  }
+
+  /** The suggestions offered before the visitor types. */
+  setQuick(groups: readonly QuickGroup[]): void {
+    this.elements.quick.replaceChildren(
+      ...groups
+        .filter((group) => group.picks.length > 0)
+        .map((group) =>
+          el('section', {}, [
+            el('h3', { text: group.title }),
+            el(
+              'div',
+              { class: 'chips' },
+              group.picks.map(({ entry, hint }) => {
+                const chip = el('button', { class: 'chip', attrs: { type: 'button' } }, [
+                  entry.label,
+                  hint ? el('small', { text: hint }) : null,
+                ]);
+                chip.addEventListener('click', () => this.choose(entry));
+                return chip;
+              }),
+            ),
+          ]),
+        ),
+    );
   }
 
   open(selectedLanguage: string, selectedCountry: string | null): void {
@@ -118,7 +153,8 @@ export class Picker {
       );
     });
     list.replaceChildren(...nodes);
-    list.scrollTop = 0;
+    this.elements.scroll.scrollTop = 0;
+    this.elements.quick.hidden = !grouped;
     list.hidden = this.results.length === 0;
     empty.hidden = this.results.length > 0;
     if (this.results.length === 0) {
