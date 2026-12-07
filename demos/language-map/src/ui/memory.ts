@@ -46,13 +46,14 @@ export function readRemembered(store: KeyValueStore | null): Remembered {
 }
 
 /** Store the view; failures (private mode, full or blocked storage) are ignored. */
-export function remember(store: KeyValueStore | null, state: ViewState, introSeen: boolean): void {
+export function remember(store: KeyValueStore | null, state: ViewState | null, introSeen: boolean): void {
   if (!store) return;
   try {
-    store.setItem(
-      STORAGE_KEY,
-      JSON.stringify({ lang: state.lang, metric: state.metric, mode: state.mode, via: state.via, introSeen }),
-    );
+    // Without a state (a view that came from a shared link, not from the visitor), only
+    // the intro flag changes and the view chosen earlier stays.
+    const kept = state ?? readRemembered(store).view;
+    const view = kept ? { lang: kept.lang, metric: kept.metric, mode: kept.mode, via: kept.via ?? null } : {};
+    store.setItem(STORAGE_KEY, JSON.stringify({ ...view, introSeen }));
   } catch {
     // Nothing to do: the page works without it.
   }

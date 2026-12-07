@@ -605,7 +605,7 @@ function renderChooser(selected: LanguageInfo): void {
     offer(`You seem to be in ${there}. See it from `, guess.alternative.lang, guess.alternative.country);
   }
   if (untouched && app.source === 'url' && state.lang !== app.home) {
-    offer('See it from your language: ', app.home, null);
+    offer(app.home === guess.lang ? 'See it from your language: ' : 'Back to where you left off: ', app.home, null);
   }
   dom.offers.replaceChildren(...offers);
   dom.offers.hidden = offers.length === 0;
@@ -732,13 +732,20 @@ async function loadPairs(a: LanguageInfo, b: LanguageInfo, metric: Metric, mode:
   const examples = await import('./view/examples.ts');
   const pair = (wordA: string, wordB: string, gloss: string | null, row: number) =>
     staggered(
-      el('span', { class: 'pair' }, [
-        gloss ? el('small', { text: gloss }) : null,
-        el('span', { text: wordA, attrs: { lang: a.id } }),
-        el('span', { class: 'arrow', text: '→', attrs: { 'aria-hidden': 'true' } }),
-        el('span', { class: 'visually-hidden', text: ' and ' }),
-        el('span', { text: wordB, attrs: { lang: b.id } }),
-      ]),
+      el(
+        'span',
+        { class: 'pair' },
+        wordA === wordB
+          ? // The same word on both sides needs no arrow.
+            [el('small', { text: gloss ?? 'in both' }), el('span', { text: wordA, attrs: { lang: a.id } })]
+          : [
+              gloss ? el('small', { text: gloss }) : null,
+              el('span', { text: wordA, attrs: { lang: a.id } }),
+              el('span', { class: 'arrow', text: '→', attrs: { 'aria-hidden': 'true' } }),
+              el('span', { class: 'visually-hidden', text: ' and ' }),
+              el('span', { text: wordB, attrs: { lang: b.id } }),
+            ],
+      ),
       row,
     );
   if (metric === 'concepts') {
@@ -1172,7 +1179,8 @@ async function start(): Promise<void> {
   if (source === 'guess' && !introSeen && !prefersReducedMotion()) beginOpening();
   else introSeen = true;
   dom.app.classList.remove('is-loading');
-  remember(store, state, introSeen);
+  // A view opened from somebody's link is not the visitor's own choice until they change it.
+  remember(store, source === 'url' ? null : state, introSeen);
   render();
   void loadMap();
 }

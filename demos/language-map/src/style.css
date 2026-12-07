@@ -2323,6 +2323,19 @@ h2 {
   }
 }
 
+/* Roomy: the detail is a panel on the right, so the zoom buttons step out from under it. */
+@media (min-width: 1000px) and (min-height: 501px) {
+  .app.has-sheet .zoom {
+    transform: translate(calc(-1 * (min(400px, 34vw) + 12px)), -96px);
+  }
+}
+
+@media (min-width: 1300px) and (min-height: 501px) {
+  .app.has-sheet .zoom {
+    transform: translateX(calc(-1 * (min(400px, 34vw) + 12px)));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

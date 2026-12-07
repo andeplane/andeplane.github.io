@@ -51,42 +51,83 @@ src/core/      pure TypeScript, no Node or DOM APIs: used by the tools, the test
 src/ui/        the page's decisions, DOM-free and unit-tested
   state.ts       the view state and its URL form (?lang=nb&metric=similar&script=romanized&country=SE)
   defaults.ts    default language from navigator.languages, metric availability and fallback
+  locate.ts      the visitor's likely country from the browser's time zone, and what to start from
+  timezones.generated.ts   time zone → country, written by tools/build-timezones.ts
+  memory.ts      the last view in localStorage; which start wins (address, memory, guess)
+  highlights.ts  the first finding in words, and the closest / unexpected / least alike picks
   search.ts      the picker's index and accent-insensitive search over languages and countries
-  scale.ts       the six colour classes, legend labels, and the validated light and dark ramps
+  scale.ts       the six colour classes, legend labels, and the magma colours of both themes
   ranking.ts     country shades, the ranked list, the rows of a country's detail
   caveats.ts     the limitations that are shown next to the languages and pairs they concern
   labels.ts      the words for metrics and script modes
-src/view/      the DOM: canvas map (map.ts, geometry.ts), picker, detail panel
-tools/         fetch-data, build-data, report (run with tsx)
+src/view/      the DOM: canvas map (map.ts, geometry.ts), picker, detail panel, examples,
+               share link and picture (share.ts)
+tools/         fetch-data, build-data, build-timezones, report (run with tsx)
 tests/         node --test
 public/data/   the committed, processed data (3.96 MB)
 ```
 
 ## The page
 
+- **Start.** The page opens on the visitor: the language comes from `navigator.languages`
+  and the country from the browser's time zone (`Intl.DateTimeFormat().resolvedOptions()
+  .timeZone`, looked up in a 9 kB table built from `countries-and-timezones`). Nothing is
+  sent anywhere and no IP lookup is made. If the browser's language has no data, the
+  country's main language is used; if the two disagree, the country's language is offered
+  as one tap ("You seem to be in Mexico. See it from Spanish"). The line under the
+  question says what was assumed. `timeZoneCountryProvider` in `src/ui/locate.ts` is the
+  one async function to replace if a different source of the country is ever wanted.
+- **First visit.** The map lights up outwards from the visitor's language, then the first
+  finding is said in words with real numbers and three real word pairs, then the
+  invitation to tap a country. About 2.7 s; any tap, key, wheel or scroll skips it; it is
+  not replayed on a return visit, for an address that names a language, or with reduced
+  motion (same content, no animation).
+- **Order of precedence:** the address, then the last view (localStorage key
+  `language-map:v1`, wrapped in try/catch), then the guess. A view opened from someone's
+  link is not stored until the visitor changes something.
+- **The question is the picker.** "How close is the world to …" opens one searchable
+  list of languages and countries, with quick picks (yours, your country's, last time,
+  widely spoken, worth a look).
 - **Map.** Natural Earth 1:50m countries (`world-atlas`, fetched on demand) in an Equal
   Earth projection centred on 11°E, drawn on a canvas. The shapes are projected once;
   panning and zooming only change a transform. They are drawn at one of five levels of
   detail (`topojson-simplify`, about one screen pixel of tolerance for the zoom), which
-  is what keeps a full-world frame cheap on a phone. Antarctica is left out (no national
-  language). Kosovo, Northern Cyprus, Somaliland and the British Indian Ocean Territory
-  have no ISO id in the atlas and are matched by name (to `XK`, `CY`, `SO`, `IO`).
+  is what keeps a full-world frame cheap on a phone. Drag, flick (it coasts), pinch,
+  wheel, buttons and keys. Antarctica is left out (no national language). Kosovo,
+  Northern Cyprus, Somaliland and the British Indian Ocean Territory have no ISO id in
+  the atlas and are matched by name (to `XK`, `CY`, `SO`, `IO`).
 - **Colour.** Six classes per metric, roughly doubling in width because the scores are
   heavily right-skewed: 3 / 6 / 12 / 25 / 50 % for identical words and 5 / 10 / 20 / 40 /
-  70 % for the other two. Below the first bound is "no measurable similarity". One hue;
-  countries that speak the selected language take the far end of the ramp plus an
-  outline; no score is grey **and** hatched. The ramps were checked with the dataviz
+  70 % for the other two. Below the first bound is "no measurable similarity". The
+  colours are samples of **magma** (`d3-scale-chromatic`'s `interpolateMagma`; a test
+  checks them against it): on the dark theme low is a deep purple that recedes into the
+  surface and high glows orange to pale yellow, on the light theme the direction is
+  reversed. Countries that speak the selected language take the far end plus an outline
+  (and a halo on dark); no score is neutral grey **and** hatched. Checked with the dataviz
   palette validator (`--ordinal`) against the map surface of each theme, and a test keeps
-  `style.css` and `src/ui/scale.ts` in step.
+  `style.css` and `src/ui/scale.ts` in step. A change of language spreads as a wave from
+  the countries that speak it; a change of measure or script cross-fades.
 - **State** lives in the query string (`lang`, `metric`, `script`, optional `via`,
   `country`, `detail`). Choosing a language adds a history entry; opening a detail adds
   one that closing (or Back) removes; changing the measure or script replaces the entry.
-- **Layout.** Stacked on a phone (question, map, legend and zoom, controls, list); from
-  700 px, or in a short landscape phone, the rail is on the left and the map is pinned on
-  the right. The detail is a bottom sheet in the stacked layout and takes the place of
-  the list in the rail otherwise.
+  `lang` also accepts a plain language tag (`zh`, `no`, `pt-BR`).
+- **Sharing.** "Share" uses the Web Share API where there is one and copies the address
+  otherwise. "Save as picture" draws "The world seen from …" (map, the three closest
+  languages, legend, address) on a canvas in the dark palette and shares or downloads the
+  PNG. `public/og.png` (1200×630) is that same card, rendered by the page itself, and is
+  what the Open Graph and Twitter tags point to. The page reports nothing: the site
+  counts clicks on demo links on its home page and has no convention for events inside a
+  demo, so none were added.
+- **Layout.** On a phone: question, map from edge to edge, the finding, highlights, list;
+  the measure is a bar fixed at the bottom, in reach of the thumb; a country's detail is
+  a bottom sheet that can be dragged taller or away. From 700 px, or in a short landscape
+  phone, the map fills the window, the panel floats on the left and the detail is a panel
+  on the right (over the left panel when there is no room for both).
+- **Type.** Gentium Book Plus for words and names (it covers Latin, Cyrillic and Greek
+  with one voice), Schibsted Grotesk for the interface. Both self-hosted, subset by
+  unicode range, `font-display: swap`.
 - `?debug` in the URL exposes `window.__languageMap` (where a country is on screen, the
-  zoom) for browser-driven review scripts.
+  zoom, the last frame time, the share card) for browser-driven review scripts.
 
 ## Data contract
 
@@ -403,9 +444,14 @@ For two languages, over the concepts both have a word for (at least 100, else `n
   under the [Unicode License v3](https://www.unicode.org/license.txt).
 - **Map geometry (for the UI):** [Natural Earth](https://www.naturalearthdata.com/)
   (public domain) via [world-atlas](https://github.com/topojson/world-atlas) (ISC).
-- **Typeface:** [Gentium Book Plus](https://software.sil.org/gentium/) by SIL
-  International, SIL Open Font License 1.1, via
-  [Fontsource](https://fontsource.org/fonts/gentium-book-plus).
+- **Typefaces:** [Gentium Book Plus](https://software.sil.org/gentium/) by SIL
+  International and [Schibsted Grotesk](https://github.com/schibsted/schibsted-grotesk)
+  by Schibsted, both SIL Open Font License 1.1, via [Fontsource](https://fontsource.org/).
+- **Colours:** magma, by Stéfan van der Walt and Nathaniel Smith for matplotlib (CC0),
+  as published in [d3-scale-chromatic](https://github.com/d3/d3-scale-chromatic) (ISC).
+- **Time zones:** [countries-and-timezones](https://github.com/manuelmhtr/countries-and-timezones)
+  (MIT), built from the IANA time zone database (public domain); used at build time to
+  write `src/ui/timezones.generated.ts`.
 - **Libraries:** [any-ascii](https://github.com/anyascii/anyascii) (ISC) for
   romanisation; [d3-geo](https://github.com/d3/d3-geo),
   [topojson-client](https://github.com/topojson/topojson-client) and

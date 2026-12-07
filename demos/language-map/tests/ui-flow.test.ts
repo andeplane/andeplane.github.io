@@ -211,3 +211,16 @@ test('homes of languages, and distances', () => {
   assert.ok(km > 10300 && km < 10500, String(km));
   assert.equal(greatCircleKm([10, 60], [10, 60]), 0);
 });
+
+test('a view from a shared link does not replace the remembered one', () => {
+  const store = fakeStore({});
+  remember(store, { lang: 'sv', metric: 'concepts', mode: 'native', via: 'FI', country: null, detail: null }, false);
+  remember(store, null, true);
+  assert.deepEqual(readRemembered(store), {
+    view: { lang: 'sv', metric: 'concepts', mode: 'native', via: 'FI' },
+    introSeen: true,
+  });
+  const empty = fakeStore({});
+  remember(empty, null, true);
+  assert.deepEqual(readRemembered(empty), { view: null, introSeen: true });
+});

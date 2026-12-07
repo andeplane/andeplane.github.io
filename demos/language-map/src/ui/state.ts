@@ -5,7 +5,7 @@
  */
 import { type CountriesData, type LanguageInfo, type Metric } from '../core/data.ts';
 import { type ScriptMode } from '../core/rules.ts';
-import { defaultLanguage, hasAnyData, resolveMetric } from './defaults.ts';
+import { defaultLanguage, hasAnyData, languageIdForLocale, resolveMetric } from './defaults.ts';
 
 export interface ViewState {
   /** The selected language: every country is compared with it. */
@@ -92,7 +92,9 @@ function findLanguageId(id: string | undefined, languages: ReadonlyMap<string, L
   if (languages.has(id)) return id;
   const wanted = id.toLowerCase();
   for (const key of languages.keys()) if (key.toLowerCase() === wanted) return key;
-  return undefined;
+  // A hand-written address may use a plain language tag: `zh`, `no`, `pt-BR`.
+  const fromTag = languageIdForLocale(id);
+  return fromTag && languages.has(fromTag) ? fromTag : undefined;
 }
 
 /**

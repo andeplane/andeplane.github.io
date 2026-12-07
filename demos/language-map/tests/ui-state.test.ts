@@ -126,6 +126,10 @@ test('unknown or inconsistent ids are dropped', () => {
 
   // Language ids are matched whatever their case.
   assert.equal(resolveState({ lang: 'ZH-hans' }, context()).lang, 'zh-Hans');
+  // A plain language tag in a hand-written address finds its language.
+  assert.equal(resolveState({ lang: 'zh' }, context(['da'])).lang, 'zh-Hans');
+  assert.equal(resolveState({ lang: 'no' }, context(['da'])).lang, 'nb');
+  assert.equal(resolveState({ lang: 'pt-BR' }, context(['da'])).lang, 'pt');
   // A metric without data for the language is replaced.
   assert.equal(resolveState({ lang: 'sw', metric: 'words-exact' }, context()).metric, 'concepts');
   // via is kept only for a country that lists the language.
