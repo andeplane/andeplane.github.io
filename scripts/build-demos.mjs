@@ -7,11 +7,20 @@
  * the site build needs no special knowledge of what a demo contains.
  *
  * Demos are served from a subpath, so each is built with BASE_PATH set accordingly.
+ *
+ * Every demo is tracked: once a demo is staged, the site's tracker snippet is added to
+ * each HTML page it ships (scripts/demo-tracker.mjs), and the shared tracker it loads
+ * is bundled to `public/demos/site-tracker.js`. A demo does nothing to get this, so a
+ * new demo cannot be forgotten. The only demos left out are those listed, with the
+ * reason, in TRACKING_EXCLUSIONS.
  */
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { build, loadEnv } from 'vite';
+import { TRACKER_FILE, TRACKING_EXCLUSIONS, injectTracker, isExcluded } from './demo-tracker.mjs';
+import { routerPaths } from './routes.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const demosDir = join(root, 'demos');
@@ -28,6 +37,58 @@ const names = readdirSync(demosDir).filter((name) =>
 
 rmSync(stageDir, { recursive: true, force: true });
 mkdirSync(stageDir, { recursive: true });
+
+// The same variables, read the same way, as the homepage's own build (Vite's env
+// files and the environment), so a demo and the homepage always share one Mixpanel
+// project. Without a token nothing is tracked and the tracker is not even requested.
+const env = loadEnv('production', root, 'VITE_');
+const trackingEnabled = Boolean(env.VITE_MIXPANEL_TOKEN);
+
+/** Every .html file under a directory. */
+function htmlFiles(dir) {
+  return readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name.toLowerCase().endsWith('.html'))
+    .map((entry) => join(entry.parentPath, entry.name));
+}
+
+/** Add the tracker to every page of a staged demo. Returns how many pages got it. */
+function trackDemo(name) {
+  const pages = htmlFiles(join(stageDir, name));
+  for (const file of pages) {
+    try {
+      writeFileSync(file, injectTracker(readFileSync(file, 'utf8'), { demo: name, enabled: trackingEnabled }));
+    } catch (error) {
+      throw new Error(`demos/${name}: ${relative(stageDir, file)}: ${error.message}`);
+    }
+  }
+  return pages.length;
+}
+
+/** Bundle src/demo-tracker/tracker.ts into the one file every demo page loads. */
+async function buildTracker() {
+  // What the homepage app serves, so the tracker can tell it from other pages here.
+  const sections = [...new Set((await routerPaths()).map((path) => path.split('/').filter(Boolean)[0]).filter(Boolean))];
+  await build({
+    configFile: false,
+    root,
+    mode: 'production',
+    logLevel: 'warn',
+    // The output goes into public/; do not copy public/ into it.
+    publicDir: false,
+    define: { __HOMEPAGE_SECTIONS__: JSON.stringify(sections) },
+    build: {
+      outDir: stageDir,
+      emptyOutDir: false,
+      target: 'es2019',
+      lib: {
+        entry: join(root, 'src/demo-tracker/tracker.ts'),
+        name: 'SiteTracker',
+        formats: ['iife'],
+        fileName: () => TRACKER_FILE,
+      },
+    },
+  });
+}
 
 for (const name of names) {
   const dir = join(demosDir, name);
@@ -48,7 +109,21 @@ for (const name of names) {
   run('run', 'build');
 
   cpSync(join(dir, 'dist'), join(stageDir, name), { recursive: true });
-  console.log(`staged → public/demos/${name}/`);
+  if (isExcluded(name)) {
+    console.log(`staged → public/demos/${name}/ (NOT tracked: ${TRACKING_EXCLUSIONS[name]})`);
+  } else {
+    const pages = trackDemo(name);
+    if (pages === 0) throw new Error(`demos/${name} ships no HTML page, so it cannot be tracked`);
+    console.log(`staged → public/demos/${name}/ (tracker added to ${pages} page${pages === 1 ? '' : 's'})`);
+  }
 }
+
+console.log(`\n=== demo tracker ===`);
+await buildTracker();
+console.log(
+  trackingEnabled
+    ? `built public/demos/${TRACKER_FILE}; demos send their events to Mixpanel`
+    : `built public/demos/${TRACKER_FILE}; no VITE_MIXPANEL_TOKEN, so tracking is off in this build`,
+);
 
 console.log(`\nbuilt ${names.length} demo(s)`);
