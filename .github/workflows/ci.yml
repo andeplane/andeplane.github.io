@@ -47,6 +47,11 @@ jobs:
       - name: Test visitor analytics
         run: npm run test:analytics
 
+      # Every demo is tracked and links back to the site (see AGENTS.md). The
+      # packaged pages themselves are checked inside `npm run build` below.
+      - name: Test demo tracking and site rules
+        run: npm run test:demos
+
       - name: Test FNO sketch numerics
         run: npm run test:fno-sketch
 

@@ -64,8 +64,9 @@ Vanilla TypeScript, no framework. The scores are precomputed by a small pipeline
 repository; the page loads them as JSON and fetches word lists only when you open a
 detail. The map is Natural Earth geometry in an Equal Earth projection on a canvas,
 drawn at a level of detail that follows the zoom so that panning stays smooth on a phone.
-The colours are the magma scale. The view lives in the URL, so any map can be shared, and
-nothing about the visitor leaves the browser.
+The colours are the magma scale. The view lives in the URL, so any map can be shared. The
+starting language is guessed on your device, from the browser's language and time zone;
+like the rest of this site, the page records anonymous usage statistics with Mixpanel.
 
 ## Data and credits
 

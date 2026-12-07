@@ -116,6 +116,20 @@
             </div>
           </section>
 
+          <section class="more" aria-labelledby="more-title">
+            <h2 id="more-title">More to explore</h2>
+            <p>
+              I’m Anders Hafreager, and this map is one of the things I build for the browser. There are physics
+              simulations, games and tools too.
+            </p>
+            <a class="button secondary more-link" href="/projects">
+              See my other projects
+              <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+                <path d="M4 10h12m0 0l-4.5-4.5M16 10l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+          </section>
+
           <details class="about" id="about">
             <summary><h2>How it works</h2></summary>
             <div class="about-body">
@@ -241,6 +255,7 @@
 
           <footer class="credits" aria-labelledby="credits-title">
             <p class="brand">Language Similarity Map</p>
+            <p class="made-by">Made by <a href="/">Anders Hafreager</a></p>
             <h2 id="credits-title">Data and credits</h2>
             <ul>
               <li>
@@ -280,8 +295,15 @@
               </li>
               <li>
                 <b>Where you start:</b> your language comes from your browser’s settings and your country from its
-                time zone. Both are worked out on your device; nothing about you is sent anywhere. Your last view is
-                kept in this browser only.
+                time zone. Both are worked out on your device. Your last view is kept in this browser only.
+              </li>
+              <li>
+                <b>Usage statistics:</b> this page records anonymous usage statistics with
+                <a href="https://mixpanel.com/" rel="noreferrer">Mixpanel</a>: when it is opened and for how long, the
+                language it starts from, what you choose (languages, countries, controls, links) and errors shown.
+                What you type in the search box is never recorded. Mixpanel also gets your browser and device type,
+                the page you came from and, from your IP address, roughly where you are, and tells visits apart by a
+                random ID kept in this browser. Nothing is recorded if your browser sends “Do Not Track”.
               </li>
             </ul>
             <p>

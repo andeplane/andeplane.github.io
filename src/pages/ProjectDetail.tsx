@@ -7,6 +7,10 @@ import RecorderEmbed from '@/components/demos/RecorderEmbed'
 import './project-detail.css'
 import ScreenshotLightbox from '@/components/projects/ScreenshotLightbox'
 
+// A demo on this site is told where its visitor came from (it reports "from
+// the homepage" rather than "direct"); other sites still get no referrer.
+const liveRel = (url: string | undefined) => (url?.startsWith('/') ? 'noopener' : 'noopener noreferrer')
+
 export default function ProjectDetail() {
   const { slug } = useParams<{ slug: string }>()
   const project = useProject(slug ?? '')
@@ -27,7 +31,7 @@ export default function ProjectDetail() {
       <div style={{ width: '100%' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.875rem', marginBottom: '0.75rem' }}>
           <Link to="/projects">← Projects</Link>
-          <a href={project.liveUrl} target="_blank" rel="noreferrer">Open standalone ↗</a>
+          <a href={project.liveUrl} target="_blank" rel={liveRel(project.liveUrl)}>Open standalone ↗</a>
         </div>
         <RecorderEmbed />
       </div>
@@ -93,7 +97,7 @@ export default function ProjectDetail() {
           <a
             href={project.liveUrl}
             target="_blank"
-            rel="noopener noreferrer"
+            rel={liveRel(project.liveUrl)}
             style={{
               padding: '0.5rem 1.25rem',
               background: 'var(--color-accent)',

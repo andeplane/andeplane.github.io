@@ -1487,6 +1487,36 @@ h2 {
   display: none;
 }
 
+/* -------------------------------------------------------------------- more */
+
+/* The way on, for a visitor who has seen the map: who made it and what else there is. */
+.more {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+.more p {
+  max-width: 44ch;
+  font-size: 0.9375rem;
+  color: var(--ink-2);
+}
+
+.more-link {
+  gap: 8px;
+  margin-top: 6px;
+  text-decoration: none;
+}
+
+.more-link svg {
+  flex: none;
+  transition: transform 0.2s var(--ease-out);
+}
+
+.more-link:hover svg {
+  transform: translateX(3px);
+}
+
 /* ------------------------------------------------------------------- about */
 
 .about {
@@ -1611,6 +1641,18 @@ h2 {
   font-size: 0.875rem;
   color: var(--ink-2);
   max-width: 68ch;
+}
+
+.made-by {
+  margin-bottom: 6px;
+}
+
+/* A link on a line of its own: tall enough to tap. */
+.made-by a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
 }
 
 .credits h2 {

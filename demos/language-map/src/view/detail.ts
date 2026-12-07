@@ -29,6 +29,7 @@ import {
 } from '../ui/ranking.ts';
 import { type Shade, formatPercent, shadeForScore } from '../ui/scale.ts';
 import { type ViewState, hasDetail } from '../ui/state.ts';
+import { reportUsage } from '../ui/usage.ts';
 import { el, prefersReducedMotion } from './dom.ts';
 
 export interface DetailData {
@@ -398,6 +399,7 @@ export class DetailView {
         },
         () => {
           if (request !== this.request) return;
+          reportUsage(window.siteTrack, 'Error Shown', { error: 'word-lists' });
           const retry = el('button', { class: 'button secondary', text: 'Try again', attrs: { type: 'button' } });
           retry.addEventListener('click', load);
           box.replaceChildren(
