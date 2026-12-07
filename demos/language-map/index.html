@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Language Similarity Map — how close is the world to your language?</title>
+    <meta
+      name="description"
+      content="Pick a language or a country and the world map is coloured by how similar each country's language is to it: shared everyday words, look-alike spellings, or the words for 207 basic meanings."
+    />
+    <link rel="canonical" href="https://andeplane.github.io/demos/language-map/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Anders Hafreager" />
+    <meta property="og:title" content="How close is the world to your language?" />
+    <meta
+      property="og:description"
+      content="Pick a language and the world map lights up by how much of it each country shares: everyday words, look-alike spellings, the words for 207 basic meanings."
+    />
+    <meta property="og:url" content="https://andeplane.github.io/demos/language-map/" />
+    <meta property="og:image" content="https://andeplane.github.io/demos/language-map/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="A world map coloured by how similar each country's language is to English, with the three closest languages listed."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="How close is the world to your language?" />
+    <meta
+      name="twitter:description"
+      content="Pick a language and the world map lights up by how much of it each country shares."
+    />
+    <meta name="twitter:image" content="https://andeplane.github.io/demos/language-map/og.png" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#efecf6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0910" media="(prefers-color-scheme: dark)" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='44' fill='%23743fb7'/><ellipse cx='50' cy='50' rx='20' ry='44' fill='none' stroke='%23e7e1f6' stroke-width='6'/><path d='M8 50h84' stroke='%23e7e1f6' stroke-width='6'/></svg>"
+    />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div class="app is-loading" id="app">
+      <div class="panel" id="panel">
+        <div class="panel-head">
+          <header class="masthead">
+            <a class="home-link" href="/">← Anders Hafreager</a>
+            <button type="button" class="ghost-button" id="share-link" disabled>
+              <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+                <path d="M10 13V3m0 0L6.5 6.5M10 3l3.5 3.5M4 11v5h12v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              Share
+            </button>
+          </header>
+
+          <section class="chooser" aria-labelledby="question">
+            <h1 id="question">
+              <!-- The whole question is the button: a tap anywhere on it opens the picker. -->
+              <button type="button" class="picker-button" id="picker-button" aria-haspopup="dialog" disabled>
+                <span class="question-lead">How close is the world to</span>
+                <span class="picker-row">
+                  <span class="picker-name" id="picker-name"><span class="shimmer shimmer-name"></span></span>
+                  <svg class="caret" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                    <path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </span>
+              </button>
+            </h1>
+            <p class="picker-sub" id="picker-sub"><span class="shimmer shimmer-line"></span></p>
+            <p class="assumed" id="assumed" hidden></p>
+            <div class="offers" id="offers" hidden></div>
+            <div class="via" id="via" hidden></div>
+          </section>
+        </div>
+
+        <div class="panel-body" id="panel-body">
+          <section class="insight" id="insight" aria-label="At a glance">
+            <p class="insight-text" id="insight-text" aria-live="polite"><span class="shimmer shimmer-line"></span><span class="shimmer shimmer-line short"></span></p>
+            <div class="pairs" id="pairs" aria-label="Example words"></div>
+            <p class="insight-cta" id="insight-cta"></p>
+            <p class="help" id="metric-help"></p>
+            <div class="insight-actions" id="insight-actions"></div>
+          </section>
+
+          <section class="controls" aria-label="What is compared">
+            <fieldset class="control measure" id="metric-control">
+              <legend>Measure</legend>
+              <div class="seg" id="metric-seg"></div>
+            </fieldset>
+            <fieldset class="control" id="mode-control">
+              <legend>Script</legend>
+              <div class="seg" id="mode-seg"></div>
+            </fieldset>
+            <p class="help" id="mode-help"></p>
+          </section>
+
+          <section class="highlights" id="highlights" aria-label="Highlights" hidden></section>
+
+          <div class="notes" id="notes" hidden></div>
+
+          <section class="ranking" aria-labelledby="ranking-title">
+            <h2 id="ranking-title">Closest languages</h2>
+            <p class="ranking-sub" id="ranking-sub"></p>
+            <ol class="rank-list" id="ranking-list"></ol>
+            <p class="ranking-empty" id="ranking-empty" hidden></p>
+            <button type="button" class="text-button" id="ranking-more" hidden></button>
+          </section>
+
+          <section class="share" aria-labelledby="share-title">
+            <h2 id="share-title">Pass it on</h2>
+            <p id="share-text">Send this map, or save it as a picture.</p>
+            <div class="share-actions">
+              <button type="button" class="button" id="share-view" disabled>Share this map</button>
+              <button type="button" class="button secondary" id="share-image" disabled>Save as picture</button>
+            </div>
+          </section>
+
+          <details class="about" id="about">
+            <summary><h2>How it works</h2></summary>
+            <div class="about-body">
+              <p>
+                Every country takes the colour of its closest national language. The scale runs from 0%, no more alike
+                than two unrelated languages are by chance, to 100%, the language itself. Most pairs of languages sit
+                below 5%, so the colour classes get wider as they go up. The palest class (under 3% for identical
+                words, under 5% for the other two measures) means no measurable similarity: that much is left over by
+                names, borrowed words and chance. Grey with hatching means there is no score at all.
+              </p>
+
+              <h3>Identical words</h3>
+              <p>
+                Take the few thousand most common words of each language, counted in film and TV subtitles, and reduce
+                every word to a simplified alphabet. The score is the share of words that then look exactly the same in
+                both lists, whatever they mean. English <i lang="en">home</i> and French <i lang="fr">homme</i> (man)
+                count as the same word here.
+              </p>
+
+              <h3>Similar words</h3>
+              <p>
+                The same lists, but a word also counts when the other language has a word that is one letter away (words
+                of 5 to 8 letters) or two letters away (9 letters or more). Shorter words must still match exactly.
+                English <i lang="en">family</i> finds French <i lang="fr">famille</i>.
+              </p>
+
+              <h3>Same meaning</h3>
+              <p>
+                For 207 basic meanings (the Swadesh list: <i>water</i>, <i>two</i>, <i>to eat</i> …), how close the two
+                languages’ words for the same meaning are spelled, averaged over the meanings both lists have. This is
+                the measure nearest to what linguists call related languages, and it covers more languages (92) than the
+                word lists do (58).
+              </p>
+
+              <h3>The simplified alphabet</h3>
+              <p>Before two words are compared, both go through these steps, in this order:</p>
+              <ol class="steps" id="alphabet-steps"></ol>
+              <p>The special letters that are folded:</p>
+              <ul class="folds" id="alphabet-folds" aria-label="Special letters and what they become"></ul>
+              <p>The spellings that are merged because they usually stand for the same sound:</p>
+              <ul class="folds" id="alphabet-merges" aria-label="Spellings that are merged"></ul>
+              <p>
+                It is blunt on purpose. Norwegian <i lang="nb">ikke</i> and English <i lang="en">ice</i> end up with the
+                same spelling, and Romanian <i lang="ro">văd</i> matches Swedish <i lang="sv">vad</i>.
+              </p>
+
+              <h3>Romanized, or own script only</h3>
+              <p>
+                <b>Romanized</b> first converts every word to Latin letters, so that all languages can be compared. The
+                conversion is crude: Chinese characters get Mandarin readings without tones, also inside Japanese and
+                Cantonese words; Arabic and Hebrew stay without vowels; Indian scripts lose their built-in vowel.
+              </p>
+              <p>
+                <b>Own script only</b> compares words as they are written, and only between languages that share a
+                script (Simplified Chinese, Traditional Chinese and Japanese count as one group). Countries whose
+                languages use another script have no score and are greyed out. Only spelling noise is removed:
+              </p>
+              <div class="table-wrap">
+                <table class="rules" id="native-rules">
+                  <thead>
+                    <tr>
+                      <th scope="col">Script</th>
+                      <th scope="col">What is folded</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+
+              <h3>Taking chance out</h3>
+              <p>
+                Short words coincide by chance. For every pair of languages the same score is also computed against
+                made-up vocabularies: words drawn letter by letter from each language’s own statistics, so they sound
+                like the language but mean nothing. What those score is subtracted, and the rest is rescaled so that
+                chance is 0% and identical lists are 100%. For “Same meaning” the baseline is how alike words for
+                <em>different</em> meanings are.
+              </p>
+
+              <h3>What to keep in mind</h3>
+              <ul class="limits">
+                <li>
+                  <b>Subtitles are not everyday speech.</b> Most were translated from English. Names and borrowed words
+                  lift unrelated languages a little: expect 0–3% where the honest answer is zero.
+                </li>
+                <li>
+                  <b>A country takes its best-scoring national language</b>, as listed by Unicode CLDR (official or de
+                  facto official nationwide). India counts as Hindi and English, Kenya as Swahili and English; South
+                  Africa, Ghana and Namibia count as English alone. Regional languages are not included, and the list
+                  is CLDR’s, not a statement about any country.
+                </li>
+                <li>
+                  <b>Japanese and Chinese</b> look similar on the two word measures in Romanized mode only because kanji
+                  get their Chinese readings. “Same meaning”, which reads Japanese from kana, puts them at about 3%.
+                </li>
+                <li>
+                  <b>Hindi and Urdu</b> are close to one spoken language, but their two scripts romanize differently, so
+                  they share only about 5% identical words here.
+                </li>
+                <li>
+                  <b>Cantonese and Mandarin</b> score high on “Same meaning” in Romanized mode because both are read
+                  with Mandarin sounds.
+                </li>
+                <li>
+                  <b>Short and noisy lists.</b> Vietnamese is written syllable by syllable, which leaves only 572 usable
+                  words; Urdu and Breton are short too. Kazakh, Armenian, Breton, Filipino, Telugu and Tamil come from
+                  small subtitle collections. Thai entries are often phrases, Japanese ones stems and single characters.
+                </li>
+                <li>
+                  <b>Filipino and English</b> share words because Filipino subtitles really do mix in English.
+                </li>
+                <li>
+                  <b>One variety per language.</b> Norwegian is Bokmål (Nynorsk has “Same meaning” only), Serbian is
+                  compared in Latin script, Chinese is Mandarin.
+                </li>
+                <li>
+                  <b>Not covered.</b> 33 national languages have no data, among them Amharic, Nepali, Somali, Pashto,
+                  Sinhala, Swiss German and most Bantu languages. Countries where every national language is one of
+                  those are hatched as “no data”.
+                </li>
+              </ul>
+            </div>
+          </details>
+
+          <footer class="credits" aria-labelledby="credits-title">
+            <p class="brand">Language Similarity Map</p>
+            <h2 id="credits-title">Data and credits</h2>
+            <ul>
+              <li>
+                <b>Word frequency lists:</b>
+                <a href="https://github.com/hermitdave/FrequencyWords" rel="noreferrer">FrequencyWords</a> by Hermit
+                Dave, licensed
+                <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noreferrer license">CC BY-SA 4.0</a>,
+                built from the
+                <a href="https://opus.nlpl.eu/OpenSubtitles2018.php" rel="noreferrer">OpenSubtitles 2018</a> corpus
+                (P. Lison and J. Tiedemann, 2016). The word lists and word scores on this page are derived from it and
+                are shared under the same licence, CC BY-SA 4.0.
+              </li>
+              <li>
+                <b>Basic-meaning (Swadesh) lists:</b> PanLex Swadesh Corpus, January 2017, edited by Jonathan Pool,
+                published by <a href="https://panlex.org/" rel="noreferrer">PanLex</a>, a project of The Long Now
+                Foundation;
+                <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="noreferrer license">CC0 1.0</a>,
+                obtained from <a href="https://github.com/nltk/nltk_data" rel="noreferrer">nltk_data</a>. Citation:
+                David Kamholz, Jonathan Pool and Susan M. Colowick (2014).
+                <cite>PanLex: Building a Resource for Panlingual Lexical Translation.</cite> Proceedings of LREC 2014,
+                pp. 3145–50.
+              </li>
+              <li>
+                <b>Countries and their languages:</b>
+                <a href="https://cldr.unicode.org/" rel="noreferrer">Unicode CLDR</a> 49, © Unicode, Inc., used under
+                the <a href="https://www.unicode.org/license.txt" rel="noreferrer license">Unicode License v3</a>.
+              </li>
+              <li>
+                <b>Map:</b> <a href="https://www.naturalearthdata.com/" rel="noreferrer">Natural Earth</a> (public
+                domain) via <a href="https://github.com/topojson/world-atlas" rel="noreferrer">world-atlas</a> (ISC).
+                Borders are shown as Natural Earth draws them.
+              </li>
+              <li>
+                <b>Romanization:</b> <a href="https://github.com/anyascii/anyascii" rel="noreferrer">any-ascii</a>
+                (ISC). <b>Typefaces:</b> Gentium Book Plus by SIL International and Schibsted Grotesk by Schibsted (both
+                SIL Open Font License 1.1). <b>Colours:</b> magma, by Stéfan van der Walt and Nathaniel Smith (CC0).
+              </li>
+              <li>
+                <b>Where you start:</b> your language comes from your browser’s settings and your country from its
+                time zone. Both are worked out on your device; nothing about you is sent anywhere. Your last view is
+                kept in this browser only.
+              </li>
+            </ul>
+            <p>
+              <a href="https://github.com/andeplane/andeplane.github.io/tree/main/demos/language-map" rel="noreferrer"
+                >Source code and the full method</a
+              >
+            </p>
+          </footer>
+        </div>
+      </div>
+
+      <section class="stage" id="stage" aria-label="Map">
+        <div class="map" id="map">
+          <canvas id="map-canvas" tabindex="0" role="img" aria-label="World map" aria-describedby="map-hint"></canvas>
+          <p class="visually-hidden" id="map-hint">
+            Arrow keys move the map, plus and minus zoom, zero resets the view. The list of closest languages gives
+            the same numbers as a table.
+          </p>
+          <div class="map-status" id="map-status" role="status">
+            <p>Loading the language data…</p>
+          </div>
+          <div class="map-tip" id="map-tip" hidden></div>
+          <div class="legend" id="legend">
+            <p class="legend-title" id="legend-title">Similarity, in percent</p>
+            <ol class="ramp" id="legend-ramp" aria-label="Similarity classes, lowest first"></ol>
+            <ul class="keys" id="legend-keys" aria-label="Other map colours"></ul>
+          </div>
+          <div class="zoom" role="group" aria-label="Map zoom">
+            <button type="button" id="zoom-in" aria-label="Zoom in">
+              <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M10 4v12M4 10h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+            </button>
+            <button type="button" id="zoom-out" aria-label="Zoom out">
+              <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M4 10h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+            </button>
+            <button type="button" id="zoom-reset" aria-label="Show the whole world">
+              <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+                <path d="M3 7V3h4M17 7V3h-4M3 13v4h4M17 13v4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="sheet" id="sheet" role="dialog" aria-modal="false" aria-labelledby="sheet-title" hidden></aside>
+      <p class="toast" id="toast" role="status" aria-live="polite"></p>
+    </div>
+
+    <dialog class="picker" id="picker" aria-labelledby="picker-title">
+      <div class="picker-head">
+        <h2 id="picker-title">Pick a language or a country</h2>
+        <button type="button" class="icon-button" id="picker-close" aria-label="Close">
+          <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+        </button>
+      </div>
+      <input
+        type="search"
+        id="picker-input"
+        class="picker-input"
+        placeholder="Norwegian, norsk, Norway, Brazil …"
+        aria-label="Search languages and countries"
+        role="combobox"
+        aria-expanded="true"
+        aria-controls="picker-list"
+        aria-autocomplete="list"
+        autocomplete="off"
+        autocapitalize="off"
+        autocorrect="off"
+        spellcheck="false"
+        enterkeyhint="go"
+      />
+      <div class="picker-scroll" id="picker-scroll">
+        <div class="quick" id="picker-quick"></div>
+        <ul class="picker-list" id="picker-list" role="listbox" aria-label="Languages and countries"></ul>
+        <p class="picker-empty" id="picker-empty" role="status" hidden></p>
+      </div>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
