@@ -134,8 +134,10 @@ kbd {
 @media (max-width: 34rem) {
 	#site-links .dot { display: none; }
 }
-/* Short and wide: the controls reach the bottom edge, so the halves move out to the corners. */
+/* Short and wide: the title reaches up to the way back and the controls down to the
+   bottom edge, so the link moves to the top edge and the halves out to the corners. */
 @media (min-width: 34.01rem) and (max-height: 30rem) {
+	#site-links .home-link { top: 0; }
 	#site-links .credit { justify-content: space-between; }
 	#site-links .dot { display: none; }
 }
