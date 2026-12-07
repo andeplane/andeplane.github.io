@@ -1,8 +1,8 @@
 {
-  "name": "language-map",
+  "name": "world-statistics",
   "version": "1.0.0",
   "private": true,
-  "description": "Language Similarity Map: colour the world by how similar each country's language is to the one you pick",
+  "description": "World Statistics: one world map, many statistics, each with its source",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
