@@ -1,61 +1,42 @@
 /**
- * Language Similarity Map: the world coloured by how similar each country's language is
- * to yours, or to any language you pick.
+ * World Statistics: one world map, many statistics, each with its source.
  *
- * The page is a short journey: it starts from the visitor's own language (guessed
- * locally), lets the map light up from there, says the first finding in a sentence with
- * real words, and then invites a tap. This file wires that together; the decisions live
- * in DOM-free modules under `src/ui/` (tested), the data and scoring in `src/core/`.
+ * The page has two views. The gallery shows every statistic as a card with a small live
+ * map. A statistic puts its numbers on the one large map, says where the visitor's own
+ * country stands, ranks every country and names its source. Everything that decides what
+ * is on screen is in the address, so any view can be shared.
+ *
+ * This file is the frame every statistic shares: the map, the address and the history,
+ * the gallery and the switcher, the transitions between them, sharing, the opening of a
+ * first visit, and the usage statistics. What a statistic shows is decided by its kind
+ * (`src/kinds/`); what it says is built in DOM-free, tested modules (`src/stats/`,
+ * `src/ui/`).
  */
-import {
-  type ConceptsData,
-  type CountriesData,
-  DataLoader,
-  FOLD_NATIVE_NOTES,
-  LATIN_LETTER_FOLDS,
-  type LanguageInfo,
-  METRICS,
-  type Metric,
-  SCRIPTS,
-  SCRIPT_MODES,
-  SIMPLIFIED_ALPHABET_RULES,
-  SIMPLIFY_LATIN_STEPS,
-  type ScoresData,
-  type ScriptCode,
-  type ScriptMode,
-} from './core/index.ts';
-import { lowConfidence, selectionNotes } from './ui/caveats.ts';
-import { hasAnyData, metricAvailable, resolveMetric } from './ui/defaults.ts';
-import { type Highlight, greatCircleKm, highlightsFor, insightSentence } from './ui/highlights.ts';
-import { METRIC_LABELS, MODE_HELP, MODE_LABELS, comparisonLabel, metricHelp } from './ui/labels.ts';
-import { type StartGuess, guessStart, mainLanguageOf, timeZoneCountryProvider } from './ui/locate.ts';
-import { type KeyValueStore, readRemembered, remember, startRequest } from './ui/memory.ts';
-import {
-  type CountryShade,
-  type RankingRow,
-  countriesByLanguage,
-  countryLanguageRows,
-  homeCountry,
-  rankLanguages,
-  shadeCountries,
-  spokenIn,
-} from './ui/ranking.ts';
-import { CLASS_BOUNDS, MAP_PALETTES, type Shade, formatPercent, legendClasses } from './ui/scale.ts';
-import { type PickerEntry, buildPickerIndex } from './ui/search.ts';
-import {
-  type StateContext,
-  type ViewState,
-  hasDetail,
-  parseQuery,
-  resolveState,
-  sameState,
-  toQuery,
-} from './ui/state.ts';
-import { type LanguageSource, type UsageEvents, type UsageName, reportUsage } from './ui/usage.ts';
-import { DetailView, languageName, scoreBar, shadeVar, staggered } from './view/detail.ts';
+import type { EnterOptions, PanelElements, Shell, StatController } from './kinds/controller.ts';
+import { createValueController } from './kinds/value.ts';
+import { categoryById } from './stats/categories.ts';
+import type { AtlasCountries } from './stats/countries.ts';
+import { AtlasData, type StatOverrides } from './stats/data.ts';
+import { adjacentStatistics, galleryHasTools, newStatistic } from './stats/gallery.ts';
+import { type AtlasMemory, readAtlasMemory, writeAtlasMemory } from './stats/memory.ts';
+import { STATISTICS, findStatistic, newestFirst } from './stats/registry.ts';
+import { type Series, selectionFromQuery, selectionLabel, seriesOf } from './stats/series.ts';
+import { type Route, galleryQuery, parseAtlasQuery, resolveRoute, switchQuery } from './stats/state.ts';
+import type { StatDataFile, Statistic } from './stats/types.ts';
+import { timeZoneCountryProvider } from './ui/timezone.ts';
+import type { KeyValueStore } from './ui/memory.ts';
+import { MAP_PALETTES, type Shade } from './ui/scale.ts';
+import { type OpenedHow, type UsageEvents, type UsageName, reportUsage } from './ui/usage.ts';
 import { byId, el, prefersReducedMotion } from './view/dom.ts';
+import { GalleryView } from './view/gallery.ts';
+import type { MapGeometry } from './view/geometry.ts';
+import { renderLegend } from './view/legend.ts';
 import { MapView, type ShadeChange } from './view/map.ts';
-import { Picker, type QuickGroup } from './view/picker.ts';
+import { fitWorld, paintWorld, shadeLookup } from './view/paint.ts';
+import type { CardContent } from './view/share.ts';
+import { SheetFrame } from './view/sheet.ts';
+import { renderSource, renderSourceLine } from './view/source.ts';
+import { ThumbPainter } from './view/thumbs.ts';
 
 /** The wide layout of style.css: the map fills the window, the panel floats on its left. */
 const WIDE_QUERY = '(min-width: 700px), (orientation: landscape) and (min-width: 540px) and (max-height: 500px)';
@@ -68,33 +49,38 @@ const dark = window.matchMedia('(prefers-color-scheme: dark)');
 const coarse = window.matchMedia('(pointer: coarse)');
 const palette = () => MAP_PALETTES[dark.matches ? 'dark' : 'light'];
 
-/** Rows of the ranking shown before "Show all". */
-const RANKING_PREVIEW = 8;
-const PAGE_ADDRESS = 'andeplane.github.io/demos/language-map';
-
-/** Languages offered in the picker before anything is typed. */
-const WIDELY_SPOKEN = ['en', 'es', 'zh-Hans', 'hi', 'ar', 'fr', 'pt', 'ru', 'ja', 'de'];
-const WORTH_A_LOOK = ['mt', 'is', 'fi', 'eu', 'sw', 'tr', 'ko', 'el'];
+const PAGE_ADDRESS = 'andeplane.github.io/demos/world-statistics';
+const SITE_TITLE = 'World Statistics';
 
 const dom = {
+  boot: byId('boot'),
+  gallery: byId('gallery'),
+  galleryStrip: byId('gallery-strip'),
+  galleryNotice: byId('gallery-notice'),
+  galleryAfter: byId('gallery-after'),
   app: byId('app'),
   panel: byId('panel'),
-  pickerButton: byId<HTMLButtonElement>('picker-button'),
-  pickerName: byId('picker-name'),
-  pickerSub: byId('picker-sub'),
-  assumed: byId('assumed'),
-  offers: byId('offers'),
-  via: byId('via'),
+  panelAfter: byId('panel-after'),
+  afterword: byId('afterword'),
+  atlasBack: byId<HTMLAnchorElement>('atlas-back'),
+  statPrev: byId<HTMLButtonElement>('stat-prev'),
+  statNext: byId<HTMLButtonElement>('stat-next'),
+  statSwitch: byId<HTMLButtonElement>('stat-switch'),
+  statCount: byId('stat-count'),
+  valueTitle: byId('value-title'),
+  valueQuestion: byId('value-question'),
+  valuePeriod: byId('value-period'),
+  sourceLine: byId('source-line'),
+  source: byId('source'),
   insight: byId('insight'),
   insightText: byId('insight-text'),
+  insightMore: byId('insight-more'),
   pairs: byId('pairs'),
   insightCta: byId('insight-cta'),
   insightActions: byId('insight-actions'),
   highlights: byId('highlights'),
-  metricSeg: byId('metric-seg'),
-  metricHelp: byId('metric-help'),
-  modeSeg: byId('mode-seg'),
-  modeHelp: byId('mode-help'),
+  filters: byId('filters'),
+  notes: byId('notes'),
   map: byId('map'),
   canvas: byId<HTMLCanvasElement>('map-canvas'),
   status: byId('map-status'),
@@ -104,9 +90,9 @@ const dom = {
   zoomOut: byId<HTMLButtonElement>('zoom-out'),
   zoomReset: byId<HTMLButtonElement>('zoom-reset'),
   sheet: byId('sheet'),
-  notes: byId('notes'),
   rankingTitle: byId('ranking-title'),
   rankingSub: byId('ranking-sub'),
+  rankingSearch: byId<HTMLInputElement>('ranking-search'),
   rankingList: byId('ranking-list'),
   rankingEmpty: byId('ranking-empty'),
   rankingMore: byId<HTMLButtonElement>('ranking-more'),
@@ -114,27 +100,9 @@ const dom = {
   shareView: byId<HTMLButtonElement>('share-view'),
   shareImage: byId<HTMLButtonElement>('share-image'),
   toast: byId('toast'),
-  picker: byId<HTMLDialogElement>('picker'),
+  switcher: byId<HTMLDialogElement>('switcher'),
 };
 
-interface App {
-  readonly languages: readonly LanguageInfo[];
-  readonly languageMap: ReadonlyMap<string, LanguageInfo>;
-  readonly countries: CountriesData;
-  readonly scores: ScoresData;
-  readonly byLanguage: ReadonlyMap<string, readonly string[]>;
-  readonly context: StateContext;
-  readonly detail: DetailView;
-  readonly pickerIndex: readonly PickerEntry[];
-  /** What was guessed about the visitor. */
-  readonly guess: StartGuess;
-  /** The visitor's own language: the last one they chose, else the guess. */
-  readonly home: string;
-  /** Where the first view came from. */
-  readonly source: 'url' | 'memory' | 'guess';
-}
-
-const loader = new DataLoader(import.meta.env.BASE_URL + 'data/language-similarity/');
 let store: KeyValueStore | null = null;
 try {
   store = window.localStorage;
@@ -142,23 +110,36 @@ try {
   store = null;
 }
 
-let app: App | null = null;
-let state: ViewState;
-let shades = new Map<string, CountryShade>();
-let rows: RankingRow[] = [];
-let rankingExpanded = false;
-let detailOpen = false;
+/** The statistics of the atlas. Only `npm run dev` can add made-up ones, for reviewing a full gallery. */
+let stats: readonly Statistic[] = STATISTICS;
+let data = new AtlasData(import.meta.env.BASE_URL + 'data/');
+/** Query parameters that are kept on every address (development only). */
+let keptQuery = '';
+
+let countries: AtlasCountries = {};
+let memory: AtlasMemory = readAtlasMemory(store);
+let zoneCountry: string | null = null;
+let booted = false;
+
+let view: 'gallery' | 'stat' | null = null;
+let controller: StatController | null = null;
+/** The statistic the page is showing or loading. */
+let currentStat: Statistic | null = null;
+const controllers = new Map<string, StatController>();
+/** Counts the statistics opened, so that a slow load cannot overwrite a newer choice. */
+let enterToken = 0;
 let mapReady = false;
-/** True until the visitor picks a language themselves: the assumption is then shown. */
-let untouched = true;
-let introSeen = false;
-/** What opened the detail, so that closing it can put the focus back. */
-let opener: { kind: 'map' } | { kind: 'row'; lang: string } | null = null;
+let detailOpen = false;
+let detailCountry: string | null = null;
+let introSeen = memory.introSeen;
+let galleryCategory: string | null = null;
+let galleryScroll = 0;
+const today = () => new Date().toISOString().slice(0, 10);
 
 /**
- * The first visit: the map lights up from the visitor's language, then the first
- * finding, then the invitation. Any touch, key or scroll ends it at once; nothing waits
- * for it. Later visits and shared links go straight to the finished view.
+ * The first visit: the map lights up from the visitor's country or language, then the
+ * first finding, then the invitation. Any touch, key or scroll ends it at once; nothing
+ * waits for it. Later visits and shared views go straight to the finished view.
  */
 const opening = {
   /** True from the start of the opening to its end or skip. */
@@ -185,7 +166,7 @@ function toast(message: string): void {
   dom.toast.textContent = message;
   dom.toast.classList.add('is-shown');
   window.clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => dom.toast.classList.remove('is-shown'), 2600);
+  toastTimer = window.setTimeout(() => dom.toast.classList.remove('is-shown'), 3200);
 }
 
 /** Count a number up (or down) to its new value. */
@@ -203,92 +184,19 @@ function countTo(target: HTMLElement, from: number, to: number, format: (value: 
   requestAnimationFrame(step);
 }
 
-function currentFills(): Map<string, Shade> {
-  const fills = new Map<string, Shade>();
-  for (const [code, shade] of shades) fills.set(code, shade.shade);
-  return fills;
+const home = (): string | null => memory.home ?? zoneCountry;
+
+/** The path and query of an address of this page, with what development keeps on it. */
+function address(query: string): string {
+  const joined = keptQuery ? (query ? `${query}&${keptQuery}` : `?${keptQuery}`) : query;
+  return location.pathname + joined + location.hash;
 }
-
-// -------------------------------------------------------------------- controls
-
-interface Segment<T extends string> {
-  update(value: T, enabled: (value: T) => boolean): void;
-}
-
-function buildSegment<T extends string>(
-  host: HTMLElement,
-  name: string,
-  options: readonly { value: T; label: string }[],
-  onChange: (value: T) => void,
-): Segment<T> {
-  host.style.setProperty('--n', String(options.length));
-  host.toggleAttribute('data-none', true);
-  const inputs = options.map(({ value, label }) => {
-    const input = el('input', { attrs: { type: 'radio', name, value } });
-    input.disabled = true;
-    input.addEventListener('change', () => {
-      if (input.checked) onChange(value);
-    });
-    host.append(el('label', {}, [input, el('span', { text: label })]));
-    return input;
-  });
-  return {
-    update(value, enabled) {
-      let index = -1;
-      inputs.forEach((input, i) => {
-        input.checked = options[i]!.value === value;
-        input.disabled = !enabled(options[i]!.value);
-        if (input.checked && !input.disabled) index = i;
-      });
-      // The thumb slides to the chosen option, or hides when nothing can be chosen.
-      host.toggleAttribute('data-none', index < 0);
-      if (index >= 0) host.style.setProperty('--i', String(index));
-    },
-  };
-}
-
-const metricSegment = buildSegment<Metric>(
-  dom.metricSeg,
-  'metric',
-  METRICS.map((value) => ({ value, label: METRIC_LABELS[value] })),
-  (metric) => setMetric(metric, 'control'),
-);
-const modeSegment = buildSegment<ScriptMode>(
-  dom.modeSeg,
-  'mode',
-  SCRIPT_MODES.map((value) => ({ value, label: MODE_LABELS[value] })),
-  (mode) => setMode(mode, 'control'),
-);
 
 // ------------------------------------------------------------------------- map
 
 const map = new MapView(dom.canvas, dom.tip, palette(), {
-  onPick(hit) {
-    if (!app) return;
-    if (!hit?.code || !app.countries[hit.code]) {
-      if (hasDetail(state)) closeDetail();
-      return;
-    }
-    opener = { kind: 'map' };
-    if (hit.code !== state.country) track('Country Opened', { country: hit.code, from: 'map', language: state.lang });
-    openDetail({ country: hit.code, detail: null });
-  },
-  tipFor(code, name) {
-    const country = code ? app?.countries[code] : undefined;
-    if (!app || !code || !country) return { title: name, value: null, text: 'no data' };
-    const shade = shades.get(code);
-    const selected = app.languageMap.get(state.lang)!;
-    if (shade?.shade.kind === 'self') {
-      return { title: country.name, value: null, text: `speaks ${selected.name}, the language you selected` };
-    }
-    if (shade?.best) {
-      const best = app.languageMap.get(shade.best.languageId);
-      return { title: country.name, value: formatPercent(shade.best.score), text: `closest: ${best?.name ?? ''}` };
-    }
-    const langRows = countryLanguageRows(country, state.lang, app.languageMap, app.scores, state.metric, state.mode);
-    const otherScript = langRows.some((row) => row.reason === 'different-script');
-    return { title: country.name, value: null, text: otherScript ? 'different script: no score' : 'no data' };
-  },
+  onPick: (hit) => controller?.pick(hit),
+  tipFor: (code, name) => controller?.tip(code, name) ?? { title: name, value: null, text: '' },
   wheelZooms: () => wide.matches,
   onInteract: () => skipOpening(),
 });
@@ -301,13 +209,13 @@ dom.zoomIn.disabled = dom.zoomOut.disabled = dom.zoomReset.disabled = true;
 dom.zoomIn.addEventListener('click', () => map.zoomBy(1.8));
 dom.zoomOut.addEventListener('click', () => map.zoomBy(1 / 1.8));
 dom.zoomReset.addEventListener('click', () => map.reset());
-dark.addEventListener('change', () => map.setPalette(palette()));
 
 /**
  * Tell the map which parts of it are covered: the panel on its left (wide), the detail
  * on its right, the legend band at the bottom, the bottom sheet (stacked).
  */
 function updateInsets(animate = false): void {
+  if (view !== 'stat') return;
   const box = dom.map.getBoundingClientRect();
   const band = dom.legend.offsetHeight + 22;
   let left = 0;
@@ -348,673 +256,704 @@ function showStatus(text: string, retry?: () => void): void {
   dom.status.hidden = false;
 }
 
-// ---------------------------------------------------------------------- picker
-
-const picker = new Picker(
-  {
-    dialog: dom.picker,
-    input: byId<HTMLInputElement>('picker-input'),
-    scroll: byId('picker-scroll'),
-    quick: byId('picker-quick'),
-    list: byId('picker-list'),
-    empty: byId('picker-empty'),
-    close: byId<HTMLButtonElement>('picker-close'),
-  },
-  (entry: PickerEntry) => {
-    if (!entry.languageId) return;
-    // Whether the visitor searched is reported, never what they typed.
-    const searched = byId<HTMLInputElement>('picker-input').value.trim() !== '';
-    chooseLanguage(entry.languageId, entry.kind === 'country' ? entry.id : null, 'picker', { picked: entry.kind, searched });
-  },
-);
-
-function openPicker(): void {
-  if (!app) return;
-  skipOpening();
-  picker.open(state.lang, state.via);
-}
-dom.pickerButton.addEventListener('click', openPicker);
-
-/** The suggestions at the top of the picker: the visitor's own, then well-known ones. */
-function quickPicks(current: App): QuickGroup[] {
-  const language = (id: string) =>
-    current.pickerIndex.find((entry) => entry.kind === 'language' && entry.id === id && !entry.disabled);
-  const picks = (ids: readonly string[]) =>
-    ids
-      .map(language)
-      .filter((entry): entry is PickerEntry => !!entry)
-      .map((entry) => ({ entry }));
-  const yours: { entry: PickerEntry; hint?: string }[] = [];
-  const add = (id: string | null | undefined, hint: string) => {
-    const entry = id ? language(id) : undefined;
-    if (entry && !yours.some((pick) => pick.entry === entry)) yours.push({ entry, hint });
-  };
-  if (current.guess.basis === 'browser') add(current.guess.lang, 'your browser');
-  const there = current.guess.country ? current.countries[current.guess.country] : undefined;
-  if (there) add(mainLanguageOf(current.guess.country, current.countries, current.languageMap), there.name);
-  if (current.home !== current.guess.lang) add(current.home, 'last time');
-  return [
-    { title: 'For you', picks: yours },
-    { title: 'Widely spoken', picks: picks(WIDELY_SPOKEN) },
-    { title: 'Worth a look', picks: picks(WORTH_A_LOOK) },
-  ];
+let geometryRequest: Promise<MapGeometry> | null = null;
+/** The shapes of the map: loaded once, for the gallery's thumbnails and the large map alike. */
+function geometry(): Promise<MapGeometry> {
+  if (!geometryRequest) {
+    const request = import('./view/geometry.ts').then(({ loadGeometry }) => loadGeometry(countries));
+    geometryRequest = request;
+    // A failure is not kept, so that "Try again" really tries again.
+    request.catch(() => {
+      if (geometryRequest === request) geometryRequest = null;
+    });
+  }
+  return geometryRequest;
 }
 
-// ----------------------------------------------------------------------- state
+let loadedGeometry: MapGeometry | null = null;
 
-/** Apply a change, keep the state valid, and record it in the address and in memory. */
-function change(patch: Partial<ViewState>, how: 'push' | 'replace'): void {
-  if (!app) return;
-  const wanted = { ...state, ...patch };
-  const next = resolveState(
-    {
-      lang: wanted.lang,
-      metric: wanted.metric,
-      mode: wanted.mode,
-      ...(wanted.via ? { via: wanted.via } : {}),
-      ...(wanted.country ? { country: wanted.country } : {}),
-      ...(wanted.detail ? { detail: wanted.detail } : {}),
-    },
-    app.context,
-  );
-  if (sameState(next, state)) {
-    render();
+/** Give the large map its shapes, once. The gallery's thumbnails and a statistic both ask for this. */
+async function ensureMap(): Promise<MapGeometry> {
+  const shapes = await geometry();
+  if (!mapReady) {
+    loadedGeometry = shapes;
+    map.setGeometry(shapes);
+    mapReady = true;
+    dom.app.classList.add('has-map');
+  }
+  return shapes;
+}
+
+/** The statistic is in and the map has its shapes: show the country the address asks for, and start. */
+function settleMap(fresh: boolean): void {
+  if (!controller || !mapReady) return;
+  dom.status.hidden = true;
+  dom.shareImage.disabled = false;
+  updateInsets();
+  if (fresh) {
+    const country = controller.country();
+    if (country) map.focusOn(country, false);
+    else map.reset(false);
+  }
+  controller.mapArrived();
+  if (opening.active) playOpening();
+}
+
+/** Load the shapes for a statistic that is waiting for them. */
+async function loadMap(): Promise<void> {
+  const token = enterToken;
+  if (!dom.status.classList.contains('is-error')) showStatus('Drawing the map…');
+  try {
+    await ensureMap();
+  } catch {
+    if (token !== enterToken) return;
+    showStatus('The map could not be loaded. The list below still works.', () => void loadMap());
+    track('Error Shown', { error: 'map-load' });
+    skipOpening();
     return;
   }
-  const url = location.pathname + toQuery(next) + location.hash;
-  if (how === 'push') {
-    // Remember that this entry exists only to show a detail: closing it then goes back.
-    history.pushState({ detailPushed: hasDetail(next) && !hasDetail(state) }, '', url);
-  } else {
-    history.replaceState(history.state, '', url);
-  }
-  state = next;
-  remember(store, state, introSeen);
-  render();
+  if (token === enterToken) settleMap(true);
 }
 
-/** Report which language the map now shows and how it came to. */
-function trackLanguage(
-  how: LanguageSource,
-  extra: Pick<UsageEvents['Language Selected'], 'basis' | 'picked' | 'searched'> = {},
-): void {
-  track('Language Selected', {
-    language: state.lang,
-    how,
-    via_country: state.via,
-    metric: state.metric,
-    mode: state.mode,
-    ...extra,
-  });
-}
+// ---------------------------------------------------------------------- shell
 
-/** The visitor picks a language (from the picker, a chip or an offer). */
-function chooseLanguage(
-  lang: string,
-  via: string | null,
-  how: LanguageSource,
-  extra: Pick<UsageEvents['Language Selected'], 'picked' | 'searched'> = {},
-): void {
-  if (!app) return;
-  untouched = false;
-  skipOpening();
-  change({ lang, via, metric: resolveMetric(state.metric, app.languageMap.get(lang)) }, 'push');
-  trackLanguage(how, extra);
-}
+const frame = new SheetFrame(dom.sheet, () => !wide.matches);
 
-/** The visitor changes what is measured. */
-function setMetric(metric: Metric, from: UsageEvents['Measure Changed']['from']): void {
-  if (!app) return;
-  if (metric !== state.metric) track('Measure Changed', { metric, from, language: state.lang });
-  change({ metric }, 'replace');
-}
+/** The view to restore when a detail is closed by going back (see `leaveDetailByBack`). */
+let afterBack: (() => void) | null = null;
 
-/** The visitor changes how words are spelled before they are compared. */
-function setMode(mode: ScriptMode, from: UsageEvents['Script Mode Changed']['from']): void {
-  if (!app) return;
-  if (mode !== state.mode) track('Script Mode Changed', { mode, from, language: state.lang });
-  change({ mode }, 'replace');
-}
+const panel: PanelElements = {
+  app: dom.app,
+  panel: dom.panel,
+  canvas: dom.canvas,
+  insight: dom.insight,
+  insightText: dom.insightText,
+  insightMore: dom.insightMore,
+  pairs: dom.pairs,
+  insightCta: dom.insightCta,
+  insightActions: dom.insightActions,
+  highlights: dom.highlights,
+  filters: dom.filters,
+  notes: dom.notes,
+  rankingTitle: dom.rankingTitle,
+  rankingSub: dom.rankingSub,
+  rankingSearch: dom.rankingSearch,
+  rankingList: dom.rankingList,
+  rankingEmpty: dom.rankingEmpty,
+  rankingMore: dom.rankingMore,
+};
 
-/** The visitor opens the words shared with another language. */
-function trackComparison(compared: string, from: UsageEvents['Comparison Opened']['from'], rank?: number): void {
-  if (compared === state.detail) return;
-  track('Comparison Opened', {
-    language: state.lang,
-    compared_language: compared,
-    from,
-    ...(rank === undefined ? {} : { rank }),
-  });
-}
+const scrollBehavior = (): ScrollBehavior => (prefersReducedMotion() ? 'auto' : 'smooth');
 
-function openDetail(target: Pick<ViewState, 'country' | 'detail'>): void {
-  skipOpening();
-  change(target, hasDetail(state) ? 'replace' : 'push');
-}
-
-/** The view to keep when closing a detail by going back (see closeDetail). */
-let afterBack: ViewState | null = null;
-
-function closeDetail(): void {
-  if (!hasDetail(state)) return;
-  if ((history.state as { detailPushed?: boolean } | null)?.detailPushed) {
-    // Going back makes the phone's Back button and the close button agree. The entry we
-    // return to may predate a change of measure or script made while the detail was
-    // open, so the current settings are carried over.
-    afterBack = { ...state, country: null, detail: null };
+const shell: Shell = {
+  dom: panel,
+  map,
+  frame,
+  get data() {
+    return data;
+  },
+  get countries() {
+    return countries;
+  },
+  store,
+  wide,
+  coarse,
+  address: PAGE_ADDRESS,
+  palette,
+  mapReady: () => mapReady,
+  home,
+  homeChosen: () => memory.home !== null,
+  setHome(code) {
+    memory = { ...memory, home: code };
+    writeAtlasMemory(store, { home: code });
+    controller?.homeChanged();
+  },
+  timeZoneCountry: () => zoneCountry,
+  introSeen: () => introSeen,
+  opening,
+  skipOpening,
+  toast,
+  track,
+  commit(how, detailPushed = false) {
+    if (!controller) return;
+    const url = address(controller.query());
+    if (how === 'push') history.pushState({ detailPushed }, '', url);
+    else history.replaceState(history.state, '', url);
+    syncLinks();
+  },
+  leaveDetailByBack(apply) {
+    if (!(history.state as { detailPushed?: boolean } | null)?.detailPushed) return false;
+    // Going back makes the phone's Back button and the close button agree.
+    afterBack = apply;
     history.back();
+    return true;
+  },
+  detailChanged(open, focus) {
+    dom.app.classList.toggle('has-sheet', open);
+    if (open && !detailOpen) {
+      detailOpen = true;
+      if (!wide.matches && focus.country) {
+        // The sheet covers the lower part of the screen: bring the map to the top of it.
+        const rect = dom.map.getBoundingClientRect();
+        const free = window.innerHeight - dom.sheet.offsetHeight;
+        if (rect.top < 0 || rect.top > Math.max(0, free - 160)) {
+          window.scrollTo({ top: window.scrollY + rect.top, behavior: scrollBehavior() });
+        }
+      }
+      // Fit the map into what the detail leaves free, then travel to the country.
+      window.setTimeout(
+        () => {
+          if (!detailOpen) return;
+          updateInsets(true);
+          if (focus.travelTo && (wide.matches || focus.country)) map.focusOn(focus.travelTo);
+        },
+        wide.matches || prefersReducedMotion() ? 0 : 280,
+      );
+      frame.title?.focus({ preventScroll: true });
+    } else if (!open && detailOpen) {
+      detailOpen = false;
+      updateInsets(true);
+      focus.returnTo?.focus({ preventScroll: true });
+    } else if (open && focus.country && focus.country !== detailCountry) {
+      map.focusOn(focus.country);
+    }
+    detailCountry = open ? focus.country : null;
+  },
+  setLegend(content) {
+    renderLegend(
+      { title: byId('legend-title'), ramp: byId('legend-ramp'), ends: byId('legend-ends'), keys: byId('legend-keys') },
+      content,
+    );
+    updateInsets();
+  },
+  showStatistic,
+  setBar(has) {
+    dom.app.classList.toggle('has-bar', has);
+  },
+  countTo,
+};
+
+async function controllerFor(stat: Statistic): Promise<StatController> {
+  let found = controllers.get(stat.id);
+  if (!found) {
+    // The language map brings its own engine: it is fetched when that map is first opened.
+    found =
+      stat.kind === 'value'
+        ? createValueController(shell, stat)
+        : (await import('./kinds/language.ts')).createLanguageController(shell, stat);
+    controllers.set(stat.id, found);
+  }
+  return found;
+}
+
+// ----------------------------------------------------------------------- views
+
+function setView(next: 'gallery' | 'stat'): void {
+  view = next;
+  document.body.dataset.view = next;
+  dom.boot.hidden = true;
+  dom.gallery.hidden = next !== 'gallery';
+  dom.app.hidden = next !== 'stat';
+  // The credits and "More to explore" are one block that follows the visitor.
+  (next === 'gallery' ? dom.galleryAfter : dom.panelAfter).append(dom.afterword);
+}
+
+/** The world's place on screen inside a gallery thumbnail, as the thumbnail painter fits it. */
+function thumbWorldRect(canvas: HTMLCanvasElement): { x: number; y: number; width: number; height: number } | null {
+  if (!loadedGeometry) return null;
+  const rect = canvas.getBoundingClientRect();
+  if (rect.width === 0 || rect.bottom < 0 || rect.top > window.innerHeight) return null;
+  const margin = 0.03;
+  const fit = fitWorld(loadedGeometry, {
+    x: rect.left + rect.width * margin,
+    y: rect.top + rect.height * margin,
+    width: rect.width * (1 - 2 * margin),
+    height: rect.height * (1 - 2 * margin),
+  });
+  return { x: fit.x, y: fit.y, width: fit.width, height: fit.height };
+}
+
+type Box = { x: number; y: number; width: number; height: number };
+
+/**
+ * A map that flies between a gallery card and its place on the page: the card's map
+ * grows into the full map, and shrinks back into its card. It is painted once, at the
+ * larger of the two sizes, and only its transform changes. `to` may be a function: the
+ * place the map lands in can still move while it flies (the legend arrives, the headline
+ * wraps), and the flight follows it.
+ */
+function fly(from: Box, to: Box | (() => Box | null), shades: ReadonlyMap<string, Shade>): Promise<void> {
+  const world = loadedGeometry;
+  const landing = (): Box | null => (typeof to === 'function' ? to() : to);
+  const first = landing();
+  if (!world || !first || prefersReducedMotion()) return Promise.resolve();
+  const large = from.width >= first.width ? from : first;
+  // Room around the world for its rim of light.
+  const pad = large.width * 0.06;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2, 2400 / (large.width + 2 * pad));
+  const canvas = document.createElement('canvas');
+  canvas.className = 'flyer';
+  canvas.width = Math.round((large.width + 2 * pad) * dpr);
+  canvas.height = Math.round((large.height + 2 * pad) * dpr);
+  canvas.style.width = `${large.width + 2 * pad}px`;
+  canvas.style.height = `${large.height + 2 * pad}px`;
+  canvas.style.left = `${large.x - pad}px`;
+  canvas.style.top = `${large.y - pad}px`;
+  paintWorld(
+    canvas.getContext('2d')!,
+    world,
+    { x: pad * dpr, y: pad * dpr, width: large.width * dpr, height: large.height * dpr },
+    palette(),
+    shadeLookup(shades),
+  );
+  const place = (box: Box) => {
+    const scale = box.width / large.width;
+    canvas.style.transform = `translate(${box.x - large.x + pad * (1 - scale)}px, ${box.y - large.y + pad * (1 - scale)}px) scale(${scale})`;
+  };
+  place(from);
+  document.body.append(canvas);
+  const FLIGHT = 560;
+  const HOLD = 160;
+  const FADE = 260;
+  const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
+  return new Promise((resolve) => {
+    const start = performance.now();
+    let landed = false;
+    const frame = (now: number) => {
+      const elapsed = now - start;
+      const t = Math.min(1, elapsed / FLIGHT);
+      const target = landing() ?? first;
+      const k = ease(t);
+      place({
+        x: from.x + (target.x - from.x) * k,
+        y: from.y + (target.y - from.y) * k,
+        width: from.width + (target.width - from.width) * k,
+        height: from.height + (target.height - from.height) * k,
+      });
+      if (t >= 1 && !landed) {
+        landed = true;
+        resolve();
+      }
+      // It lands on the real thing, stays a moment, and dissolves into it.
+      const fade = (elapsed - FLIGHT - HOLD) / FADE;
+      if (fade > 0) canvas.style.opacity = String(Math.max(0, 1 - fade));
+      if (fade < 1 && canvas.isConnected) requestAnimationFrame(frame);
+      else canvas.remove();
+    };
+    requestAnimationFrame(frame);
+  });
+}
+
+/** Keep the links and buttons that lead to other views in step with what is shown. */
+function syncLinks(): void {
+  dom.atlasBack.href = address(galleryQuery(galleryCategory));
+  const stat = currentStat;
+  const near = stat ? adjacentStatistics(stats, stat.id) : null;
+  const ordered = newestFirst(stats);
+  dom.statPrev.hidden = dom.statNext.hidden = !near;
+  if (near) {
+    dom.statPrev.setAttribute('aria-label', `Previous map: ${near.previous.title}`);
+    dom.statPrev.title = near.previous.title;
+    dom.statNext.setAttribute('aria-label', `Next map: ${near.next.title}`);
+    dom.statNext.title = near.next.title;
+  }
+  if (stat) {
+    dom.statCount.textContent = `${ordered.findIndex((entry) => entry.id === stat.id) + 1} of ${ordered.length}`;
+    dom.statSwitch.setAttribute('aria-label', `Map ${dom.statCount.textContent}: ${stat.title}. Choose another map`);
+  }
+}
+
+/**
+ * Put a statistic's own words on the page: the headline, the period, the source. For a
+ * statistic with filters this is the series on screen, so the words follow the filters.
+ */
+function showStatistic(shown: Statistic | Series, coverage: string | null): void {
+  dom.app.dataset.kind = shown.kind;
+  if (shown.kind === 'value') {
+    const chosen = 'labels' in shown ? selectionLabel(shown) : '';
+    dom.valueTitle.textContent = shown.title;
+    dom.valueQuestion.textContent = shown.question;
+    dom.valuePeriod.textContent = `${chosen ? `${chosen}. ` : ''}${shown.period}.`;
+    document.title = `${shown.title}${chosen ? ` (${chosen.toLowerCase()})` : ''} — ${SITE_TITLE}`;
   } else {
-    change({ country: null, detail: null }, 'replace');
+    document.title = `${shown.title} — ${SITE_TITLE}`;
+  }
+  renderSourceLine(dom.sourceLine, shown, dom.source, () => track('Source Opened', { statistic: shown.id }));
+  renderSource(dom.source, shown, coverage);
+}
+
+interface OpenOptions {
+  /** The query string to open; default the statistic with the focused country kept. */
+  readonly search?: string;
+  readonly how: OpenedHow;
+  /** Add a history entry (a visitor's choice) or use the current one (an address, Back). */
+  readonly push: boolean;
+  /** The gallery card's small map, for the map to grow out of. */
+  readonly thumb?: HTMLCanvasElement | null;
+  /** A second try after a failed load: it is not counted as another opening. */
+  readonly retry?: boolean;
+}
+
+async function openStat(stat: Statistic, options: OpenOptions): Promise<void> {
+  const token = ++enterToken;
+  const previous = controller;
+  const cameFrom = view;
+  const keptCountry = cameFrom === 'stat' ? (previous?.country() ?? null) : null;
+  const search = options.search ?? switchQuery(stat, keptCountry);
+  // Where the card's map is now, before the gallery goes away.
+  const thumbBox = cameFrom === 'gallery' && options.thumb ? thumbWorldRect(options.thumb) : null;
+  const thumbShades = thumbs.shadesOf(stat.id);
+  if (cameFrom === 'gallery') galleryScroll = window.scrollY;
+
+  if (dom.switcher.open) dom.switcher.close();
+  if (options.push) history.pushState({}, '', address(search));
+  // The same country stays in focus across statistics, so its detail stays on screen.
+  const wantsCountry = parseAtlasQuery(search).country;
+  const keepDetail = !!previous && cameFrom === 'stat' && detailOpen && !!wantsCountry && wantsCountry === previous.country();
+  previous?.leave(keepDetail);
+  controller = null;
+  currentStat = stat;
+  afterBack = null;
+
+  setView('stat');
+  // The words of the statistic (of the series the address asks for) are there before its numbers.
+  const shown = stat.kind === 'value' ? seriesOf(stat, selectionFromQuery(stat, search)) : stat;
+  showStatistic(shown, null);
+  dom.app.classList.toggle('has-bar', stat.kind !== 'value');
+  syncLinks();
+  dom.app.classList.remove('is-failed');
+  dom.app.classList.add('is-switching');
+  // Coming from elsewhere, the map stays out of sight until it has this statistic's colours.
+  dom.app.classList.toggle('is-fresh', cameFrom !== 'stat');
+  for (const button of [dom.shareLink, dom.shareView, dom.shareImage]) button.disabled = true;
+  if (cameFrom !== 'stat') window.scrollTo(0, 0);
+  else if (!keepDetail && !wide.matches) window.scrollTo({ top: 0, behavior: scrollBehavior() });
+  else if (wide.matches) dom.panel.scrollTo({ top: 0, behavior: scrollBehavior() });
+
+  memory = { ...memory, last: stat.id };
+  writeAtlasMemory(store, { last: stat.id });
+  if (!options.retry) {
+    track('Statistic Opened', {
+      statistic: stat.id,
+      kind: stat.kind,
+      category: stat.category,
+      how: options.how,
+      ...('key' in shown && shown.key ? { series: shown.key } : {}),
+    });
+  }
+
+  // The map grows out of the card it was chosen from.
+  let arrival: ShadeChange = cameFrom === 'stat' ? 'wave' : 'none';
+  let flown = false;
+  if (thumbBox && thumbShades && mapReady && !prefersReducedMotion()) {
+    updateInsets();
+    map.reset(false);
+    if (map.restingWorldRect()) {
+      flown = true;
+      arrival = 'wave';
+      map.setOutlined([]);
+      map.setShades(thumbShades, 'none');
+      dom.app.classList.add('is-arriving');
+      void fly(thumbBox, () => map.restingWorldRect(), thumbShades).then(() => dom.app.classList.remove('is-arriving'));
+    }
+  }
+  if (cameFrom === 'gallery' && !prefersReducedMotion()) {
+    dom.app.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' });
+  }
+
+  // A first visit gets the opening, unless the address pins a particular view.
+  const request = new URLSearchParams(search);
+  const pinned = request.has('country') || request.has('lang');
+  if (!introSeen && !prefersReducedMotion() && !pinned && options.how !== 'history') beginOpening(flown);
+  else if (!opening.active) markIntroSeen();
+
+  if (!mapReady) showStatus(`Loading ${stat.title.toLowerCase()}…`);
+  let entered: StatController;
+  try {
+    entered = await controllerFor(stat);
+    if (token !== enterToken) return;
+    controller = entered;
+    const enter: EnterOptions = { search, arrival, how: options.how };
+    await entered.enter(enter);
+  } catch (error) {
+    if (token !== enterToken) return;
+    controller = null;
+    failToLoad(stat, error, () => void openStat(stat, { ...options, push: false, thumb: null, search, retry: true }));
+    return;
+  }
+  if (token !== enterToken) return;
+  dom.app.classList.remove('is-switching', 'is-fresh', 'is-loading');
+  for (const button of [dom.shareLink, dom.shareView]) button.disabled = false;
+  syncLinks();
+  if (mapReady) settleMap(cameFrom !== 'stat' && !flown);
+  else void loadMap();
+}
+
+/** The numbers of a statistic could not be loaded: say so where the map and the finding would be. */
+function failToLoad(stat: Statistic, error: unknown, retry: () => void): void {
+  const status = error instanceof Error ? /HTTP (\d+)/.exec(error.message) : null;
+  const reason = status ? ` (HTTP ${status[1]})` : '';
+  const message = `The numbers for ${stat.title.toLowerCase()} could not be loaded${reason}. Check your connection and try again.`;
+  skipOpening();
+  frame.dismiss(true);
+  if (detailOpen) shell.detailChanged(false, { country: null });
+  dom.app.classList.remove('is-switching', 'is-fresh');
+  dom.app.classList.add('is-failed');
+  dom.insightText.textContent = message;
+  dom.insightMore.hidden = true;
+  showStatus(message, retry);
+  track('Error Shown', { error: 'data-load', http_status: status ? Number(status[1]) : null, statistic: stat.id });
+}
+
+interface GalleryOptions {
+  readonly how: 'link' | 'back' | 'history';
+  readonly push: boolean;
+}
+
+function showGallery(route: Extract<Route, { view: 'gallery' }>, options: GalleryOptions): void {
+  const token = ++enterToken;
+  const leaving = controller;
+  const cameFrom = view;
+  const leftStat = currentStat;
+  // Where the world is on screen now, for it to shrink back into its card.
+  const worldBox = cameFrom === 'stat' && mapReady && map.atRest ? map.restingWorldRect() : null;
+  const worldShades = leaving ? leaving.fills() : null;
+
+  skipOpening();
+  if (dom.switcher.open) dom.switcher.close();
+  leaving?.leave();
+  controller = null;
+  currentStat = null;
+  afterBack = null;
+  galleryCategory = route.category;
+  if (options.push) history.pushState({}, '', address(galleryQuery(route.category)));
+  else if (cameFrom === null) history.replaceState(history.state, '', address(galleryQuery(route.category)));
+
+  setView('gallery');
+  document.title = `${SITE_TITLE} — the world, one map at a time`;
+  dom.galleryNotice.hidden = !route.missing;
+  if (route.missing) {
+    // What the address asked for is shown as text, shortened: it is not ours.
+    dom.galleryNotice.textContent = `There is no map called “${route.missing.slice(0, 40)}” here (any more). These are the maps there are.`;
+  }
+  renderStrip();
+  gallery.render({
+    category: route.category,
+    query: (history.state as { q?: string } | null)?.q ?? '',
+    today: today(),
+  });
+  track('Gallery Shown', { how: options.how, statistics: stats.length });
+
+  if (cameFrom === 'stat') {
+    window.scrollTo(0, galleryScroll);
+    if (!prefersReducedMotion()) dom.gallery.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' });
+    const card = leftStat ? gallery.thumbFor(leftStat.id) : null;
+    const target = card ? thumbWorldRect(card) : null;
+    if (worldBox && worldShades && target && token === enterToken) void fly(worldBox, target, worldShades);
+  }
+}
+
+/** The line above the cards: where the visitor left off, and the newest map once the gallery is long. */
+function renderStrip(): void {
+  const pills: HTMLElement[] = [];
+  const pill = (lead: string, stat: Statistic, how: 'continue' | 'newest') => {
+    const link = el('a', { class: 'strip-pill', attrs: { href: address(switchQuery(stat, null)) } }, [
+      el('span', { text: lead }),
+      el('b', { text: stat.title }),
+    ]);
+    link.addEventListener('click', (event) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      void openStat(stat, { how, push: true, thumb: gallery.thumbFor(stat.id) });
+    });
+    pills.push(link);
+  };
+  const last = findStatistic(memory.last, stats);
+  if (last) pill('Continue with ', last, 'continue');
+  const fresh = newStatistic(stats, today());
+  if (fresh && fresh !== last && galleryHasTools(stats)) pill('New: ', fresh, 'newest');
+  dom.galleryStrip.replaceChildren(...pills);
+  dom.galleryStrip.hidden = pills.length === 0;
+}
+
+// --------------------------------------------------------------------- gallery
+
+const thumbs = new ThumbPainter({ preview: (stat) => data.preview(stat) }, ensureMap, palette);
+let thumbErrorReported = false;
+thumbs.onError = (stat) => {
+  if (thumbErrorReported) return;
+  thumbErrorReported = true;
+  track('Error Shown', { error: 'gallery-map', statistic: stat.id });
+};
+
+let gallerySearchReported = false;
+let switcherSearchReported = false;
+
+let gallery: GalleryView;
+let switcherList: GalleryView;
+let switcherCategory: string | null = null;
+
+function buildGalleries(): void {
+  gallery = new GalleryView(
+    {
+      tools: byId('gallery-tools'),
+      categories: byId('gallery-categories'),
+      search: byId<HTMLInputElement>('gallery-search'),
+      sections: byId('gallery-sections'),
+      empty: byId('gallery-empty'),
+    },
+    stats,
+    thumbs,
+    {
+      compact: false,
+      hrefFor: (stat) => address(switchQuery(stat, null)),
+      open: (stat, thumb) => void openStat(stat, { how: 'gallery', push: true, thumb }),
+      filterChanged(filter, what) {
+        if (what === 'category') {
+          galleryCategory = categoryById(filter.category)?.id ?? null;
+          // The category is part of the address; what is typed is kept in the history entry only.
+          history.replaceState(history.state, '', address(galleryQuery(galleryCategory)));
+          track('Gallery Filtered', { filter: 'category', category: galleryCategory, where: 'gallery' });
+        } else {
+          history.replaceState({ ...(history.state as object | null), q: filter.query }, '');
+          if (filter.query.trim() !== '' && !gallerySearchReported) {
+            gallerySearchReported = true;
+            track('Gallery Filtered', { filter: 'search', category: galleryCategory, where: 'gallery' });
+          }
+        }
+      },
+    },
+  );
+  switcherList = new GalleryView(
+    {
+      tools: byId('switcher-tools'),
+      categories: byId('switcher-categories'),
+      search: byId<HTMLInputElement>('switcher-search'),
+      sections: byId('switcher-sections'),
+      empty: byId('switcher-empty'),
+    },
+    stats,
+    thumbs,
+    {
+      compact: true,
+      hrefFor: (stat) => address(switchQuery(stat, controller?.country() ?? null)),
+      open: (stat) => {
+        dom.switcher.close();
+        if (stat.id !== currentStat?.id) void openStat(stat, { how: 'switcher', push: true });
+      },
+      filterChanged(filter, what) {
+        if (what === 'category') {
+          switcherCategory = filter.category;
+          track('Gallery Filtered', { filter: 'category', category: categoryById(filter.category)?.id ?? null, where: 'switcher' });
+        } else if (filter.query.trim() !== '' && !switcherSearchReported) {
+          switcherSearchReported = true;
+          track('Gallery Filtered', { filter: 'search', category: categoryById(switcherCategory)?.id ?? null, where: 'switcher' });
+        }
+      },
+    },
+  );
+}
+
+dom.statSwitch.addEventListener('click', () => {
+  if (!currentStat) return;
+  skipOpening();
+  switcherList.render({ category: switcherCategory, query: '', today: today(), current: currentStat.id });
+  dom.switcher.showModal();
+  track('Switcher Opened', { statistic: currentStat.id });
+});
+byId('switcher-close').addEventListener('click', () => dom.switcher.close());
+// A click on the backdrop lands on the dialog element itself.
+dom.switcher.addEventListener('click', (event) => {
+  if (event.target === dom.switcher) dom.switcher.close();
+});
+byId('switcher-gallery').addEventListener('click', (event) => {
+  const mouse = event as MouseEvent;
+  if (mouse.button !== 0 || mouse.metaKey || mouse.ctrlKey || mouse.shiftKey || mouse.altKey) return;
+  event.preventDefault();
+  showGallery({ view: 'gallery', category: galleryCategory, missing: null }, { how: 'back', push: true });
+});
+
+dom.atlasBack.addEventListener('click', (event) => {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  showGallery({ view: 'gallery', category: galleryCategory, missing: null }, { how: 'back', push: true });
+});
+
+function step(direction: 'next' | 'previous'): void {
+  const near = currentStat ? adjacentStatistics(stats, currentStat.id) : null;
+  if (!near) return;
+  skipOpening();
+  void openStat(near[direction], { how: direction, push: true });
+}
+dom.statPrev.addEventListener('click', () => step('previous'));
+dom.statNext.addEventListener('click', () => step('next'));
+
+// --------------------------------------------------------------------- history
+
+function showRoute(route: Route, how: 'link' | 'history'): void {
+  if (route.view === 'stat') {
+    if (view === 'stat' && controller && controller.stat.id === route.stat.id) {
+      controller.update(location.search);
+      syncLinks();
+      return;
+    }
+    void openStat(route.stat, {
+      search: location.search,
+      how,
+      push: false,
+      thumb: view === 'gallery' ? gallery.thumbFor(route.stat.id) : null,
+    });
+  } else {
+    showGallery(route, { how, push: false });
   }
 }
 
 window.addEventListener('popstate', () => {
-  if (!app) return;
+  if (!booted) return;
   if (afterBack) {
-    state = afterBack;
+    const apply = afterBack;
     afterBack = null;
-    history.replaceState(history.state, '', location.pathname + toQuery(state) + location.hash);
-  } else {
-    state = resolveState(parseQuery(location.search), app.context);
+    apply();
+    // The entry we came back to may predate a change made while the detail was open.
+    shell.commit('replace');
+    return;
   }
-  remember(store, state, introSeen);
-  render();
+  showRoute(resolveRoute(parseAtlasQuery(location.search), stats), 'history');
 });
 
 document.addEventListener('keydown', (event) => {
-  if (event.key !== 'Escape' || dom.picker.open || !app || !hasDetail(state)) return;
+  if (event.key !== 'Escape' || document.querySelector('dialog[open]') || !controller?.hasDetail()) return;
   event.preventDefault();
-  closeDetail();
+  controller.closeDetail();
 });
 
 // A tap outside the bottom sheet closes it, unless it lands on something that acts
 // (the map handles its own taps: another country switches, open sea closes).
 document.addEventListener('click', (event) => {
-  if (!app || !hasDetail(state) || wide.matches) return;
+  if (!controller?.hasDetail() || wide.matches) return;
   const path = event.composedPath();
   const acts = path.some(
     (node) => node instanceof Element && node.matches('#sheet, #map, dialog, button, a, input, label, summary'),
   );
-  if (!acts) closeDetail();
+  if (!acts) controller.closeDetail();
 });
 
-// ---------------------------------------------------------------------- render
-
-/** What the map shows right now, to tell a new language from a new measure. */
-let shown: { lang: string; metric: Metric; mode: ScriptMode } | null = null;
-let detailCountry: string | null = null;
-
-function render(): void {
-  if (!app) return;
-  const { languageMap, countries, scores, byLanguage } = app;
-  const selected = languageMap.get(state.lang)!;
-  const usable = hasAnyData(selected);
-  const languageChanged = shown?.lang !== state.lang;
-  const measureChanged = !!shown && (shown.metric !== state.metric || shown.mode !== state.mode);
-
-  document.title = `${selected.name} — Language Similarity Map`;
-  rows = rankLanguages(app.languages, scores, state.lang, state.metric, state.mode, byLanguage);
-
-  renderChooser(selected);
-
-  // Controls.
-  metricSegment.update(state.metric, (metric) => metricAvailable(metric, selected));
-  dom.metricHelp.textContent = metricHelp(state.metric, selected);
-  modeSegment.update(state.mode, () => usable);
-  dom.modeHelp.textContent = MODE_HELP[state.mode];
-
-  // Map: a new language arrives as a wave from its countries, a new measure as a fade.
-  shades = shadeCountries(countries, state.lang, scores, state.metric, state.mode);
-  if (!shown || languageChanged || measureChanged) {
-    const how: ShadeChange = !shown || opening.waiting ? 'none' : languageChanged ? 'wave' : 'fade';
-    map.setShades(currentFills(), how, byLanguage.get(state.lang) ?? []);
-    if (opening.waiting && mapReady) map.prime();
-  }
-  if (shown && languageChanged && !hasDetail(state)) map.reset();
-  map.setFocus(state.country ? [state.country] : state.detail ? (byLanguage.get(state.detail) ?? []) : []);
-  dom.canvas.setAttribute(
-    'aria-label',
-    `World map coloured by similarity to ${selected.name} (${comparisonLabel(state.metric, state.mode)}).`,
-  );
-
-  renderLegend();
-  renderInsight(selected, languageChanged || measureChanged || !shown);
-
-  // Caveats that belong to this selection.
-  const notes = selectionNotes(selected, state.metric, state.mode);
-  dom.notes.replaceChildren(...notes.map((note) => el('p', { class: 'note', text: note })));
-  dom.notes.hidden = notes.length === 0;
-
-  renderRanking(selected, !!shown && !languageChanged && measureChanged);
-  shown = { lang: state.lang, metric: state.metric, mode: state.mode };
-
-  for (const button of [dom.shareLink, dom.shareView]) button.disabled = false;
-  dom.shareImage.disabled = !mapReady;
-
-  // Detail.
-  const previousCountry = detailCountry;
-  detailCountry = state.country;
-  app.detail.render(state);
-  const open = hasDetail(state);
-  dom.app.classList.toggle('has-sheet', open);
-  if (open && !detailOpen) {
-    detailOpen = true;
-    detailOpened();
-  } else if (!open && detailOpen) {
-    detailOpen = false;
-    detailClosed();
-  } else if (open && state.country && state.country !== previousCountry) {
-    map.focusOn(state.country);
-  }
-}
-
-function renderChooser(selected: LanguageInfo): void {
-  if (!app) return;
-  const { countries, languageMap, guess } = app;
-  dom.pickerButton.disabled = false;
-  if (dom.pickerName.textContent !== selected.name) {
-    dom.pickerName.replaceChildren(el('span', { text: selected.name }));
-  }
-  dom.pickerButton.setAttribute(
-    'aria-label',
-    `How close is the world to ${selected.name}? Choose another language or country`,
-  );
-  if (dom.pickerSub.dataset.for !== selected.id) {
-    dom.pickerSub.dataset.for = selected.id;
-    const script = SCRIPTS[selected.script].name;
-    const sameName = selected.nativeName === selected.name;
-    dom.pickerSub.replaceChildren(
-      el('span', {}, [
-        sameName ? null : el('span', { class: 'native', text: selected.nativeName, attrs: { lang: selected.id } }),
-        sameName ? `Written in the ${script} script.` : `, written in the ${script} script.`,
-      ]),
-    );
-  }
-
-  // What was assumed, while the visitor has not chosen anything themselves.
-  const assumed: (HTMLElement | string)[] = [];
-  if (untouched && app.source === 'guess' && state.lang === guess.lang) {
-    const there = guess.country ? countries[guess.country]?.name : undefined;
-    if (guess.basis === 'browser') assumed.push('Starting from your browser’s language. ');
-    else if (guess.basis === 'country' && there) assumed.push(`You seem to be in ${there}, so the map starts from ${selected.name}. `);
-    else assumed.push('We could not tell your language, so the map starts from English. ');
-    const link = el('button', {
-      class: 'link-button',
-      text: 'Not you? Choose a language or country',
-      attrs: { type: 'button' },
-    });
-    link.addEventListener('click', openPicker);
-    assumed.push(link);
-  }
-  dom.assumed.replaceChildren(...assumed);
-  dom.assumed.hidden = assumed.length === 0;
-
-  // One-tap alternatives: the language of the country the visitor is in, or their own.
-  const offers: HTMLElement[] = [];
-  const offer = (lead: string, lang: string, via: string | null) => {
-    const language = languageMap.get(lang);
-    if (!language) return;
-    const button = el('button', { class: 'offer', attrs: { type: 'button' } }, [
-      el('span', {}, [lead, el('b', { text: language.name })]),
-    ]);
-    button.addEventListener('click', () => chooseLanguage(lang, via, 'offer'));
-    offers.push(button);
-  };
-  if (untouched && guess.alternative && state.lang === guess.lang) {
-    const there = countries[guess.alternative.country]?.name ?? '';
-    offer(`You seem to be in ${there}. See it from `, guess.alternative.lang, guess.alternative.country);
-  }
-  if (untouched && app.source === 'url' && state.lang !== app.home) {
-    offer(app.home === guess.lang ? 'See it from your language: ' : 'Back to where you left off: ', app.home, null);
-  }
-  dom.offers.replaceChildren(...offers);
-  dom.offers.hidden = offers.length === 0;
-
-  // Languages of the country the language was picked through.
-  const viaCountry = state.via ? countries[state.via] : undefined;
-  if (state.via && viaCountry && viaCountry.languages.length > 1) {
-    const chips = viaCountry.languages.map((id) => {
-      const language = languageMap.get(id)!;
-      const chip = el('button', { class: 'chip', attrs: { type: 'button', 'aria-pressed': String(id === state.lang) } }, [
-        language.name,
-        hasAnyData(language) ? null : el('small', { text: ' (no data)' }),
-      ]);
-      chip.disabled = !hasAnyData(language);
-      chip.addEventListener('click', () => chooseLanguage(id, state.via, 'country-language'));
-      return chip;
-    });
-    dom.via.replaceChildren(
-      el('span', { class: 'via-label', text: `National languages of ${viaCountry.name}` }),
-      el('div', { class: 'chips' }, chips),
-    );
-    dom.via.hidden = false;
-  } else {
-    dom.via.hidden = true;
-    dom.via.replaceChildren();
-  }
-}
-
-let legendKey = '';
-function renderLegend(): void {
-  const key = `${state.metric}|${state.mode}`;
-  if (key === legendKey) return;
-  legendKey = key;
-  byId('legend-ramp').replaceChildren(
-    ...legendClasses(state.metric).map((item) => {
-      const swatch = el('span', { class: 'swatch' });
-      swatch.style.background = shadeVar({ kind: 'class', index: item.index });
-      return el('li', {}, [
-        swatch,
-        el('span', { class: 'tick', text: item.tick, attrs: { 'aria-hidden': 'true' } }),
-        el('span', { class: 'visually-hidden', text: item.longLabel }),
-      ]);
-    }),
-  );
-  byId('legend-keys').replaceChildren(
-    el('li', {}, [el('span', { class: 'swatch swatch-self' }), 'your language']),
-    el('li', {}, [
-      el('span', { class: 'swatch swatch-none' }),
-      state.mode === 'native' ? 'no data or other script' : 'no data',
-    ]),
-  );
-  updateInsets();
-}
-
-// --------------------------------------------------------------------- insight
-
-let lastInsightNumber = 0;
-let pairsKey = '';
-const pairsCache = new Map<string, HTMLElement[]>();
-
-/** The sentence, with its percentage wrapped so that it can count up. */
-function insightNodes(sentence: string): (HTMLElement | string)[] {
-  const match = /(\d+(?:\.\d+)?)%/.exec(sentence);
-  if (!match) return [sentence];
-  const value = Number(match[1]);
-  const decimals = match[1]!.includes('.') ? 1 : 0;
-  const number = el('span', { class: 'num', text: match[0] });
-  countTo(number, opening.active ? 0 : lastInsightNumber, value, (v) => `${v.toFixed(decimals)}%`, opening.active ? 1500 : 650);
-  lastInsightNumber = value;
-  return [sentence.slice(0, match.index), number, sentence.slice(match.index + match[0].length)];
-}
-
-function renderInsight(selected: LanguageInfo, changed: boolean): void {
-  if (!app) return;
-  const yours = state.lang === app.home;
-  if (changed) {
-    dom.insightText.replaceChildren(...insightNodes(insightSentence(selected, rows, state.metric, state.mode, yours)));
-  }
-  const top = rows[0];
-  const measurable = !!top && top.score >= CLASS_BOUNDS[state.metric][0]!;
-
-  dom.insightCta.textContent = hasAnyData(selected)
-    ? `${coarse.matches ? 'Tap' : 'Click'} any country to see the words ${yours ? 'you' : 'they'} share.`
-    : 'Pick another language to light up the map.';
-
-  // A gentle next step: the other way of measuring.
-  const next: Metric = state.metric === 'concepts' ? 'words-fuzzy' : 'concepts';
-  const actions: HTMLElement[] = [];
-  if (metricAvailable(next, selected)) {
-    const nudge = el('button', { class: 'nudge', attrs: { type: 'button' } }, ['Now try: ', el('b', { text: METRIC_LABELS[next] })]);
-    nudge.addEventListener('click', () => setMetric(next, 'nudge'));
-    actions.push(nudge);
-  }
-  dom.insightActions.replaceChildren(...actions);
-
-  renderHighlights(selected);
-
-  // Two or three real word pairs, so "similar words" needs no explaining.
-  const key = measurable ? [state.lang, top!.language.id, state.metric, state.mode].join('|') : '';
-  if (key === pairsKey) return;
-  pairsKey = key;
-  if (!key) {
-    dom.pairs.replaceChildren();
-    return;
-  }
-  const cached = pairsCache.get(key);
-  if (cached) {
-    dom.pairs.replaceChildren(...cached);
-    return;
-  }
-  dom.pairs.replaceChildren(...Array.from({ length: 3 }, () => el('span', { class: 'shimmer' })));
-  void loadPairs(selected, top!.language, state.metric, state.mode).then(
-    (pairs) => {
-      pairsCache.set(key, pairs);
-      if (pairsKey === key) dom.pairs.replaceChildren(...pairs);
-    },
-    () => {
-      if (pairsKey === key) dom.pairs.replaceChildren();
-    },
-  );
-}
-
-async function loadPairs(a: LanguageInfo, b: LanguageInfo, metric: Metric, mode: ScriptMode): Promise<HTMLElement[]> {
-  const examples = await import('./view/examples.ts');
-  const pair = (wordA: string, wordB: string, gloss: string | null, row: number) =>
-    staggered(
-      el(
-        'span',
-        { class: 'pair' },
-        wordA === wordB
-          ? // The same word on both sides needs no arrow.
-            [el('small', { text: gloss ?? 'in both' }), el('span', { text: wordA, attrs: { lang: a.id } })]
-          : [
-              gloss ? el('small', { text: gloss }) : null,
-              el('span', { text: wordA, attrs: { lang: a.id } }),
-              el('span', { class: 'arrow', text: '→', attrs: { 'aria-hidden': 'true' } }),
-              el('span', { class: 'visually-hidden', text: ' and ' }),
-              el('span', { text: wordB, attrs: { lang: b.id } }),
-            ],
-      ),
-      row,
-    );
-  if (metric === 'concepts') {
-    const { examples: all } = examples.buildConceptExamples(await concepts(), a, b, mode, 60);
-    // Close but not identical pairs show the kinship best; identical ones are the fallback.
-    const close = all.filter((e) => e.similarity < 1 && e.similarity >= 0.5 && e.wordA.length > 2);
-    return (close.length >= 3 ? close : all).slice(0, 3).map((e, i) => pair(e.wordA, e.wordB, e.gloss, i));
-  }
-  const chosen = await examples.loadShowcasePairs(loader, a.id, b.id, mode, metric === 'words-fuzzy', 3);
-  return chosen.map((e, i) => pair(e.wordA, e.wordB, null, i));
-}
-
-let highlightsKey = '';
-function renderHighlights(selected: LanguageInfo): void {
-  if (!app) return;
-  const { byLanguage } = app;
-  const key = [state.lang, state.metric, state.mode, mapReady].join('|');
-  if (key === highlightsKey) return;
-  highlightsKey = key;
-  // Distances between the homes of languages come from the map, once it has loaded.
-  const distance = mapReady
-    ? (a: string, b: string) => {
-        const from = homeCountry(a, byLanguage);
-        const to = homeCountry(b, byLanguage);
-        const p = from ? map.lonLatOf(from) : null;
-        const q = to ? map.lonLatOf(to) : null;
-        return p && q ? greatCircleKm(p, q) : null;
-      }
-    : null;
-  const highlights = highlightsFor(selected, rows, state.metric, distance);
-  dom.highlights.replaceChildren(...highlights.map(highlightCard));
-  dom.highlights.hidden = highlights.length === 0;
-}
-
-function highlightCard(highlight: Highlight, index: number): HTMLElement {
-  const swatch = el('i');
-  swatch.style.background = shadeVar(highlight.row.shade);
-  const card = el('button', { class: 'highlight', attrs: { type: 'button' } }, [
-    el('span', { class: 'highlight-label' }, [swatch, highlight.label]),
-    el('span', { class: 'highlight-name', text: highlight.row.language.name }),
-    el('span', { class: 'highlight-text', text: highlight.text }),
-    el('span', { class: 'highlight-more', text: 'See the words' }),
-  ]);
-  card.addEventListener('click', () => {
-    opener = null;
-    trackComparison(highlight.row.language.id, 'highlight');
-    openDetail({ country: null, detail: highlight.row.language.id });
-  });
-  return staggered(card, index);
-}
-
-// --------------------------------------------------------------------- ranking
-
-/** Scores on screen per language, to count from and to grow the bars from. */
-let rankedScores = new Map<string, number>();
-let rankingKey = '';
-
-function rankingRow(row: RankingRow, position: number): HTMLElement {
-  const names = row.countryCodes.map((code) => app!.countries[code]!.name);
-  const flag = lowConfidence(row.language, state.metric);
-  const button = el('button', { class: 'rank-row', attrs: { type: 'button', 'data-lang': row.language.id } }, [
-    el('span', { class: 'rank-n', text: String(position + 1) }),
-    el('span', { class: 'rank-main' }, [
-      languageName(row.language),
-      el('span', { class: 'rank-where', text: spokenIn(row.language.id, names, 3) }),
-      flag ? el('span', { class: 'rank-flag', text: 'low confidence' }) : null,
-    ]),
-    el('span', { class: 'rank-value' }, [
-      el('span', { class: 'rank-score', text: formatPercent(row.score) }),
-      scoreBar(row.score, row.shade),
-    ]),
-  ]);
-  button.addEventListener('click', () => {
-    opener = { kind: 'row', lang: row.language.id };
-    trackComparison(row.language.id, 'ranking', position + 1);
-    openDetail({ country: null, detail: row.language.id });
-  });
-  return el('li', {}, [button]);
-}
-
-function renderRanking(selected: LanguageInfo, reorder: boolean): void {
-  const key = `${state.lang}|${state.metric}|${state.mode}|${rankingExpanded}`;
-  if (key === rankingKey || !app) return;
-  rankingKey = key;
-  dom.rankingTitle.textContent = `Closest languages to ${selected.name}`;
-
-  if (rows.length === 0) {
-    dom.rankingSub.textContent = comparisonLabel(state.metric, state.mode);
-    dom.rankingList.replaceChildren();
-    dom.rankingMore.hidden = true;
-    rankedScores = new Map();
-    const children: (HTMLElement | string)[] = [];
-    if (!hasAnyData(selected)) {
-      children.push(`There is no data for ${selected.name}, so there is nothing to compare. Pick another language above.`);
-    } else if (state.mode === 'native') {
-      children.push(
-        el('p', {
-          text: `No other language on this map is written in the ${SCRIPTS[selected.script].name} script, so “Own script only” has nothing to compare.`,
-        }),
-      );
-      const button = el('button', { class: 'button secondary', text: 'Switch to Romanized', attrs: { type: 'button' } });
-      button.addEventListener('click', () => setMode('translit', 'ranking'));
-      children.push(el('div', { class: 'sheet-actions' }, [button]));
-    } else {
-      children.push(`There are no scores for ${selected.name} on this measure.`);
-    }
-    dom.rankingEmpty.replaceChildren(...children);
-    dom.rankingEmpty.hidden = false;
-    return;
-  }
-
-  dom.rankingEmpty.hidden = true;
-  dom.rankingSub.textContent = `${comparisonLabel(state.metric, state.mode)}. Choose a language to see the words.`;
-  const visible = rankingExpanded ? rows : rows.slice(0, RANKING_PREVIEW);
-
-  // Where every row is now, so that rows can travel to their new places (FLIP).
-  const before = new Map<string, number>();
-  if (reorder && !prefersReducedMotion()) {
-    for (const item of dom.rankingList.children) {
-      const lang = item.querySelector<HTMLElement>('[data-lang]')?.dataset.lang;
-      if (lang) before.set(lang, (item as HTMLElement).offsetTop);
-    }
-  }
-  const items = visible.map(rankingRow);
-  dom.rankingList.replaceChildren(...items);
-  if (before.size > 0) {
-    const timing = { duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' };
-    items.forEach((item, i) => {
-      const row = visible[i]!;
-      const was = before.get(row.language.id);
-      if (was === undefined) {
-        item.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], timing);
-      } else if (was !== item.offsetTop) {
-        item.animate([{ transform: `translateY(${was - item.offsetTop}px)` }, { transform: 'none' }], timing);
-      }
-      const old = rankedScores.get(row.language.id);
-      if (old !== undefined && old !== row.score) {
-        countTo(item.querySelector<HTMLElement>('.rank-score')!, old, row.score, formatPercent, 520);
-        if (row.score > 0) {
-          item.querySelector<HTMLElement>('.bar i')!.animate([{ transform: `scaleX(${old / row.score})` }, { transform: 'none' }], timing);
-        }
-      }
-    });
-  }
-  rankedScores = new Map(rows.map((row) => [row.language.id, row.score]));
-  dom.rankingMore.hidden = rows.length <= RANKING_PREVIEW;
-  dom.rankingMore.textContent = rankingExpanded ? `Show the top ${RANKING_PREVIEW} only` : `Show all ${rows.length} languages`;
-  dom.rankingMore.setAttribute('aria-expanded', String(rankingExpanded));
-}
-
-dom.rankingMore.addEventListener('click', () => {
-  rankingExpanded = !rankingExpanded;
-  if (!app) return;
-  track('Ranking Expanded', { expanded: rankingExpanded, language: state.lang });
-  renderRanking(app.languageMap.get(state.lang)!, false);
+dark.addEventListener('change', () => {
+  map.setPalette(palette());
+  thumbs.repaint();
 });
-
-// ---------------------------------------------------------------------- detail
-
-const scrollBehavior = (): ScrollBehavior => (prefersReducedMotion() ? 'auto' : 'smooth');
-
-function detailOpened(): void {
-  if (!wide.matches && state.country) {
-    // The sheet covers the lower part of the screen: bring the map to the top of it.
-    const rect = dom.map.getBoundingClientRect();
-    const free = window.innerHeight - dom.sheet.offsetHeight;
-    if (rect.top < 0 || rect.top > Math.max(0, free - 160)) {
-      window.scrollTo({ top: window.scrollY + rect.top, behavior: scrollBehavior() });
-    }
-  }
-  // Fit the map into what the detail leaves free, then travel to the country.
-  window.setTimeout(
-    () => {
-      if (!detailOpen) return;
-      updateInsets(true);
-      const target = state.country ?? (state.detail && app ? homeCountry(state.detail, app.byLanguage) : null);
-      if (target && (wide.matches || state.country)) map.focusOn(target);
-    },
-    wide.matches || prefersReducedMotion() ? 0 : 280,
-  );
-  app?.detail.title?.focus({ preventScroll: true });
-}
-
-function detailClosed(): void {
-  updateInsets(true);
-  const row =
-    opener?.kind === 'row' ? dom.rankingList.querySelector<HTMLElement>(`[data-lang="${CSS.escape(opener.lang)}"]`) : null;
-  const target = row ?? (opener?.kind === 'map' ? dom.canvas : null);
-  target?.focus({ preventScroll: true });
-  opener = null;
-}
 
 // ----------------------------------------------------------------------- share
 
-function shareData(): { title: string; text: string; url: string } {
-  const selected = app!.languageMap.get(state.lang)!;
-  const view: ViewState = { ...state, country: null, detail: null };
-  return {
-    title: `How close is the world to ${selected.name}?`,
-    text: insightSentence(selected, rows, state.metric, state.mode, false),
-    url: location.origin + location.pathname + toQuery(view),
-  };
-}
-
 async function shareThisMap(from: UsageEvents['Share Link Used']['from']): Promise<void> {
-  if (!app) return;
+  if (!controller) return;
+  const statistic = controller.stat.id;
+  const series = controller.series();
   const { shareLink } = await import('./view/share.ts');
-  const outcome = await shareLink(shareData());
-  if (outcome === 'shared' || outcome === 'copied') track('Share Link Used', { from, outcome, language: state.lang });
+  const outcome = await shareLink(controller.share());
+  if (outcome === 'shared' || outcome === 'copied') {
+    track('Share Link Used', { from, outcome, statistic, ...(series ? { series } : {}) });
+  }
   if (outcome === 'copied') toast('Link copied');
   else if (outcome === 'failed') {
     toast('Copy the address from the address bar');
@@ -1022,43 +961,22 @@ async function shareThisMap(from: UsageEvents['Share Link Used']['from']): Promi
   }
 }
 
-/** The picture of the current map: the language, the map, the three closest languages. */
-async function buildCard(
-  width: number,
-  height: number,
-  content?: { lead: string; title: string; caption: string },
-): Promise<HTMLCanvasElement> {
+/** The picture of the current map: the title, the map, the top of the list, the legend, the source. */
+async function buildCard(width: number, height: number, words?: Partial<CardContent>): Promise<HTMLCanvasElement> {
   const { renderCard } = await import('./view/share.ts');
-  const selected = app!.languageMap.get(state.lang)!;
-  const colours = MAP_PALETTES.dark;
-  return renderCard(
-    map,
-    {
-      lead: content?.lead ?? 'The world seen from',
-      title: content?.title ?? selected.name,
-      caption: content?.caption ?? `Closest languages (${METRIC_LABELS[state.metric].toLowerCase()})`,
-      rows: rows.slice(0, 3).map((row) => ({
-        name: row.language.name,
-        value: formatPercent(row.score),
-        ratio: row.score,
-        color: row.shade.kind === 'class' ? colours.classes[row.shade.index]! : colours.self,
-      })),
-      ticks: legendClasses(state.metric).map((item) => item.tick),
-      address: PAGE_ADDRESS,
-    },
-    width,
-    height,
-  );
+  return renderCard(map, { ...controller!.card(), ...words }, width, height);
 }
 
 async function sharePictureOfMap(): Promise<void> {
-  if (!app || !mapReady) return;
+  if (!controller || !mapReady) return;
+  const statistic = controller.stat.id;
+  const series = controller.series();
   dom.shareImage.disabled = true;
   try {
     const { canvasBlob, sharePicture } = await import('./view/share.ts');
     const blob = await canvasBlob(await buildCard(1080, 1350));
-    const outcome = await sharePicture(blob, `language-map-${state.lang}.png`, shareData());
-    if (outcome === 'shared' || outcome === 'saved') track('Picture Saved', { outcome, language: state.lang });
+    const outcome = await sharePicture(blob, `world-statistics-${controller.pictureName()}.png`, controller.share());
+    if (outcome === 'shared' || outcome === 'saved') track('Picture Saved', { outcome, statistic, ...(series ? { series } : {}) });
     if (outcome === 'saved') toast('Picture saved');
   } catch {
     toast('The picture could not be made');
@@ -1072,58 +990,49 @@ dom.shareLink.addEventListener('click', () => void shareThisMap('masthead'));
 dom.shareView.addEventListener('click', () => void shareThisMap('share-section'));
 dom.shareImage.addEventListener('click', () => void sharePictureOfMap());
 
-// ----------------------------------------------------------------------- about
-
-function fillAbout(): void {
-  byId('alphabet-steps').replaceChildren(...SIMPLIFY_LATIN_STEPS.map((step) => el('li', { text: step })));
-  const pairs = (rules: readonly (readonly [string, string])[]) => rules.map(([from, to]) => el('li', { text: `${from} → ${to}` }));
-  byId('alphabet-folds').replaceChildren(...pairs(LATIN_LETTER_FOLDS));
-  byId('alphabet-merges').replaceChildren(...pairs(SIMPLIFIED_ALPHABET_RULES));
-  const tableRows = (Object.entries(FOLD_NATIVE_NOTES) as [ScriptCode, string][]).map(([code, note]) =>
-    el('tr', {}, [el('th', { text: SCRIPTS[code].name, attrs: { scope: 'row' } }), el('td', { text: note })]),
-  );
-  tableRows.push(
-    el('tr', {}, [
-      el('th', { text: 'All other scripts', attrs: { scope: 'row' } }),
-      el('td', { text: 'only upper and lower case; vowel signs are part of the spelling and stay' }),
-    ]),
-  );
-  byId('native-rules').querySelector('tbody')!.replaceChildren(...tableRows);
-}
-fillAbout();
-byId<HTMLDetailsElement>('about').addEventListener('toggle', (event) => {
-  if ((event.currentTarget as HTMLDetailsElement).open) track('How It Works Opened', {});
-});
-
 // --------------------------------------------------------------------- opening
 
 const REVEALED = [dom.insight, dom.highlights];
 
-function beginOpening(): void {
+function markIntroSeen(): void {
+  if (introSeen) return;
+  introSeen = true;
+  writeAtlasMemory(store, { introSeen: true });
+}
+
+/** `flown`: the map arrives from a gallery card already in its colours, so only the words are revealed. */
+function beginOpening(flown: boolean): void {
   opening.startedAt = performance.now();
   opening.active = true;
-  opening.waiting = true;
+  opening.waiting = !flown;
+  dom.app.classList.remove('intro-bar');
   dom.app.classList.add('is-intro');
-  for (const element of REVEALED) element.classList.add('reveal');
+  for (const element of REVEALED) {
+    element.classList.remove('is-in');
+    element.classList.add('reveal');
+  }
   for (const type of ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const) {
     window.addEventListener(type, skipOpening, { once: true, passive: true, capture: true });
   }
   window.addEventListener('scroll', skipOpening, { once: true, passive: true });
 }
 
-/** The map is on screen: start the wave, then let the rest follow. */
+/** The map is on screen and the numbers are in: start the wave, then let the rest follow. */
 function playOpening(): void {
-  if (!opening.active || !app) return;
-  const at = (ms: number, step: () => void) => opening.timers.push(window.setTimeout(step, ms));
-  map.prime();
-  at(420, () => {
-    opening.waiting = false;
-    map.setShades(currentFills(), 'wave', app!.byLanguage.get(state.lang) ?? []);
-  });
-  at(1150, () => dom.insight.classList.add('is-in'));
-  at(1600, () => dom.highlights.classList.add('is-in'));
-  at(1900, () => dom.app.classList.add('intro-bar'));
-  at(2700, () => endOpening('completed'));
+  if (!opening.active || !controller || opening.timers.length > 0) return;
+  const at = (ms: number, run: () => void) => opening.timers.push(window.setTimeout(run, ms));
+  const lead = opening.waiting ? 0 : -500;
+  if (opening.waiting) {
+    map.prime();
+    at(420, () => {
+      opening.waiting = false;
+      if (controller) map.setShades(controller.fills(), 'wave', controller.origins());
+    });
+  }
+  at(1150 + lead, () => dom.insight.classList.add('is-in'));
+  at(1600 + lead, () => dom.highlights.classList.add('is-in'));
+  at(1900 + lead, () => dom.app.classList.add('intro-bar'));
+  at(2700 + lead, () => endOpening('completed'));
 }
 
 function endOpening(outcome: UsageEvents['Intro Finished']['outcome']): void {
@@ -1136,138 +1045,76 @@ function endOpening(outcome: UsageEvents['Intro Finished']['outcome']): void {
   for (const element of REVEALED) element.classList.add('is-in');
   dom.app.classList.add('intro-bar');
   dom.app.classList.remove('is-intro');
-  introSeen = true;
-  if (app) remember(store, state, introSeen);
+  markIntroSeen();
 }
 
 function skipOpening(): void {
   if (!opening.active) return;
   // Whatever the wave was waiting for, show the finished map now.
-  if (opening.waiting && app) map.setShades(currentFills(), 'none');
+  if (opening.waiting && controller) map.setShades(controller.fills(), 'none');
   map.finishTransitions();
   endOpening('skipped');
 }
 
 // ----------------------------------------------------------------------- start
 
-let conceptsRequest: Promise<ConceptsData> | null = null;
-function concepts(): Promise<ConceptsData> {
-  if (!conceptsRequest) {
-    const request = loader.concepts();
-    conceptsRequest = request;
-    // A failure is not kept, so that "Try again" really tries again.
-    request.catch(() => {
-      if (conceptsRequest === request) conceptsRequest = null;
-    });
-  }
-  return conceptsRequest;
+/** `npm run dev` only: `?fixtures=40` fills the gallery with made-up statistics, to review it full. */
+async function useFixtures(): Promise<void> {
+  if (!import.meta.env.DEV) return;
+  const wanted = Number(new URLSearchParams(location.search).get('fixtures'));
+  if (!Number.isFinite(wanted) || wanted <= STATISTICS.length) return;
+  const fixtures = await import('../tests/stats-fixtures.ts');
+  const made = fixtures.fixtureStatistics(wanted - STATISTICS.length);
+  const numbers = new Map<string, StatDataFile>(made.flatMap((stat) => [...fixtures.fixtureFiles(stat, countries)]));
+  stats = [...STATISTICS, ...made];
+  data = new AtlasData(import.meta.env.BASE_URL + 'data/', numbers as StatOverrides);
+  keptQuery = `fixtures=${wanted}`;
 }
 
-async function loadMap(): Promise<void> {
-  if (!app) return;
-  showStatus('Drawing the map…');
+async function boot(): Promise<void> {
+  dom.boot.hidden = false;
+  dom.boot.classList.remove('is-error');
+  dom.boot.replaceChildren(el('p', { text: 'Opening the atlas…' }));
   try {
-    const { loadGeometry } = await import('./view/geometry.ts');
-    map.setGeometry(await loadGeometry(app.countries));
-  } catch {
-    showStatus('The map could not be loaded. The list of closest languages still works.', () => void loadMap());
-    track('Error Shown', { error: 'map-load' });
-    skipOpening();
-    return;
-  }
-  mapReady = true;
-  dom.status.hidden = true;
-  dom.app.classList.add('has-map');
-  dom.shareImage.disabled = false;
-  updateInsets();
-  if (state.country) map.focusOn(state.country, false);
-  else map.reset(false);
-  renderHighlights(app.languageMap.get(state.lang)!);
-  if (opening.active) playOpening();
-}
-
-async function start(): Promise<void> {
-  showStatus('Loading the language data…');
-  let languages: LanguageInfo[];
-  let countries: CountriesData;
-  let scores: ScoresData;
-  try {
-    [languages, countries, scores] = await Promise.all([loader.languages(), loader.countries(), loader.scores()]);
+    countries = await data.countries();
   } catch (error) {
     const status = error instanceof Error ? /HTTP (\d+)/.exec(error.message) : null;
-    const reason = status && error instanceof Error ? ` (${error.message})` : '';
-    showStatus(`The language data could not be loaded${reason}. Check your connection and try again.`, () => void start());
+    const retry = el('button', { class: 'button', text: 'Try again', attrs: { type: 'button' } });
+    retry.addEventListener('click', () => void boot());
+    dom.boot.classList.add('is-error');
+    dom.boot.setAttribute('role', 'alert');
+    dom.boot.replaceChildren(
+      el('p', { text: `The atlas could not be loaded${status ? ` (HTTP ${status[1]})` : ''}. Check your connection and try again.` }),
+      retry,
+    );
     track('Error Shown', { error: 'data-load', http_status: status ? Number(status[1]) : null });
     return;
   }
+  await useFixtures();
 
-  const languageMap = new Map(languages.map((language) => [language.id, language]));
-  const byLanguage = countriesByLanguage(countries);
-  const context: StateContext = { languages: languageMap, countries, preferred: navigator.languages ?? [] };
+  // Where the visitor is: the country of the browser's time zone. Worked out here; nobody is asked.
+  const located = await timeZoneCountryProvider(() => Intl.DateTimeFormat().resolvedOptions().timeZone)();
+  zoneCountry = located && Object.hasOwn(countries, located) ? located : null;
+  if (memory.home && !Object.hasOwn(countries, memory.home)) memory = { ...memory, home: null };
 
-  // Who is visiting: language from the browser, country from the time zone. Both local.
-  const locate = timeZoneCountryProvider(() => Intl.DateTimeFormat().resolvedOptions().timeZone);
-  const guess = guessStart(context.preferred, await locate(), languageMap, countries);
-  const remembered = readRemembered(store);
-  const { request, source } = startRequest(parseQuery(location.search), remembered, guess);
-  const rememberedHome = remembered.view?.lang;
-  const home = rememberedHome && hasAnyData(languageMap.get(rememberedHome)) ? rememberedHome : guess.lang;
-  introSeen = remembered.introSeen;
+  buildGalleries();
 
-  const detail = new DetailView(
-    dom.sheet,
-    { languages: languageMap, countries, scores, byLanguage },
-    { loader, concepts, examples: () => import('./view/examples.ts') },
-    {
-      close: closeDetail,
-      showLanguage(id) {
-        trackComparison(id, 'detail');
-        change({ detail: id }, 'replace');
-      },
-      compareFrom(id, via) {
-        // The map re-centres on a new origin: back to the whole world, colours as a wave.
-        untouched = false;
-        change({ lang: id, metric: resolveMetric(state.metric, languageMap.get(id)), via, country: null, detail: null }, 'push');
-        trackLanguage('compare-from');
-        if (wide.matches) dom.panel.scrollTo({ top: 0, behavior: scrollBehavior() });
-        else window.scrollTo({ top: 0, behavior: scrollBehavior() });
-      },
-      setMode: (mode) => setMode(mode, 'detail'),
-      setMetric: (metric) => setMetric(metric, 'detail'),
-    },
-    () => !wide.matches,
-  );
-  const pickerIndex = buildPickerIndex(languages, countries);
-  app = { languages, languageMap, countries, scores, byLanguage, context, detail, pickerIndex, guess, home, source };
-  picker.setIndex(pickerIndex);
-  picker.setQuick(quickPicks(app));
-
-  // `?debug` exposes the map to the review scripts (where a country is on screen).
+  // `?debug` exposes the page to the review scripts (where a country is on screen, the picture).
   if (new URLSearchParams(location.search).has('debug')) {
-    (window as unknown as Record<string, unknown>).__languageMap = {
+    (window as unknown as Record<string, unknown>).__worldStatistics = {
       pointFor: (code: string) => map.clientPointFor(code),
       frame: (code: string) => map.focusOn(code, false),
       zoom: () => map.zoom,
       busy: () => map.busy,
       frameMs: () => map.lastFrameMs,
-      card: async (width: number, height: number, content?: { lead: string; title: string; caption: string }) =>
-        (await buildCard(width, height, content)).toDataURL('image/png'),
+      ready: () => mapReady && !!controller && !dom.app.classList.contains('is-switching'),
+      card: async (width: number, height: number, words?: Partial<CardContent>) =>
+        (await buildCard(width, height, words)).toDataURL('image/png'),
     };
   }
 
-  state = resolveState(request, context);
-  // The address always says what is on screen, so that copying it shares this view.
-  history.replaceState(history.state, '', location.pathname + toQuery(state) + location.hash);
-  if (source === 'guess' && !introSeen && !prefersReducedMotion()) beginOpening();
-  else introSeen = true;
-  dom.app.classList.remove('is-loading');
-  // A view opened from somebody's link is not the visitor's own choice until they change it.
-  remember(store, source === 'url' ? null : state, introSeen);
-  // Which language the map starts from, and why (never the country that was guessed).
-  if (source === 'guess') trackLanguage('detected', { basis: guess.basis });
-  else trackLanguage(source === 'url' ? 'link' : 'remembered');
-  render();
-  void loadMap();
+  booted = true;
+  showRoute(resolveRoute(parseAtlasQuery(location.search), stats), 'link');
 }
 
-void start();
+void boot();

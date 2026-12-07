@@ -3,34 +3,34 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Language Similarity Map — how close is the world to your language?</title>
+    <title>World Statistics — the world, one map at a time</title>
     <meta
       name="description"
-      content="Pick a language or a country and the world map is coloured by how similar each country's language is to it: shared everyday words, look-alike spellings, or the words for 207 basic meanings."
+      content="An atlas of statistics: pick one and see where every country stands, yours included. Life expectancy, how close the world's languages are to yours, and more to come. Every map names its source."
     />
-    <link rel="canonical" href="https://andeplane.github.io/demos/language-map/" />
+    <link rel="canonical" href="https://andeplane.github.io/demos/world-statistics/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Anders Hafreager" />
-    <meta property="og:title" content="How close is the world to your language?" />
+    <meta property="og:title" content="World Statistics: the world, one map at a time" />
     <meta
       property="og:description"
-      content="Pick a language and the world map lights up by how much of it each country shares: everyday words, look-alike spellings, the words for 207 basic meanings."
+      content="Pick a statistic and see where every country stands, yours included. Every map names its source."
     />
-    <meta property="og:url" content="https://andeplane.github.io/demos/language-map/" />
-    <meta property="og:image" content="https://andeplane.github.io/demos/language-map/og.png" />
+    <meta property="og:url" content="https://andeplane.github.io/demos/world-statistics/" />
+    <meta property="og:image" content="https://andeplane.github.io/demos/world-statistics/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="A world map coloured by how similar each country's language is to English, with the three closest languages listed."
+      content="A world map coloured by life expectancy in 2025, from dark purple for the shortest lives to pale yellow for the longest, with the five longest-lived countries listed."
     />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="How close is the world to your language?" />
+    <meta name="twitter:title" content="World Statistics: the world, one map at a time" />
     <meta
       name="twitter:description"
-      content="Pick a language and the world map lights up by how much of it each country shares."
+      content="Pick a statistic and see where every country stands, yours included. Every map names its source."
     />
-    <meta name="twitter:image" content="https://andeplane.github.io/demos/language-map/og.png" />
+    <meta name="twitter:image" content="https://andeplane.github.io/demos/world-statistics/og.png" />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#efecf6" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0a0910" media="(prefers-color-scheme: dark)" />
@@ -40,8 +40,46 @@
     />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
-  <body>
-    <div class="app is-loading" id="app">
+  <body data-view="loading">
+    <div class="boot" id="boot" role="status"><p>Opening the atlas…</p></div>
+
+    <main class="gallery" id="gallery" hidden>
+      <header class="masthead">
+        <a class="home-link" href="/">← Anders Hafreager</a>
+      </header>
+
+      <section class="gallery-head" aria-labelledby="gallery-title">
+        <p class="brand-line">World Statistics</p>
+        <h1 id="gallery-title">The world, one map at a time</h1>
+        <p class="gallery-lead">
+          Pick a statistic and see where every country stands, yours included. Every map names its source.
+        </p>
+        <p class="gallery-notice" id="gallery-notice" role="status" hidden></p>
+        <nav class="gallery-strip" id="gallery-strip" aria-label="Where to start" hidden></nav>
+      </section>
+
+      <div class="gallery-tools" id="gallery-tools" hidden>
+        <div class="chips" id="gallery-categories" role="group" aria-label="Category"></div>
+        <input
+          type="search"
+          id="gallery-search"
+          class="search-field"
+          placeholder="Search the maps"
+          aria-label="Search the maps"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          enterkeyhint="search"
+        />
+      </div>
+
+      <div class="gallery-sections" id="gallery-sections"></div>
+      <div class="gallery-empty" id="gallery-empty" role="status" hidden></div>
+
+      <div class="gallery-after" id="gallery-after"></div>
+    </main>
+
+    <div class="app is-loading" id="app" hidden>
       <div class="panel" id="panel">
         <div class="panel-head">
           <header class="masthead">
@@ -54,7 +92,34 @@
             </button>
           </header>
 
-          <section class="chooser" aria-labelledby="question">
+          <nav class="atlas-bar" aria-label="Maps">
+            <a class="atlas-back" id="atlas-back" href="./">
+              <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+                <path d="M3.5 3.5h5v5h-5zM11.5 3.5h5v5h-5zM3.5 11.5h5v5h-5zM11.5 11.5h5v5h-5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+              </svg>
+              All maps
+            </a>
+            <div class="atlas-step">
+              <button type="button" class="step-button" id="stat-prev" aria-label="Previous map">
+                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </button>
+              <button type="button" class="step-switch" id="stat-switch" aria-haspopup="dialog">
+                <span id="stat-count">1 of 2</span>
+                <svg class="caret" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </button>
+              <button type="button" class="step-button" id="stat-next" aria-label="Next map">
+                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </button>
+            </div>
+          </nav>
+
+          <section class="chooser chooser-value" data-only="value" aria-labelledby="value-question">
+            <p class="question-lead" id="value-title"></p>
+            <h1 class="value-question" id="value-question"></h1>
+            <p class="picker-sub" id="value-period"></p>
+          </section>
+
+          <section class="chooser" data-only="language-similarity" aria-labelledby="question">
             <h1 id="question">
               <!-- The whole question is the button: a tap anywhere on it opens the picker. -->
               <button type="button" class="picker-button" id="picker-button" aria-haspopup="dialog" disabled>
@@ -72,18 +137,21 @@
             <div class="offers" id="offers" hidden></div>
             <div class="via" id="via" hidden></div>
           </section>
+
+          <p class="source-line" id="source-line"></p>
         </div>
 
         <div class="panel-body" id="panel-body">
           <section class="insight" id="insight" aria-label="At a glance">
             <p class="insight-text" id="insight-text" aria-live="polite"><span class="shimmer shimmer-line"></span><span class="shimmer shimmer-line short"></span></p>
-            <div class="pairs" id="pairs" aria-label="Example words"></div>
+            <p class="insight-more" id="insight-more" hidden></p>
+            <div class="pairs" id="pairs" data-only="language-similarity" aria-label="Example words"></div>
             <p class="insight-cta" id="insight-cta"></p>
-            <p class="help" id="metric-help"></p>
+            <p class="help" id="metric-help" data-only="language-similarity"></p>
             <div class="insight-actions" id="insight-actions"></div>
           </section>
 
-          <section class="controls" aria-label="What is compared">
+          <section class="controls" data-only="language-similarity" aria-label="What is compared">
             <fieldset class="control measure" id="metric-control">
               <legend>Measure</legend>
               <div class="seg" id="metric-seg"></div>
@@ -95,17 +163,33 @@
             <p class="help" id="mode-help"></p>
           </section>
 
+          <section class="controls" id="filters" data-only="value" aria-label="Filters" hidden></section>
+
           <section class="highlights" id="highlights" aria-label="Highlights" hidden></section>
 
           <div class="notes" id="notes" hidden></div>
 
           <section class="ranking" aria-labelledby="ranking-title">
-            <h2 id="ranking-title">Closest languages</h2>
+            <h2 id="ranking-title">Ranking</h2>
             <p class="ranking-sub" id="ranking-sub"></p>
+            <input
+              type="search"
+              id="ranking-search"
+              class="search-field"
+              placeholder="Find a country"
+              aria-label="Find a country in the ranking"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              enterkeyhint="search"
+              hidden
+            />
             <ol class="rank-list" id="ranking-list"></ol>
-            <p class="ranking-empty" id="ranking-empty" hidden></p>
+            <p class="ranking-empty" id="ranking-empty" role="status" hidden></p>
             <button type="button" class="text-button" id="ranking-more" hidden></button>
           </section>
+
+          <section class="source" id="source" aria-labelledby="source-title"></section>
 
           <section class="share" aria-labelledby="share-title">
             <h2 id="share-title">Pass it on</h2>
@@ -116,21 +200,7 @@
             </div>
           </section>
 
-          <section class="more" aria-labelledby="more-title">
-            <h2 id="more-title">More to explore</h2>
-            <p>
-              I’m Anders Hafreager, and this map is one of the things I build for the browser. There are physics
-              simulations, games and tools too.
-            </p>
-            <a class="button secondary more-link" href="/projects">
-              See my other projects
-              <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
-                <path d="M4 10h12m0 0l-4.5-4.5M16 10l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </a>
-          </section>
-
-          <details class="about" id="about">
+          <details class="about" id="about" data-only="language-similarity">
             <summary><h2>How it works</h2></summary>
             <div class="about-body">
               <p>
@@ -253,65 +323,69 @@
             </div>
           </details>
 
-          <footer class="credits" aria-labelledby="credits-title">
-            <p class="brand">Language Similarity Map</p>
-            <p class="made-by">Made by <a href="/">Anders Hafreager</a></p>
-            <h2 id="credits-title">Data and credits</h2>
-            <ul>
-              <li>
-                <b>Word frequency lists:</b>
-                <a href="https://github.com/hermitdave/FrequencyWords" rel="noreferrer">FrequencyWords</a> by Hermit
-                Dave, licensed
-                <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noreferrer license">CC BY-SA 4.0</a>,
-                built from the
-                <a href="https://opus.nlpl.eu/OpenSubtitles2018.php" rel="noreferrer">OpenSubtitles 2018</a> corpus
-                (P. Lison and J. Tiedemann, 2016). The word lists and word scores on this page are derived from it and
-                are shared under the same licence, CC BY-SA 4.0.
-              </li>
-              <li>
-                <b>Basic-meaning (Swadesh) lists:</b> PanLex Swadesh Corpus, January 2017, edited by Jonathan Pool,
-                published by <a href="https://panlex.org/" rel="noreferrer">PanLex</a>, a project of The Long Now
-                Foundation;
-                <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="noreferrer license">CC0 1.0</a>,
-                obtained from <a href="https://github.com/nltk/nltk_data" rel="noreferrer">nltk_data</a>. Citation:
-                David Kamholz, Jonathan Pool and Susan M. Colowick (2014).
-                <cite>PanLex: Building a Resource for Panlingual Lexical Translation.</cite> Proceedings of LREC 2014,
-                pp. 3145–50.
-              </li>
-              <li>
-                <b>Countries and their languages:</b>
-                <a href="https://cldr.unicode.org/" rel="noreferrer">Unicode CLDR</a> 49, © Unicode, Inc., used under
-                the <a href="https://www.unicode.org/license.txt" rel="noreferrer license">Unicode License v3</a>.
-              </li>
-              <li>
-                <b>Map:</b> <a href="https://www.naturalearthdata.com/" rel="noreferrer">Natural Earth</a> (public
-                domain) via <a href="https://github.com/topojson/world-atlas" rel="noreferrer">world-atlas</a> (ISC).
-                Borders are shown as Natural Earth draws them.
-              </li>
-              <li>
-                <b>Romanization:</b> <a href="https://github.com/anyascii/anyascii" rel="noreferrer">any-ascii</a>
-                (ISC). <b>Typefaces:</b> Gentium Book Plus by SIL International and Schibsted Grotesk by Schibsted (both
-                SIL Open Font License 1.1). <b>Colours:</b> magma, by Stéfan van der Walt and Nathaniel Smith (CC0).
-              </li>
-              <li>
-                <b>Where you start:</b> your language comes from your browser’s settings and your country from its
-                time zone. Both are worked out on your device. Your last view is kept in this browser only.
-              </li>
-              <li>
-                <b>Usage statistics:</b> this page records anonymous usage statistics with
-                <a href="https://mixpanel.com/" rel="noreferrer">Mixpanel</a>: when it is opened and for how long, the
-                language it starts from, what you choose (languages, countries, controls, links) and errors shown.
-                What you type in the search box is never recorded. Mixpanel also gets your browser and device type,
-                the page you came from and, from your IP address, roughly where you are, and tells visits apart by a
-                random ID kept in this browser. Nothing is recorded if your browser sends “Do Not Track”.
-              </li>
-            </ul>
-            <p>
-              <a href="https://github.com/andeplane/andeplane.github.io/tree/main/demos/language-map" rel="noreferrer"
-                >Source code and the full method</a
-              >
-            </p>
-          </footer>
+          <div class="panel-after" id="panel-after">
+            <div class="afterword" id="afterword">
+              <section class="more" aria-labelledby="more-title">
+                <h2 id="more-title">More to explore</h2>
+                <p>
+                  I’m Anders Hafreager, and this atlas is one of the things I build for the browser. There are physics
+                  simulations, games and tools too.
+                </p>
+                <a class="button secondary more-link" href="/projects">
+                  See my other projects
+                  <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+                    <path d="M4 10h12m0 0l-4.5-4.5M16 10l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </a>
+              </section>
+
+              <footer class="credits" aria-labelledby="credits-title">
+                <p class="brand">World Statistics</p>
+                <p class="made-by">Made by <a href="/">Anders Hafreager</a></p>
+                <h2 id="credits-title">Data and credits</h2>
+                <ul>
+                  <li>
+                    <b>The statistics:</b> every map lists its own source, with the edition, the licence, the day the
+                    data was fetched and what was done to it, under “Source” on that map.
+                  </li>
+                  <li>
+                    <b>Map:</b> <a href="https://www.naturalearthdata.com/" rel="noreferrer">Natural Earth</a> (public
+                    domain) via <a href="https://github.com/topojson/world-atlas" rel="noreferrer">world-atlas</a> (ISC).
+                    Borders are shown as Natural Earth draws them, and country names are those of
+                    <a href="https://cldr.unicode.org/" rel="noreferrer">Unicode CLDR</a> 49 (© Unicode, Inc.,
+                    <a href="https://www.unicode.org/license.txt" rel="noreferrer license">Unicode License v3</a>).
+                    Neither is a statement about any country or border.
+                  </li>
+                  <li>
+                    <b>Typefaces:</b> Gentium Book Plus by SIL International and Schibsted Grotesk by Schibsted (both
+                    SIL Open Font License 1.1). <b>Colours:</b> magma, by Stéfan van der Walt and Nathaniel Smith (CC0).
+                    <b>Romanization on the language map:</b>
+                    <a href="https://github.com/anyascii/anyascii" rel="noreferrer">any-ascii</a> (ISC).
+                  </li>
+                  <li>
+                    <b>Where you start:</b> your country comes from your browser’s time zone and, on the language map,
+                    your language from your browser’s settings. Both are worked out on your device. The map you looked
+                    at last and the country you chose are kept in this browser only.
+                  </li>
+                  <li>
+                    <b>Usage statistics:</b> this page records anonymous usage statistics with
+                    <a href="https://mixpanel.com/" rel="noreferrer">Mixpanel</a>: when it is opened and for how long,
+                    which maps you open and how you got to them, what you choose (categories, countries, languages,
+                    controls, links) and errors shown. What you type in a search box is never recorded, and neither is
+                    the country worked out from your time zone or the one you set as yours. Mixpanel also gets your
+                    browser and device type, the page address, the page you came from and, from your IP address,
+                    roughly where you are, and tells visits apart by a random ID kept in this browser. Nothing is
+                    recorded if your browser sends “Do Not Track”.
+                  </li>
+                </ul>
+                <p>
+                  <a href="https://github.com/andeplane/andeplane.github.io/tree/main/demos/world-statistics" rel="noreferrer"
+                    >Source code, and how each statistic is built</a
+                  >
+                </p>
+              </footer>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -319,16 +393,17 @@
         <div class="map" id="map">
           <canvas id="map-canvas" tabindex="0" role="img" aria-label="World map" aria-describedby="map-hint"></canvas>
           <p class="visually-hidden" id="map-hint">
-            Arrow keys move the map, plus and minus zoom, zero resets the view. The list of closest languages gives
-            the same numbers as a table.
+            Arrow keys move the map, plus and minus zoom, zero resets the view. The ranking below the map gives the
+            same numbers as a list.
           </p>
           <div class="map-status" id="map-status" role="status">
-            <p>Loading the language data…</p>
+            <p>Loading…</p>
           </div>
           <div class="map-tip" id="map-tip" hidden></div>
           <div class="legend" id="legend">
-            <p class="legend-title" id="legend-title">Similarity, in percent</p>
-            <ol class="ramp" id="legend-ramp" aria-label="Similarity classes, lowest first"></ol>
+            <p class="legend-title" id="legend-title"></p>
+            <p class="ramp-ends" id="legend-ends" hidden></p>
+            <ol class="ramp" id="legend-ramp" aria-label="Colour classes, lowest first"></ol>
             <ul class="keys" id="legend-keys" aria-label="Other map colours"></ul>
           </div>
           <div class="zoom" role="group" aria-label="Map zoom">
@@ -350,6 +425,34 @@
       <aside class="sheet" id="sheet" role="dialog" aria-modal="false" aria-labelledby="sheet-title" hidden></aside>
       <p class="toast" id="toast" role="status" aria-live="polite"></p>
     </div>
+
+    <dialog class="picker switcher" id="switcher" aria-labelledby="switcher-title">
+      <div class="picker-head">
+        <h2 id="switcher-title">Choose a map</h2>
+        <button type="button" class="icon-button" id="switcher-close" aria-label="Close">
+          <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+        </button>
+      </div>
+      <div class="picker-scroll switcher-scroll">
+        <div class="gallery-tools" id="switcher-tools" hidden>
+          <div class="chips" id="switcher-categories" role="group" aria-label="Category"></div>
+          <input
+            type="search"
+            id="switcher-search"
+            class="search-field"
+            placeholder="Search the maps"
+            aria-label="Search the maps"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            enterkeyhint="search"
+          />
+        </div>
+        <div id="switcher-sections"></div>
+        <div class="gallery-empty" id="switcher-empty" role="status" hidden></div>
+        <a class="button secondary switcher-all" id="switcher-gallery" href="./">Back to the gallery</a>
+      </div>
+    </dialog>
 
     <dialog class="picker" id="picker" aria-labelledby="picker-title">
       <div class="picker-head">

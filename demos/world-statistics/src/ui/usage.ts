@@ -5,13 +5,31 @@
  * `window.siteTrack` (see `src/site-track.d.ts`). This module is the whole vocabulary of
  * this page: every event it can send and the values each may carry. The values are
  * typed as ids, codes and fixed words on purpose, so that nothing a visitor types (the
- * search field of the picker) and no free text can be sent by accident.
+ * search fields of the gallery, the ranking and the language picker) and no free text
+ * can be sent by accident.
  *
  * DOM-free: the caller passes `window.siteTrack` in, which is undefined in local
  * development and a function that does nothing when tracking is off.
  */
 import type { Metric } from '../core/data.ts';
 import type { ScriptMode } from '../core/rules.ts';
+
+/** How a statistic came to be opened. */
+export type OpenedHow =
+  /** A card of the gallery. */
+  | 'gallery'
+  /** "Continue" or "Newest" at the top of the gallery. */
+  | 'continue'
+  | 'newest'
+  /** The list of maps inside a statistic. */
+  | 'switcher'
+  /** The arrows next to it. */
+  | 'next'
+  | 'previous'
+  /** The address named it: a shared link, a bookmark, a reload. */
+  | 'link'
+  /** The browser's Back or Forward button. */
+  | 'history';
 
 /** How the language on the map came to be the one it is. */
 export type LanguageSource =
@@ -31,6 +49,37 @@ export type LanguageSource =
   | 'compare-from';
 
 export interface UsageEvents {
+  /** A statistic was put on the map. */
+  'Statistic Opened': {
+    /** The statistic's id, such as `life-expectancy`. */
+    statistic: string;
+    kind: 'value' | 'language-similarity';
+    /** Category id, such as `health`. */
+    category: string;
+    how: OpenedHow;
+    /** The series it opened with, for a statistic with filters: option ids such as `women` or `coal.per-person`. */
+    series?: string;
+  };
+  /** A filter of a statistic was changed. */
+  'Filter Changed': {
+    statistic: string;
+    /** The filter's id, such as `sex`. */
+    dimension: string;
+    /** The option chosen, such as `women`. */
+    option: string;
+    /** The series now on screen. */
+    series: string;
+  };
+  /** The gallery was shown: on arrival, or coming back from a statistic. */
+  'Gallery Shown': { how: 'link' | 'back' | 'history'; statistics: number };
+  /** The gallery (or the switcher) was narrowed. Never what was typed: only that a search was made. */
+  'Gallery Filtered': { filter: 'category' | 'search'; category: string | null; where: 'gallery' | 'switcher' };
+  'Switcher Opened': { statistic: string };
+  /** The visitor said which country is theirs. The country itself is not sent. */
+  'Home Country Set': { statistic: string; how: 'chosen' | 'reset' };
+  /** The ranking of a statistic was searched. Sent once per statistic; never what was typed. */
+  'Ranking Searched': { statistic: string };
+  'Source Opened': { statistic: string };
   'Language Selected': {
     /** Language id, such as `nb`. */
     language: string;
@@ -48,8 +97,14 @@ export interface UsageEvents {
   };
   'Measure Changed': { metric: Metric; from: 'control' | 'nudge' | 'detail'; language: string };
   'Script Mode Changed': { mode: ScriptMode; from: 'control' | 'detail' | 'ranking'; language: string };
-  /** A country's detail was opened by tapping it on the map. */
-  'Country Opened': { country: string; from: 'map'; language: string };
+  /** A country's detail was opened: on the map, or from a list of a statistic. */
+  'Country Opened': {
+    country: string;
+    from: 'map' | 'ranking' | 'highlight' | 'neighbour';
+    statistic: string;
+    /** On the language map: the selected language. */
+    language?: string;
+  };
   /** The words shared with another language were opened. */
   'Comparison Opened': {
     language: string;
@@ -58,17 +113,25 @@ export interface UsageEvents {
     /** For `ranking`: the row's place in the list, from 1. */
     rank?: number;
   };
-  'Ranking Expanded': { expanded: boolean; language: string };
-  'Share Link Used': { from: 'masthead' | 'share-section'; outcome: 'shared' | 'copied'; language: string };
-  'Picture Saved': { outcome: 'shared' | 'saved'; language: string };
+  'Ranking Expanded': { expanded: boolean; statistic: string; language?: string };
+  'Share Link Used': {
+    from: 'masthead' | 'share-section';
+    outcome: 'shared' | 'copied';
+    statistic: string;
+    /** The series on screen, for a statistic with filters. */
+    series?: string;
+  };
+  'Picture Saved': { outcome: 'shared' | 'saved'; statistic: string; series?: string };
   /** The opening of a first visit ran to its end, or was cut short by a touch, key or scroll. */
   'Intro Finished': { outcome: 'completed' | 'skipped'; seconds: number };
   'How It Works Opened': Record<string, never>;
   /** An error message was put on screen. */
   'Error Shown': {
-    error: 'data-load' | 'map-load' | 'word-lists' | 'picture' | 'share-link';
+    error: 'data-load' | 'map-load' | 'word-lists' | 'picture' | 'share-link' | 'gallery-map';
     /** For `data-load`: the HTTP status, when there was one. */
     http_status?: number | null;
+    /** The statistic whose data or map could not be loaded. */
+    statistic?: string;
   };
 }
 

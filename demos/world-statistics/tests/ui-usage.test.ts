@@ -24,7 +24,7 @@ test('an event goes to the site tracker with its name and its values', () => {
 });
 
 test('without the tracker (local development) reporting does nothing', () => {
-  assert.doesNotThrow(() => reportUsage(undefined, 'Ranking Expanded', { expanded: true, language: 'nb' }));
+  assert.doesNotThrow(() => reportUsage(undefined, 'Ranking Expanded', { expanded: true, statistic: 'language-similarity', language: 'nb' }));
 });
 
 test('a tracker that fails never breaks the page', () => {

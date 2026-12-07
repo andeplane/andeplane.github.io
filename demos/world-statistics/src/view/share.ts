@@ -1,6 +1,7 @@
 /**
- * Sharing: the link to the current view, and a picture of it ("The world seen from …")
- * drawn on a canvas in the browser.
+ * Sharing: the link to the current view, and a picture of it (the title, the map, the
+ * top of the list, the legend, the source and the address) drawn on a canvas in the
+ * browser.
  */
 import { MAP_PALETTES, type MapPalette } from '../ui/scale.ts';
 import type { MapView } from './map.ts';
@@ -8,21 +9,27 @@ import type { MapView } from './map.ts';
 export interface CardRow {
   readonly name: string;
   readonly value: string;
-  /** 0…1, the length of the bar. */
-  readonly ratio: number;
+  /** 0…1, the length of the bar; null for no bar (a value that does not start at zero). */
+  readonly ratio: number | null;
   readonly color: string;
 }
 
 export interface CardContent {
-  /** Small line above the title: "The world seen from". */
+  /** Small line above the title: "The world seen from", "Life expectancy, 2025". */
   readonly lead: string;
-  /** The big line: the language. */
+  /** The big line: the language, or the statistic's question. */
   readonly title: string;
-  /** What the rows are: "Closest languages by similar words". */
+  /** What the rows are: "Closest languages (similar words)", "Longest". */
   readonly caption: string;
   readonly rows: readonly CardRow[];
-  /** Lower bounds of the colour classes, in percent. */
+  /** The number at the left edge of each colour class. */
   readonly ticks: readonly string[];
+  /** The lowest and highest value that occur, when the legend shows them. */
+  readonly legendEnds?: { readonly low: string; readonly high: string } | null;
+  /** What the legend's numbers are: "percent similar", "years". */
+  readonly legendLabel: string;
+  /** Where the numbers come from: "Source: UN World Population Prospects 2024". */
+  readonly source: string;
   /** Where the page lives, without the scheme. */
   readonly address: string;
 }
@@ -104,10 +111,11 @@ export async function renderCard(map: MapView, content: CardContent, width: numb
   map.renderTo(ctx, mapBox, palette);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
 
-  // Legend: the classes with their lower bounds, in percent.
+  // Legend: the classes with the number at the left edge of each, and what they count.
   const legendX = wide ? mapBox.x + 3 * unit : pad;
   const legendY = wide ? height - pad * 0.8 - 4 * unit : mapBox.y + mapBox.height + 2.5 * unit;
   const stepWidth = (wide ? 6.4 : 7.4) * unit;
+  const rampEnd = legendX + palette.classes.length * stepWidth;
   palette.classes.forEach((color, i) => {
     ctx.fillStyle = color;
     ctx.fillRect(legendX + i * stepWidth, legendY, stepWidth, 1.3 * unit);
@@ -117,7 +125,9 @@ export async function renderCard(map: MapView, content: CardContent, width: numb
   });
   ctx.fillStyle = ink2;
   ctx.font = `500 ${2.5 * unit}px ${SANS}`;
-  ctx.fillText('percent similar', legendX + palette.classes.length * stepWidth + 1.6 * unit, legendY + 1.5 * unit);
+  // The range that occurs, in words after the unit: "years, from 54.8 to 86.6".
+  const range = content.legendEnds ? `, from ${content.legendEnds.low} to ${content.legendEnds.high}` : '';
+  ctx.fillText(content.legendLabel + range, rampEnd + 1.6 * unit, legendY + 1.5 * unit);
 
   // The list.
   let listY = wide ? y + 5 * unit : legendY + 11 * unit;
@@ -125,18 +135,31 @@ export async function renderCard(map: MapView, content: CardContent, width: numb
   ctx.font = `500 ${3.5 * unit}px ${SANS}`;
   ctx.fillText(content.caption, pad, listY);
   listY += 2.6 * unit;
-  const rowHeight = 9.4 * unit;
   const barWidth = textWidth;
+  // The source and the address sit at the foot; the rows share what is left above them.
+  const footTop = height - pad * 0.8 - 8.6 * unit;
+  const bars = content.rows.some((row) => row.ratio !== null);
+  const rowHeight = Math.min((bars ? 9.4 : 7.6) * unit, (footTop - listY) / Math.max(1, content.rows.length));
   content.rows.forEach((row, i) => {
     const top = listY + i * rowHeight;
-    const nameSize = fitted(ctx, row.name, 700, 5.4 * unit, SERIF, textWidth - 17 * unit);
+    ctx.font = `700 ${4.8 * unit}px ${SANS}`;
+    const valueWidth = ctx.measureText(row.value).width;
+    const nameSize = fitted(ctx, row.name, 700, 5.4 * unit, SERIF, textWidth - valueWidth - 3 * unit);
     ctx.fillStyle = ink;
     ctx.font = `700 ${nameSize}px ${SERIF}`;
-    ctx.fillText(row.name, pad, top + 5.6 * unit);
+    ctx.fillText(row.name, pad + (bars ? 0 : 3.4 * unit), top + 5.6 * unit);
     ctx.font = `700 ${4.8 * unit}px ${SANS}`;
     ctx.textAlign = 'right';
     ctx.fillText(row.value, pad + barWidth, top + 5.6 * unit);
     ctx.textAlign = 'left';
+    if (row.ratio === null) {
+      // No bar: a dot in the country's colour on the map.
+      ctx.fillStyle = row.color;
+      ctx.beginPath();
+      ctx.arc(pad + 1.1 * unit, top + 3.9 * unit, 1.1 * unit, 0, Math.PI * 2);
+      ctx.fill();
+      return;
+    }
     ctx.fillStyle = 'rgba(255, 255, 255, 0.09)';
     roundRect(ctx, pad, top + 7 * unit, barWidth, 1.1 * unit, unit);
     ctx.fill();
@@ -145,7 +168,11 @@ export async function renderCard(map: MapView, content: CardContent, width: numb
     ctx.fill();
   });
 
-  // Where to find it.
+  // Where the numbers come from, and where to find the map.
+  ctx.fillStyle = ink2;
+  const sourceSize = fitted(ctx, content.source, 500, 2.7 * unit, SANS, wide ? textWidth : width - 2 * pad);
+  ctx.font = `500 ${sourceSize}px ${SANS}`;
+  ctx.fillText(content.source, pad, height - pad * 0.8 - 4.6 * unit);
   ctx.fillStyle = ink;
   ctx.font = `600 ${3.1 * unit}px ${SANS}`;
   ctx.fillText(content.address, pad, height - pad * 0.8);

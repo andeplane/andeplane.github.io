@@ -13,7 +13,8 @@ import { presimplify, simplify } from 'topojson-simplify';
 import type { MultiLineString } from 'geojson';
 import type { GeometryCollection, GeometryObject, Topology } from 'topojson-specification';
 import atlasUrl from 'world-atlas/countries-50m.json?url';
-import { type CountriesData } from '../core/data.ts';
+import type { AtlasCountries } from '../stats/countries.ts';
+import { LEFT_OUT, featureCode, numericIndex } from '../stats/join.ts';
 
 export interface MapFeature {
   /** Country code of `countries.json`, or null for a feature that is no country there. */
@@ -91,25 +92,11 @@ const WORLD_WIDTH = 1000;
 const ROTATION: [number, number] = [-11, 0];
 /** Southern edge of the map: just south of Cape Horn. */
 const SOUTH_EDGE = -57;
-const LEFT_OUT = 'AQ';
-
-/**
- * world-atlas features that carry no ISO numeric id, matched by name. Northern Cyprus and
- * Somaliland are drawn separately by Natural Earth; they take the data of the states they
- * are internationally counted under.
- */
-const NAMED_FEATURES: Readonly<Record<string, string>> = {
-  Kosovo: 'XK',
-  'N. Cyprus': 'CY',
-  Somaliland: 'SO',
-  'Indian Ocean Ter.': 'IO',
-};
-
 interface CountryProperties {
   readonly name?: string;
 }
 
-export async function loadGeometry(countries: CountriesData): Promise<MapGeometry> {
+export async function loadGeometry(countries: AtlasCountries): Promise<MapGeometry> {
   const response = await fetch(atlasUrl);
   if (!response.ok) throw new Error(`map geometry: HTTP ${response.status}`);
   const topology = (await response.json()) as Topology<{
@@ -117,16 +104,11 @@ export async function loadGeometry(countries: CountriesData): Promise<MapGeometr
     land: GeometryCollection;
   }>;
 
-  const codeByNumeric = new Map<string, string>();
-  for (const [code, country] of Object.entries(countries)) {
-    if (country.numeric) codeByNumeric.set(country.numeric, code);
-  }
+  const byNumeric = numericIndex(countries);
   const nameOf = (geometry: GeometryObject<CountryProperties>): string =>
     (geometry.properties as CountryProperties | undefined)?.name ?? '';
-  const codeOf = (geometry: GeometryObject<CountryProperties>): string | null => {
-    const id = geometry.id === undefined ? undefined : String(geometry.id).padStart(3, '0');
-    return (id && codeByNumeric.get(id)) || NAMED_FEATURES[nameOf(geometry)] || null;
-  };
+  const codeOf = (geometry: GeometryObject<CountryProperties>): string | null =>
+    featureCode({ id: geometry.id, name: nameOf(geometry) }, byNumeric);
 
   const projection = geoEqualEarth().rotate(ROTATION);
   projection.fitWidth(WORLD_WIDTH, { type: 'Sphere' });
@@ -136,8 +118,8 @@ export async function loadGeometry(countries: CountriesData): Promise<MapGeometr
   const height = projection([-ROTATION[0], SOUTH_EDGE])?.[1] ?? fullHeight;
   const toPath2D = (object: GeoPermissibleObjects) => new Path2D(path(object) ?? '');
 
-  // Antarctica has no national language; on this map it would be one large hatched slab
-  // of "no data" that says nothing. It is left out.
+  // Antarctica has no people to count and no national language; on these maps it would be
+  // one large hatched slab of "no data" that says nothing. It is left out.
   const drawn = (geometry: GeometryObject<CountryProperties>) => codeOf(geometry) !== LEFT_OUT;
   type Countries = Topology<{ countries: GeometryCollection<CountryProperties> }>;
   const geometriesOf = (t: Countries) => t.objects.countries.geometries.filter(drawn);

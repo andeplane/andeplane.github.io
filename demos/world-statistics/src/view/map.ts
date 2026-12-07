@@ -11,6 +11,7 @@
 import { type MapPalette, type Shade, SHADE_NONE, shadeColor } from '../ui/scale.ts';
 import { el, prefersReducedMotion } from './dom.ts';
 import type { MapFeature, MapGeometry } from './geometry.ts';
+import { type PaintOptions, buildHatch, drawWorld, paintWorld, shadeLookup } from './paint.ts';
 
 export interface MapTip {
   readonly title: string;
@@ -47,9 +48,9 @@ const TAP_SLOP = 7;
 const SMALL_ON_SCREEN = 30;
 const NEAR_MISS = 18;
 
-/** Per country: red, green, blue, hatch strength, "your language" outline strength, halo strength. */
+/** Per country: red, green, blue, hatch strength, outline strength, halo strength. */
 const CHANNELS = 6;
-/** From this class up a country glows on the dark map. */
+/** From this class up a country glows on the dark map, unless `setBloomFrom` says otherwise. */
 const BLOOM_FROM_CLASS = 4;
 
 interface View {
@@ -80,6 +81,9 @@ export class MapView {
   private hatch: CanvasPattern | null = null;
   private shades = new Map<string, Shade>();
   private focused = new Set<string>();
+  /** Countries drawn with a thin outline whatever their shade: the visitor's own. */
+  private outlined = new Set<string>();
+  private bloomFrom = BLOOM_FROM_CLASS;
   private hovered: MapFeature | null = null;
 
   // Colours in transition, CHANNELS numbers per feature.
@@ -232,6 +236,23 @@ export class MapView {
   }
 
   /**
+   * Country codes that keep their colour but get a thin outline: "your country" on a
+   * statistic. Takes effect with the next `setShades`.
+   */
+  setOutlined(codes: Iterable<string>): void {
+    this.outlined = new Set(codes);
+  }
+
+  /**
+   * The lowest class that glows on the dark map. Scores of similarity are rare at the
+   * top, so two classes glow; a statistic whose values are spread evenly lets only its
+   * top class glow, or half the world would. Takes effect with the next `setShades`.
+   */
+  setBloomFrom(index: number): void {
+    this.bloomFrom = index;
+  }
+
+  /**
    * The parts of the canvas that panels cover. The resting map is fitted into what is
    * left, and "bring into view" means into that part.
    */
@@ -335,41 +356,31 @@ export class MapView {
     target: CanvasRenderingContext2D,
     box: { x: number; y: number; width: number; height: number },
     palette: MapPalette,
+    options: PaintOptions = {},
   ): void {
+    if (!this.geometry) return;
+    paintWorld(target, this.geometry, box, palette, shadeLookup(this.shades), options);
+  }
+
+  /**
+   * Where the whole world sits on screen when the map is at rest (not zoomed or moved),
+   * in viewport coordinates; null before the map has its shapes or its size.
+   */
+  restingWorldRect(): { x: number; y: number; width: number; height: number } | null {
     const geometry = this.geometry;
-    if (!geometry) return;
-    const scale = Math.min(box.width / geometry.width, box.height / geometry.height);
-    const tx = box.x + (box.width - geometry.width * scale) / 2;
-    const ty = box.y + (box.height - geometry.height * scale) / 2;
-    const level = geometry.levelFor(scale);
-    target.save();
-    target.setTransform(scale, 0, 0, scale, tx, ty);
-    target.lineJoin = 'round';
-    this.drawWorld(target, geometry, palette, scale);
-    const none: Path2D[] = [];
-    const selves: Path2D[] = [];
-    geometry.features.forEach((feature, i) => {
-      const shade = this.shadeOf(feature);
-      target.fillStyle = shadeColor(shade, palette);
-      target.fill(level.paths[i]!);
-      if (shade.kind === 'none') none.push(level.paths[i]!);
-      if (shade.kind === 'self') selves.push(level.paths[i]!);
-    });
-    const pattern = this.buildHatch(target, palette, 2);
-    if (pattern) {
-      pattern.setTransform(new DOMMatrix([1 / scale, 0, 0, 1 / scale, 0, 0]));
-      target.fillStyle = pattern;
-      for (const shape of none) target.fill(shape);
-    }
-    target.lineWidth = 1 / scale;
-    target.strokeStyle = palette.coast;
-    for (const chunk of level.coast) target.stroke(chunk.path);
-    target.strokeStyle = palette.border;
-    for (const chunk of level.borders) target.stroke(chunk.path);
-    target.lineWidth = 2 / scale;
-    target.strokeStyle = palette.outline;
-    for (const shape of selves) target.stroke(shape);
-    target.restore();
+    if (!geometry) return null;
+    this.resize();
+    if (this.width === 0 || this.height === 0) return null;
+    const rect = this.canvas.getBoundingClientRect();
+    const scale = this.baseScale();
+    const width = geometry.width * scale;
+    const height = geometry.height * scale;
+    return { x: rect.left + this.freeCx() - width / 2, y: rect.top + this.freeCy() - height / 2, width, height };
+  }
+
+  /** True when the map shows the whole world, unmoved. */
+  get atRest(): boolean {
+    return this.isHome();
   }
 
   // ---------------------------------------------------------------- geometry
@@ -549,8 +560,8 @@ export class MapView {
       this.to[at + 1] = rgb[1];
       this.to[at + 2] = rgb[2];
       this.to[at + 3] = shade.kind === 'none' ? 1 : 0;
-      this.to[at + 4] = shade.kind === 'self' ? 1 : 0;
-      this.to[at + 5] = shade.kind === 'self' ? 1 : shade.kind === 'class' && shade.index >= BLOOM_FROM_CLASS ? 0.6 : 0;
+      this.to[at + 4] = shade.kind === 'self' || (!!feature.code && this.outlined.has(feature.code)) ? 1 : 0;
+      this.to[at + 5] = shade.kind === 'self' ? 1 : shade.kind === 'class' && shade.index >= this.bloomFrom ? 0.6 : 0;
     });
   }
 
@@ -606,43 +617,6 @@ export class MapView {
     });
   }
 
-  private buildHatch(target: CanvasRenderingContext2D, palette: MapPalette, pixelRatio: number): CanvasPattern | null {
-    const size = Math.round(7 * pixelRatio);
-    const tile = document.createElement('canvas');
-    tile.width = size;
-    tile.height = size;
-    const t = tile.getContext('2d')!;
-    t.strokeStyle = palette.noDataHatch;
-    t.lineWidth = Math.max(1, pixelRatio);
-    t.lineCap = 'square';
-    t.beginPath();
-    for (const offset of [-size, 0, size]) {
-      t.moveTo(offset, size);
-      t.lineTo(offset + size, 0);
-    }
-    t.stroke();
-    return target.createPattern(tile, 'repeat');
-  }
-
-  /** The world as a lit plate: a rim of light, the ocean, the graticule. */
-  private drawWorld(target: CanvasRenderingContext2D, geometry: MapGeometry, palette: MapPalette, scale: number): void {
-    for (const [width, alpha] of [
-      [56, 0.016],
-      [36, 0.024],
-      [20, 0.034],
-      [8, 0.05],
-    ] as const) {
-      target.lineWidth = width / scale;
-      target.strokeStyle = `rgba(${palette.glow}, ${alpha})`;
-      target.stroke(geometry.sphere);
-    }
-    target.fillStyle = palette.surface;
-    target.fill(geometry.sphere);
-    target.lineWidth = 1 / scale;
-    target.strokeStyle = palette.graticule;
-    target.stroke(geometry.graticule);
-  }
-
   private draw(): void {
     const started = performance.now();
     const { ctx, dpr, width, height, palette } = this;
@@ -660,7 +634,7 @@ export class MapView {
     const ty = (this.freeCy() - this.view.cy * scale) * dpr;
     ctx.setTransform(pixel, 0, 0, pixel, tx, ty);
     ctx.lineJoin = 'round';
-    this.drawWorld(ctx, geometry, palette, scale);
+    drawWorld(ctx, geometry, palette, scale);
 
     // Only what is in view.
     const left = this.view.cx - this.freeCx() / scale;
@@ -698,7 +672,7 @@ export class MapView {
     }
 
     // "No data" is hatched as well as grey, so it can never pass for "low similarity".
-    this.hatch ??= this.buildHatch(ctx, palette, dpr);
+    this.hatch ??= buildHatch(ctx, palette, dpr);
     if (this.hatch && hatched.length > 0) {
       // Keep the hatch at a constant size on screen, anchored to the land.
       this.hatch.setTransform(new DOMMatrix([1 / pixel, 0, 0, 1 / pixel, 0, 0]));
@@ -734,7 +708,8 @@ export class MapView {
     // Outlines are thinner at world zoom, where a small country is only a few pixels wide
     // and a full-width outline would turn it into a blot.
     const thin = Math.min(1, 0.4 + this.view.k * 0.1);
-    // Countries that speak the selected language: the far end of the ramp plus an outline.
+    // Countries that speak the selected language (the far end of the ramp) and the visitor's
+    // own country on a statistic: an outline.
     if (selves.length > 0) {
       ctx.lineWidth = (1.25 * thin) / scale;
       ctx.strokeStyle = palette.outline;
