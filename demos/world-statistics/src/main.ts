@@ -134,7 +134,7 @@ interface App {
   readonly source: 'url' | 'memory' | 'guess';
 }
 
-const loader = new DataLoader(import.meta.env.BASE_URL + 'data/');
+const loader = new DataLoader(import.meta.env.BASE_URL + 'data/language-similarity/');
 let store: KeyValueStore | null = null;
 try {
   store = window.localStorage;

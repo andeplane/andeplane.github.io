@@ -1,5 +1,5 @@
 /**
- * Integrity of the committed data under `public/data/`: the shapes the README promises,
+ * Integrity of the committed language data under `public/data/language-similarity/` (and `public/data/countries.json`): the shapes the README promises,
  * consistency between the files, and a few results any reasonable method must give.
  */
 import assert from 'node:assert/strict';
@@ -33,11 +33,11 @@ import {
   wordListFromFile,
 } from '../src/core/index.ts';
 
-const dataDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'data');
+const dataDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'data', 'language-similarity');
 const read = <T>(file: string): T => JSON.parse(readFileSync(join(dataDir, file), 'utf8')) as T;
 
 const languages = read<LanguageInfo[]>('languages.json');
-const countries = read<CountriesData>('countries.json');
+const countries = read<CountriesData>('../countries.json');
 const scores = read<ScoresData>('scores.json');
 const concepts = read<ConceptsData>('concepts.json');
 const language = new Map(languages.map((l) => [l.id, l]));
@@ -194,7 +194,7 @@ test('countries.json: codes, names, numeric ids and resolvable languages', () =>
 
 test('countries join with the world-atlas map', () => {
   const atlas = JSON.parse(
-    readFileSync(join(dataDir, '..', '..', 'node_modules', 'world-atlas', 'countries-110m.json'), 'utf8'),
+    readFileSync(join(dataDir, '..', '..', '..', 'node_modules', 'world-atlas', 'countries-110m.json'), 'utf8'),
   ) as { objects: { countries: { geometries: { id?: string; properties: { name: string } }[] } } };
   const numerics = new Set(Object.values(countries).map((c) => c.numeric));
   const unmatched = atlas.objects.countries.geometries.filter((g) => g.id === undefined || !numerics.has(g.id));

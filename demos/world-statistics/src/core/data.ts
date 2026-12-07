@@ -1,5 +1,5 @@
 /**
- * Shapes of the committed data files under `public/data/`, and loaders for them.
+ * Shapes of the committed language data files under `public/data/language-similarity/`, and loaders for them.
  * See the README for the full contract.
  */
 import { type ConceptList, type ConceptWords } from './concepts.ts';
@@ -148,8 +148,9 @@ export function wordListFromFile(file: WordsFile): WordList {
 }
 
 /**
- * Loads the data files with `fetch`. `baseUrl` is the URL of the `data/` directory and
- * must end with a slash; in the app it is `import.meta.env.BASE_URL + 'data/'`.
+ * Loads the language data files with `fetch`. `baseUrl` is the URL of their directory; in
+ * the app it is `import.meta.env.BASE_URL + 'data/language-similarity/'`. The country
+ * table is shared with the other statistics of the atlas and sits one level up.
  */
 export class DataLoader {
   readonly baseUrl: string;
@@ -170,7 +171,7 @@ export class DataLoader {
   }
 
   countries(): Promise<CountriesData> {
-    return this.json('countries.json');
+    return this.json('../countries.json');
   }
 
   scores(): Promise<ScoresData> {

@@ -4,11 +4,11 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { type CountriesData, type LanguageInfo, type ScoresData } from '../src/core/index.ts';
 
-const dataDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'data');
+const dataDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'data', 'language-similarity');
 const read = <T>(file: string): T => JSON.parse(readFileSync(join(dataDir, file), 'utf8')) as T;
 
 export const languages = read<LanguageInfo[]>('languages.json');
-export const countries = read<CountriesData>('countries.json');
+export const countries = read<CountriesData>('../countries.json');
 export const scores = read<ScoresData>('scores.json');
 export const languageMap = new Map(languages.map((language) => [language.id, language]));
 export const lang = (id: string): LanguageInfo => {

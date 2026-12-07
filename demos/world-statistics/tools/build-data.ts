@@ -1,5 +1,6 @@
 /**
- * Turn the raw downloads in `data-cache/` into the committed files under `public/data/`.
+ * Turn the raw downloads in `data-cache/` into the committed files under `public/data/language-similarity/`
+ * (and the country table shared by all statistics, `public/data/countries.json`).
  *
  *   npm run build-data
  *
@@ -61,6 +62,7 @@ import {
   CLDR_TERRITORY_NAMES,
   PANLEX_ZIP,
   cacheDir,
+  dataDir,
   frequencySource,
   outDir,
   panlexListEntry,
@@ -413,14 +415,16 @@ function conceptsJson(data: ConceptsData): string {
   );
 }
 
+// Only this statistic's own directory is replaced; other statistics keep their files.
 rmSync(outDir, { recursive: true, force: true });
 mkdirSync(join(outDir, 'words'), { recursive: true });
 writeFileSync(
   join(outDir, 'languages.json'),
   '[\n' + languages.map((l) => `  ${JSON.stringify(l)}`).join(',\n') + '\n]\n',
 );
+// The country table is shared by every statistic of the atlas, so it sits one level up.
 writeFileSync(
-  join(outDir, 'countries.json'),
+  join(dataDir, 'countries.json'),
   '{\n' +
     Object.entries(countries)
       .map(([code, info]) => `  ${JSON.stringify(code)}: ${JSON.stringify(info)}`)
@@ -489,4 +493,4 @@ console.log(`countries: ${Object.keys(countries).length}`);
 console.log(`countries without language data: ${Object.entries(countries).filter(([, c]) => c.languages.length === 0).map(([code]) => code).join(', ')}`);
 console.log(`countries where no language has words (${lacking((l) => l.hasWords).length}): ${lacking((l) => l.hasWords).join('; ')}`);
 console.log(`countries where no language has concepts (${lacking((l) => l.hasConcepts).length}): ${lacking((l) => l.hasConcepts).join('; ')}`);
-console.log(`public/data: ${(directorySize(outDir) / 1e6).toFixed(2)} MB`);
+console.log(`public/data/language-similarity: ${(directorySize(outDir) / 1e6).toFixed(2)} MB`);

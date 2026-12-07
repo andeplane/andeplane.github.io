@@ -9,8 +9,10 @@ import { LANGUAGES } from '../src/core/languages.ts';
 export const demoDir = join(dirname(fileURLToPath(import.meta.url)), '..');
 /** Raw downloads; gitignored. */
 export const cacheDir = join(demoDir, 'data-cache');
-/** Processed data; committed. */
-export const outDir = join(demoDir, 'public', 'data');
+/** All processed data; committed. Shared files (countries.json) sit directly in it. */
+export const dataDir = join(demoDir, 'public', 'data');
+/** The processed data of the language similarity statistic; committed. */
+export const outDir = join(dataDir, 'language-similarity');
 
 /** hermitdave/FrequencyWords, branch master, resolved 2026-12-06. */
 export const FREQUENCY_WORDS_COMMIT = '525f9b560de45753a5ea01069454e72e9aa541c6';
