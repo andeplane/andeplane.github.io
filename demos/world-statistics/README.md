@@ -2,11 +2,12 @@
 
 One world map, many statistics. The front page is a gallery of maps; each statistic puts
 its numbers on the large map, says where the visitor's own country stands, ranks every
-country and names its source. Two statistics today:
+country and names its source. Three statistics today:
 
 | Statistic | Kind | What it shows |
 |---|---|---|
 | **Life expectancy** (`life-expectancy`) | `value` | Life expectancy at birth in 2025 for 236 countries and areas, with a filter for both sexes / women / men. UN World Population Prospects 2024, medium projection. |
+| **CO₂ emissions** (`co2-emissions`) | `value` | Fossil CO₂ emitted within each country in 2025, per person (default) or in total, for all sources or for coal, oil, gas, cement or gas flaring: 12 series, 130–220 countries and areas. Global Carbon Project, Global Carbon Budget 2026; per person with UN World Population Prospects 2024 population. |
 | **Language similarity** (`language-similarity`) | `language-similarity` | The former Language Similarity Map: every country coloured by how similar its language is to the one you pick. Its engine, data and method are unchanged; see [Language similarity](#language-similarity). |
 
 The page (`index.html`, `src/main.ts`) is vanilla TypeScript; see [The page](#the-page).
@@ -830,6 +831,15 @@ For two languages, over the concepts both have a word for (at least 100, else `n
   [CC BY 3.0 IGO](https://creativecommons.org/licenses/by/3.0/igo/). Retrieved via the
   UN Population Division's R data package [wpp2024](https://github.com/PPgp/wpp2024),
   version 1.1-3, at commit `2da7768`.
+- **CO₂ emissions:** Global Carbon Project, *Global Carbon Budget 2026*, national fossil CO₂
+  emissions dataset 2026v11: Andrew, R. M., & Peters, G. P. (2026), *The Global Carbon
+  Project's fossil CO2 emissions dataset (2026v11)*, Zenodo,
+  [doi:10.5281/zenodo.23667912](https://doi.org/10.5281/zenodo.23667912); described in
+  Friedlingstein et al., *Global Carbon Budget 2025*, Earth Syst. Sci. Data 18, 3211–3288
+  (2026). [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Per person: divided by
+  UN *World Population Prospects 2024* population (CC BY 3.0 IGO). Retrieved via
+  [Our World in Data's co2-data](https://github.com/owid/co2-data) at commit `22d9a01`;
+  the staged tables and their notes are in `sources/co2-emissions/`.
 - **Reading the R data files (build time):** [bz2](https://github.com/sheetjs/bz2) (MIT).
 - **Word frequencies:** [FrequencyWords](https://github.com/hermitdave/FrequencyWords) by
   Hermit Dave, content licensed

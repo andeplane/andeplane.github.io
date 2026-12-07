@@ -3,11 +3,12 @@
  * this list (see "How to add a statistic" in the README). The order here does not
  * matter: the gallery shows the newest first.
  */
+import { co2Emissions } from './entries/co2-emissions.ts';
 import { languageSimilarity } from './entries/language-similarity.ts';
 import { lifeExpectancy } from './entries/life-expectancy.ts';
 import type { Statistic } from './types.ts';
 
-export const STATISTICS: readonly Statistic[] = [lifeExpectancy, languageSimilarity];
+export const STATISTICS: readonly Statistic[] = [co2Emissions, lifeExpectancy, languageSimilarity];
 
 /**
  * Ids that were renamed: old id → the id it has now. A shared link with an old id then

@@ -231,6 +231,7 @@ export function createValueController(shell: Shell, stat: ValueStatistic): StatC
 
     // The filters, within reach while the detail covers the bar at the thumb: the same
     // country through another series.
+    const chipRows: HTMLElement[] = [];
     for (const dimension of dimensions) {
       body.push(
         el(
@@ -247,6 +248,7 @@ export function createValueController(shell: Shell, stat: ValueStatistic): StatC
           }),
         ),
       );
+      chipRows.push(body[body.length - 1]!);
     }
 
     if (facts.entry) {
@@ -313,6 +315,18 @@ export function createValueController(shell: Shell, stat: ValueStatistic): StatC
     });
     detailOpen = true;
     shell.detailChanged(true, { country: code, travelTo: code });
+    // A row with more options than fit scrolls sideways: bring the chosen one into view,
+    // or a choice near the end of a long row ("Gas flaring") would be hidden.
+    requestAnimationFrame(() => {
+      for (const row of chipRows) {
+        const chosen = row.querySelector<HTMLElement>('[aria-pressed="true"]');
+        if (!chosen) continue;
+        const rowBox = row.getBoundingClientRect();
+        const box = chosen.getBoundingClientRect();
+        if (box.right > rowBox.right) row.scrollLeft += box.right - rowBox.right + 16;
+        else if (box.left < rowBox.left) row.scrollLeft -= rowBox.left - box.left + 16;
+      }
+    });
   }
 
   // ------------------------------------------------------------------ ranking
