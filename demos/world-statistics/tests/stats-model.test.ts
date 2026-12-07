@@ -123,6 +123,13 @@ test('comparisons use the numbers as shown and never judge', () => {
   assert.equal(comparisonPhrase(compare(years, 73.54, 73.52), 'the world average'), 'the same as the world average');
 });
 
+test('the difference of two percentages is in percentage points', () => {
+  const percent = { decimals: 1, suffix: '%', unit: null, legendUnit: 'percent' } as const;
+  assert.deepEqual(compare(percent, 74.04, 71.2), { side: 'above', amount: '2.8 percentage points' });
+  assert.deepEqual(compare(percent, 70.2, 71.2), { side: 'below', amount: '1.0 percentage point' });
+  assert.deepEqual(compare(percent, 71.24, 71.2), { side: 'same', amount: '' });
+});
+
 const stat = sampleStatistic({ format: years, inSentence: 'life expectancy at birth is {value}', direction: 'higher-better', scale: { kind: 'sequential', type: 'linear', domain: [40, 95], breaks: [60, 65, 70, 75, 80] }, extremes: { highest: 'Longest', lowest: 'Shortest' } });
 const file: StatDataFile = { id: 'sample', values: sample, aggregates: { world: 73.52 }, builtFrom: [] };
 const view = buildValueView(stat, file, countries);
