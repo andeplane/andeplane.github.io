@@ -2527,6 +2527,9 @@ h2 {
 
 .sheet-filters .chip {
   flex: none;
+  /* A little tighter than elsewhere, so that three options fit the floating panel of a
+     short landscape phone without the last one being cut off. */
+  padding-inline: 12px;
   white-space: nowrap;
 }
 
