@@ -7,7 +7,7 @@
  * touch targets are at least 44 CSS pixels high.
  */
 
-export type Tone = 'fuel' | 'ox' | 'hot' | 'ok';
+export type Tone = 'fuel' | 'ox' | 'hot' | 'ok' | 'bad';
 
 export interface SliderOptions {
   label: string;

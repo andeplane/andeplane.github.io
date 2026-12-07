@@ -526,6 +526,9 @@ sup.cite a {
 .readout[data-tone='ok'] .readout-value {
   color: var(--stage-ok);
 }
+.readout[data-tone='bad'] .readout-value {
+  color: #ff7a6b;
+}
 
 .plate figcaption {
   padding: 0.7rem 0.9rem 0.85rem;
