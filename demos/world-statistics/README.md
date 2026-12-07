@@ -1,138 +1,357 @@
-# Language Similarity Map
+# World Statistics
 
-Pick a language; the world map is coloured by how similar each country's language is to
-it. Two ways of measuring similarity, two ways of spelling:
+One world map, many statistics. The front page is a gallery of maps; each statistic puts
+its numbers on the large map, says where the visitor's own country stands, ranks every
+country and names its source. Two statistics today:
 
-| | |
-|---|---|
-| **Shared words** (metric W) | How much the few thousand most common words of two languages overlap, once spellings are reduced to a simplified alphabet. Exact matches only, or also near matches ("fuzzy"). |
-| **Same-meaning words** (metric C) | For 207 basic concepts (the Swadesh list: *water*, *two*, *to eat* …), how close the two languages' words for the same concept are spelled. |
-| **Romanised** (`translit`) | Every word is first converted to Latin letters, so all languages can be compared. |
-| **Own script** (`native`) | Words are compared as written. Languages with different scripts have no score. |
+| Statistic | Kind | What it shows |
+|---|---|---|
+| **Life expectancy** (`life-expectancy`) | `value` | Life expectancy at birth in 2025 for 236 countries and areas, with a filter for both sexes / women / men. UN World Population Prospects 2024, medium projection. |
+| **Language similarity** (`language-similarity`) | `language-similarity` | The former Language Similarity Map: every country coloured by how similar its language is to the one you pick. Its engine, data and method are unchanged; see [Language similarity](#language-similarity). |
 
-A country takes the best score among its official languages.
-
-The page (`index.html`, `src/main.ts`) is vanilla TypeScript on top of `src/core/` and
-`public/data/`; see "The page" below.
+The page (`index.html`, `src/main.ts`) is vanilla TypeScript; see [The page](#the-page).
+To add a statistic, follow [How to add a statistic](#how-to-add-a-statistic).
 
 ## Commands
 
 ```sh
 npm ci
-npm run dev          # the page, at http://127.0.0.1:5173/demos/language-map/
+npm run dev          # the page, at http://127.0.0.1:5173/demos/world-statistics/
 npm run build        # typecheck + tests + vite build; needs no network
-npm test             # unit tests (core, tools, page logic) and integrity tests over public/data
-npm run report       # nearest languages and score distributions (add ids: -- nb fi ja)
+npm test             # unit tests and the checks over the registry and public/data
 
-npm run fetch-data   # download the raw sources into data-cache/ (gitignored, ~40 MB)
-npm run build-data   # data-cache/ → public/data/ (about 80 s)
+npm run build-stat -- <id>          # build, check and write the data of one value statistic
+npm run build-stat -- <id> --check  # build again and compare with the committed files
+npm run build-stat -- <id> --force  # download its sources again
+
+npm run fetch-data   # language similarity: download the raw sources into data-cache/ (~40 MB)
+npm run build-data   # language similarity: data-cache/ → public/data/language-similarity/ (about 80 s)
+npm run build-preview  # language similarity: rewrite its gallery thumbnail from the scores
+npm run report       # language similarity: nearest languages and score distributions
 ```
 
-`fetch-data` needs access to `raw.githubusercontent.com`; behind an HTTPS proxy run it as
-`NODE_USE_ENV_PROXY=1 npm run fetch-data`. All URLs are pinned to commits in
-`tools/sources.ts`, so a re-fetch gives byte-identical files and `build-data` is
-deterministic: the committed `public/data/` can be reproduced exactly. To move to newer
-sources, change the commit constants there, then fetch with `-- --force` and rebuild.
+`build-stat` and `fetch-data` need access to `raw.githubusercontent.com`; behind an HTTPS
+proxy run them as `NODE_USE_ENV_PROXY=1 npm run build-stat -- <id>`. Every source is
+pinned to a commit, so a re-fetch gives byte-identical files and the committed data can
+be reproduced exactly. Downloads are kept in `data-cache/` (gitignored). The build and the
+tests never touch the network: the processed numbers are committed.
+
+In `npm run dev` only, `?fixtures=40` fills the gallery with made-up statistics
+(`tests/stats-fixtures.ts`), to review it full. They cannot be part of a build.
 
 ## Layout
 
 ```
-src/core/      pure TypeScript, no Node or DOM APIs: used by the tools, the tests and the UI
-  languages.ts   the curated language table (ids, names, scripts, sources, CLDR codes)
-  scripts.ts     scripts, native-mode comparability groups
-  rules.ts       the rule tables of the normalisation and the script modes (no dependencies)
-  normalize.ts   romanize, simplifyLatin, foldNative, wordKey (re-exports rules.ts)
-  words.ts       metric W: key lists, exact and fuzzy scores, chance baseline, examples
-  concepts.ts    metric C: scores, chance baseline, examples
-  panlex.ts      cleaner for the PanLex Swadesh lists
-  countries.ts   country-language rule, best-match rule
-  data.ts        types of the data files, DataLoader, score lookup
-  glosses.ts     the 207 English glosses
-src/ui/        the page's decisions, DOM-free and unit-tested
-  state.ts       the view state and its URL form (?lang=nb&metric=similar&script=romanized&country=SE)
-  defaults.ts    default language from navigator.languages, metric availability and fallback
-  locate.ts      the visitor's likely country from the browser's time zone, and what to start from
-  timezones.generated.ts   time zone → country, written by tools/build-timezones.ts
-  memory.ts      the last view in localStorage; which start wins (address, memory, guess)
-  highlights.ts  the first finding in words, and the closest / unexpected / least alike picks
-  search.ts      the picker's index and accent-insensitive search over languages and countries
-  scale.ts       the six colour classes, legend labels, and the magma colours of both themes
-  ranking.ts     country shades, the ranked list, the rows of a country's detail
-  caveats.ts     the limitations that are shown next to the languages and pairs they concern
-  labels.ts      the words for metrics and script modes
-  usage.ts       the anonymous usage events the page reports (see "Usage statistics")
-src/view/      the DOM: canvas map (map.ts, geometry.ts), picker, detail panel, examples,
-               share link and picture (share.ts)
-tools/         fetch-data, build-data, build-timezones, report (run with tsx)
+src/stats/     the atlas: DOM-free, used by the page, the tools and the tests
+  types.ts       what a statistic is: metadata, sources, format, scale, filters, data file
+  categories.ts  the categories, in one list
+  registry.ts    the list of statistics (and renamed ids)
+  entries/       one file per statistic: its registry entry
+  series.ts      filters: selections, series keys, a statistic seen through one series
+  validate.ts    the rules every entry and every data file must meet
+  scale.ts       colour classes and legends for any domain (linear, sqrt, log, quantile)
+  format.ts      how numbers are written
+  ranking.ts     ranks with shared places, neighbours, comparisons
+  insight.ts     the sentences: your country, highlights, a country's detail
+  gallery.ts     sections, category filter, search, "New", next and previous
+  state.ts       the address of the atlas, and the old addresses
+  memory.ts      what is remembered in this browser
+  countries.ts   coverage against the 193 UN member states
+  join.ts        map shapes → country codes
+  data.ts        fetching the country table, a series, a gallery preview
+src/kinds/     what is specific to a kind of statistic on the page
+  controller.ts  the seam between the page and a kind
+  value.ts       one number per country
+  language.ts    language similarity (loaded on demand)
+src/core/      language similarity: the engine (pure TypeScript)
+src/ui/        language similarity: page decisions; shared: colours (scale.ts), time zone,
+               the usage events (usage.ts)
+src/view/      the DOM: map (map.ts, paint.ts, geometry.ts), gallery, thumbnails, legend,
+               detail frame (sheet.ts), source section, share link and picture, picker
+tools/
+  build-stat.ts  builds one value statistic (see below)
+  stats/<id>.ts  the build of each value statistic
+  lib/           pinned GitHub downloads, the R data reader, UN codes, data file writer
+  …              the language similarity pipeline (fetch-data, build-data, build-preview, report)
 tests/         node --test
-public/data/   the committed, processed data (3.96 MB)
+public/data/
+  countries.json            codes, names and ISO numbers of 257 territories (shared)
+  stats/                    the numbers of the value statistics
+  language-similarity/      the data of the language map
 ```
 
 ## The page
 
-- **Start.** The page opens on the visitor: the language comes from `navigator.languages`
-  and the country from the browser's time zone (`Intl.DateTimeFormat().resolvedOptions()
-  .timeZone`, looked up in a 9 kB table built from `countries-and-timezones`). The guess is
-  made on the device and needs no IP lookup. (The page does report usage statistics, see
-  [Usage statistics](#usage-statistics).) If the browser's language has no data, the
-  country's main language is used; if the two disagree, the country's language is offered
-  as one tap ("You seem to be in Mexico. See it from Spanish"). The line under the
-  question says what was assumed. `timeZoneCountryProvider` in `src/ui/locate.ts` is the
-  one async function to replace if a different source of the country is ever wanted.
-- **First visit.** The map lights up outwards from the visitor's language, then the first
-  finding is said in words with real numbers and three real word pairs, then the
-  invitation to tap a country. About 2.7 s; any tap, key, wheel or scroll skips it; it is
-  not replayed on a return visit, for an address that names a language, or with reduced
-  motion (same content, no animation).
-- **Order of precedence:** the address, then the last view (localStorage key
-  `language-map:v1`, wrapped in try/catch), then the guess. A view opened from someone's
-  link is not stored until the visitor changes something.
-- **The question is the picker.** "How close is the world to …" opens one searchable
-  list of languages and countries, with quick picks (yours, your country's, last time,
-  widely spoken, worth a look).
+- **Two views.** Without `stat` in the address the page is the gallery; with it, a
+  statistic. Both live in one document and share one map.
+- **Gallery.** Every statistic is a plate: a small map drawn from its real data (the
+  default series, fetched when the card comes into view), its category, title, hook,
+  period and source, and "New" on the latest for 30 days. Newest first. From 7 statistics
+  on (`GALLERY_TOOLS_FROM`) a category filter and a search field appear and "All" is
+  grouped by category; below that they would only be in the way. Only categories that
+  have a statistic are offered. A returning visitor gets "Continue with …".
+- **Statistic.** The headline (a question), the map with a legend of real class
+  boundaries and the lowest and highest value, the visitor's own country in words
+  ("Mexico: 75.4 years, 121st of 236. That is 1.9 years above the world average of 73.5
+  years."), highlights, the filters, a ranking that can be searched (it doubles as the
+  table view), a detail for every country (value, rank, distance from the world and from
+  your country, neighbours in the ranking, or why there is no figure), and the source
+  section. The country comes from the browser's time zone, on the device; "This is my
+  country" in a detail overrides it.
+- **Moving around.** "All maps" goes back to the gallery, the arrows step through the
+  statistics in gallery order, and the count between them opens the switcher, a compact
+  gallery. Opening a card lets its small map fly to its place and become the large one;
+  switching statistic or filter lets the new colours spread over the same map, keeping
+  zoom, pan and the focused country.
+- **The address is the selection.** See [The address](#the-address).
+- **First visit.** The first statistic a visitor opens plays a short opening: the map
+  lights up outwards from their country (or language), then the finding counts up, then
+  the highlights. Any touch, key or scroll skips it; it is not played with reduced
+  motion, for an address that names a country or a language, or twice.
 - **Map.** Natural Earth 1:50m countries (`world-atlas`, fetched on demand) in an Equal
-  Earth projection centred on 11°E, drawn on a canvas. The shapes are projected once;
-  panning and zooming only change a transform. They are drawn at one of five levels of
-  detail (`topojson-simplify`, about one screen pixel of tolerance for the zoom), which
-  is what keeps a full-world frame cheap on a phone. Drag, flick (it coasts), pinch,
-  wheel, buttons and keys. Antarctica is left out (no national language). Kosovo,
-  Northern Cyprus, Somaliland and the British Indian Ocean Territory have no ISO id in
-  the atlas and are matched by name (to `XK`, `CY`, `SO`, `IO`).
-- **Colour.** Six classes per metric, roughly doubling in width because the scores are
-  heavily right-skewed: 3 / 6 / 12 / 25 / 50 % for identical words and 5 / 10 / 20 / 40 /
-  70 % for the other two. Below the first bound is "no measurable similarity". The
-  colours are samples of **magma** (`d3-scale-chromatic`'s `interpolateMagma`; a test
-  checks them against it): on the dark theme low is a deep purple that recedes into the
-  surface and high glows orange to pale yellow, on the light theme the direction is
-  reversed. Countries that speak the selected language take the far end plus an outline
-  (and a halo on dark); no score is neutral grey **and** hatched. Checked with the dataviz
-  palette validator (`--ordinal`) against the map surface of each theme, and a test keeps
-  `style.css` and `src/ui/scale.ts` in step. A change of language spreads as a wave from
-  the countries that speak it; a change of measure or script cross-fades.
-- **State** lives in the query string (`lang`, `metric`, `script`, optional `via`,
-  `country`, `detail`). Choosing a language adds a history entry; opening a detail adds
-  one that closing (or Back) removes; changing the measure or script replaces the entry.
-  `lang` also accepts a plain language tag (`zh`, `no`, `pt-BR`).
-- **Sharing.** "Share" uses the Web Share API where there is one and copies the address
-  otherwise. "Save as picture" draws "The world seen from …" (map, the three closest
-  languages, legend, address) on a canvas in the dark palette and shares or downloads the
-  PNG. `public/og.png` (1200×630) is that same card, rendered by the page itself, and is
-  what the Open Graph and Twitter tags point to.
-- **The way on.** After "Pass it on" comes "More to explore": who made the map and a
-  link to the site's projects ("See my other projects"). The footer credits the author
-  ("Made by Anders Hafreager", linking to the homepage), next to the "← Anders Hafreager"
-  link at the top. Every demo on the site must have these; see `AGENTS.md` in the
-  repository root.
-- **Layout.** On a phone: question, map from edge to edge, the finding, highlights, list;
-  the measure is a bar fixed at the bottom, in reach of the thumb; a country's detail is
-  a bottom sheet that can be dragged taller or away. From 700 px, or in a short landscape
-  phone, the map fills the window, the panel floats on the left and the detail is a panel
-  on the right (over the left panel when there is no room for both).
-- **Type.** Gentium Book Plus for words and names (it covers Latin, Cyrillic and Greek
-  with one voice), Schibsted Grotesk for the interface. Both self-hosted, subset by
-  unicode range, `font-display: swap`.
-- `?debug` in the URL exposes `window.__languageMap` (where a country is on screen, the
-  zoom, the last frame time, the share card) for browser-driven review scripts.
+  Earth projection centred on 11°E, on a canvas, at one of five levels of detail.
+  Antarctica is left out. Kosovo, Northern Cyprus, Somaliland and the British Indian
+  Ocean Territory have no ISO id in the atlas and are matched by name (to `XK`, `CY`,
+  `SO`, `IO`): Northern Cyprus and Somaliland take the figures of Cyprus and Somalia.
+- **Colour.** Six classes in **magma** (`d3-scale-chromatic`'s `interpolateMagma`; a
+  test checks the samples): on the dark theme low is a deep purple that recedes and high
+  glows, on the light theme the direction is reversed. No data is neutral grey **and**
+  hatched. The classes of a value statistic come from its `scale` (given `breaks`, or
+  equal steps on a linear, square-root or log scale, or quantiles). Only the top class
+  glows on a value statistic; "your country" keeps its colour and gets an outline.
+- **Ranking rows** of a value statistic show a dot on a track from the lowest to the
+  highest figure, with the world average as a line: a position, not a bar, because these
+  numbers do not start at zero.
+- **Sharing.** "Share" uses the Web Share API or copies the address. "Save as picture"
+  draws the title, the map, the top of the ranking, the legend, the source and the
+  address on a canvas (dark palette). `public/og.png` is that card, rendered by the page.
+- **The way on.** "More to explore" with "See my other projects", and the credit "Made
+  by Anders Hafreager", follow the visitor into both views, next to "← Anders Hafreager"
+  at the top. Every demo on the site must have these; see `AGENTS.md` in the repository
+  root.
+- **Layout.** On a phone: headline, map from edge to edge, the finding, the rest; the
+  first filter (or the language map's measure) is a bar at the thumb; a detail is a
+  bottom sheet. From 700 px, or in a short landscape phone, the map fills the window and
+  the panel floats on its left.
+- `?debug` exposes `window.__worldStatistics` (where a country is on screen, the zoom,
+  the last frame time, the share card) for browser-driven review scripts.
+
+### The address
+
+| Address | View |
+|---|---|
+| `/demos/world-statistics/` | the gallery |
+| `?category=health` | the gallery, one category (ids in `src/stats/categories.ts`) |
+| `?stat=life-expectancy` | a statistic |
+| `?stat=life-expectancy&sex=women` | one of its series: each filter is a parameter named after the filter; defaults are left out, unknown options fall back to the default |
+| `?stat=life-expectancy&sex=men&country=JP` | … with a country's detail open |
+| `?stat=language-similarity&lang=nb&metric=similar&script=romanized&via=NO&country=SE&detail=sv` | the language map with its own parameters (`src/ui/state.ts`) |
+| `?lang=nb&metric=similar` | an address of the old Language Similarity Map: opens the language map |
+| `?stat=<unknown>` | the gallery, with a line saying there is no such map |
+
+Opening a statistic, a detail, or another statistic adds a history entry; a filter, a
+measure or a category replaces the current one. Closing a detail goes back when the entry
+exists only for it. An id that was renamed is listed in `RENAMED` (`registry.ts`), so old
+links follow it; an id that is retired falls back to the gallery.
+
+What is typed into a search field is **not** in the address: the site's usage statistics
+record the page address, and typed text must never reach them. The gallery's search is
+kept in the history entry instead, so Back restores it.
+
+The old address `/demos/language-map/` forwards here with its query kept and
+`stat=language-similarity` added (`scripts/demo-redirects.mjs` in the repository root).
+
+### What is remembered
+
+In `localStorage`, in this browser only: `world-statistics:v1` holds the statistic looked
+at last, the country the visitor chose as theirs, and that the opening has played;
+`language-map:v1` (the key the Language Similarity Map always used) holds the language
+map's last language, measure and script.
+
+## How to add a statistic
+
+A statistic is a registry entry, a build tool, and the data files the tool writes. The
+tests then hold it to the rules. Nothing else needs to change: the gallery, the map, the
+ranking, the detail, the address, sharing and tracking all follow the registry.
+
+### The standard for sources
+
+**Primary sources only.** The source of a statistic is the body that produced the
+numbers: an official statistics office or international organisation (UN, World Bank,
+WHO, IEA, Eurostat, a national statistics office), or an established scientific dataset
+with a citable publication. A mirror, a data package or an aggregator (a GitHub mirror,
+Our World in Data) may be the *route* the files are fetched by; it goes into
+`retrievedVia`, and the primary publisher is still the one named, cited, linked and
+licensed. **Never Wikipedia** (or Wikidata, or Wikimedia), and never a news article, a
+listicle or an infographic, neither for the data nor for the cross-check. Every value
+must be traceable to the primary source: the tool names the table and the column.
+
+### The steps
+
+1. **Find the data** in a public GitHub repository and pin it: note the full commit hash.
+   Read the licence. It must allow redistribution (CC0, CC BY, CC BY-SA, an open
+   government licence …); if it does not, stop.
+2. **Write the entry**: `src/stats/entries/<id>.ts`, exporting a `ValueStatistic`
+   (copy `life-expectancy.ts`). Add it to `STATISTICS` in `src/stats/registry.ts`.
+
+   | Field | What goes in |
+   |---|---|
+   | `id` | the URL slug: lower-case words joined by hyphens; never reuse a retired id |
+   | `title`, `question`, `hook` | the name, the headline as a question, one line for the card |
+   | `category` | one id from `src/stats/categories.ts` |
+   | `tags` | lower-case words for the search |
+   | `measure` | what the number is, in full, with the unit |
+   | `period` | the time the numbers describe, honestly ("2025, UN medium projection") |
+   | `added` | today, `YYYY-MM-DD` |
+   | `format` | `decimals`, optional `prefix` / `suffix` (`$`, `%`), the `unit` as words (`{ one: 'year', other: 'years' }`, or `null` when the suffix says it), `legendUnit` |
+   | `inSentence` | a clause with `{value}` that follows "In Mexico, ": `life expectancy at birth is {value}` |
+   | `direction` | `higher-better`, `higher-worse` or `neutral`. It only steers wording; the page never says "best" or "worst". When in doubt, `neutral`. |
+   | `extremes` | optional names of the two ends ("Longest" / "Shortest") |
+   | `scale` | `{ kind: 'sequential', type, domain, breaks? }`: `domain` is the range every value must fall into (a unit mix-up then fails validation); give five round `breaks`, or let `type` (`linear`, `sqrt`, `log`, `quantile`) derive them |
+   | `sources` | at least one primary source: `publisher`, `shortName`, `dataset`, `url`, `licence` (name and URL), `retrievedVia` (name, URL, what the route did to the data) when the files did not come from the publisher's own site, `retrieved` (the day), `citation`, `processing` (what was done to the numbers, in plain words) |
+   | `coverage` | what is and is not covered, beyond the count the page works out itself |
+   | `caveats` | what a reader should keep in mind; at least one |
+   | `lowCoverageNote` | required when fewer than 90% of the UN member states have a value |
+
+3. **Write the build tool**: `tools/stats/<id>.ts`, default-exporting a `StatBuilder`
+   (copy `life-expectancy.ts`). It receives `fetch({ repo, commit, path })` (bytes of a
+   file at the pinned commit), `countries` and `isoForM49` (UN location code → alpha-2),
+   and returns `{ series, references, notes }`. `series` maps each series key to
+   `{ values, aggregates }`: alpha-2 code → number, unrounded, for every country or area
+   the source reports, plus the source's own world figure when it publishes one (never
+   compute one). A statistic without filters has one series with the key `''`.
+   `references` are at least three figures from an independent primary source (the
+   publisher's own summary report, another edition, another official body) with a
+   tolerance; the build fails when the numbers are off. Helpers: `tools/lib/rdata.ts`
+   reads tables from R `.rda` files; CSV and JSON need no helper.
+4. **Build**: `NODE_USE_ENV_PROXY=1 npm run build-stat -- <id>`. Read the report: the
+   coverage, the range, how many countries fall into each colour class, the five highest
+   and lowest, the reference figures. It writes `public/data/stats/<id>.json`.
+5. **Look at it**: `npm run dev`, open the card and the map. Change the `scale` until
+   the classes tell the story (no class empty, the legend readable), and rebuild.
+6. **Test**: `npm test`, then `npm run build`.
+7. **Pictures**: none to regenerate. The gallery thumbnail is drawn live from the data.
+   `public/og.png` shows the statistic it was made from; remake it only if the new one
+   should be the face of the atlas (`tools`-free: open the page with `?debug` and call
+   `__worldStatistics.card(1200, 630)`).
+8. Add the statistic to the table at the top of this README and to the project
+   description (`src/content/projects/world-statistics.ts` in the repository root).
+
+### A statistic with filters (several series)
+
+A filter is a `dimension`: an id (the address parameter), a label, two or more options
+and a default. Every combination of options is a series with its own numbers.
+
+```ts
+dimensions: [
+  { id: 'fuel', label: 'Fuel', default: 'all',
+    options: [{ id: 'all', label: 'All' }, { id: 'coal', label: 'Coal' }, { id: 'oil', label: 'Oil' }] },
+  { id: 'measure', label: 'Measure', default: 'total',
+    options: [{ id: 'total', label: 'Total' }, { id: 'per-person', label: 'Per person' }] },
+],
+// What differs per series, by key: the option ids in dimension order, joined by dots.
+series: {
+  'all.per-person':  { measure: '…, tonnes per person', format: { … }, scale: { … }, inSentence: '…' },
+  'coal.per-person': { … },
+},
+```
+
+- A series may override `question`, `measure`, `period`, `format`, `inSentence`,
+  `direction`, `scale`, `extremes`, `sources`, `coverage`, `lowCoverageNote`; its
+  `caveats` are added to the statistic's. What it does not override is the statistic's.
+  Give series with different units their own `format` and `scale`; series on one unit
+  are best left on one scale, so the maps can be compared by eye.
+- The build tool returns every series: `series: { 'all.total': {…}, 'coal.total': {…}, … }`.
+  The files go to `public/data/stats/<id>/<key>.json`. Only the series on screen is
+  fetched; those one change of filter away are fetched when the browser is idle.
+- The gallery card shows the default series and says "Also by fuel and measure".
+- A filter with up to four options is a segmented control (the first one sits in the bar
+  at the thumb on a phone); with more it is a menu.
+- A dimension id must not be a parameter the page already uses (`stat`, `country`,
+  `category`, `lang`, `metric`, `script` … see `RESERVED_PARAMS`).
+
+### Categories
+
+`src/stats/categories.ts` is the one place they are defined: id, label and a one-line
+description, in the order of the gallery. Rename or reorder them there; keep an id once
+statistics use it (it is in shared links).
+
+### What the tests check
+
+`npm test` runs these over the whole registry, every series and every data file
+(`tests/stats-registry.test.ts`, rules in `src/stats/validate.ts`):
+
+- every entry complete: title, question, hook, period, coverage, at least one caveat;
+- a known category; an `added` date that is a real day and not in the future; ids
+  unique, slugs well formed;
+- at least one primary source, each with publisher, dataset, citation, processing, an
+  https URL, a licence with a URL, a real `retrieved` date; no address on Wikipedia,
+  Wikidata or Wikimedia, and no build tool that mentions them;
+- format, sentence, direction and scale well formed (five rising breaks inside the
+  domain; a log scale above zero);
+- filters: valid ids and options, a default that exists, `series` keys that match a
+  combination;
+- data: a file for every series and no file without one; an entry file and a build tool
+  for every statistic and none without; the right id and series key; only country codes
+  of `countries.json`; finite values inside the declared domain; class boundaries that
+  rise; at least 90% of the UN member states or a `lowCoverageNote`; at least five of the
+  six colour classes in use; the pinned files the numbers were built from.
+
+### Checklist
+
+- [ ] The source is the primary publisher; a mirror or aggregator, if used, is only in
+      `retrievedVia`. Nothing comes from Wikipedia, a news site or an infographic.
+- [ ] The licence allows redistribution, and its name and URL are in the entry.
+- [ ] The sources are pinned to a full commit hash, and `build-stat -- <id> --check`
+      reproduces the committed files.
+- [ ] At least three values were checked against an independent primary reference, and
+      the references are in the tool.
+- [ ] The period is labelled honestly (estimate, projection, survey year, "latest
+      available between … and …").
+- [ ] Coverage is stated: which countries are missing and why.
+- [ ] Caveats are written: what the number is not, how it is measured, where it is weak.
+- [ ] `direction` is right, and `neutral` when a high value is neither good nor bad.
+- [ ] The colour scale was chosen and looked at, in the light and the dark theme, on a
+      phone and on a wide screen.
+- [ ] For filters: every series has data, and series with another unit have their own
+      `format` and `scale`.
+- [ ] `npm test` and `npm run build` pass.
+
+### The data file
+
+`public/data/stats/<id>.json`, or `public/data/stats/<id>/<series key>.json`
+(type `StatDataFile` in `src/stats/types.ts`), written by `build-stat`, one country per
+line so that a change of data is a readable diff:
+
+```ts
+{ id: string,
+  series?: string,                         // the series key, for a statistic with filters
+  aggregates?: { world?: number },         // the source's own aggregates, never computed here
+  builtFrom: { repo, commit, path, sha256 }[],   // the pinned files the numbers come from
+  values: { [alpha2: string]: number } }   // countries without a figure are left out
+```
+
+### Life expectancy: how it was built
+
+`tools/stats/life-expectancy.ts`. Source: United Nations, Department of Economic and
+Social Affairs, Population Division, *World Population Prospects 2024* (CC BY 3.0 IGO),
+retrieved via the UN Population Division's R data package `wpp2024` 1.1-3
+(`PPgp/wpp2024` at `2da7768ae64fc74105d3f9e98f9a74d37b62f99a`).
+
+- `data/e0proj1dt.rda`: projections 2024–2100, one row per location and year. Columns
+  `e0B`, `e0F`, `e0M`: life expectancy at birth for both sexes combined, females, males,
+  the median of the UN's probabilistic projection (its "medium variant"). The row for
+  **2025** is used. `e0B` is the UN's own combined figure, not an average of the two.
+  (Estimates for 1950–2023 are in `e01dt.rda`; 2025 lies in the projection.)
+- `data/UNlocations.txt`: `location_type` 4 marks the 237 countries and areas; location
+  900 is the world.
+- UN location codes (M49) are ISO 3166-1 numeric codes, which `countries.json` maps to
+  alpha-2; Kosovo is the UN's code 412 (`tools/lib/m49.ts`).
+- Result: 236 countries and areas (all 193 UN member states and 43 others; the UN lists
+  the Holy See without a figure), plus the UN's own world figure, for each of the three
+  series. Values are stored as published (four decimals) and shown with one.
+- The `.rda` files are read by `tools/lib/rdata.ts` (bzip2, then R's XDR serialisation);
+  nothing from the package is executed. The output was compared with `pyreadr`.
 
 ## Usage statistics
 
@@ -143,41 +362,79 @@ sends anonymous events to the site's Mixpanel project. In local development
 
 Sent for every demo, with no code here: `Demo.Page Viewed`, `Demo.First Interaction`,
 `Demo.Page Left`, `Demo.Site Link Clicked` (the links to the homepage and to "See my
-other projects") and `Demo.Outbound Link Clicked`.
+other projects") and `Demo.Outbound Link Clicked` (which covers the links to sources).
 
 Sent by this page through `window.siteTrack` (the whole vocabulary is typed in
-`src/ui/usage.ts`; each arrives as `Demo.<name>` with `demo: "language-map"`):
+`src/ui/usage.ts`; each arrives as `Demo.<name>` with `demo: "world-statistics"`):
 
 | Event | Properties |
 |---|---|
-| `Language Selected` | `language`, `how` (`detected`, `remembered`, `link`, `picker`, `country-language`, `offer`, `compare-from`), `via_country`, `metric`, `mode`; `basis` when detected; `picked` and `searched` (true/false) for the picker |
-| `Measure Changed` | `metric`, `from` (`control`, `nudge`, `detail`), `language` |
-| `Script Mode Changed` | `mode`, `from` (`control`, `detail`, `ranking`), `language` |
-| `Country Opened` | `country`, `from` (`map`), `language` |
-| `Comparison Opened` | `language`, `compared_language`, `from` (`ranking`, `highlight`, `detail`), `rank` |
-| `Ranking Expanded` | `expanded`, `language` |
-| `Share Link Used` | `from` (`masthead`, `share-section`), `outcome` (`shared`, `copied`), `language` |
-| `Picture Saved` | `outcome` (`shared`, `saved`), `language` |
+| `Statistic Opened` | `statistic`, `kind`, `category`, `how` (`gallery`, `continue`, `newest`, `switcher`, `next`, `previous`, `link`, `history`), `series` for a statistic with filters |
+| `Gallery Shown` | `how` (`link`, `back`, `history`), `statistics` (how many) |
+| `Gallery Filtered` | `filter` (`category`, `search`), `category`, `where` (`gallery`, `switcher`) |
+| `Switcher Opened` | `statistic` |
+| `Filter Changed` | `statistic`, `dimension`, `option`, `series` |
+| `Country Opened` | `country`, `from` (`map`, `ranking`, `highlight`, `neighbour`), `statistic`; `language` on the language map |
+| `Ranking Expanded` | `expanded`, `statistic`; `language` on the language map |
+| `Ranking Searched` | `statistic` (once per statistic) |
+| `Home Country Set` | `statistic`, `how` (`chosen`, `reset`) |
+| `Source Opened` | `statistic` (the line under the headline that leads to the source section) |
+| `Share Link Used` | `from` (`masthead`, `share-section`), `outcome` (`shared`, `copied`), `statistic`, `series` |
+| `Picture Saved` | `outcome` (`shared`, `saved`), `statistic`, `series` |
 | `Intro Finished` | `outcome` (`completed`, `skipped`), `seconds` |
-| `How It Works Opened` | |
-| `Error Shown` | `error` (`data-load`, `map-load`, `word-lists`, `picture`, `share-link`), `http_status` |
+| `Error Shown` | `error` (`data-load`, `map-load`, `gallery-map`, `word-lists`, `picture`, `share-link`), `http_status`, `statistic` |
+| `Language Selected` | language map: `language`, `how` (`detected`, `remembered`, `link`, `picker`, `country-language`, `offer`, `compare-from`), `via_country`, `metric`, `mode`; `basis` when detected; `picked` and `searched` for the picker |
+| `Measure Changed` | language map: `metric`, `from` (`control`, `nudge`, `detail`), `language` |
+| `Script Mode Changed` | language map: `mode`, `from` (`control`, `detail`, `ranking`), `language` |
+| `Comparison Opened` | language map: `language`, `compared_language`, `from` (`ranking`, `highlight`, `detail`), `rank` |
+| `How It Works Opened` | language map |
 
-The values are language ids, country codes and fixed words. What a visitor types in
-the picker is never sent (only whether they typed anything), and the country guessed
-from the time zone is not sent either. Mixpanel itself adds the usual technical details
-(browser, device, screen size, referrer, the page address) and an approximate location
-derived from the IP address, and keeps a random visitor id in `localStorage`. A browser
-that sends "Do Not Track" is not tracked at all (Mixpanel's default, which the site keeps).
+The values are statistic ids, category ids, option ids, language ids, country codes and
+fixed words. What a visitor types into a search field (the gallery, the switcher, the
+ranking, the language picker) is never sent, only that a search was made; it is also
+kept out of the page address, which Mixpanel records. The country guessed from the time
+zone and the country a visitor sets as theirs are not sent either. Mixpanel itself adds
+the usual technical details (browser, device, screen size, referrer, the page address)
+and an approximate location derived from the IP address, and keeps a random visitor id
+in `localStorage`. A browser that sends "Do Not Track" is not tracked at all (Mixpanel's
+default, which the site keeps).
 
-The page says so under "Data and credits" ("Usage statistics"). Keep that paragraph, this
-section and `src/ui/usage.ts` in step: what the page says must be what it sends.
+The page says so under "Data and credits" ("Usage statistics"). Keep that paragraph,
+this section and `src/ui/usage.ts` in step: what the page says must be what it sends.
 
-## Data contract
+## Language similarity
 
-All files are UTF-8 JSON under `public/data/`. Types for every file are in
-`src/core/data.ts`; `new DataLoader(import.meta.env.BASE_URL + 'data/')` fetches them.
+The first statistic of the atlas, and a kind of its own: a relation between languages,
+not a number per country. Pick a language; every country takes the colour of its closest
+national language.
 
-### Ids
+| | |
+|---|---|
+| **Shared words** (metric W) | How much the few thousand most common words of two languages overlap, once spellings are reduced to a simplified alphabet. Exact matches only, or also near matches ("fuzzy"). |
+| **Same-meaning words** (metric C) | For 207 basic concepts (the Swadesh list: *water*, *two*, *to eat* …), how close the two languages' words for the same concept are spelled. |
+| **Romanised** (`translit`) | Every word is first converted to Latin letters, so all languages can be compared. |
+| **Own script** (`native`) | Words are compared as written. Languages with different scripts have no score. |
+
+On the page: the question is the picker ("How close is the world to …" opens one
+searchable list of languages and countries); the language starts from
+`navigator.languages`, or from the country of the time zone when the browser's language
+has no data; the classes roughly double in width because the scores are heavily
+right-skewed (3 / 6 / 12 / 25 / 50 % for identical words and 5 / 10 / 20 / 40 / 70 % for
+the other two); countries that speak the selected language take the far end of the ramp
+plus an outline; a change of language spreads as a wave from the countries that speak
+it, a change of measure or script cross-fades; a detail shows the actual words. Its page
+logic is `src/kinds/language.ts` on top of `src/ui/` and `src/core/`.
+
+### Data contract
+
+All files are UTF-8 JSON under `public/data/language-similarity/`, except the country
+table `public/data/countries.json`, which every statistic of the atlas shares. Types for
+every file are in `src/core/data.ts`;
+`new DataLoader(import.meta.env.BASE_URL + 'data/language-similarity/')` fetches them.
+`preview.json` (written by `build-data` and by `npm run build-preview`) is the map as a
+gallery thumbnail: the colour class of every country seen from English.
+
+#### Ids
 
 - **Language ids** are BCP-47 style: `en`, `nb` (Norwegian Bokmål), `nn`, `pt`,
   `zh-Hans` (Chinese, Simplified), `zh-Hant` (Chinese, Traditional), `fil` (Filipino /
@@ -189,7 +446,7 @@ All files are UTF-8 JSON under `public/data/`. Types for every file are in
 - **Script modes** are `translit` and `native`. **Metrics** (type `Metric`) are
   `words-exact`, `words-fuzzy` and `concepts`.
 
-### `languages.json`
+#### `languages.json`
 
 Array, sorted by English name, of every language the map can name (126):
 
@@ -204,7 +461,7 @@ Array, sorted by English name, of every language the map can name (126):
 58 languages have words, 92 have concepts, 33 have neither. The last group is included on
 purpose: countries reference them, so the map can say "Amharic — no data".
 
-### `countries.json`
+#### `countries.json`
 
 Object keyed by country code (257 territories):
 
@@ -221,7 +478,7 @@ Object keyed by country code (257 territories):
 - Every id in `languages` exists in `languages.json`, with or without data.
 - `languages` is empty for `AQ`, `CP` and `HM` (no population).
 
-### `scores.json`
+#### `scores.json`
 
 ```ts
 { languages: string[],     // ids with any data (93), in languages.json order
@@ -247,7 +504,7 @@ Matrix = (number | null)[][]   // [i][j] for languages[i], languages[j]
 - Use `pairScore(scores, metric, mode, a, b)` and `scoreMatrix(scores, metric, mode)`
   rather than indexing by hand.
 
-### `concepts.json`
+#### `concepts.json`
 
 ```ts
 { glosses: string[207],                          // English, e.g. "water", "to eat"
@@ -263,7 +520,7 @@ Matrix = (number | null)[][]   // [i][j] for languages[i], languages[j]
 - `conceptList(concepts, language)` builds the object that `conceptScore` and
   `conceptExamples` take; it hides the two special cases.
 
-### `words/<id>.json`
+#### `words/<id>.json`
 
 One file per language with `hasWords`, to be loaded lazily (4–140 kB each, 55 kB on average):
 
@@ -278,7 +535,7 @@ One file per language with `hasWords`, to be loaded lazily (4–140 kB each, 55 
   stored words are exactly the union of what the two modes need; a test checks that this
   reproduces the build.
 
-### Functions for the UI
+#### Functions for the UI
 
 All exported from `src/core/index.ts`:
 
@@ -293,9 +550,9 @@ All exported from `src/core/index.ts`:
 | `SIMPLIFY_LATIN_STEPS`, `LATIN_LETTER_FOLDS`, `SIMPLIFIED_ALPHABET_RULES`, `FOLD_NATIVE_NOTES`, `ARABIC_LETTER_FOLDS` … | the normalisation rules, for display |
 | `SCRIPTS`, `sameScriptGroup(a, b)` | script names; whether two scripts are comparable natively |
 
-## Method
+### Method
 
-### Languages and countries
+#### Languages and countries
 
 The language universe is every language with a frequency list, plus every country
 language with a Swadesh list, plus the remaining country languages (named, never scored).
@@ -306,7 +563,7 @@ is none, the single most widely spoken language. CLDR codes are mapped to our id
 the language table (`no` and `nb` → `nb`; `zh` → `zh-Hans`; `zh_Hant` → `zh-Hant`;
 `sr`, `sr_Latn` → `sr`; `az_Cyrl` → `az`; …) and duplicates are dropped.
 
-### Keys
+#### Keys
 
 Both metrics compare **keys**, not spellings.
 
@@ -328,7 +585,7 @@ Simplified Chinese, Traditional Chinese and Japanese have thousands of character
 common. No conversion between Simplified and Traditional is applied in native mode, which
 is why Simplified–Traditional is about 0.46 natively and 0.81 romanised.
 
-### Metric W: shared words
+#### Metric W: shared words
 
 Per language (`tools/build-data.ts`, `tools/frequency.ts`, `src/core/words.ts`):
 
@@ -389,7 +646,7 @@ Scores for lists KA, KB:
   No baseline is applied to Han characters compared natively: characters are units of
   meaning, and a generator trained on one- and two-character words just reproduces them.
 
-### Metric C: same-meaning words
+#### Metric C: same-meaning words
 
 Source: the PanLex Swadesh-207 lists. They are a union of many dictionaries and need
 cleaning (`src/core/panlex.ts`): entries with digits, symbols or internal capitals
@@ -418,7 +675,7 @@ For two languages, over the concepts both have a word for (at least 100, else `n
   languages are;
 - **`calibrated`** = max(0, (raw − b) / (1 − b)).
 
-## Known limitations
+### Known limitations
 
 - **Subtitles are not a balanced corpus.** The word lists come from film and TV
   subtitles, mostly translated from English. Names that survive the noise filter (those
@@ -467,12 +724,18 @@ For two languages, over the concepts both have a word for (at least 100, else `n
 
 ## Credits and licences
 
+- **Life expectancy:** United Nations, Department of Economic and Social Affairs,
+  Population Division (2024). *World Population Prospects 2024, Online Edition.*
+  [CC BY 3.0 IGO](https://creativecommons.org/licenses/by/3.0/igo/). Retrieved via the
+  UN Population Division's R data package [wpp2024](https://github.com/PPgp/wpp2024),
+  version 1.1-3, at commit `2da7768`.
+- **Reading the R data files (build time):** [bz2](https://github.com/sheetjs/bz2) (MIT).
 - **Word frequencies:** [FrequencyWords](https://github.com/hermitdave/FrequencyWords) by
   Hermit Dave, content licensed
   [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), generated from the
   [OpenSubtitles 2018](https://opus.nlpl.eu/OpenSubtitles2018.php) corpus (P. Lison and
   J. Tiedemann, 2016, *OpenSubtitles2016: Extracting Large Parallel Corpora from Movie
-  and TV Subtitles*, LREC). `public/data/words/` and the word-score matrices are derived
+  and TV Subtitles*, LREC). `public/data/language-similarity/words/` and the word-score matrices are derived
   from it and are shared under the same licence.
 - **Swadesh lists:** PanLex Swadesh Corpus, January 2017, edited by Jonathan Pool,
   published by PanLex, a project of The Long Now Foundation;
