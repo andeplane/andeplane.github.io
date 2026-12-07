@@ -92,7 +92,7 @@ body {
 /* --- Title --------------------------------------------------------------- */
 #titlecard {
   position: fixed;
-  top: 1.6rem;
+  top: 2.85rem;
   left: 1.9rem;
   max-width: 27rem;
   pointer-events: none;
@@ -138,6 +138,108 @@ body {
   color: var(--ink-dim);
   text-wrap: balance;
   text-shadow: 0 1px 10px rgba(3, 5, 10, 0.8);
+}
+
+/* The way back to the site: a small chip above the title, with the same surface as the
+   other chips so it stays readable over a lattice of any colour. It is not part of the
+   title block, which fades out once the visitor starts playing. The chip is 28px tall;
+   the ::before widens its tap area to 44px. */
+#home-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 1.9rem;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 0.75rem;
+  font-size: 0.72rem;
+  color: var(--ink);
+  text-decoration: none;
+  border: 1px solid rgba(127, 178, 255, 0.22);
+  border-radius: 999px;
+  background: rgba(9, 13, 24, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+#home-link::before {
+  content: '';
+  position: absolute;
+  inset: -9px -1px;
+}
+
+#home-link:hover {
+  background: rgba(30, 44, 74, 0.86);
+  border-color: rgba(127, 178, 255, 0.5);
+}
+
+a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* --- Credit: who made this, and where the rest is -------------------------- */
+/* One line, shown in the welcome card, at the head and the foot of "How does it
+   work?", and on the "WebGPU required" screen. */
+.credit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.45em;
+  margin: 0;
+  font-size: 0.74rem;
+  line-height: 1.5;
+  color: var(--ink-dim);
+}
+
+.credit a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  text-decoration-color: rgba(127, 178, 255, 0.55);
+  text-underline-offset: 3px;
+}
+
+.credit a:hover {
+  color: var(--accent);
+}
+
+#welcome .credit {
+  justify-content: center;
+  margin: 0.35rem 0 -0.9rem;
+}
+
+#unsupported .credit {
+  justify-content: center;
+  max-width: none;
+  margin-top: 0.3rem;
+  font-size: 0.78rem;
+}
+
+#explainer .credit {
+  margin: 0.2rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+#explainer .credit--closing {
+  margin-top: 1.6rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--edge);
+}
+
+/* Where the line wraps, the separator would be left hanging at the end of its row. */
+@media (max-width: 420px) {
+  .credit {
+    column-gap: 0.9em;
+  }
+  .credit span {
+    display: none;
+  }
 }
 
 /* --- Shared panel look --------------------------------------------------- */
@@ -1039,8 +1141,12 @@ input[type='range']::-moz-range-thumb {
 
 /* --- Small screens ------------------------------------------------------- */
 @media (max-width: 1080px) {
+  #home-link {
+    top: 0.6rem;
+    left: 1rem;
+  }
   #titlecard {
-    top: 1rem;
+    top: 2.75rem;
     left: 1rem;
     max-width: 60vw;
   }
@@ -1064,6 +1170,16 @@ input[type='range']::-moz-range-thumb {
 }
 
 @media (max-width: 760px) {
+  /* No height to spare here: the way back moves to the right of the title row, and the
+     title block keeps its place. */
+  #home-link {
+    top: 1rem;
+    left: auto;
+    right: 1rem;
+  }
+  #titlecard {
+    top: 1rem;
+  }
   #titlecard p {
     display: none;
   }

@@ -18,6 +18,7 @@ import "./styles.css";
 import "./statistics.css";
 import { HintArrows } from "./HintArrows";
 import { GameIcon } from "./GameIcon";
+import { SiteCredit } from "./SiteCredit";
 import { useRoundAnalysis } from "./useRoundAnalysis";
 import {
   appendAction,
@@ -994,6 +995,7 @@ function Game() {
           </ul>
         </section>
       )}
+      <SiteCredit />
       {flight && (
         <div
           ref={flyingCard}
@@ -1079,6 +1081,9 @@ function App() {
             {label}
           </a>
         ))}
+        <a className="home-link" href="/">
+          ← Anders Hafreager
+        </a>
       </nav>
       <div hidden={page !== "game"}>{visitedGame && <Game />}</div>
       <Suspense

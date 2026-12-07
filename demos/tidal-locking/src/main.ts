@@ -10,7 +10,7 @@ import { ParticleView } from './render/particles.ts';
 import { buildSpringNetworkPreview } from './render/springPreview.ts';
 import { texturesReady } from './render/textures.ts';
 import { Chart, SERIES_COLORS } from './ui/charts.ts';
-import { Readouts, button, section, segmented, slider, toggle } from './ui/panel.ts';
+import { Readouts, button, credit, section, segmented, slider, toggle } from './ui/panel.ts';
 import { createExplainer } from './ui/explainer.ts';
 
 /** Earth is a point mass in the physics. On screen it needs a body. */
@@ -256,6 +256,8 @@ toggle(display, 'Show particles and springs', view.particles, (v) => {
   view.particles = v;
   particles.setVisible(v);
 });
+
+credit(controlRoot);
 
 // Drop the bottom fade once there is nothing left to scroll to.
 const markScrollEnd = () => {

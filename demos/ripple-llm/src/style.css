@@ -102,6 +102,36 @@ body[data-chapter='2'] .ch1 {
   pointer-events: none;
 }
 
+/* The way back to the site. The title lets the pointer through to the tank; this link
+   takes it back. Its box is 44px high for touch; the negative margins let that box
+   reach the top edge and under the next line, so the title moves down by one short
+   line only. */
+.home-link {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 44px;
+  margin: -22px 0 -10px -10px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font: 600 12px/1 var(--sans);
+  letter-spacing: 0.04em;
+  color: #b9c3d1;
+  text-decoration: none;
+  pointer-events: auto;
+}
+
+.home-link:hover {
+  color: var(--ink);
+}
+
+.home-link:focus-visible,
+.credit a:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+
 .eyebrow {
   margin: 0 0 6px;
   font: 600 11px/1.3 var(--sans);
@@ -787,6 +817,36 @@ h3 .sub {
   transition: width 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+/* Who made this and where the rest is: the last line of each chapter's right panel. */
+.credit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
+  margin: 12px 0 -10px;
+  border-top: 1px solid var(--panel-edge);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.credit a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0 -6px;
+  padding: 0 6px;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: rgba(232, 236, 242, 0.35);
+  text-underline-offset: 3px;
+}
+
+.credit a:hover {
+  color: var(--cyan);
+  text-decoration-color: currentColor;
+}
+
 #timeline {
   position: fixed;
   left: 50%;
@@ -910,9 +970,14 @@ h3 .sub {
     display: none;
   }
   #title {
+    /* Scrolls away with the tank, so its link is never left behind the panels. */
+    position: absolute;
     top: 12px;
     left: 16px;
     right: 16px;
+  }
+  .home-link {
+    margin-top: -12px;
   }
   #title h1 {
     font-size: 26px;
@@ -936,5 +1001,32 @@ h3 .sub {
   .hall canvas {
     width: 46px;
     height: 29px;
+  }
+}
+
+/* Between these widths the timeline at the bottom reaches under the right panel.
+   The panel stops above it, so its last line, the credit, is never covered. */
+@media (min-width: 1181px) and (max-width: 1500px) {
+  .panel.right {
+    max-height: calc(100% - 44px - 58px);
+  }
+}
+
+/* A phone on its side: the tank sits beside the title and reaches up to its first
+   lines, so the link goes to the far corner instead of pushing the title down into
+   it. The title box spans the screen for that; its text keeps the width it had. */
+@media (min-width: 600px) and (max-width: 760px) {
+  #title {
+    max-width: none;
+  }
+  #title .eyebrow,
+  #title h1 {
+    max-width: 420px;
+  }
+  .home-link {
+    position: absolute;
+    top: -12px;
+    right: -10px;
+    margin: 0;
   }
 }

@@ -47,7 +47,6 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: 2.2rem;
   padding: 3rem 1.5rem;
   background:
@@ -57,10 +56,39 @@ body {
   animation: fade-in 0.5s ease both;
 }
 
+/* Scrolls with the menu, so it never sits on a level card. */
+.menu__home {
+  position: absolute;
+  top: 0.25rem;
+  left: 0.6rem;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.9rem;
+  color: var(--dim);
+  font-size: 0.9rem;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.menu__home:hover {
+  color: var(--ink);
+}
+
+.menu__home:focus-visible,
+.menu__credit a:focus-visible {
+  outline: 1px solid rgba(200, 165, 95, 0.75);
+  outline-offset: -1px;
+}
+
+/* The menu is centred by the auto margins on its first and last lines (here and on
+   .menu__credit) rather than by justify-content: when the cards are taller than the
+   window, the margins collapse and the title stays reachable at the top of the scroll. */
 .menu__title {
   font-size: clamp(2.6rem, 7vw, 4.6rem);
   letter-spacing: 0.22em;
-  margin: 0;
+  margin: auto 0 0;
   font-weight: 400;
   text-transform: uppercase;
   text-align: center;
@@ -155,6 +183,41 @@ body {
   border-radius: 3px;
   padding: 0 0.32em;
   color: #b3aa98;
+}
+
+.menu__credit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 0.45rem;
+  margin: -1.4rem 0 auto;
+  color: var(--dim);
+  font-size: 0.9rem;
+  letter-spacing: 0.06em;
+}
+
+.menu__credit a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.35rem;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: rgba(200, 165, 95, 0.6);
+  text-underline-offset: 0.3em;
+  transition: color 0.2s ease;
+}
+
+.menu__credit a:hover {
+  color: var(--gold);
+}
+
+/* Narrow enough for the two halves to stack: the dot between them would dangle. */
+@media (max-width: 30rem) {
+  .menu__credit-dot {
+    display: none;
+  }
 }
 
 /* ---------------------------------------------------------------- hud --- */

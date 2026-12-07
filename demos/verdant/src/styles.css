@@ -4,3 +4,19 @@
 
 .tutorial-clock{display:block;color:#d9e5c3;font-size:11px;letter-spacing:.04em;margin-bottom:5px;font-weight:500}
 .tutorial-beacon[data-resource="water"]{background:#c2eef8f2;border-color:#defbff;color:#153e4a;box-shadow:0 0 0 5px #b5ecff66,0 0 32px #b3eaffb0}.tutorial-beacon[data-resource="nitrogen"]{background:#f2d994f2;border-color:#fff0bb;color:#4a3a16}
+
+/* Credit and the way on to the rest of the site. A press or key on it is not passed to the game (see App.tsx). */
+.site-credit{display:flex;flex-wrap:wrap;align-items:baseline;gap:30px 5px;margin:0;font-size:11px;line-height:14px;letter-spacing:.02em;color:#c9d8b6;user-select:none}
+.site-credit a{position:relative;display:inline-block;color:#f2f3de;text-decoration:underline;text-decoration-color:#d5dc9199;text-underline-offset:3px}
+.site-credit a::after{content:'';position:absolute;inset:-15px -5px}
+.site-credit a:hover{color:#f4e8b5}
+.site-credit a:focus-visible{outline:3px solid #f6e498;outline-offset:3px;border-radius:2px}
+/* Briefing, pause and result screens: a quiet chip at the foot of the screen, in the place of the tool hint. Its links' touch targets grow upwards, since there is no room below. */
+.menu-credit{position:absolute;z-index:6;left:50%;bottom:4px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 16px);padding:4px 12px;background:rgba(24,43,32,.92);border:1px solid rgba(206,226,172,.16);border-radius:8px}
+.menu-credit a::after{inset:-24px -5px -6px}
+/* A short, wide screen has its text along the bottom: there the chip goes to the corner, links one above the other. */
+@media(max-height:480px){.menu-credit{left:auto;right:10px;bottom:8px;transform:none;flex-direction:column;gap:30px;padding:16px 12px 15px}.menu-credit .site-credit-dot{display:none}.menu-credit a::after{inset:-15px -8px}}
+/* First and last cards of the tutorial. */
+.tutorial-panel p.tutorial-credit{font-size:11px;line-height:14px;margin:16px 0 0;padding-top:13px;border-top:1px solid #e3ecd62a;color:#b8cf9c}
+/* A narrow card: one size down, as its header is, so that the line still fits. */
+@media(max-width:360px){.tutorial-panel p.tutorial-credit{font-size:10px;letter-spacing:0}}

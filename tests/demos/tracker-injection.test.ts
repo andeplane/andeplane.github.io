@@ -112,6 +112,7 @@ test('a packaged page is checked against the rule: tracked unless its demo is ex
 test('only Broadside is excluded from tracking, with a written reason', () => {
   assert.deepEqual(Object.keys(TRACKING_EXCLUSIONS), ['broadside'])
   assert.match(TRACKING_EXCLUSIONS.broadside, /privacy policy/)
+  assert.match(TRACKING_EXCLUSIONS.broadside, /owner confirmed \(2026-12-07\) that the pirate games stay untracked/)
   assert.equal(isExcluded('broadside'), true)
   assert.equal(isExcluded('language-map'), false)
   assert.equal(isExcluded('toString'), false)

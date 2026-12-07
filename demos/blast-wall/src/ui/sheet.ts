@@ -53,6 +53,10 @@ const GUIDE = /* html */ `
   time — the trace a real blast test records. For the maths behind all of it, the
   <b>Theory</b> button sits next to the one that opened this.
 </p>
+<p class="credit">
+  Made by <a href="/">Anders Hafreager</a> <span aria-hidden="true">·</span>
+  <a href="/projects">See my other projects</a>
+</p>
 `;
 
 const TITLES: Record<SheetName, string> = { guide: 'What you are looking at' };

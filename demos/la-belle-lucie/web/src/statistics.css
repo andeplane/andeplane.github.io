@@ -24,6 +24,17 @@
   background: var(--green);
   color: #fff;
 }
+/* The way back to the site: a plain text link at the far end of the tabs. */
+.site-navigation .home-link {
+  margin: 0 -8px 0 auto;
+  padding-right: 8px;
+  font-size: 14px;
+}
+.site-navigation .home-link:hover {
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .statistics {
   padding-top: 28px;
   padding-bottom: 56px;
@@ -55,6 +66,32 @@
   text-underline-offset: 3px;
 }
 .statistics a:hover {
+  color: #082f23;
+}
+/* Who made this and where the rest is, under every view. */
+.site-credit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  margin-top: 40px;
+  border-top: 1px solid #d1d9d2;
+  font-size: 14px;
+  color: #4a5d51;
+}
+.play-page .site-credit {
+  margin-top: 12px;
+  font-size: 12px;
+}
+.site-credit a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--green);
+  text-underline-offset: 3px;
+}
+.site-credit a:hover {
   color: #082f23;
 }
 .stats-heading {
@@ -553,6 +590,18 @@
   }
   .site-navigation a {
     padding: 9px 13px;
+  }
+  /* Too narrow to share the row with the tabs: a line of its own above them. The
+     empty full-width item ends that line, so the link stays as wide as its text. */
+  .site-navigation::before {
+    content: "";
+    order: -1;
+    flex-basis: 100%;
+  }
+  .site-navigation .home-link {
+    order: -2;
+    margin: -8px 0 -12px -8px;
+    padding-left: 8px;
   }
   .statistics h1 {
     font-size: 25px;

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import "./statistics.css";
+import { SiteCredit } from "./SiteCredit";
 
 export default function TheoryPage() {
   const [founded, setFounded] = useState(39);
@@ -298,6 +299,7 @@ Vᵣ(F) = average over new shuffled layouts L:
             · <a href={import.meta.env.BASE_URL}>Play a deal</a>
           </p>
         </section>
+        <SiteCredit />
       </div>
     </main>
   );

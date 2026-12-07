@@ -1143,3 +1143,59 @@ footer {
     flex-wrap: wrap;
   }
 }
+/* The way back to the site, and the credit that closes the page. */
+header {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+header .home-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: -13px 0;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+header .home-link:hover {
+  text-decoration: underline;
+}
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 32px;
+}
+footer .made-by {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #21343a;
+}
+footer .made-by i {
+  font-style: normal;
+  margin: 0 0.5em;
+  color: #536068;
+}
+footer .made-by a {
+  display: inline-block;
+  padding: 14px 0;
+  white-space: nowrap;
+}
+@media (max-width: 720px) {
+  footer .made-by i {
+    display: none;
+  }
+  footer .made-by a[href="/projects"] {
+    display: block;
+    width: fit-content;
+  }
+}
+@media (max-width: 350px) {
+  /* The header wraps here: keep the link's tap area clear of the row below it. */
+  header .home-link {
+    margin-bottom: 0;
+  }
+}

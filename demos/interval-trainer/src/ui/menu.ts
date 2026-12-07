@@ -56,5 +56,16 @@ export function buildMenu(
     card.append(best);
   }
 
+  card.append(credit());
   return card;
+}
+
+/** Who made this and where the rest of it is: the last line of the opening screen. */
+function credit(): HTMLElement {
+  const node = el('p', 'panel-credit micro');
+  node.innerHTML =
+    '<span>made by <a href="/">Anders Hafreager</a></span>' +
+    '<span class="panel-credit-dot" aria-hidden="true">·</span>' +
+    '<a href="/projects">see my other projects</a>';
+  return node;
 }
