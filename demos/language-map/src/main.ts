@@ -333,7 +333,6 @@ function render(): void {
           `, written in the ${script} script`,
         ]),
   );
-  dom.pickerSub.title = dom.pickerSub.textContent ?? '';
 
   // Languages of the country the language was picked through.
   const viaCountry = state.via ? countries[state.via] : undefined;
