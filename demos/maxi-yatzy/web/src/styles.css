@@ -211,7 +211,7 @@ h1 {
 }
 @media (min-width: 700px) {
   .play-layout {
-    grid-template-columns: minmax(0, 1fr) minmax(300px, 420px);
+    grid-template-columns: minmax(330px, 1fr) minmax(280px, 420px);
     gap: 20px;
   }
 }
@@ -358,7 +358,7 @@ h1 {
   display: flex;
   gap: 8px;
 }
-.play-actions .roll-button {
+.play-actions .primary {
   flex: 1;
   min-width: 0;
 }
@@ -444,18 +444,12 @@ h1 {
 }
 .struck-mark {
   color: #5f6b63;
-  text-decoration: line-through;
-}
-.struck-mark small {
-  text-decoration: none;
-  display: inline-block;
-  margin-left: 2px;
 }
 .box-row.filled .box-name {
   color: #42574b;
 }
 .box-empty {
-  color: #8a988f;
+  color: #5f6b63;
 }
 .box-row.flash,
 .box-row.flash:disabled {
@@ -846,7 +840,12 @@ h1 {
   .play-page {
     padding-bottom: 104px;
   }
-  /* The dice stay in view while the score card scrolls under them. */
+  /* The dice stay in view while the score card scrolls under them. Sticky
+     works inside the parent, so the column must span the score card too. */
+  .play-left {
+    align-self: stretch;
+    align-content: start;
+  }
   .game {
     position: sticky;
     top: env(safe-area-inset-top);
@@ -874,6 +873,10 @@ h1 {
 @media (max-width: 699px) {
   main {
     padding: 16px;
+  }
+  /* One column: the table's sticky range is the whole play area. */
+  .play-left {
+    display: contents;
   }
   h1 {
     font-size: 23px;
@@ -985,6 +988,7 @@ h1 {
   }
   .dice {
     margin-top: 8px;
+    gap: 6px;
     grid-template-columns: repeat(6, minmax(0, 60px));
   }
   .play-page .header {

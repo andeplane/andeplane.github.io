@@ -93,7 +93,7 @@ export function describeNode(before: GameState, after: GameState, action: Action
   if (action.type === "roll") {
     if (before.dice === null) return `${turn}: rolled ${diceText(after.dice!)}`;
     const kept = before.dice.filter((_, i) => action.hold[i]);
-    return `${turn}: ${kept.length ? `kept ${diceText(kept)}, ` : ""}rerolled ${6 - kept.length} → ${diceText(after.dice!)}`;
+    return `${turn}: ${kept.length ? `kept ${diceText(kept)}, ` : ""}rerolled ${6 - kept.length} dice → ${diceText(after.dice!)}`;
   }
   const entry = after.log[after.log.length - 1];
   const points = entry.points ?? 0;

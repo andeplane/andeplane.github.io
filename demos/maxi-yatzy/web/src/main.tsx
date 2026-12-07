@@ -356,7 +356,10 @@ function Game() {
 
   function undo() {
     if (locked.current || !sessionRef.current.data.cursor) return;
+    const undone = sessionRef.current.data.nodes[sessionRef.current.data.cursor - 1].action;
     updateSession(seekSession(sessionRef.current, parentCursor(sessionRef.current)));
+    // Keep the hold of an undone reroll, so rolling again repeats it exactly.
+    if (undone.type === "roll" && currentState(sessionRef.current).dice !== null) setHold([...undone.hold]);
     setMessage("Back one step. The same choice gives the same dice again.");
     setError("");
   }
