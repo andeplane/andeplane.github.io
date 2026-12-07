@@ -18,15 +18,17 @@ export const TRACKER_URL = `/demos/${TRACKER_FILE}`;
  * Demos that are deliberately NOT tracked, with the reason.
  *
  * An entry here is an exception to the owner's standing rule ("every sub app, without
- * exception, must have tracking"), so adding or keeping one needs the owner's explicit
- * decision. Removing a line is all it takes to start tracking that demo.
+ * exception, must have tracking"), so adding, keeping or removing one needs the owner's
+ * explicit decision. Removing a line is all it takes to start tracking that demo, which
+ * is why it must not be done without him.
  */
 export const TRACKING_EXCLUSIONS = {
   broadside:
     'Children\'s games (Broadside, Captain Calculus, Captain Reader), also packaged as apps. ' +
     'Their published privacy policy (demos/broadside/public/privacy.html, src/ui/privacy.ts) ' +
     'says there are no analytics services or trackers and that nothing is collected. ' +
-    'Tracking them would make that policy false; the owner has been asked how to proceed.',
+    'Tracking them would make that policy false. The owner confirmed (2026-12-07) that the ' +
+    'pirate games stay untracked.',
 };
 
 /** Attribute that marks the inline script, holding the demo's name. */
