@@ -7,7 +7,8 @@
 // has to render. What it buys is a 200 at a real URL with the right metadata,
 // which is the part a crawler cannot work around on its own.
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
-import { siteRoutes, SITE_URL } from './routes.mjs'
+import { redirectPage } from './redirect-page.mjs'
+import { siteRedirects, siteRoutes, SITE_URL } from './routes.mjs'
 
 const DIST = new URL('../dist/', import.meta.url)
 
@@ -63,6 +64,18 @@ for (const route of routes) {
   await writeFile(new URL('index.html', dir), shell(template, route))
 }
 
+// Addresses that moved get a forwarding page instead of a shell: a visitor (and
+// a crawler) is sent on to the page that replaced them. They are not in the sitemap.
+const redirects = await siteRedirects()
+for (const redirect of redirects) {
+  const target = routes.find((route) => route.path === redirect.to)
+  if (!target) throw new Error(`${redirect.from} forwards to ${redirect.to}, which is not a page of the site`)
+  if (routes.some((route) => route.path === redirect.from)) throw new Error(`${redirect.from} is a page of the site and cannot also forward`)
+  const dir = new URL(`.${redirect.from}/`, DIST)
+  await mkdir(dir, { recursive: true })
+  await writeFile(new URL('index.html', dir), redirectPage({ to: `${redirect.to}/`, title: target.title, label: target.title }))
+}
+
 await writeFile(new URL('sitemap.xml', DIST), sitemap(routes))
 
-console.log(`build-seo: ${routes.length - 1} route shells + sitemap.xml`)
+console.log(`build-seo: ${routes.length - 1} route shells + ${redirects.length} forwarding page(s) + sitemap.xml`)

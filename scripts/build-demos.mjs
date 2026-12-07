@@ -13,12 +13,16 @@
  * is bundled to `public/demos/site-tracker.js`. A demo does nothing to get this, so a
  * new demo cannot be forgotten. The only demos left out are those listed, with the
  * reason, in TRACKING_EXCLUSIONS.
+ *
+ * A demo that was renamed keeps its old address: for every entry of DEMO_REDIRECTS
+ * (scripts/demo-redirects.mjs) a forwarding page is written to `public/demos/<old name>/`.
  */
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build, loadEnv } from 'vite';
+import { DEMO_REDIRECTS, demoRedirectPage, demoRedirectProblems } from './demo-redirects.mjs';
 import { TRACKER_FILE, TRACKING_EXCLUSIONS, injectTracker, isExcluded } from './demo-tracker.mjs';
 import { routerPaths } from './routes.mjs';
 
@@ -116,6 +120,15 @@ for (const name of names) {
     if (pages === 0) throw new Error(`demos/${name} ships no HTML page, so it cannot be tracked`);
     console.log(`staged → public/demos/${name}/ (tracker added to ${pages} page${pages === 1 ? '' : 's'})`);
   }
+}
+
+// Old addresses of renamed demos forward to the new ones.
+const redirectProblems = demoRedirectProblems(names.filter((name) => existsSync(join(demosDir, name, 'package.json'))));
+if (redirectProblems.length > 0) throw new Error(`scripts/demo-redirects.mjs: ${redirectProblems.join('; ')}`);
+for (const [name, redirect] of Object.entries(DEMO_REDIRECTS)) {
+  mkdirSync(join(stageDir, name), { recursive: true });
+  writeFileSync(join(stageDir, name, 'index.html'), demoRedirectPage(name));
+  console.log(`\n/demos/${name}/ forwards to /demos/${redirect.to}/`);
 }
 
 console.log(`\n=== demo tracker ===`);

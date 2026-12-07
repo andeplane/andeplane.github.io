@@ -1,6 +1,7 @@
-import { useParams, Link } from 'react-router-dom'
+import { useParams, Link, Navigate } from 'react-router-dom'
 import { useRef, useState } from 'react'
 import { useProject } from '@/hooks/useProjects'
+import { PROJECT_REDIRECTS } from '@/content/redirects'
 import MarkdownRenderer from '@/components/blog/MarkdownRenderer'
 import Tag from '@/components/ui/Tag'
 import RecorderEmbed from '@/components/demos/RecorderEmbed'
@@ -16,6 +17,10 @@ export default function ProjectDetail() {
   const project = useProject(slug ?? '')
   const [openScreenshot, setOpenScreenshot] = useState<{ slug: string; index: number } | null>(null)
   const screenshotTrigger = useRef<HTMLButtonElement | null>(null)
+
+  // A project that was renamed: its old address leads to the new one.
+  const movedTo = slug ? PROJECT_REDIRECTS[slug] : undefined
+  if (!project && movedTo) return <Navigate to={`/projects/${movedTo}`} replace />
 
   if (!project) {
     return (
