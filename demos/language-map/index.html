@@ -56,12 +56,15 @@
 
           <section class="chooser" aria-labelledby="question">
             <h1 id="question">
-              <span class="question-lead">How close is the world to</span>
+              <!-- The whole question is the button: a tap anywhere on it opens the picker. -->
               <button type="button" class="picker-button" id="picker-button" aria-haspopup="dialog" disabled>
-                <span class="picker-name" id="picker-name"><span class="shimmer shimmer-name"></span></span>
-                <svg class="caret" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-                  <path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
+                <span class="question-lead">How close is the world to</span>
+                <span class="picker-row">
+                  <span class="picker-name" id="picker-name"><span class="shimmer shimmer-name"></span></span>
+                  <svg class="caret" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                    <path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </span>
               </button>
             </h1>
             <p class="picker-sub" id="picker-sub"><span class="shimmer shimmer-line"></span></p>
@@ -75,8 +78,8 @@
           <section class="insight" id="insight" aria-label="At a glance">
             <p class="insight-text" id="insight-text" aria-live="polite"><span class="shimmer shimmer-line"></span><span class="shimmer shimmer-line short"></span></p>
             <div class="pairs" id="pairs" aria-label="Example words"></div>
-            <p class="help" id="metric-help"></p>
             <p class="insight-cta" id="insight-cta"></p>
+            <p class="help" id="metric-help"></p>
             <div class="insight-actions" id="insight-actions"></div>
           </section>
 

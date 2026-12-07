@@ -96,19 +96,36 @@ export async function renderCard(map: MapView, content: CardContent, width: numb
   ctx.fillRect(pad, y + 1.6 * unit, Math.min(textWidth, ctx.measureText(content.title).width), 0.5 * unit);
   y += 4.2 * unit;
 
+  // Tall: title, map, legend, list, address. Wide: text column on the left, map on the
+  // right with the legend under it, address under the list.
   const mapBox = wide
-    ? { x: width * 0.41, y: pad, width: width * 0.59 - pad * 0.6, height: height - 2 * pad - 5 * unit }
-    : { x: pad * 0.4, y: y + 1.5 * unit, width: width - pad * 0.8, height: height * 0.4 };
+    ? { x: width * 0.41, y: pad * 0.8, width: width * 0.59 - pad * 0.6, height: height - pad * 1.6 - 7 * unit }
+    : { x: pad * 0.4, y: y + 1.5 * unit, width: width - pad * 0.8, height: height * 0.36 };
   map.renderTo(ctx, mapBox, palette);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
 
+  // Legend: the classes with their lower bounds, in percent.
+  const legendX = wide ? mapBox.x + 3 * unit : pad;
+  const legendY = wide ? height - pad * 0.8 - 4 * unit : mapBox.y + mapBox.height + 2.5 * unit;
+  const stepWidth = (wide ? 6.4 : 7.4) * unit;
+  palette.classes.forEach((color, i) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(legendX + i * stepWidth, legendY, stepWidth, 1.3 * unit);
+    ctx.fillStyle = ink2;
+    ctx.font = `500 ${2.5 * unit}px ${SANS}`;
+    ctx.fillText(content.ticks[i] ?? '', legendX + i * stepWidth, legendY + 4.4 * unit);
+  });
+  ctx.fillStyle = ink2;
+  ctx.font = `500 ${2.5 * unit}px ${SANS}`;
+  ctx.fillText('percent similar', legendX + palette.classes.length * stepWidth + 1.6 * unit, legendY + 1.5 * unit);
+
   // The list.
-  let listY = wide ? y + 5 * unit : mapBox.y + mapBox.height + 6 * unit;
+  let listY = wide ? y + 5 * unit : legendY + 11 * unit;
   ctx.fillStyle = ink2;
   ctx.font = `500 ${3.5 * unit}px ${SANS}`;
   ctx.fillText(content.caption, pad, listY);
   listY += 2.6 * unit;
-  const rowHeight = (wide ? 9.4 : 10.6) * unit;
+  const rowHeight = 9.4 * unit;
   const barWidth = textWidth;
   content.rows.forEach((row, i) => {
     const top = listY + i * rowHeight;
@@ -128,25 +145,10 @@ export async function renderCard(map: MapView, content: CardContent, width: numb
     ctx.fill();
   });
 
-  // Legend and address along the bottom.
-  const baseY = height - pad;
-  const legendX = wide ? mapBox.x + 2 * unit : pad;
-  const stepWidth = (wide ? 6.4 : 8.2) * unit;
-  palette.classes.forEach((color, i) => {
-    ctx.fillStyle = color;
-    ctx.fillRect(legendX + i * stepWidth, baseY - 4.8 * unit, stepWidth, 1.3 * unit);
-    ctx.fillStyle = ink2;
-    ctx.font = `500 ${2.5 * unit}px ${SANS}`;
-    ctx.fillText(content.ticks[i] ?? '', legendX + i * stepWidth, baseY - 0.4 * unit);
-  });
-  ctx.fillStyle = ink2;
-  ctx.font = `500 ${2.5 * unit}px ${SANS}`;
-  ctx.fillText('% similar', legendX + palette.classes.length * stepWidth + 1.4 * unit, baseY - 0.4 * unit);
+  // Where to find it.
   ctx.fillStyle = ink;
   ctx.font = `600 ${3.1 * unit}px ${SANS}`;
-  ctx.textAlign = 'right';
-  ctx.fillText(content.address, width - pad, baseY - 0.4 * unit);
-  ctx.textAlign = 'left';
+  ctx.fillText(content.address, pad, height - pad * 0.8);
   return canvas;
 }
 

@@ -311,8 +311,10 @@ function updateInsets(animate = false): void {
   let cover = 0;
   if (!wide.matches && detailOpen) {
     const sheetTop = window.innerHeight - dom.sheet.offsetHeight;
-    cover = Math.max(0, Math.min(box.height - band - 70, box.bottom - sheetTop));
-    bottom = band + cover;
+    // The legend steps aside while the sheet is open; only the zoom buttons stay.
+    const zoomBand = dom.zoomIn.offsetHeight + 22;
+    cover = Math.max(0, Math.min(box.height - zoomBand - 70, box.bottom - sheetTop));
+    bottom = zoomBand + cover;
   }
   dom.map.style.setProperty('--cover', `${cover}px`);
   map.setInsets({ top: wide.matches ? 12 : 6, right, bottom, left }, animate);
@@ -553,7 +555,10 @@ function renderChooser(selected: LanguageInfo): void {
   if (dom.pickerName.textContent !== selected.name) {
     dom.pickerName.replaceChildren(el('span', { text: selected.name }));
   }
-  dom.pickerButton.setAttribute('aria-label', `${selected.name}. Choose another language or country`);
+  dom.pickerButton.setAttribute(
+    'aria-label',
+    `How close is the world to ${selected.name}? Choose another language or country`,
+  );
   if (dom.pickerSub.dataset.for !== selected.id) {
     dom.pickerSub.dataset.for = selected.id;
     const script = SCRIPTS[selected.script].name;
