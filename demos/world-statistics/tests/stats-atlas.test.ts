@@ -36,13 +36,17 @@ const many = fixtureStatistics(40);
 const few = [sampleStatistic({ id: 'a', title: 'Life expectancy', category: 'health', added: '2026-12-07', tags: ['mortality'] }), sampleStatistic({ id: 'b', title: 'Language similarity', category: 'language-culture', added: '2026-12-06' })];
 
 test('the gallery is newest first, and statistics of one day keep their order', () => {
-  assert.deepEqual(newestFirst(STATISTICS).map((stat) => stat.id), ['life-expectancy', 'language-similarity']);
+  // The registry, whatever it holds: no statistic after one added later.
+  const order = newestFirst(STATISTICS);
+  assert.equal(order.length, STATISTICS.length);
+  for (let i = 1; i < order.length; i++) assert.ok(order[i - 1]!.added >= order[i]!.added, `${order[i - 1]!.id} before ${order[i]!.id}`);
+  assert.ok(order.indexOf(findStatistic('life-expectancy')!) < order.indexOf(findStatistic('language-similarity')!));
   const sameDay = [sampleStatistic({ id: 'x' }), sampleStatistic({ id: 'y' }), sampleStatistic({ id: 'z', added: '2026-06-01' })];
   assert.deepEqual(newestFirst(sameDay).map((stat) => stat.id), ['z', 'x', 'y']);
 });
 
 test('filters and search appear only once there are enough statistics', () => {
-  assert.equal(galleryHasTools(STATISTICS), false);
+  assert.equal(galleryHasTools(STATISTICS), STATISTICS.length >= GALLERY_TOOLS_FROM);
   assert.equal(galleryHasTools(fixtureStatistics(GALLERY_TOOLS_FROM - 1)), false);
   assert.equal(galleryHasTools(fixtureStatistics(GALLERY_TOOLS_FROM)), true);
 });
@@ -126,7 +130,7 @@ test('the address: gallery, category, statistic, country', () => {
 });
 
 test('an unknown or retired statistic leads to the gallery, which is told what was asked for', () => {
-  assert.deepEqual(resolveRoute(parseAtlasQuery('?stat=gdp-per-person&country=NO'), STATISTICS), { view: 'gallery', category: null, missing: 'gdp-per-person' });
+  assert.deepEqual(resolveRoute(parseAtlasQuery('?stat=no-such-map&country=NO'), STATISTICS), { view: 'gallery', category: null, missing: 'no-such-map' });
   assert.equal(findStatistic('LIFE-EXPECTANCY ')?.id, 'life-expectancy');
   assert.equal(findStatistic(''), undefined);
   assert.equal(findStatistic(null), undefined);
@@ -158,8 +162,8 @@ test('the address written for each kind reads back to the same view', () => {
   assert.deepEqual(parseAtlasQuery(query), { stat: 'language-similarity', category: null, country: 'JP', legacy: false });
   assert.deepEqual(parseQuery(query), { lang: 'zh-Hans', metric: 'concepts', mode: 'native', via: 'CN', country: 'JP', detail: 'ja' });
   // Switching statistic keeps the focused country and nothing else.
-  assert.equal(switchQuery(STATISTICS[0]!, 'JP'), '?stat=life-expectancy&country=JP');
-  assert.equal(switchQuery(STATISTICS[1]!, null), '?stat=language-similarity');
+  assert.equal(switchQuery(findStatistic('life-expectancy')!, 'JP'), '?stat=life-expectancy&country=JP');
+  assert.equal(switchQuery(findStatistic('language-similarity')!, null), '?stat=language-similarity');
 });
 
 function fakeStore(initial: Record<string, string> = {}, broken = false) {
