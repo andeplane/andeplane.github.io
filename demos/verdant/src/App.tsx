@@ -9,8 +9,14 @@ import type { Layer, Equipment } from './simulation';
 import type { Point } from './rootWorld';
 import { lessons, lessonAllows, lessonSatisfied, lessonTarget } from './tutorial';
 import { TutorialOverlay } from './TutorialOverlay';
+import { SiteCredit } from './SiteCredit';
 const PREFIX=location.search.includes('qa=1')?'verdant.qa.v3':'verdant.game.v3';
 function load():Session {try{return deserialize(localStorage.getItem(PREFIX)??'');}catch{return createSession();}}
+// The credit is on the briefing, pause and result screens, and on the first and last cards of the tutorial.
+function creditShown(p:{screen:Screen;session:Session;tutorial:number|null}):boolean {
+ if(p.tutorial!==null)return p.tutorial===0||p.tutorial===lessons.length-1;
+ return p.screen==='brief'||p.screen==='pause'||(p.screen==='play'&&p.session.game.status!=='active');
+}
 export default function App() {
  const [session,setSession]=useState<Session>(load);
  const [campaign,setCampaign]=useState<Campaign>(()=>restoreCampaign(localStorage.getItem(`${PREFIX}.campaign`)));
@@ -43,8 +49,11 @@ export default function App() {
  useEffect(()=>{try{localStorage.setItem(`${PREFIX}.campaign`,JSON.stringify(campaign));}catch{/* Game remains playable. */}},[campaign]);
  useEffect(()=>{const flush=()=>{try{localStorage.setItem(PREFIX,serialize(savedGame.current?.session??live.current.session));localStorage.setItem(`${PREFIX}.campaign`,JSON.stringify(live.current.campaign));}catch{/* Normal autosave reports storage failures. */}};window.addEventListener('pagehide',flush);return()=>window.removeEventListener('pagehide',flush);},[]);
  useEffect(()=>{const movement=()=>{const p=live.current;if(p.screen!=='play'||p.paused||p.tool!=='root'||p.session.game.status!=='active')return;const keys=held.current;const x=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0),y=(keys.has('w')||keys.has('arrowup')?1:0)-(keys.has('s')||keys.has('arrowdown')?1:0);issue({type:'direction',point:{x,y}},false);};
- const down=(e:KeyboardEvent)=>{const k=e.key.toLowerCase(),p=live.current;if(['tab',' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(e.repeat)return;held.current.add(k);
-  if((e.target as HTMLElement).closest?.('.tutorial-panel,.tutorial-beacon')&&['enter',' '].includes(k))return;
+ const down=(e:KeyboardEvent)=>{const k=e.key.toLowerCase(),p=live.current;
+  // Tab switches root tips during play. On the screens that show the credit it is left to the browser, so its links can be reached from the keyboard.
+  if(k==='tab'&&creditShown(p))return;
+  if(['tab',' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(e.repeat)return;held.current.add(k);
+  if((e.target as HTMLElement).closest?.('.tutorial-panel,.tutorial-beacon,.site-credit')&&['enter',' '].includes(k))return;
   if(k==='t'){e.preventDefault();startTutorial();return;}
   if(p.tutorial!==null){const lesson=lessons[p.tutorial];if(k==='escape'){if(p.screen!=='play')setScreen('play');else finishTutorial(false);return;}if(k==='enter'){if(lesson.kind==='read')advanceTutorial();return;}if(k==='e'){if(lesson.id==='equipment')setScreen(p.screen==='equipment'?'play':'equipment');return;}if(['h','j','m','r','l','f','i','+','=','f9','f10'].includes(k))return;if((k==='p'||k===' ')&&!['grow','pause'].includes(lesson.kind))return;}
   if(k==='f9'){e.preventDefault();const data=serialize(p.session),url=URL.createObjectURL(new Blob([data],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=`verdant-${p.session.levelId}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notify('Checkpoint exported. Use it in the headless engine or resume with F10.');return;}if(k==='f10'){e.preventDefault();clearMovement();setPaused(true);fileInput.current?.click();return;}
@@ -80,11 +89,12 @@ export default function App() {
  },[issue,notify]);
  const hudProps={state:session.game,world:session.world,session,campaign,tool,screen,layer,paused,speed,toast:tutorial===null?toast:'',inspect,complete:!!session.result?.won,tutorialActive:tutorial!==null};
  const marker=tutorial===null?null:lessonTarget(tutorial,session);
- return <div className={`game-world mode-${screen}${tutorial!==null?' training':''}`} data-tutorial-step={tutorial===null?'off':lessons[tutorial].id} onContextMenu={e=>e.preventDefault()} onPointerDownCapture={e=>{if((e.target as HTMLElement).closest('.tutorial-panel,.tutorial-beacon'))return;const r=e.currentTarget.getBoundingClientRect(),hit=hudHit(e.clientX-r.left,e.clientY-r.top,r.width,r.height,hudProps);if(hit){e.stopPropagation();handleHit(hit);}}}>
+ return <div className={`game-world mode-${screen}${tutorial!==null?' training':''}`} data-tutorial-step={tutorial===null?'off':lessons[tutorial].id} onContextMenu={e=>e.preventDefault()} onPointerDownCapture={e=>{if((e.target as HTMLElement).closest('.tutorial-panel,.tutorial-beacon,.site-credit'))return;const r=e.currentTarget.getBoundingClientRect(),hit=hudHit(e.clientX-r.left,e.clientY-r.top,r.width,r.height,hudProps);if(hit){e.stopPropagation();handleHit(hit);}}}>
   <PlantScene key={`${session.levelId}/${session.seed}/${tutorial!==null?'practice':'assignment'}`} state={session.game} world={session.world} layer={layer} onWorldClick={worldClick} tool={tool} tutorialMarker={marker?{point:marker,label:lessons[tutorial!].id==='water-tool'?'Water here':lessons[tutorial!].id==='shade'?'Apply shade here':lessons[tutorial!].id==='water-patch'?'Reach water':lessons[tutorial!].id==='nitrogen-patch'?'Reach nitrogen':'Grow here'}:null}/>
   <GameHUD {...hudProps}/>
   {tutorial!==null&&<TutorialOverlay index={tutorial} paused={paused} message={toast} onContinue={()=>advanceTutorial()} onSkip={()=>finishTutorial(false)} onBranch={()=>issue({type:'branch'})} onPause={()=>setPaused(true)} onEquipment={()=>setScreen(v=>v==='equipment'?'play':'equipment')} onBuyDrainage={()=>buy('drainage')} equipmentOpen={screen==='equipment'} vitality={session.game.health} carbon={session.game.carbon} time={session.game.time}/>}
-  <input ref={fileInput} data-testid="checkpoint-import" className="game-accessibility" type="file" accept=".json,application/json" aria-label="Import game checkpoint" onChange={async e=>{const file=e.currentTarget.files?.[0];e.currentTarget.value='';if(!file)return;try{const s=deserialize(await file.text());live.current.session=s;setSession(s);held.current.clear();setScreen('play');setPaused(true);setTool('root');notify('Checkpoint restored. P resumes the same engine state.');}catch{notify('Invalid checkpoint. Your current experiment was preserved.');}}}/>
+  {tutorial===null&&creditShown({screen,session,tutorial})&&<SiteCredit className="menu-credit"/>}
+  <input ref={fileInput} data-testid="checkpoint-import" className="game-accessibility" tabIndex={-1} type="file" accept=".json,application/json" aria-label="Import game checkpoint" onChange={async e=>{const file=e.currentTarget.files?.[0];e.currentTarget.value='';if(!file)return;try{const s=deserialize(await file.text());live.current.session=s;setSession(s);held.current.clear();setScreen('play');setPaused(true);setTool('root');notify('Checkpoint restored. P resumes the same engine state.');}catch{notify('Invalid checkpoint. Your current experiment was preserved.');}}}/>
   <div className="game-accessibility" role="status" aria-live="polite">{tutorial!==null?`Tutorial ${tutorial+1}/${lessons.length}: ${lessons[tutorial].title} ${lessons[tutorial].task}`:screen==='brief'?`${getLevel(session.levelId).title}. Press Enter to begin. T starts guided training.`:toast||`${getLevel(session.levelId).title}: ${session.game.biomass.toFixed(2)} grams, ${session.game.health.toFixed(0)} percent vitality, day ${Math.floor(session.game.time/24)+1}, ${session.world.connections} resource patches.`}</div>
  </div>;
 }
