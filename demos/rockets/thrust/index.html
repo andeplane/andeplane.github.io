@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!--shell:head-->
+  </head>
+  <body>
+    <!--shell:header-->
+    <main class="chapter" id="content">
+      <!--shell:title-->
+
+      <p>Everything that moves around us does it by pushing on something. Your shoe pushes the ground backward. A propeller pushes air backward. A swimmer pushes water. Take away the ground, the air and the water, and none of it works.</p>
+      <p>A rocket in space has nothing around it, and it speeds up anyway. In 1920 an editorial in <cite>The New York Times</cite> scolded Robert Goddard for not knowing that a rocket needs something better than a vacuum to react against. The paper printed a correction in 1969, three days before the first Moon landing.<sup class="cite"><a href="#src-1">1</a></sup></p>
+      <p>The editorial's mistake is a natural one, and I want to take it seriously. So before anything else, a guess.</p>
+
+      <aside class="predict" data-id="air" data-answer="c" data-next="Locked in. Keep it in mind; the third experiment settles it.">
+        <p class="predict-kicker">Predict first</p>
+        <p class="predict-q">The same rocket engine is fired twice: once on the ground, once in the vacuum of space. Where does it push harder?</p>
+        <ul class="options">
+          <li><button type="button" data-opt="a">On the ground. There is air to push against.</button></li>
+          <li><button type="button" data-opt="b">The same in both.</button></li>
+          <li><button type="button" data-opt="c">In space. The air only gets in the way.</button></li>
+          <li><button type="button" data-opt="d">In space it cannot push at all.</button></li>
+        </ul>
+        <div class="predict-after" hidden>
+          <p>In space. The engine pushes on its own exhaust, not on the air. The air around it presses back on the engine and takes a few percent off the thrust. The third experiment shows where that comes from.</p>
+        </div>
+      </aside>
+
+      <h2>Throw something</h2>
+      <p>Sit on an office chair with wheels and throw a heavy bag away from you. You roll the other way. You did not push on the floor or on the air. You pushed on the bag, and for as long as your hands were on it, the bag pushed back on you exactly as hard. That is Newton's third law, and it does not need anything around you.</p>
+      <p>The quantity that keeps the books is <strong>momentum</strong>: mass times velocity, with a direction. Before the throw, you and the bag are at rest, so the total is zero. Afterwards the bag carries momentum one way, so you carry exactly as much the other way. The total is still zero. It always is.</p>
+
+      <figure class="plate" id="cart">
+        <div class="plate-head">
+          <h3 class="plate-title">A cart in empty space</h3>
+          <span class="plate-fig">Experiment 1.1</span>
+        </div>
+        <div class="plate-stage" data-label="A cart floating in space throws balls to the left and moves to the right. Two bars below show the momentum of the cart and of the thrown balls, equal and opposite."></div>
+        <div class="plate-readouts"></div>
+        <div class="plate-controls"></div>
+        <figcaption><strong>Try this.</strong> Throw once and read the two bars. Make the ball heavier, then faster: both help in the same way. Then throw all ten and watch how much speed each throw adds. The last throws add more than the first.</figcaption>
+      </figure>
+
+      <p>Two things in that experiment come back in every chapter of this series.</p>
+      <p>First, what you gain is the mass you throw times the speed you throw it at. A heavy ball thrown gently and a light ball thrown hard are worth the same, as long as that product is the same.</p>
+      <p>Second, the later throws add more speed than the early ones, although every throw is identical. The cart is lighter by then: it no longer has to carry the balls it has already thrown. Keep that in mind for the next chapter, where it turns into the most important equation in rocketry.</p>
+
+      <h2>From throws to a stream</h2>
+      <p>A rocket engine throws gas instead of balls, and it does not stop between throws. So instead of counting throws, count per second.</p>
+      <p>A force is momentum delivered per second. If every second a mass <x-tex>\dot m</x-tex> leaves the engine at speed <x-tex>v_e</x-tex>, the exhaust gains <x-tex>\dot m\,v_e</x-tex> of momentum every second, and the engine feels a steady force of that size in the other direction. That force is the <strong>thrust</strong>.</p>
+
+      <figure class="plate" id="stand">
+        <div class="plate-head">
+          <h3 class="plate-title">An engine bolted to a force gauge, in vacuum</h3>
+          <span class="plate-fig">Experiment 1.2</span>
+        </div>
+        <div class="plate-stage" data-label="An engine fixed to a wall through a force gauge. A stream of particles leaves the nozzle. The gauge shows the thrust."></div>
+        <div class="plate-readouts"></div>
+        <div class="plate-controls"></div>
+        <figcaption><strong>Try this.</strong> Start with the garden hose and work up. Then switch on <em>Keep thrust fixed</em> and raise the exhaust speed: the same push now costs less mass every second.</figcaption>
+      </figure>
+
+      <p>The gauge reads the product of the two sliders and nothing else. Twice the flow, twice the thrust. Twice the speed, twice the thrust.</p>
+      <p>But the two sliders are not equally cheap. A rocket has to carry everything it is going to throw. With thrust held fixed, doubling the exhaust speed halves the mass that leaves every second, so the same tank lasts twice as long. Exhaust speed is the number engine designers fight for, and most of this series is about how they get it.</p>
+      <p>Engineers usually quote exhaust speed divided by standard gravity, <span class="num">9.80665 m/s²</span>, which gives a time in seconds called <strong>specific impulse</strong>.<sup class="cite"><a href="#src-2">2</a></sup> It is the same number in different units: <span class="num">300 s</span> is <span class="num">2.94 km/s</span>. You can read it as how many seconds one kilogram of propellant could hold up one kilogram against Earth's gravity.</p>
+
+      <h2 id="real">A real engine</h2>
+      <p id="real-engine-text">One Merlin 1D, the engine under SpaceX's Falcon 9, is quoted at <span class="num" data-fact="merlin-sl">845 kN</span> of thrust at sea level and <span class="num" data-fact="merlin-vac">914 kN</span> in vacuum.<sup class="cite"><a href="#src-3">3</a></sup> That is the weight of about <span class="num" data-fact="merlin-tonnes">86 tonnes</span> held up by a machine you could fit in a small car. Nine of them lift the rocket.</p>
+      <p>Look at those two numbers again. The same engine, burning the same propellant at the same rate, pushes harder in vacuum than at sea level.</p>
+
+      <h2>So what does the air do?</h2>
+      <p>The air does not give the engine something to push against. It presses on the engine. Air pressure acts inward on every surface it can reach: the sides cancel each other, and the front is pressed backward. What should balance that is air pressing forward on the back of the engine. But the back of the engine is an open nozzle with exhaust pouring out of it, and the air cannot press there.</p>
+      <p>So one patch of forward push is missing, exactly the size of the nozzle exit. The result is a net force backward equal to the air pressure times the exit area. That is the whole effect of the atmosphere on a rocket engine that is running normally: it subtracts.</p>
+
+      <figure class="plate" id="air">
+        <div class="plate-head">
+          <h3 class="plate-title">One engine, from sea level to space</h3>
+          <span class="plate-fig">Experiment 1.3</span>
+        </div>
+        <div class="plate-stage" data-label="A rocket engine with arrows showing air pressure pressing on it from outside. A graph shows thrust rising as the outside pressure falls with altitude."></div>
+        <div class="plate-readouts"></div>
+        <div class="plate-controls"></div>
+        <figcaption><strong>Try this.</strong> Climb from the ground to space. The exhaust does not change; only the arrows of air pressure do. The thrust rises as they fade.</figcaption>
+      </figure>
+
+      <p>From the two published thrust figures you can work out something SpaceX does not need to tell you. The difference, <span class="num" data-fact="merlin-diff">69 kN</span>, must be sea-level air pressure times the exit area. That gives an exit area of <span class="num" data-fact="merlin-area">0.68 m²</span>, a circle about <span class="num" data-fact="merlin-diameter">0.93 m</span> across, which is the size of the Merlin's nozzle.</p>
+
+      <section class="equation" aria-labelledby="eq-title">
+        <h2 id="eq-title">The one equation</h2>
+        <x-tex block>F = \dot m \, v_e</x-tex>
+        <ul class="symbols">
+          <li><span><x-tex>F</x-tex></span><span>Thrust, in newtons. What the force gauge read.</span></li>
+          <li><span><x-tex>\dot m</x-tex></span><span>Mass flow: kilograms of propellant leaving per second. The first slider.</span></li>
+          <li><span><x-tex>v_e</x-tex></span><span>Exhaust speed relative to the engine, in metres per second. The second slider, and the one worth fighting for.</span></li>
+        </ul>
+      </section>
+
+      <details class="derivation">
+        <summary>Show the maths: where the equation comes from, and the air term</summary>
+        <div class="derivation-body">
+          <p>Take a rocket of mass <x-tex>m</x-tex> moving at velocity <x-tex>v</x-tex> with no outside forces. In a short time <x-tex>dt</x-tex> it throws out a mass <x-tex>dm_p = \dot m\,dt</x-tex> at speed <x-tex>v_e</x-tex> relative to itself, so that mass ends up moving at <x-tex>v - v_e</x-tex>. Momentum before equals momentum after:</p>
+          <x-tex block>m\,v = (m - dm_p)(v + dv) + dm_p\,(v - v_e)</x-tex>
+          <p>Multiply out and drop the product of two small quantities, <x-tex>dm_p\,dv</x-tex>:</p>
+          <x-tex block>m\,dv = v_e\,dm_p \quad\Longrightarrow\quad m\,\frac{dv}{dt} = \dot m\,v_e</x-tex>
+          <p>The left side is mass times acceleration, so the right side is the force on the rocket: <x-tex>F = \dot m\,v_e</x-tex>. Notice that <x-tex>v</x-tex> itself has cancelled. The thrust does not depend on how fast the rocket is already going.</p>
+          <p>With air outside at pressure <x-tex>p_a</x-tex>, and gas leaving the nozzle exit (area <x-tex>A_e</x-tex>) at pressure <x-tex>p_e</x-tex>, the pressures on the engine no longer cancel across the exit, and the full expression is<sup class="cite"><a href="#src-4">4</a></sup></p>
+          <x-tex block>F = \dot m\,v_e + (p_e - p_a)\,A_e</x-tex>
+          <p>For a given engine the first term and <x-tex>p_e</x-tex> stay the same as it climbs, so thrust rises in a straight line as <x-tex>p_a</x-tex> falls. That is the line in experiment 1.3.</p>
+          <p>Because the pressure term is awkward to carry around, it is usually folded into an <em>effective</em> exhaust speed <x-tex>c = F/\dot m</x-tex>, and specific impulse is that divided by standard gravity:</p>
+          <x-tex block>I_{sp} = \frac{F}{\dot m\,g_0}, \qquad g_0 = 9.80665\ \mathrm{m/s^2}</x-tex>
+          <p>This is why one engine has two specific impulses, a lower one at sea level and a higher one in vacuum.</p>
+        </div>
+      </details>
+
+      <aside class="limits">
+        <h3>What these models leave out</h3>
+        <p>The cart moves along a line and each throw is instantaneous. The stream in the second experiment leaves at one speed, straight back; real exhaust has a spread of speeds and fans out a little, which costs a percent or two. The third experiment assumes the flow inside the nozzle does not notice the air outside. That holds for an engine running as designed. When it fails, the flow tears away from the nozzle wall, which is part of chapter 4.</p>
+      </aside>
+
+      <section class="check">
+        <h2>Check yourself</h2>
+        <p>Three questions that need the idea, not the wording.</p>
+
+        <div class="check-q" data-id="astronaut" data-answer="b">
+          <p>An astronaut is drifting slowly away from the space station, holding a tool bag. There is no tether. What should they do?</p>
+          <ul class="options">
+            <li><button type="button" data-opt="a">Throw the bag toward the station.</button></li>
+            <li><button type="button" data-opt="b">Throw the bag away from the station.</button></li>
+            <li><button type="button" data-opt="c">Make swimming motions toward the station.</button></li>
+          </ul>
+          <div class="check-why" hidden><p>Away. The bag takes momentum away from the station, so the astronaut gets the same amount toward it. Swimming does nothing: there is nothing to throw backward.</p></div>
+        </div>
+
+        <div class="check-q" data-id="product" data-answer="a">
+          <p>Engine A throws 200 kg every second at 2.5 km/s. Engine B throws 100 kg every second at 4 km/s. Which pushes harder?</p>
+          <ul class="options">
+            <li><button type="button" data-opt="a">Engine A.</button></li>
+            <li><button type="button" data-opt="b">Engine B.</button></li>
+            <li><button type="button" data-opt="c">They are equal.</button></li>
+          </ul>
+          <div class="check-why" hidden><p>A gives 200 × 2500 = 500 kN and B gives 100 × 4000 = 400 kN. But B gets its push from half the propellant. For every kilogram burned, B delivers 60% more. Which engine is better depends on whether you are short of thrust or short of propellant.</p></div>
+        </div>
+
+        <div class="check-q" data-id="faster" data-answer="c">
+          <p>A rocket's exhaust leaves at 3 km/s. The rocket is already moving at 5 km/s. What happens if the engine keeps running?</p>
+          <ul class="options">
+            <li><button type="button" data-opt="a">Nothing. It cannot go faster than its own exhaust.</button></li>
+            <li><button type="button" data-opt="b">It slows down, because the exhaust is now moving forward too.</button></li>
+            <li><button type="button" data-opt="c">It keeps speeding up exactly as before.</button></li>
+          </ul>
+          <div class="check-why" hidden><p>It keeps speeding up. Thrust depends on the exhaust speed relative to the engine, not relative to the ground. Seen from the ground the exhaust is indeed moving forward at 2 km/s, but it left slower than the rocket, and that difference is what counts. Rockets routinely end up going faster than their own exhaust.</p></div>
+        </div>
+      </section>
+
+      <section class="handover">
+        <h2>What you can now explain</h2>
+        <p>A rocket moves by throwing mass backward. Its thrust is the mass it throws per second times the speed it throws it at. It needs nothing around it, and the air it launches through only takes thrust away.</p>
+        <p>That leaves an obvious puzzle. If the principle is this simple, why is a rocket that carries a few tonnes to orbit the size of a twenty-storey building, and why is nearly all of it propellant? The answer was already in the first experiment: the later throws were worth more.</p>
+      </section>
+
+      <!--shell:pager-->
+
+      <section class="sources" aria-labelledby="sources-title">
+        <h2 id="sources-title">Sources</h2>
+        <ol>
+          <li id="src-1">NASA Goddard Space Flight Center, “Dr. Robert H. Goddard, American Rocketry Pioneer”. The 1920 editorial and the 1969 correction. <a href="https://www.nasa.gov/dr-robert-h-goddard-american-rocketry-pioneer/">nasa.gov</a></li>
+          <li id="src-2">NIST Special Publication 330, <cite>The International System of Units (SI)</cite>, 2019 edition. Standard acceleration of gravity, 9.806 65 m/s², adopted by the 3rd CGPM in 1901. <a href="https://www.nist.gov/pml/special-publication-330">nist.gov</a></li>
+          <li id="src-3">SpaceX, Falcon 9 vehicle page. Thrust of the nine first-stage Merlin engines: 7,607 kN at sea level and 8,227 kN in vacuum. <a href="https://www.spacex.com/vehicles/falcon-9/">spacex.com</a></li>
+          <li id="src-4">NASA Glenn Research Center, “Rocket Thrust Equation”. <a href="https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/rocket-thrust-equation/">grc.nasa.gov</a></li>
+        </ol>
+      </section>
+    </main>
+    <!--shell:footer-->
+    <script type="module" src="/src/chapters/thrust/main.ts"></script>
+  </body>
+</html>
