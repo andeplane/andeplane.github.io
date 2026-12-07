@@ -1,0 +1,104 @@
+/**
+ * The colour classes of a value statistic: where the five boundaries between the six
+ * classes lie, which class a value falls into, and what the legend says. DOM-free.
+ *
+ * The colours themselves (magma, six steps per theme) are in `src/ui/scale.ts` and are
+ * shared with the language similarity map.
+ */
+import { formatNumber } from './format.ts';
+import type { ScaleConfig, ValueFormat } from './types.ts';
+
+/** Six classes, as many as the palette has steps. */
+export const CLASS_COUNT = 6;
+export const BREAK_COUNT = CLASS_COUNT - 1;
+
+function round(value: number, decimals: number): number {
+  const factor = 10 ** decimals;
+  return Math.round(value * factor) / factor;
+}
+
+/**
+ * The five class boundaries of a scale, lowest first. Given breaks are used as they are.
+ * Derived ones are rounded to `decimals`, so that the legend shows exactly the numbers
+ * the classes are cut at. `values` is only read for a quantile scale.
+ */
+export function breaksFor(scale: ScaleConfig, values: readonly number[], decimals: number): number[] {
+  if (scale.breaks) return [...scale.breaks];
+  const [low, high] = scale.domain;
+  const steps = Array.from({ length: BREAK_COUNT }, (_, i) => (i + 1) / CLASS_COUNT);
+  switch (scale.type) {
+    case 'linear':
+      return steps.map((t) => round(low + (high - low) * t, decimals));
+    case 'sqrt': {
+      const a = Math.sqrt(Math.max(0, low));
+      const b = Math.sqrt(Math.max(0, high));
+      return steps.map((t) => round((a + (b - a) * t) ** 2, decimals));
+    }
+    case 'log': {
+      const a = Math.log(low);
+      const b = Math.log(high);
+      return steps.map((t) => round(Math.exp(a + (b - a) * t), decimals));
+    }
+    case 'quantile': {
+      const sorted = [...values].sort((x, y) => x - y);
+      if (sorted.length === 0) return steps.map((t) => round(low + (high - low) * t, decimals));
+      return steps.map((t) => round(sorted[Math.min(sorted.length - 1, Math.floor(t * sorted.length))]!, decimals));
+    }
+  }
+}
+
+/** Class 0…5 of a value: the number of boundaries it has reached. A value on a boundary is in the upper class. */
+export function classIndex(value: number, breaks: readonly number[]): number {
+  let index = 0;
+  while (index < breaks.length && value >= breaks[index]!) index++;
+  return index;
+}
+
+export interface LegendItem {
+  readonly index: number;
+  /** The number at the left edge of the class: its lower boundary, or the lowest value for the first class. */
+  readonly tick: string;
+  /** For assistive technology: "65 to 70 years". */
+  readonly longLabel: string;
+}
+
+export interface Legend {
+  readonly items: readonly LegendItem[];
+  /** The highest value, shown at the right end of the ramp; null without data. */
+  readonly end: string | null;
+}
+
+/**
+ * The legend of a scale. The boundaries are the real ones; the two ends show the lowest
+ * and the highest value in the data, so the ramp reads as the range that actually occurs.
+ */
+export function legendFor(
+  breaks: readonly number[],
+  format: ValueFormat,
+  range: { readonly min: number; readonly max: number } | null,
+): Legend {
+  // Boundaries are shown as written in the registry: without the decimals of the values
+  // when they are whole numbers.
+  const bound = (value: number) => formatNumber({ ...format, decimals: Number.isInteger(value) ? 0 : format.decimals }, value);
+  const unit = format.unit ? ` ${format.unit.other}` : '';
+  const items: LegendItem[] = [];
+  for (let index = 0; index <= breaks.length; index++) {
+    const low = breaks[index - 1];
+    const high = breaks[index];
+    if (low === undefined) {
+      items.push({ index, tick: range ? formatNumber(format, range.min) : '', longLabel: `under ${bound(high!)}${unit}` });
+    } else if (high === undefined) {
+      items.push({ index, tick: bound(low), longLabel: `${bound(low)}${unit} or more` });
+    } else {
+      items.push({ index, tick: bound(low), longLabel: `${bound(low)} to ${bound(high)}${unit}` });
+    }
+  }
+  return { items, end: range ? formatNumber(format, range.max) : null };
+}
+
+/** How many values fall into each class: used by the build report to judge a scale. */
+export function classCounts(values: readonly number[], breaks: readonly number[]): number[] {
+  const counts = new Array<number>(breaks.length + 1).fill(0);
+  for (const value of values) counts[classIndex(value, breaks)]!++;
+  return counts;
+}

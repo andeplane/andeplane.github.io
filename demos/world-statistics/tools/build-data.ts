@@ -67,6 +67,7 @@ import {
   outDir,
   panlexListEntry,
 } from './sources.ts';
+import { languagePreview, languagePreviewText } from './lib/language-preview.ts';
 
 function cached(file: string): Buffer {
   const path = join(cacheDir, file);
@@ -433,6 +434,8 @@ writeFileSync(
 );
 writeFileSync(join(outDir, 'scores.json'), scoresJson(scores));
 writeFileSync(join(outDir, 'concepts.json'), conceptsJson(concepts));
+// The gallery's thumbnail of this statistic.
+writeFileSync(join(outDir, 'preview.json'), languagePreviewText(languagePreview(countries, scores)));
 for (const language of wordLanguages) {
   if (!storedWords.has(language.id)) continue;
   const file: WordsFile = {

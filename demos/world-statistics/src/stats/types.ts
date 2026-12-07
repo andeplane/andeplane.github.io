@@ -1,0 +1,148 @@
+/**
+ * The model of the atlas: what a statistic is, where it comes from, how its numbers are
+ * written and coloured. DOM-free and data-free: the numbers themselves are in
+ * `public/data/stats/<id>.json` and are loaded only when a statistic is looked at.
+ *
+ * One entry per statistic lives in `src/stats/entries/`, and `registry.ts` lists them.
+ * `validate.ts` holds the rules every entry and every data file must meet; the tests run
+ * them over the whole registry, so a statistic that breaks one cannot be merged.
+ */
+import type { CategoryId } from './categories.ts';
+
+/** Where a statistic's numbers come from. Shown in full on the page: a source is part of the statistic. */
+export interface StatSource {
+  /** Who published it: "United Nations, Department of Economic and Social Affairs, Population Division". */
+  readonly publisher: string;
+  /** The short name used on gallery cards and in the saved picture: "UN World Population Prospects 2024". */
+  readonly shortName: string;
+  /** The dataset and its edition, in full. */
+  readonly dataset: string;
+  /** Where a visitor can find the dataset. */
+  readonly url: string;
+  /** The licence the data is published under; it must allow redistribution. */
+  readonly licence: { readonly name: string; readonly url: string };
+  /** Where the files were taken from, when that is not the publisher's own site (a pinned repository). */
+  readonly obtainedFrom?: { readonly name: string; readonly url: string };
+  /** The day the data was fetched, `YYYY-MM-DD`. */
+  readonly retrieved: string;
+  /** How the publisher asks to be cited. */
+  readonly citation: string;
+  /** What was done to the numbers between the source and the map, in plain words. */
+  readonly processing: string;
+}
+
+/** How a value is written. */
+export interface ValueFormat {
+  /** Decimals shown. */
+  readonly decimals: number;
+  /** Attached in front of the number, such as "$". */
+  readonly prefix?: string;
+  /** Attached after the number without a space, such as "%". */
+  readonly suffix?: string;
+  /** The unit as a word after the number ("year" / "years"), or null when the suffix says it all. */
+  readonly unit: { readonly one: string; readonly other: string } | null;
+  /** The unit as the legend names it: "years", "percent", "US dollars per person". */
+  readonly legendUnit: string;
+}
+
+/**
+ * What a high value means. It only steers wording: "82nd of 236" reads as a league table
+ * and is used when higher is better; otherwise the page says "82nd highest", and it never
+ * says "best" or "worst" at all.
+ */
+export type Direction = 'higher-better' | 'higher-worse' | 'neutral';
+
+/**
+ * A sequential scale: six classes from low to high, drawn in magma. `domain` is the range
+ * every value must fall into (a value outside it fails validation, which catches unit
+ * mix-ups). The five class boundaries are either given (`breaks`, for round numbers a
+ * reader can remember) or derived from `type` over the domain: equal steps (`linear`),
+ * equal steps of the square root or the logarithm (`sqrt`, `log`, for skewed data), or
+ * equal numbers of countries per class (`quantile`).
+ */
+export interface SequentialScale {
+  readonly kind: 'sequential';
+  readonly type: 'linear' | 'sqrt' | 'log' | 'quantile';
+  readonly domain: readonly [number, number];
+  readonly breaks?: readonly number[];
+}
+
+/**
+ * The colour scale of a statistic. Only sequential scales exist today. A diverging scale
+ * (two hues around a neutral midpoint, for change or deviation) would be a second member
+ * of this union with its own palette in `src/ui/scale.ts`; `breaksFor` and the legend are
+ * the two places that would learn about it.
+ */
+export type ScaleConfig = SequentialScale;
+
+interface StatisticBase {
+  /** The URL slug: lower-case letters, digits and hyphens. Never reuse a retired id. */
+  readonly id: string;
+  /** The name: "Life expectancy". */
+  readonly title: string;
+  /** The headline of the map, as a question: "How long do people live?". */
+  readonly question: string;
+  /** One line for the gallery card. */
+  readonly hook: string;
+  /** Exactly one category (see categories.ts). */
+  readonly category: CategoryId;
+  /** Free-form words for search, lower-case. */
+  readonly tags: readonly string[];
+  /** What time the numbers describe, honestly: "2025, UN medium projection". */
+  readonly period: string;
+  /** The day the statistic joined the atlas, `YYYY-MM-DD`. The newest is marked "New". */
+  readonly added: string;
+  /** At least one source. */
+  readonly sources: readonly StatSource[];
+  /** What is and is not covered, beyond the count the page works out itself. */
+  readonly coverage: string;
+  /** What a reader should keep in mind. Shown with the source. */
+  readonly caveats: readonly string[];
+}
+
+/** One number per country: the general case. */
+export interface ValueStatistic extends StatisticBase {
+  readonly kind: 'value';
+  /** What the number is, in full: "Life expectancy at birth, both sexes, in years". */
+  readonly measure: string;
+  readonly format: ValueFormat;
+  /** A sentence around a value with `{value}` in it: "people are expected to live {value}". Follows "In Mexico, ". */
+  readonly inSentence: string;
+  readonly direction: Direction;
+  readonly scale: ScaleConfig;
+  /** Names of the two ends, when "Highest" and "Lowest" can be said better: "Longest", "Shortest". */
+  readonly extremes?: { readonly highest: string; readonly lowest: string };
+  /**
+   * Required when the data covers fewer than 90% of the UN member states: says why, in
+   * words for the page. Without it such a statistic fails validation.
+   */
+  readonly lowCoverageNote?: string;
+}
+
+/**
+ * The language similarity map: a relation, not a number per country. It needs a selected
+ * language, a measure and a script mode, and has its own engine (`src/core/`), data
+ * (`public/data/language-similarity/`) and page logic (`src/ui/`, `src/kinds/language.ts`).
+ */
+export interface LanguageSimilarityStatistic extends StatisticBase {
+  readonly kind: 'language-similarity';
+}
+
+/**
+ * Every kind of statistic. To add a kind: a member here, a controller in `src/kinds/`
+ * (see `kinds/controller.ts`), its URL parameters in `stats/state.ts`, and a preview for
+ * the gallery in `stats/preview.ts`.
+ */
+export type Statistic = ValueStatistic | LanguageSimilarityStatistic;
+export type StatKind = Statistic['kind'];
+
+/** `public/data/stats/<id>.json`: the numbers of a value statistic. Written by `npm run build-stat`. */
+export interface StatDataFile {
+  readonly id: string;
+  /** ISO 3166-1 alpha-2 code (as in `countries.json`) → value. Countries without a figure are left out. */
+  readonly values: Readonly<Record<string, number>>;
+  /** Aggregates the source itself publishes. Never computed here: an average of countries is not a world average. */
+  readonly aggregates?: { readonly world?: number };
+  /** The pinned files the numbers were built from. */
+  readonly builtFrom: readonly { readonly repo: string; readonly commit: string; readonly path: string; readonly sha256: string }[];
+}
