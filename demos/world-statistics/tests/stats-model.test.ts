@@ -66,6 +66,12 @@ test('the legend shows the real boundaries and the real ends of an evenly spread
   assert.deepEqual(shares.items.map((item) => item.tick), ['', '12.5%', '25%', '37.5%', '50%', '62.5%']);
   assert.deepEqual(shares.ends, { low: '0.4%', high: '71.0%' });
   assert.equal(legendFor([1, 2, 3, 4, 5], years, null).ends, null);
+  // The unit agrees with the number it follows.
+  const tonnes = { decimals: 1, unit: { one: 'tonne', other: 'tonnes' }, legendUnit: 'tonnes per person' };
+  assert.deepEqual(legendFor([0.5, 1, 2, 4, 8], tonnes, null).items.map((item) => item.longLabel).slice(0, 3), ['under 0.5 tonnes', '0.5 to 1 tonne', '1 to 2 tonnes']);
+  assert.equal(legendFor([1, 2, 3, 4, 5], tonnes, null).items[0]!.longLabel, 'under 1 tonne');
+  // Boundaries finer than the values keep their own decimals, so no two ticks read the same.
+  assert.deepEqual(legendFor([0.02, 0.05, 0.1, 0.2, 0.4], tonnes, null).items.map((item) => item.tick), ['', '0.02', '0.05', '0.1', '0.2', '0.4']);
 });
 
 const sample: Record<string, number> = { NO: 83.61, SE: 83.64, JP: 85.0, NG: 54.78, MX: 75.45, US: 79.61, FR: 83.58, ZZ: 99 };
