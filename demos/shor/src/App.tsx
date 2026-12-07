@@ -23,6 +23,7 @@ export function App() {
 
   return (
     <div className="page">
+      <a className="home-link" href="/">← Anders Hafreager</a>
       <header className="top">
         <div>
           <h1>Shor’s algorithm, gate by gate</h1>
@@ -72,8 +73,15 @@ export function App() {
         </main>
       </div>
       <footer className="foot">
-        Simulator: <code>packages/quantum</code>, a statevector engine with one WGSL compute dispatch per gate.{' '}
-        <a href="https://github.com/andeplane/andeplane.github.io/tree/main/demos/shor">Source</a>
+        <p>
+          Simulator: <code>packages/quantum</code>, a statevector engine with one WGSL compute dispatch per gate.{' '}
+          <a href="https://github.com/andeplane/andeplane.github.io/tree/main/demos/shor">Source</a>
+        </p>
+        <p className="credit">
+          <span>Made by <a href="/">Anders Hafreager</a></span>
+          <span className="credit-dot" aria-hidden="true">·</span>
+          <a href="/projects">See my other projects</a>
+        </p>
       </footer>
     </div>
   )
