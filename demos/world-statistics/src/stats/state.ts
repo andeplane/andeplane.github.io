@@ -6,6 +6,7 @@
  *   (nothing)                              the gallery
  *   ?category=health                       the gallery, one category
  *   ?stat=life-expectancy                  a statistic
+ *   ?stat=life-expectancy&sex=women        … one of its series (a filter; defaults are left out)
  *   ?stat=life-expectancy&country=MX       … with a country's detail open
  *   ?stat=language-similarity&lang=nb&metric=similar&script=romanized&via=NO&country=SE&detail=sv
  *                                          the language map; its own parameters are read
@@ -69,10 +70,14 @@ export function galleryQuery(category: string | null): string {
   return category && categoryById(category) ? `?category=${encodeURIComponent(category)}` : '';
 }
 
-/** The query string of a value statistic: `?stat=life-expectancy&country=MX`. */
-export function valueQuery(stat: string, country: string | null): string {
+/**
+ * The query string of a value statistic: `?stat=life-expectancy&sex=women&country=MX`.
+ * `filters` are the chosen options that are not the default (`selectionParams`).
+ */
+export function valueQuery(stat: string, country: string | null, filters: readonly (readonly [string, string])[] = []): string {
   const params = new URLSearchParams();
   params.set('stat', stat);
+  for (const [dimension, option] of filters) params.set(dimension, option);
   if (country) params.set('country', country);
   return `?${params.toString()}`;
 }
@@ -90,7 +95,8 @@ export function withStatistic(stat: string, languageQuery: string): string {
 
 /**
  * The address of the same view on another statistic: the focused country is kept (both
- * kinds have a country detail), everything that belongs to the old statistic is dropped.
+ * kinds have a country detail), everything that belongs to the old statistic is dropped,
+ * its filters included.
  */
 export function switchQuery(target: Statistic, country: string | null): string {
   return valueQuery(target.id, country);

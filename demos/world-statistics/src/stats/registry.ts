@@ -39,3 +39,14 @@ export function findStatistic(id: string | null | undefined, stats: readonly Sta
   }
   return stats.find((stat) => stat.id === current);
 }
+
+/**
+ * The sources of a statistic in a few words: "UN World Population Prospects 2024", or
+ * "FrequencyWords and 2 more" when there are more than `show`.
+ */
+export function sourceSummary(stat: Statistic, show = 1): string {
+  const names = stat.sources.map((source) => source.shortName);
+  if (names.length <= show) return names.join(', ');
+  const rest = names.length - show;
+  return `${names.slice(0, show).join(', ')} and ${rest} more`;
+}

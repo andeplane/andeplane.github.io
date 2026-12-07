@@ -5,7 +5,8 @@ import type { AtlasCountries } from '../src/stats/countries.ts';
 import type { StatDataFile, Statistic, ValueStatistic } from '../src/stats/types.ts';
 import { dataProblems, registryProblems } from '../src/stats/validate.ts';
 import { countries as allCountries } from './ui-fixtures.ts';
-import { FIXTURE_SOURCE, fixtureData, fixtureStatistics, sampleStatistic } from './stats-fixtures.ts';
+import { allSelections, seriesOf } from '../src/stats/series.ts';
+import { FIXTURE_SOURCE, filteredStatistic, fixtureData, fixtureStatistics, sampleStatistic } from './stats-fixtures.ts';
 
 const countries = allCountries as unknown as AtlasCountries;
 const TODAY = '2026-12-07';
@@ -89,4 +90,42 @@ test('data: a quantile scale whose boundaries collapse is reported', () => {
   const stat = sampleStatistic({ scale: { kind: 'sequential', type: 'quantile', domain: [0, 100] }, lowCoverageNote: 'A test.' });
   const flat: StatDataFile = { ...fixtureData(stat, countries), values: { NO: 5, SE: 5, DK: 5, FI: 5, IS: 5, DE: 5, FR: 9 } };
   has(dataProblems(stat, flat, countries), /class boundaries .* do not rise/);
+});
+
+test('filters: names, options and defaults are checked, and every series is validated', () => {
+  assert.deepEqual(registryProblems([filteredStatistic()], TODAY), []);
+  const sex = { id: 'sex', label: 'Sex', options: [{ id: 'both', label: 'Both sexes' }, { id: 'women', label: 'Women' }], default: 'both' };
+  assert.deepEqual(problemsOf({ dimensions: [sex] }), []);
+  has(problemsOf({ dimensions: [{ ...sex, id: 'country' }] }), /"country" is a name the address already uses/);
+  has(problemsOf({ dimensions: [{ ...sex, id: 'stat' }] }), /already uses/);
+  has(problemsOf({ dimensions: [{ ...sex, id: 'Sex' }] }), /lower-case words/);
+  has(problemsOf({ dimensions: [sex, sex] }), /the id is used twice/);
+  has(problemsOf({ dimensions: [{ ...sex, label: '' }] }), /label is missing/);
+  has(problemsOf({ dimensions: [{ ...sex, options: [sex.options[0]!] }] }), /at least two options/);
+  has(problemsOf({ dimensions: [{ ...sex, options: [sex.options[0]!, sex.options[0]!] }] }), /listed twice/);
+  has(problemsOf({ dimensions: [{ ...sex, options: [sex.options[0]!, { id: 'Women', label: 'Women' }] }] }), /option id "Women"/);
+  has(problemsOf({ dimensions: [{ ...sex, options: [sex.options[0]!, { id: 'women', label: ' ' }] }] }), /has no label/);
+  has(problemsOf({ dimensions: [{ ...sex, default: 'men' }] }), /the default "men" is not one of its options/);
+  has(problemsOf({ dimensions: [sex], series: { men: { measure: 'x' } } }), /series "men" matches no combination/);
+  has(problemsOf({ series: { women: {} } }), /series "women" matches no combination/);
+  // What a series overrides is checked like the statistic itself.
+  has(problemsOf({ dimensions: [sex], series: { women: { inSentence: 'no placeholder' } } }), /series "women": inSentence must contain \{value\}/);
+  has(problemsOf({ dimensions: [sex], series: { women: { scale: { kind: 'sequential', type: 'log', domain: [0, 5] } } } }), /series "women": a log scale/);
+  has(problemsOf({ dimensions: [sex], series: { women: { sources: [{ ...FIXTURE_SOURCE, licence: { name: '', url: 'https://example.org' } }] } } }), /series "women", source 1: licence name/);
+  has(problemsOf({ dimensions: [sex], series: { women: { caveats: [''] } } }), /series "women": a caveat is empty/);
+});
+
+test('data of a series: checked against that series, and labelled with its key', () => {
+  const stat = filteredStatistic();
+  for (const selection of allSelections(stat)) {
+    const series = seriesOf(stat, selection);
+    assert.deepEqual(dataProblems(series, fixtureData(stat, countries, series.key), countries), [], series.key);
+  }
+  const coal = seriesOf(stat, { fuel: 'coal', measure: 'per-person' });
+  has(dataProblems(coal, fixtureData(stat, countries, 'coal.total'), countries), /the file says series "coal\.total"/);
+  has(dataProblems(coal, fixtureData(stat, countries), countries), /the file says series ""/);
+  has(dataProblems(sampleStatistic(), fixtureData(sampleStatistic(), countries, 'women'), countries), /the file says series "women"/);
+  // The domain that counts is the series' own.
+  const narrow = seriesOf(filteredStatistic({ series: { 'coal.per-person': { scale: { kind: 'sequential', type: 'linear', domain: [0, 1] } } } }), { fuel: 'coal', measure: 'per-person' });
+  has(dataProblems(narrow, fixtureData(stat, countries, 'coal.per-person'), countries), /outside the declared domain 0…1/);
 });

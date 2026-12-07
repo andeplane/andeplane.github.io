@@ -16,7 +16,21 @@ import { STATISTICS, findStatistic, newestFirst } from '../src/stats/registry.ts
 import { galleryQuery, parseAtlasQuery, resolveRoute, switchQuery, valueQuery, withStatistic } from '../src/stats/state.ts';
 import { STORAGE_KEY } from '../src/ui/memory.ts';
 import { parseQuery, toQuery } from '../src/ui/state.ts';
-import { fixtureStatistics, sampleStatistic } from './stats-fixtures.ts';
+import {
+  allSelections,
+  defaultSelection,
+  defaultSeries,
+  filterHint,
+  nearbySelections,
+  selectionFromQuery,
+  selectionLabel,
+  selectionParams,
+  seriesFile,
+  seriesKey,
+  seriesOf,
+} from '../src/stats/series.ts';
+import type { ValueStatistic } from '../src/stats/types.ts';
+import { filteredStatistic, fixtureStatistics, sampleStatistic } from './stats-fixtures.ts';
 
 const many = fixtureStatistics(40);
 const few = [sampleStatistic({ id: 'a', title: 'Life expectancy', category: 'health', added: '2026-12-07', tags: ['mortality'] }), sampleStatistic({ id: 'b', title: 'Language similarity', category: 'language-culture', added: '2026-12-06' })];
@@ -91,7 +105,7 @@ test('the newest statistic is "New" for a month, and only it', () => {
 test('next and previous follow the gallery order and wrap around', () => {
   assert.deepEqual(adjacentStatistics(few, 'a'), { previous: few[1], next: few[1] });
   const three = fixtureStatistics(3);
-  assert.equal(adjacentStatistics(three, 'sample-1')!.next.id, 'sample-2');
+  assert.equal(adjacentStatistics(three, 'sample-1')!.next.id, 'sample-energy');
   assert.equal(adjacentStatistics(three, 'sample-1')!.previous.id, 'sample-3');
   assert.equal(adjacentStatistics(three, 'sample-3')!.next.id, 'sample-1');
   assert.equal(adjacentStatistics(three, 'nope'), null);
@@ -186,4 +200,84 @@ test('a visitor of the old Language Similarity Map continues with the language m
   writeAtlasMemory(old, { last: 'life-expectancy' });
   assert.deepEqual(readAtlasMemory(old), { last: 'life-expectancy', home: null, introSeen: true });
   assert.equal(STORAGE_KEY, 'language-map:v1', 'the language map keeps the key its visitors already have');
+});
+
+const life = STATISTICS.find((stat) => stat.id === 'life-expectancy') as ValueStatistic;
+const energy = filteredStatistic();
+
+test('filters: the selection of an address, with defaults for what is missing or unknown', () => {
+  assert.deepEqual(defaultSelection(life), { sex: 'both' });
+  assert.deepEqual(selectionFromQuery(life, '?stat=life-expectancy'), { sex: 'both' });
+  assert.deepEqual(selectionFromQuery(life, '?stat=life-expectancy&sex=women&country=MX'), { sex: 'women' });
+  assert.deepEqual(selectionFromQuery(life, '?stat=life-expectancy&sex=WOMEN'), { sex: 'women' });
+  assert.deepEqual(selectionFromQuery(life, '?stat=life-expectancy&sex=children'), { sex: 'both' });
+  assert.deepEqual(selectionFromQuery(energy, '?fuel=coal'), { fuel: 'coal', measure: 'total' });
+  assert.deepEqual(selectionFromQuery(energy, '?measure=per-person&fuel=nope'), { fuel: 'all', measure: 'per-person' });
+  assert.deepEqual(selectionFromQuery(sampleStatistic(), '?sex=women'), {});
+});
+
+test('filters: the address written for a selection leaves the defaults out and reads back the same', () => {
+  assert.deepEqual(selectionParams(life, { sex: 'both' }), []);
+  assert.deepEqual(selectionParams(life, { sex: 'men' }), [['sex', 'men']]);
+  assert.equal(valueQuery('life-expectancy', null, selectionParams(life, { sex: 'both' })), '?stat=life-expectancy');
+  assert.equal(valueQuery('life-expectancy', 'MX', selectionParams(life, { sex: 'women' })), '?stat=life-expectancy&sex=women&country=MX');
+  assert.equal(
+    valueQuery(energy.id, 'NO', selectionParams(energy, { fuel: 'coal', measure: 'per-person' })),
+    '?stat=sample-energy&fuel=coal&measure=per-person&country=NO',
+  );
+  assert.equal(valueQuery(energy.id, null, selectionParams(energy, { fuel: 'all', measure: 'per-person' })), '?stat=sample-energy&measure=per-person');
+  for (const stat of [life, energy]) {
+    for (const selection of allSelections(stat)) {
+      const query = valueQuery(stat.id, 'JP', selectionParams(stat, selection));
+      assert.deepEqual(selectionFromQuery(stat, query), selection, query);
+      assert.deepEqual(parseAtlasQuery(query), { stat: stat.id, category: null, country: 'JP', legacy: false });
+    }
+  }
+  // Another statistic starts from its own defaults: the old filters are not carried over.
+  assert.equal(switchQuery(life, 'JP'), '?stat=life-expectancy&country=JP');
+});
+
+test('filters: every combination is a series with its own key, file and words', () => {
+  assert.deepEqual(allSelections(life).map((selection) => seriesKey(life, selection)), ['both', 'women', 'men']);
+  assert.equal(allSelections(energy).length, 14);
+  assert.equal(seriesKey(energy, allSelections(energy)[0]!), 'all.total', 'the default series comes first');
+  assert.equal(new Set(allSelections(energy).map((selection) => seriesKey(energy, selection))).size, 14);
+  assert.deepEqual(allSelections(sampleStatistic()), [{}]);
+  assert.equal(seriesKey(sampleStatistic(), {}), '');
+  assert.equal(seriesFile(life, 'women'), 'life-expectancy/women.json');
+  assert.equal(seriesFile(energy, 'coal.per-person'), 'sample-energy/coal.per-person.json');
+  assert.equal(seriesFile(sampleStatistic(), ''), 'sample.json');
+
+  const women = seriesOf(life, { sex: 'women' });
+  assert.equal(women.key, 'women');
+  assert.deepEqual(women.labels, ['Women']);
+  assert.equal(women.measure, 'Life expectancy at birth, women, in years');
+  assert.equal(women.inSentence, 'life expectancy at birth for women is {value}');
+  // What a series does not override is the statistic's.
+  assert.equal(women.question, life.question);
+  assert.equal(women.scale, life.scale);
+  assert.equal(women.sources, life.sources);
+  assert.equal(defaultSeries(life).measure, life.measure);
+  assert.equal(seriesOf(life, { sex: 'nonsense' }).key, 'both');
+
+  const coal = seriesOf(energy, { fuel: 'coal', measure: 'per-person' });
+  assert.equal(coal.format.decimals, 2);
+  assert.equal(coal.scale.type, 'sqrt');
+  assert.deepEqual(coal.caveats, [...energy.caveats, 'Per person figures are made up twice over.']);
+  assert.equal(seriesOf(energy, { fuel: 'coal', measure: 'total' }).format.decimals, 1);
+  assert.equal(selectionLabel(coal), 'Coal, per person');
+  assert.equal(selectionLabel(defaultSeries(life)), 'Both sexes');
+  assert.equal(selectionLabel(seriesOf(sampleStatistic(), {})), '');
+});
+
+test('filters: the series one change away are fetched ahead, and the gallery card says there are filters', () => {
+  assert.deepEqual(nearbySelections(life, { sex: 'both' }), [{ sex: 'women' }, { sex: 'men' }]);
+  const near = nearbySelections(energy, { fuel: 'coal', measure: 'total' });
+  assert.equal(near.length, 7);
+  assert.ok(near.every((selection) => (selection.fuel === 'coal') !== (selection.measure === 'total')));
+  assert.equal(nearbySelections(energy, { fuel: 'coal', measure: 'total' }, 3).length, 3);
+  assert.deepEqual(nearbySelections(sampleStatistic(), {}), []);
+  assert.equal(filterHint(life), 'Also by sex');
+  assert.equal(filterHint(energy), 'Also by fuel and measure');
+  assert.equal(filterHint(sampleStatistic()), '');
 });

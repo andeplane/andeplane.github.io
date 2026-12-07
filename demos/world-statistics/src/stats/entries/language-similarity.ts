@@ -14,7 +14,7 @@ export const languageSimilarity: LanguageSimilarityStatistic = {
   sources: [
     {
       publisher: 'Hermit Dave',
-      shortName: 'FrequencyWords and PanLex',
+      shortName: 'FrequencyWords',
       dataset: 'FrequencyWords: word frequency lists for 58 languages, built from the OpenSubtitles 2018 corpus (P. Lison and J. Tiedemann, 2016)',
       url: 'https://github.com/hermitdave/FrequencyWords',
       licence: { name: 'CC BY-SA 4.0', url: 'https://creativecommons.org/licenses/by-sa/4.0/' },

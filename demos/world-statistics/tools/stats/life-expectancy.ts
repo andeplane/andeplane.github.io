@@ -1,6 +1,6 @@
 /**
- * Life expectancy at birth, both sexes combined, 2025: UN World Population Prospects 2024,
- * medium-variant projection.
+ * Life expectancy at birth in 2025, for both sexes combined, for women and for men: UN
+ * World Population Prospects 2024, medium-variant projection.
  *
  * The UN publishes WPP as spreadsheets on population.un.org and as the R package
  * `wpp2024`, kept on GitHub by the UN's own collaborators (Hana Ševčíková, University of
@@ -8,11 +8,12 @@
  * source here because a commit of it can be pinned.
  *
  * Tables used, both from `data/` of the package:
- *   e0proj1dt.rda    projections 2024–2100, one row per location and year; column `e0B`
- *                    is life expectancy at birth for both sexes combined, the median of
- *                    the UN's probabilistic projection, which is what the UN calls the
- *                    medium variant. (`e0M` and `e0F` are the figures for men and women;
- *                    they are not used, and `e0B` is not their average.)
+ *   e0proj1dt.rda    projections 2024–2100, one row per location and year; the columns
+ *                    `e0B`, `e0F` and `e0M` are life expectancy at birth for both sexes
+ *                    combined, for females and for males: the median of the UN's
+ *                    probabilistic projection, which is what the UN calls the medium
+ *                    variant. `e0B` is the UN's own combined figure, not an average of
+ *                    the other two. (The other columns are the bounds of the projection.)
  *   UNlocations.txt  the UN's list of locations; `location_type` 4 marks countries and
  *                    areas, the rest are regions and other aggregates. Location 900 is
  *                    the world.
@@ -31,19 +32,24 @@ const YEAR = 2025;
 const WORLD = 900;
 const COUNTRY_OR_AREA = '4';
 
+/** Series key (the option of the `sex` filter) → column of the table. */
+const COLUMNS = { both: 'e0B', women: 'e0F', men: 'e0M' } as const;
+type SeriesKey = keyof typeof COLUMNS;
+const KEYS = Object.keys(COLUMNS) as SeriesKey[];
+
 const build: StatBuilder = async ({ fetch, isoForM49 }) => {
   const table = readRTable(await fetch(PROJECTIONS), 'e0proj1dt');
   const location = numbers(table, 'country_code');
   const year = numbers(table, 'year');
-  const both = numbers(table, 'e0B');
-  const byLocation = new Map<number, number>();
+  const columns = Object.fromEntries(KEYS.map((key) => [key, numbers(table, COLUMNS[key])])) as Record<SeriesKey, (number | null)[]>;
+  /** UN location code → row of the table for 2025. */
+  const rowOf = new Map<number, number>();
   for (let row = 0; row < table.rows; row++) {
     if (year[row] !== YEAR) continue;
     const code = location[row];
-    const value = both[row];
-    if (code === null || code === undefined || value === null || value === undefined) continue;
-    if (byLocation.has(code)) throw new Error(`location ${code} has two rows for ${YEAR}`);
-    byLocation.set(code, value);
+    if (code === null || code === undefined) continue;
+    if (rowOf.has(code)) throw new Error(`location ${code} has two rows for ${YEAR}`);
+    rowOf.set(code, row);
   }
 
   // UNlocations.txt is tab-separated with a header line.
@@ -56,8 +62,7 @@ const build: StatBuilder = async ({ fetch, isoForM49 }) => {
   };
   const [nameAt, codeAt, typeAt] = [column('name'), column('country_code'), column('location_type')];
 
-  const round = (value: number) => Math.round(value * 100) / 100;
-  const values: Record<string, number> = {};
+  const values = Object.fromEntries(KEYS.map((key) => [key, {} as Record<string, number>])) as Record<SeriesKey, Record<string, number>>;
   const notes: string[] = [];
   let areas = 0;
   for (const line of lines.slice(1)) {
@@ -66,31 +71,37 @@ const build: StatBuilder = async ({ fetch, isoForM49 }) => {
     areas++;
     const code = Number(cells[codeAt]);
     const name = cells[nameAt]!;
-    const value = byLocation.get(code);
-    if (value === undefined) {
+    const row = rowOf.get(code);
+    if (row === undefined || KEYS.some((key) => columns[key][row] === null)) {
       notes.push(`the UN lists ${name} (${code}) but publishes no life expectancy for it`);
       continue;
     }
     const iso = isoForM49(code);
     if (!iso) throw new Error(`no country code for UN location ${code} (${name})`);
-    if (iso in values) throw new Error(`${iso} is given twice (${name})`);
-    values[iso] = round(value);
+    if (iso in values.both) throw new Error(`${iso} is given twice (${name})`);
+    for (const key of KEYS) values[key][iso] = columns[key][row]!;
+    // The combined figure lies between the two it combines: a cheap check that the columns are what they say.
+    const [low, high] = [Math.min(values.men[iso]!, values.women[iso]!), Math.max(values.men[iso]!, values.women[iso]!)];
+    if (values.both[iso]! < low || values.both[iso]! > high) throw new Error(`${name}: the combined figure is not between men's and women's`);
   }
-  notes.push(`${areas} countries and areas in the UN's list, ${Object.keys(values).length} with a figure`);
+  notes.push(`${areas} countries and areas in the UN's list, ${Object.keys(values.both).length} with a figure`);
 
-  const world = byLocation.get(WORLD);
-  if (world === undefined) throw new Error('no world figure');
+  const worldRow = rowOf.get(WORLD);
+  if (worldRow === undefined) throw new Error('no world figure');
 
   return {
-    values,
-    aggregates: { world: round(world) },
+    series: Object.fromEntries(
+      KEYS.map((key) => [key, { values: values[key], aggregates: { world: columns[key][worldRow]! } }]),
+    ),
     notes,
-    // The infographic this statistic was asked for ("Life expectancy around the world in
-    // 2025", crediting UN World Population Prospects 2024). Its figures are 0.1 to 0.2
-    // years below the 2025 projection and agree with the UN's figures for 2024 instead
-    // (Nigeria 54.63, Monaco 86.50, United States 79.46, Japan 84.85, Australia 84.07),
-    // so the tolerance is a quarter of a year: enough to catch a wrong column or unit,
-    // which would be off by years.
+    // Both sexes: the infographic this statistic was asked for ("Life expectancy around
+    // the world in 2025", crediting UN World Population Prospects 2024). Its figures are
+    // 0.1 to 0.2 years below the 2025 projection and agree with the UN's figures for 2024
+    // instead (Nigeria 54.63, Monaco 86.50, United States 79.46, Japan 84.85, Australia
+    // 84.07), so the tolerance is a quarter of a year: enough to catch a wrong column or
+    // unit, which would be off by years.
+    // Women and men: the UN's own summary of the 2024 revision gives 76.0 and 70.7 years
+    // for the world in 2024; a year later the projection is 0.2 higher.
     references: [
       { where: 'NG', expected: 54.6, tolerance: 0.25, from: 'infographic, lowest' },
       { where: 'MC', expected: 86.5, tolerance: 0.25, from: 'infographic, highest' },
@@ -98,6 +109,8 @@ const build: StatBuilder = async ({ fetch, isoForM49 }) => {
       { where: 'US', expected: 79.5, tolerance: 0.25, from: 'infographic' },
       { where: 'JP', expected: 84.8, tolerance: 0.25, from: 'infographic' },
       { where: 'AU', expected: 84.1, tolerance: 0.25, from: 'infographic' },
+      { series: 'women', where: 'world', expected: 76.0, tolerance: 0.4, from: 'UN WPP 2024, world, females, 2024' },
+      { series: 'men', where: 'world', expected: 70.7, tolerance: 0.4, from: 'UN WPP 2024, world, males, 2024' },
     ],
   };
 };

@@ -56,7 +56,7 @@ export function classIndex(value: number, breaks: readonly number[]): number {
 
 export interface LegendItem {
   readonly index: number;
-  /** The number at the left edge of the class: its lower boundary, or the lowest value for the first class. */
+  /** The number at the left edge of the class: its lower boundary. Empty for the first class. */
   readonly tick: string;
   /** For assistive technology: "65 to 70 years". */
   readonly longLabel: string;
@@ -64,8 +64,8 @@ export interface LegendItem {
 
 export interface Legend {
   readonly items: readonly LegendItem[];
-  /** The highest value, shown at the right end of the ramp; null without data. */
-  readonly end: string | null;
+  /** The lowest and the highest value in the data, shown at the two ends of the ramp; null without data. */
+  readonly ends: { readonly low: string; readonly high: string } | null;
 }
 
 /**
@@ -86,14 +86,14 @@ export function legendFor(
     const low = breaks[index - 1];
     const high = breaks[index];
     if (low === undefined) {
-      items.push({ index, tick: range ? formatNumber(format, range.min) : '', longLabel: `under ${bound(high!)}${unit}` });
+      items.push({ index, tick: '', longLabel: `under ${bound(high!)}${unit}` });
     } else if (high === undefined) {
       items.push({ index, tick: bound(low), longLabel: `${bound(low)}${unit} or more` });
     } else {
       items.push({ index, tick: bound(low), longLabel: `${bound(low)} to ${bound(high)}${unit}` });
     }
   }
-  return { items, end: range ? formatNumber(format, range.max) : null };
+  return { items, ends: range ? { low: formatNumber(format, range.min), high: formatNumber(format, range.max) } : null };
 }
 
 /** How many values fall into each class: used by the build report to judge a scale. */

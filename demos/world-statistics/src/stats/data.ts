@@ -7,6 +7,7 @@
 import { type Shade, SHADE_NONE, SHADE_SELF } from '../ui/scale.ts';
 import type { AtlasCountries } from './countries.ts';
 import { buildValueView, valueClasses } from './insight.ts';
+import { type Series, defaultSeries, seriesFile } from './series.ts';
 import type { StatDataFile, Statistic } from './types.ts';
 
 /** `public/data/language-similarity/preview.json`: the language map as a gallery thumbnail. */
@@ -19,7 +20,10 @@ export interface LanguagePreview {
   readonly self: readonly string[];
 }
 
-/** Statistics that are not in `public/data/`: test and review fixtures hand their numbers over directly. */
+/**
+ * Statistics that are not in `public/data/`: test and review fixtures hand their numbers
+ * over directly, by data file name (`sample-3.json`, `sample-1/coal.total.json`).
+ */
 export type StatOverrides = ReadonlyMap<string, StatDataFile>;
 
 export class AtlasData {
@@ -52,10 +56,11 @@ export class AtlasData {
     return this.json('countries.json');
   }
 
-  /** The numbers of a value statistic. */
-  stat(id: string): Promise<StatDataFile> {
-    const given = this.overrides.get(id);
-    return given ? Promise.resolve(given) : this.json(`stats/${encodeURIComponent(id)}.json`);
+  /** The numbers of one series of a value statistic. Only the series asked for is fetched. */
+  series(series: Series): Promise<StatDataFile> {
+    const file = seriesFile(series, series.key);
+    const given = this.overrides.get(file);
+    return given ? Promise.resolve(given) : this.json(`stats/${file}`);
   }
 
   languagePreview(): Promise<LanguagePreview> {
@@ -64,13 +69,15 @@ export class AtlasData {
 
   /**
    * What a statistic looks like on a small map: the shade of every country. This is the
-   * real data; for a value statistic it is the same file the full map uses.
+   * real data; for a value statistic it is the file of its default series, the same one
+   * the full map starts with.
    */
   async preview(stat: Statistic): Promise<Map<string, Shade>> {
     const shades = new Map<string, Shade>();
     if (stat.kind === 'value') {
-      const [file, countries] = await Promise.all([this.stat(stat.id), this.countries()]);
-      for (const [code, index] of valueClasses(buildValueView(stat, file, countries))) shades.set(code, { kind: 'class', index });
+      const series = defaultSeries(stat);
+      const [file, countries] = await Promise.all([this.series(series), this.countries()]);
+      for (const [code, index] of valueClasses(buildValueView(series, file, countries))) shades.set(code, { kind: 'class', index });
       return shades;
     }
     const preview = await this.languagePreview();

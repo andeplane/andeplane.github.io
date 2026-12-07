@@ -100,6 +100,48 @@ interface StatisticBase {
   readonly caveats: readonly string[];
 }
 
+/** One choice of a filter: "Women", "Coal", "Per person". */
+export interface DimensionOption {
+  /** The value in the address (`?sex=women`): lower-case letters, digits and hyphens. */
+  readonly id: string;
+  readonly label: string;
+}
+
+/**
+ * A filter of a statistic: a named dimension with a few options. Every combination of
+ * options of all dimensions is a series of its own, with its own data file.
+ */
+export interface Dimension {
+  /** The name of the address parameter (`sex`, `type`, `measure`). Must not be a name the page already uses. */
+  readonly id: string;
+  /** What the control is called: "Sex", "Fuel", "Measure". */
+  readonly label: string;
+  /** At least two. Up to four are shown as a segmented control, more as a menu. */
+  readonly options: readonly DimensionOption[];
+  /** The option shown when the address names none: the series of the gallery card. */
+  readonly default: string;
+}
+
+/**
+ * What a series may say differently from its statistic: the unit and how numbers are
+ * written, the scale, the period, the sentence, the sources. `caveats` are added to the
+ * statistic's own; everything else replaces it.
+ */
+export interface SeriesOverride {
+  readonly question?: string;
+  readonly measure?: string;
+  readonly period?: string;
+  readonly format?: ValueFormat;
+  readonly inSentence?: string;
+  readonly direction?: Direction;
+  readonly scale?: ScaleConfig;
+  readonly extremes?: { readonly highest: string; readonly lowest: string };
+  readonly sources?: readonly StatSource[];
+  readonly coverage?: string;
+  readonly lowCoverageNote?: string;
+  readonly caveats?: readonly string[];
+}
+
 /** One number per country: the general case. */
 export interface ValueStatistic extends StatisticBase {
   readonly kind: 'value';
@@ -117,6 +159,17 @@ export interface ValueStatistic extends StatisticBase {
    * words for the page. Without it such a statistic fails validation.
    */
   readonly lowCoverageNote?: string;
+  /**
+   * Filters: each combination of their options is a series with its own numbers
+   * (`src/stats/series.ts`). Without dimensions the statistic is one series.
+   */
+  readonly dimensions?: readonly Dimension[];
+  /**
+   * What differs per series, by series key: the option ids in the order of `dimensions`,
+   * joined by dots (`women`, `coal.per-person`). A series without an entry is the
+   * statistic as written above.
+   */
+  readonly series?: Readonly<Record<string, SeriesOverride>>;
 }
 
 /**
@@ -136,9 +189,15 @@ export interface LanguageSimilarityStatistic extends StatisticBase {
 export type Statistic = ValueStatistic | LanguageSimilarityStatistic;
 export type StatKind = Statistic['kind'];
 
-/** `public/data/stats/<id>.json`: the numbers of a value statistic. Written by `npm run build-stat`. */
+/**
+ * The numbers of one series of a value statistic, written by `npm run build-stat`:
+ * `public/data/stats/<id>.json`, or `public/data/stats/<id>/<series key>.json` for a
+ * statistic with filters.
+ */
 export interface StatDataFile {
   readonly id: string;
+  /** The series key, for a statistic with filters. */
+  readonly series?: string;
   /** ISO 3166-1 alpha-2 code (as in `countries.json`) → value. Countries without a figure are left out. */
   readonly values: Readonly<Record<string, number>>;
   /** Aggregates the source itself publishes. Never computed here: an average of countries is not a world average. */

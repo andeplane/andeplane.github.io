@@ -56,16 +56,16 @@ test('a value on a boundary belongs to the upper class', () => {
 
 test('the legend shows the real boundaries and the real ends of an evenly spread statistic', () => {
   const legend = legendFor([60, 65, 70, 75, 80], years, { min: 54.78, max: 86.61 });
-  assert.deepEqual(legend.items.map((item) => item.tick), ['54.8', '60', '65', '70', '75', '80']);
-  assert.equal(legend.end, '86.6');
+  assert.deepEqual(legend.items.map((item) => item.tick), ['', '60', '65', '70', '75', '80']);
+  assert.deepEqual(legend.ends, { low: '54.8', high: '86.6' });
   assert.deepEqual(legend.items.map((item) => item.longLabel), [
     'under 60 years', '60 to 65 years', '65 to 70 years', '70 to 75 years', '75 to 80 years', '80 years or more',
   ]);
   // Derived boundaries with decimals keep them; units that are a suffix are attached.
   const shares = legendFor([12.5, 25, 37.5, 50, 62.5], { decimals: 1, suffix: '%', unit: null, legendUnit: 'percent' }, { min: 0.4, max: 71 });
-  assert.deepEqual(shares.items.map((item) => item.tick), ['0.4%', '12.5%', '25%', '37.5%', '50%', '62.5%']);
-  assert.equal(shares.end, '71.0%');
-  assert.equal(legendFor([1, 2, 3, 4, 5], years, null).end, null);
+  assert.deepEqual(shares.items.map((item) => item.tick), ['', '12.5%', '25%', '37.5%', '50%', '62.5%']);
+  assert.deepEqual(shares.ends, { low: '0.4%', high: '71.0%' });
+  assert.equal(legendFor([1, 2, 3, 4, 5], years, null).ends, null);
 });
 
 const sample: Record<string, number> = { NO: 83.61, SE: 83.64, JP: 85.0, NG: 54.78, MX: 75.45, US: 79.61, FR: 83.58, ZZ: 99 };

@@ -16,6 +16,8 @@ export interface BuildContext {
 
 /** A figure known from somewhere else, to catch a wrong column, year or unit. */
 export interface ReferencePoint {
+  /** The series the figure belongs to; the default series when left out. */
+  readonly series?: string;
   /** A country code, or `world` for the world aggregate. */
   readonly where: string;
   readonly expected: number;
@@ -25,10 +27,21 @@ export interface ReferencePoint {
   readonly from: string;
 }
 
-export interface BuildResult {
-  /** alpha-2 code → value, unrounded or rounded as the statistic wants it stored. */
+/** The numbers of one series. */
+export interface SeriesResult {
+  /** alpha-2 code → value, as the source gives it: no rounding here, the page rounds once when it shows a number. */
   readonly values: Readonly<Record<string, number>>;
+  /** Aggregates the source itself publishes; never computed from the countries. */
   readonly aggregates?: { readonly world?: number };
+}
+
+export interface BuildResult {
+  /**
+   * The numbers of every series, by series key (`women`, `coal.per-person`): one entry
+   * for each combination of the statistic's filters. A statistic without filters has one
+   * series, with the empty key `''`.
+   */
+  readonly series: Readonly<Record<string, SeriesResult>>;
   /** Independent figures the result is compared with. At least three. */
   readonly references: readonly ReferencePoint[];
   /** Anything worth a line in the report: areas the source lists without a figure, codes left unmatched. */

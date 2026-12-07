@@ -9,6 +9,7 @@
 import { CATEGORIES } from './categories.ts';
 import { type AtlasCountries, coverageOf } from './countries.ts';
 import { BREAK_COUNT, breaksFor } from './scale.ts';
+import { RESERVED_PARAMS, type Series, allSelections, seriesKey, seriesOf } from './series.ts';
 import type { StatDataFile, StatSource, Statistic, ValueStatistic } from './types.ts';
 
 /** Below this share of the UN member states a statistic must explain its gaps. */
@@ -56,6 +57,59 @@ function sourceProblems(source: StatSource, where: string, today: string): strin
   }
   if (!isDate(source.retrieved)) problems.push(`${where}: retrieved must be a date, YYYY-MM-DD`);
   else if (source.retrieved > today) problems.push(`${where}: retrieved (${source.retrieved}) is in the future`);
+  return problems;
+}
+
+/** Problems of the filters of a statistic: their names, options and defaults, and the keys of `series`. */
+function dimensionProblems(stat: ValueStatistic, where: string): string[] {
+  const problems: string[] = [];
+  const dimensions = stat.dimensions ?? [];
+  const names = new Set<string>();
+  for (const dimension of dimensions) {
+    const at = `${where}, filter "${dimension.id}"`;
+    if (!filled(dimension.id) || !SLUG.test(dimension.id)) problems.push(`${at}: the id must be lower-case words joined by hyphens`);
+    if (RESERVED_PARAMS.includes(dimension.id)) problems.push(`${at}: "${dimension.id}" is a name the address already uses`);
+    if (names.has(dimension.id)) problems.push(`${at}: the id is used twice`);
+    names.add(dimension.id);
+    if (!filled(dimension.label)) problems.push(`${at}: label is missing`);
+    const options = Array.isArray(dimension.options) ? dimension.options : [];
+    if (options.length < 2) problems.push(`${at}: a filter needs at least two options`);
+    const ids = new Set<string>();
+    for (const option of options) {
+      if (!filled(option.id) || !SLUG.test(option.id)) problems.push(`${at}: option id "${option.id}" must be lower-case words joined by hyphens`);
+      if (ids.has(option.id)) problems.push(`${at}: option "${option.id}" is listed twice`);
+      ids.add(option.id);
+      if (!filled(option.label)) problems.push(`${at}: option "${option.id}" has no label`);
+    }
+    if (!ids.has(dimension.default)) problems.push(`${at}: the default "${dimension.default}" is not one of its options`);
+  }
+  if (problems.length === 0) {
+    const keys = new Set(allSelections(stat).map((selection) => seriesKey(stat, selection)));
+    for (const key of Object.keys(stat.series ?? {})) {
+      if (!keys.has(key)) problems.push(`${where}: series "${key}" matches no combination of the filters' options`);
+    }
+  }
+  return problems;
+}
+
+/** Problems of a value statistic and of every one of its series. */
+function valueStatisticProblems(stat: ValueStatistic, where: string, today: string): string[] {
+  const problems = dimensionProblems(stat, where);
+  if (problems.length > 0) return problems;
+  if ((stat.dimensions ?? []).length === 0) return valueProblems(stat, where);
+  for (const selection of allSelections(stat)) {
+    const series = seriesOf(stat, selection);
+    const at = `${where}, series "${series.key}"`;
+    problems.push(...valueProblems(series, at));
+    for (const field of ['question', 'period', 'coverage'] as const) {
+      if (!filled(series[field])) problems.push(`${at}: ${field} is missing`);
+    }
+    if (series.sources.length === 0) problems.push(`${at}: at least one source is required`);
+    else if (series.sources !== stat.sources) {
+      series.sources.forEach((source, i) => problems.push(...sourceProblems(source, `${at}, source ${i + 1}`, today)));
+    }
+    if (series.caveats.some((caveat) => !filled(caveat))) problems.push(`${at}: a caveat is empty`);
+  }
   return problems;
 }
 
@@ -129,17 +183,22 @@ export function registryProblems(stats: readonly Statistic[], today: string): st
     if (!Array.isArray(stat.caveats) || stat.caveats.length === 0 || stat.caveats.some((caveat) => !filled(caveat))) {
       problems.push(`${where}: at least one caveat is required, and none may be empty`);
     }
-    if (stat.kind === 'value') problems.push(...valueProblems(stat, where));
+    if (stat.kind === 'value') problems.push(...valueStatisticProblems(stat, where, today));
     else if (stat.kind !== 'language-similarity') problems.push(`${where}: unknown kind`);
   }
   return problems;
 }
 
-/** Problems of one data file against its entry and the country table. */
-export function dataProblems(stat: ValueStatistic, file: StatDataFile, countries: AtlasCountries): string[] {
+/**
+ * Problems of one data file against the series it belongs to and the country table. For a
+ * statistic without filters, pass the statistic itself.
+ */
+export function dataProblems(stat: ValueStatistic | Series, file: StatDataFile, countries: AtlasCountries): string[] {
   const problems: string[] = [];
-  const where = `data of "${stat.id}"`;
+  const key = 'key' in stat ? stat.key : '';
+  const where = key ? `data of "${stat.id}", series "${key}"` : `data of "${stat.id}"`;
   if (file.id !== stat.id) problems.push(`${where}: the file says id "${file.id}"`);
+  if ((file.series ?? '') !== key) problems.push(`${where}: the file says series "${file.series ?? ''}"`);
   const entries = Object.entries(file.values ?? {});
   if (entries.length === 0) {
     problems.push(`${where}: no values`);

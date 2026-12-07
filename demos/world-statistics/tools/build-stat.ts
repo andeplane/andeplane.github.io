@@ -5,20 +5,22 @@
  *   npm run build-stat -- life-expectancy --force    download the sources again
  *   npm run build-stat -- life-expectancy --check    build and compare with the committed file, write nothing
  *
- * It runs `tools/stats/<id>.ts`, checks the result with the same rules as the tests
- * (`src/stats/validate.ts`) and against the tool's reference figures, prints a report to
- * read before committing, and writes `public/data/stats/<id>.json`.
+ * It runs `tools/stats/<id>.ts`, checks every series of the result with the same rules as
+ * the tests (`src/stats/validate.ts`) and against the tool's reference figures, prints a
+ * report to read before committing, and writes `public/data/stats/<id>.json` (or, for a
+ * statistic with filters, one file per series in `public/data/stats/<id>/`).
  *
  * Needs network access to raw.githubusercontent.com unless `data-cache/` already has the
  * files; behind an HTTPS proxy run it as `NODE_USE_ENV_PROXY=1 npm run build-stat -- <id>`.
  */
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { coverageOf, coverageSentence } from '../src/stats/countries.ts';
 import { formatNumber, formatValue } from '../src/stats/format.ts';
 import { rankValues } from '../src/stats/ranking.ts';
 import { STATISTICS } from '../src/stats/registry.ts';
 import { breaksFor, classCounts, legendFor } from '../src/stats/scale.ts';
+import { allSelections, defaultSeries, seriesFile, seriesOf } from '../src/stats/series.ts';
 import type { StatDataFile } from '../src/stats/types.ts';
 import { dataProblems, registryProblems } from '../src/stats/validate.ts';
 import type { BuildContext, StatBuilder } from './lib/builder.ts';
@@ -65,65 +67,93 @@ const context: BuildContext = {
 const result = await build(context);
 if (fetched.length === 0) fail('the tool fetched no pinned file, so the numbers have no recorded origin');
 
-const file: StatDataFile = {
-  id: stat.id,
-  values: result.values,
-  ...(result.aggregates ? { aggregates: result.aggregates } : {}),
-  builtFrom: fetched.map(({ repo, commit, path, sha256 }) => ({ repo, commit, path, sha256 })),
-};
+const builtFrom = fetched.map(({ repo, commit, path, sha256 }) => ({ repo, commit, path, sha256 }));
+const allSeries = allSelections(stat).map((selection) => seriesOf(stat, selection));
+const expectedKeys = allSeries.map((series) => series.key).sort();
+const builtKeys = Object.keys(result.series).sort();
+if (expectedKeys.join('|') !== builtKeys.join('|')) {
+  fail(`the tool built the series [${builtKeys.join(', ')}], but the registry entry has [${expectedKeys.join(', ')}]`);
+}
 
 // ---------------------------------------------------------------------------- report
 
-const { format } = stat;
-const ranked = rankValues(file.values, countries, format.decimals);
-const values = ranked.map((entry) => entry.value);
-const coverage = coverageOf(Object.keys(file.values));
-const breaks = breaksFor(stat.scale, values, format.decimals);
-const legend = legendFor(breaks, format, { min: values[values.length - 1]!, max: values[0]! });
-const line = (entry: (typeof ranked)[number]) => `  ${String(entry.rank).padStart(3)}  ${entry.name.padEnd(34)} ${formatValue(format, entry.value)}`;
+const problems: string[] = [];
+const files = new Map<string, StatDataFile>();
+console.log(`\n${stat.title}`);
+console.log(`coverage note: ${stat.coverage}`);
+for (const series of allSeries) {
+  const built = result.series[series.key]!;
+  const file: StatDataFile = {
+    id: stat.id,
+    ...(series.key ? { series: series.key } : {}),
+    values: built.values,
+    ...(built.aggregates ? { aggregates: built.aggregates } : {}),
+    builtFrom,
+  };
+  files.set(seriesFile(stat, series.key), file);
 
-console.log(`\n${stat.title} — ${stat.measure}`);
-console.log(`period: ${stat.period}`);
-console.log(`coverage: ${coverageSentence(coverage)}`);
-if (coverage.missingMembers.length > 0) {
-  console.log(`  UN members without a value: ${coverage.missingMembers.map((code) => countries[code]?.name ?? code).join(', ')}`);
+  const { format } = series;
+  const ranked = rankValues(file.values, countries, format.decimals);
+  const values = ranked.map((entry) => entry.value);
+  const coverage = coverageOf(Object.keys(file.values));
+  const breaks = breaksFor(series.scale, values, format.decimals);
+  const legend = legendFor(breaks, format, values.length > 0 ? { min: values[values.length - 1]!, max: values[0]! } : null);
+  const counts = classCounts(values, breaks);
+  const line = (entry: (typeof ranked)[number]) => `  ${String(entry.rank).padStart(3)}  ${entry.name.padEnd(34)} ${formatValue(format, entry.value)}`;
+
+  console.log(`\n— ${series.key ? `series "${series.key}" (${series.labels.join(', ')})` : 'the statistic'}: ${series.measure}`);
+  console.log(`period: ${series.period}`);
+  console.log(`coverage: ${coverageSentence(coverage)}`);
+  if (coverage.missingMembers.length > 0) {
+    console.log(`  UN members without a value: ${coverage.missingMembers.map((code) => countries[code]?.name ?? code).join(', ')}`);
+  }
+  if (file.aggregates?.world !== undefined) console.log(`world (the source's own figure): ${formatValue(format, file.aggregates.world)}`);
+  if (values.length > 0) console.log(`range: ${formatValue(format, values[values.length - 1]!)} to ${formatValue(format, values[0]!)}`);
+  console.log(`classes: ${legend.items.map((item, i) => `${item.longLabel}: ${counts[i]}`).join(' | ')}`);
+  console.log('highest:');
+  for (const entry of ranked.slice(0, 5)) console.log(line(entry));
+  console.log('lowest:');
+  for (const entry of ranked.slice(-5)) console.log(line(entry));
+  problems.push(...dataProblems(series, file, countries));
 }
-if (file.aggregates?.world !== undefined) console.log(`world (the source's own figure): ${formatValue(format, file.aggregates.world)}`);
-console.log(`range: ${formatValue(format, values[values.length - 1]!)} to ${formatValue(format, values[0]!)}`);
-console.log(`classes: ${legend.items.map((item, i) => `${item.longLabel}: ${classCounts(values, breaks)[i]}`).join(' | ')}`);
-console.log('highest:');
-for (const entry of ranked.slice(0, 5)) console.log(line(entry));
-console.log('lowest:');
-for (const entry of ranked.slice(-5)) console.log(line(entry));
 for (const note of result.notes ?? []) console.log(`note: ${note}`);
 
-console.log('reference figures:');
+console.log('\nreference figures:');
 let referenceFailures = 0;
+const defaultKey = defaultSeries(stat).key;
 for (const reference of result.references) {
-  const built = reference.where === 'world' ? file.aggregates?.world : file.values[reference.where];
+  const key = reference.series ?? defaultKey;
+  const built = result.series[key];
+  const format = seriesOf(stat, allSelections(stat).find((selection) => seriesOf(stat, selection).key === key) ?? {}).format;
+  const value = reference.where === 'world' ? built?.aggregates?.world : built?.values[reference.where];
   const name = reference.where === 'world' ? 'World' : (countries[reference.where]?.name ?? reference.where);
-  const off = built === undefined ? Infinity : Math.abs(built - reference.expected);
+  const off = value === undefined ? Infinity : Math.abs(value - reference.expected);
   const ok = off <= reference.tolerance + 1e-9;
   if (!ok) referenceFailures++;
   console.log(
-    `  ${ok ? 'ok  ' : 'FAIL'} ${name.padEnd(16)} built ${built === undefined ? 'nothing' : formatNumber({ ...format, decimals: format.decimals + 1 }, built)}` +
+    `  ${ok ? 'ok  ' : 'FAIL'} ${(key ? `[${key}] ` : '') + name.padEnd(16)} built ${value === undefined ? 'nothing' : formatNumber({ ...format, decimals: format.decimals + 1 }, value)}` +
       `, expected ${reference.expected} ± ${reference.tolerance} (${reference.from})`,
   );
 }
 
-const problems = dataProblems(stat, file, countries);
 if (result.references.length < 3) problems.push('give at least three reference figures to compare with');
 if (referenceFailures > 0) problems.push(`${referenceFailures} reference figure(s) are off: wrong column, year or unit?`);
 if (problems.length > 0) fail(`not written:\n  ${problems.join('\n  ')}`);
 
-const text = statFileText(file);
-const target = join(statsDir, `${stat.id}.json`);
 if (checkOnly) {
-  const committed = existsSync(target) ? readFileSync(target, 'utf8') : null;
-  if (committed !== text) fail(`public/data/stats/${stat.id}.json differs from what the sources give now`);
-  console.log(`\npublic/data/stats/${stat.id}.json is exactly what the pinned sources give`);
+  for (const [name, file] of files) {
+    const target = join(statsDir, name);
+    const committed = existsSync(target) ? readFileSync(target, 'utf8') : null;
+    if (committed !== statFileText(file)) fail(`public/data/stats/${name} differs from what the sources give now`);
+  }
+  console.log(`\n${files.size} file(s) under public/data/stats/ are exactly what the pinned sources give`);
 } else {
-  writeStatFile(file);
-  console.log(`\nwrote public/data/stats/${stat.id}.json (${Object.keys(file.values).length} values, ${text.length} bytes)`);
+  // Files of series that no longer exist must not stay behind.
+  rmSync(join(statsDir, `${stat.id}.json`), { force: true });
+  rmSync(join(statsDir, stat.id), { recursive: true, force: true });
+  for (const [name, file] of files) {
+    writeStatFile(name, file);
+    console.log(`wrote public/data/stats/${name} (${Object.keys(file.values).length} values)`);
+  }
   console.log('Read the report above, then run `npm test`.');
 }

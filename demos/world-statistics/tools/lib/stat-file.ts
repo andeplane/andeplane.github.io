@@ -1,6 +1,6 @@
-/** Reading the shared country table and writing `public/data/stats/<id>.json`. */
+/** Reading the shared country table and writing the data files below `public/data/stats/`. */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import type { AtlasCountries } from '../../src/stats/countries.ts';
 import type { StatDataFile } from '../../src/stats/types.ts';
 import { dataDir } from '../sources.ts';
@@ -18,15 +18,17 @@ export function statFileText(file: StatDataFile): string {
     .map(([code, value]) => `    ${JSON.stringify(code)}: ${value}`)
     .join(',\n');
   const lines = [`  "id": ${JSON.stringify(file.id)}`];
+  if (file.series) lines.push(`  "series": ${JSON.stringify(file.series)}`);
   if (file.aggregates) lines.push(`  "aggregates": ${JSON.stringify(file.aggregates)}`);
   lines.push(`  "builtFrom": [\n${file.builtFrom.map((part) => `    ${JSON.stringify(part)}`).join(',\n')}\n  ]`);
   lines.push(`  "values": {\n${values}\n  }`);
   return `{\n${lines.join(',\n')}\n}\n`;
 }
 
-export function writeStatFile(file: StatDataFile): string {
-  mkdirSync(statsDir, { recursive: true });
-  const path = join(statsDir, `${file.id}.json`);
+/** Write a data file; `name` is its path below `public/data/stats/` (`seriesFile`). */
+export function writeStatFile(name: string, file: StatDataFile): string {
+  const path = join(statsDir, name);
+  mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, statFileText(file));
   return path;
 }

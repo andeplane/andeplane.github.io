@@ -14,6 +14,7 @@ import { populatedCategories } from '../src/stats/gallery.ts';
 import { buildValueView, callout } from '../src/stats/insight.ts';
 import { LANGUAGE_SIMILARITY_ID, RENAMED, STATISTICS, findStatistic } from '../src/stats/registry.ts';
 import { classCounts } from '../src/stats/scale.ts';
+import { type Series, allSelections, defaultSeries, seriesFile, seriesOf } from '../src/stats/series.ts';
 import type { StatDataFile, ValueStatistic } from '../src/stats/types.ts';
 import { MIN_MEMBER_COVERAGE, dataProblems, registryProblems } from '../src/stats/validate.ts';
 import { languagePreview, languagePreviewText } from '../tools/lib/language-preview.ts';
@@ -26,7 +27,15 @@ const read = <T>(path: string): T => JSON.parse(readFileSync(path, 'utf8')) as T
 const countries = read<AtlasCountries>(join(dataDir, 'countries.json'));
 const today = new Date().toISOString().slice(0, 10);
 const valueStats = STATISTICS.filter((stat): stat is ValueStatistic => stat.kind === 'value');
-const fileOf = (stat: ValueStatistic) => read<StatDataFile>(join(statsDir, `${stat.id}.json`));
+/** Every series of every value statistic: the checks below run on each. */
+const everySeries: Series[] = valueStats.flatMap((stat) => allSelections(stat).map((selection) => seriesOf(stat, selection)));
+const fileName = (series: Series) => seriesFile(series, series.key);
+const fileOf = (series: Series) => read<StatDataFile>(join(statsDir, fileName(series)));
+/** Every file below `public/data/stats/`, as a path relative to it. */
+const filesOnDisk = (readdirSync(statsDir, { recursive: true, withFileTypes: true }) as import('node:fs').Dirent[])
+  .filter((entry) => entry.isFile())
+  .map((entry) => join(entry.parentPath, entry.name).slice(statsDir.length + 1).split('\\').join('/'))
+  .sort();
 
 test('every statistic in the registry is complete: source, licence, category, period, caveats', () => {
   assert.deepEqual(registryProblems(STATISTICS, today), []);
@@ -57,13 +66,21 @@ test('every statistic is in one of the categories, and the categories are well f
   );
 });
 
-test('every value statistic has a data file that passes the rules, and every data file a statistic', () => {
-  for (const stat of valueStats) {
-    assert.ok(existsSync(join(statsDir, `${stat.id}.json`)), `public/data/stats/${stat.id}.json is missing: npm run build-stat -- ${stat.id}`);
-    assert.deepEqual(dataProblems(stat, fileOf(stat), countries), []);
+test('every series of every value statistic has a data file that passes the rules, and every data file a series', () => {
+  assert.ok(everySeries.length >= valueStats.length);
+  for (const series of everySeries) {
+    const name = fileName(series);
+    assert.ok(existsSync(join(statsDir, name)), `public/data/stats/${name} is missing: npm run build-stat -- ${series.id}`);
+    assert.deepEqual(dataProblems(series, fileOf(series), countries), []);
   }
-  const files = readdirSync(statsDir).sort();
-  assert.deepEqual(files, valueStats.map((stat) => `${stat.id}.json`).sort(), 'files in public/data/stats/ and value statistics in the registry');
+  assert.deepEqual(filesOnDisk, everySeries.map(fileName).sort(), 'files in public/data/stats/ and the series of the registry');
+});
+
+test('the series of a statistic come from the same pinned sources', () => {
+  for (const stat of valueStats) {
+    const origins = new Set(allSelections(stat).map((selection) => JSON.stringify(fileOf(seriesOf(stat, selection)).builtFrom)));
+    assert.equal(origins.size, 1, `${stat.id}: its series were built at different times; run npm run build-stat -- ${stat.id}`);
+  }
 });
 
 test('every entry file is in the registry, and every value statistic has a build tool', () => {
@@ -76,14 +93,15 @@ test('every entry file is in the registry, and every value statistic has a build
   assert.deepEqual(tools, valueStats.map((stat) => stat.id).sort(), 'tools/stats/ and the value statistics');
 });
 
-test('every value statistic uses its colour classes and states its coverage', () => {
-  for (const stat of valueStats) {
-    const view = buildValueView(stat, fileOf(stat), countries);
+test('every series uses its colour classes and states its coverage', () => {
+  for (const series of everySeries) {
+    const where = `${series.id} ${series.key}`;
+    const view = buildValueView(series, fileOf(series), countries);
     const counts = classCounts(view.ranked.map((entry) => entry.value), view.breaks);
     // A scale that leaves classes empty wastes colours: look at it again.
-    assert.ok(counts.filter((count) => count > 0).length >= 5, `${stat.id}: classes ${counts.join('/')}`);
-    assert.ok(view.coverage.memberShare >= MIN_MEMBER_COVERAGE || !!stat.lowCoverageNote, stat.id);
-    assert.ok(callout(view, null).lead.length > 20, stat.id);
+    assert.ok(counts.filter((count) => count > 0).length >= 5, `${where}: classes ${counts.join('/')}`);
+    assert.ok(view.coverage.memberShare >= MIN_MEMBER_COVERAGE || !!series.lowCoverageNote, where);
+    assert.ok(callout(view, null).lead.length > 20, where);
   }
 });
 
@@ -93,25 +111,41 @@ test('the list of UN member states has 193 countries the country table knows', (
   for (const code of UN_MEMBERS) assert.ok(countries[code], code);
 });
 
-test('life expectancy: the UN figures for 2025, with the world aggregate', () => {
+test('life expectancy: the UN figures for 2025 as published, for both sexes, women and men', () => {
   const stat = valueStats.find((entry) => entry.id === 'life-expectancy')!;
-  const file = fileOf(stat);
-  const coverage = coverageOf(Object.keys(file.values));
+  assert.deepEqual(allSelections(stat).map((selection) => seriesOf(stat, selection).key), ['both', 'women', 'men']);
+  const both = fileOf(defaultSeries(stat));
+  const women = fileOf(seriesOf(stat, { sex: 'women' }));
+  const men = fileOf(seriesOf(stat, { sex: 'men' }));
+  const coverage = coverageOf(Object.keys(both.values));
   assert.equal(coverage.total, 236);
   assert.equal(coverage.members, 193);
-  // Spot checks against the UN's published 2025 medium-variant figures.
-  assert.equal(file.aggregates?.world, 73.52);
-  assert.equal(file.values.NG, 54.78);
-  assert.equal(file.values.MC, 86.61);
-  assert.equal(file.values.JP, 85);
-  assert.equal(file.values.US, 79.61);
-  assert.equal(file.values.XK !== undefined, true, 'Kosovo, matched without an ISO number');
-  assert.equal(file.values.VA, undefined, 'the UN publishes no figure for the Holy See');
-  const view = buildValueView(stat, file, countries);
+  // The UN's 2025 medium-variant figures, with every decimal it publishes (columns e0B, e0F, e0M).
+  assert.equal(both.aggregates?.world, 73.5179);
+  assert.equal(women.aggregates?.world, 76.2099);
+  assert.equal(men.aggregates?.world, 70.9131);
+  assert.equal(both.values.NG, 54.784);
+  assert.equal(both.values.MC, 86.6107);
+  assert.equal(both.values.JP, 85.0012);
+  assert.equal(both.values.US, 79.6135);
+  assert.equal(women.values.JP, 88.0249);
+  assert.equal(men.values.JP, 81.9892);
+  assert.equal(both.values.XK !== undefined, true, 'Kosovo, matched without an ISO number');
+  assert.equal(both.values.VA, undefined, 'the UN publishes no figure for the Holy See');
+  // The same places in all three, and the combined figure between the two it combines.
+  assert.deepEqual(Object.keys(women.values), Object.keys(both.values));
+  assert.deepEqual(Object.keys(men.values), Object.keys(both.values));
+  for (const [code, value] of Object.entries(both.values)) {
+    const [low, high] = [Math.min(men.values[code]!, women.values[code]!), Math.max(men.values[code]!, women.values[code]!)];
+    assert.ok(value >= low && value <= high, code);
+  }
+  const view = buildValueView(defaultSeries(stat), both, countries);
   assert.equal(view.ranked[0]!.code, 'MC');
   assert.equal(view.ranked[view.ranked.length - 1]!.code, 'NG');
+  // Shown with one decimal, rounded once from the published figure: Mexico is 75.4456.
+  assert.equal(callout(view, 'MX').lead, 'Mexico: 75.4 years, 121st of 236.');
   assert.match(stat.period, /projection/);
-  assert.equal(file.builtFrom.every((part) => part.repo === 'PPgp/wpp2024'), true);
+  assert.equal(both.builtFrom.every((part) => part.repo === 'PPgp/wpp2024'), true);
 });
 
 test('the language map preview is what the committed scores give', () => {
