@@ -193,11 +193,26 @@ export function nozzleState(input: NozzleInput): NozzleState {
     effectiveRatio,
   });
 
+  // Real nozzles separate before a normal shock can stand inside them: the boundary layer
+  // cannot climb the pressure rise, and the jet leaves the wall where the wall pressure has
+  // fallen to a fraction of ambient (NASA SP-8120; Summerfield's 0.4). Downstream of that
+  // point the wall sees roughly ambient pressure and adds no thrust. A shock exactly at the
+  // exit needs an exit pressure well below that fraction (the pressure jump across a
+  // normal shock at rocket exit Mach numbers is over 2.5), so with this criterion the
+  // 'shock-inside' state is reached only for unusually high separation ratios.
+  if (exitPressure < separationRatio * pAmbient) {
+    const pSep = separationRatio * pAmbient;
+    const ratio = pSep >= p0 * pressureRatio(1, g) ? 1 : Math.max(1, areaRatio(machFromPressureRatio(pSep / p0, g), g));
+    const thrust = p0 * throatArea * thrustCoefficient(g, ratio, pAmbient / p0);
+    return finish('separated', thrust, ratio);
+  }
+
   // Exit pressure behind a normal shock standing exactly at the exit plane: above this
   // back pressure the shock is inside the nozzle.
   const pBehindExitShock = exitPressure * normalShock(exitMach, g).pressureJump;
   if (pAmbient > pBehindExitShock) {
-    // Find the area ratio where a normal shock gives exit pressure = ambient.
+    // Find the area ratio where a normal shock gives exit pressure = ambient. Moving the
+    // shock downstream makes it stronger and lowers the exit pressure it leads to.
     let low = 1;
     let high = exitRatio;
     let shockRatio = exitRatio;
@@ -214,19 +229,10 @@ export function nozzleState(input: NozzleInput): NozzleState {
       const T3 = T0 * temperatureRatio(M3, g);
       const v3 = M3 * Math.sqrt(g * R * T3);
       thrust = massFlow * v3 + (p3 - pAmbient) * throatArea * exitRatio;
-      if (p3 > pAmbient) high = shockRatio;
-      else low = shockRatio;
+      if (p3 > pAmbient) low = shockRatio;
+      else high = shockRatio;
     }
     return finish('shock-inside', thrust, shockRatio);
-  }
-
-  if (exitPressure < separationRatio * pAmbient) {
-    // The flow leaves the wall where p = separationRatio · pAmbient; downstream of that
-    // the wall sees roughly ambient pressure and adds no thrust.
-    const Msep = machFromPressureRatio((separationRatio * pAmbient) / p0, g);
-    const ratio = Math.max(1, areaRatio(Msep, g));
-    const thrust = p0 * throatArea * thrustCoefficient(g, ratio, pAmbient / p0);
-    return finish('separated', thrust, ratio);
   }
 
   const thrust = p0 * throatArea * thrustCoefficient(g, exitRatio, pAmbient / p0);

@@ -97,8 +97,22 @@ test('nozzle state: regimes follow the back pressure', () => {
   assert.equal(big.regime, 'separated');
   assert.ok(big.effectiveRatio < 150 && big.effectiveRatio > 1);
 
-  // A very high back pressure pushes a shock inside, then unchokes the throat.
-  assert.equal(nozzleState({ ...base, pAmbient: 6e6 }).regime, 'shock-inside');
+  // A very high back pressure separates the flow close to the throat, then unchokes it.
+  const high = nozzleState({ ...base, pAmbient: 6e6 });
+  assert.equal(high.regime, 'separated');
+  assert.ok(high.effectiveRatio < 1.5 && high.thrust < vacuum.thrust);
+  // A vacuum bell at sea level: separation, with less thrust than in vacuum but a
+  // sensible amount (the shock branch once returned far more than the vacuum thrust).
+  const vacuumBell = { p0: 67.7e5, T0: 3500, gamma: 1.2, molarMass: 0.022, throatArea: 0.05, exitRatio: 165 };
+  const bellSea = nozzleState({ ...vacuumBell, pAmbient: 101325 });
+  assert.equal(bellSea.regime, 'separated');
+  assert.ok(bellSea.thrust > 0 && bellSea.thrust < nozzleState({ ...vacuumBell, pAmbient: 0 }).thrust);
+  // With an unusually high separation ratio the shock-inside state is reachable, and its
+  // thrust lies between the unchoked and the attached cases.
+  const shocked = nozzleState({ ...base, pAmbient: 1.2e6, separationRatio: 0.02 });
+  assert.equal(shocked.regime, 'shock-inside');
+  assert.ok(shocked.effectiveRatio > 1 && shocked.effectiveRatio < 16);
+  assert.ok(shocked.thrust > 0 && shocked.thrust < vacuum.thrust);
   assert.equal(nozzleState({ ...base, pAmbient: 9.995e6 }).regime, 'unchoked');
   // Thrust falls continuously to zero as the back pressure approaches the chamber pressure.
   assert.ok(nozzleState({ ...base, pAmbient: 9.999e6 }).thrust < 0.01 * vacuum.thrust);

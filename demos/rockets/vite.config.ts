@@ -105,7 +105,8 @@ export default defineConfig({
 // Guard: a chapter folder without a declared chapter is a mistake worth failing on.
 for (const entry of readdirSync(root, { withFileTypes: true })) {
   if (!entry.isDirectory()) continue;
-  if (['node_modules', 'dist', 'src', 'tests', 'docs', 'public', 'tools'].includes(entry.name) || entry.name.startsWith('.')) continue;
+  // Build output (dist, dist-<slug> from per-chapter builds), screenshots and tooling hold no chapters.
+  if (['node_modules', 'src', 'tests', 'docs', 'public', 'tools', 'shots'].includes(entry.name) || /^dist(-|$)/.test(entry.name) || entry.name.startsWith('.')) continue;
   if (existsSync(join(root, entry.name, 'index.html')) && !CHAPTERS.some((chapter) => chapter.slug === entry.name)) {
     throw new Error(`rockets: ${entry.name}/index.html is not a chapter in src/series.ts`);
   }
