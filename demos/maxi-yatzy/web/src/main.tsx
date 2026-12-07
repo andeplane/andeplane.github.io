@@ -487,6 +487,7 @@ function Game() {
 
   return (
     <main className="play-page">
+      <div className="top-bar">
       <header className="header">
         <div className="game-title">
           <GameIcon name="dice" />
@@ -521,6 +522,7 @@ function Game() {
           </button>
         </div>
       </div>
+      </div>
       <div className="play-layout">
         <div className="play-left">
           <section className={`game ${over ? "game-over" : ""}`} aria-label="Dice table">
@@ -532,7 +534,7 @@ function Game() {
                 Score <strong data-score>{totalScore(state)}</strong>
               </span>
               <span>
-                Saved rolls <strong data-saved>{state.savedRolls}</strong>
+                Saved rolls <strong data-saved>{rolled ? left.saved : state.savedRolls}</strong>
               </span>
             </div>
             {over ? (

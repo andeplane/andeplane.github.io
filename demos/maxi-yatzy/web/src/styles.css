@@ -982,6 +982,38 @@ h1 {
 }
 /* Short landscape: two columns and no room for a tall table. */
 @media (min-width: 700px) and (max-height: 500px) {
+  .site-navigation {
+    padding-top: 6px;
+  }
+  main.play-page {
+    padding-top: 10px;
+  }
+  .top-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    margin-bottom: 12px;
+  }
+  .top-bar .header {
+    flex: 1;
+    margin: 0;
+  }
+  .top-bar .toolbar {
+    margin: 0;
+  }
+  .top-bar h1 {
+    font-size: 21px;
+  }
+  .top-bar .game-title .icon-dice {
+    width: 24px;
+    height: 24px;
+  }
+  .top-bar .share-result {
+    order: 2;
+    flex-basis: 100%;
+    margin: 0;
+  }
   .game {
     top: max(8px, env(safe-area-inset-top));
     padding: 10px 14px 8px;
@@ -990,9 +1022,6 @@ h1 {
     margin-top: 8px;
     gap: 6px;
     grid-template-columns: repeat(6, minmax(0, 60px));
-  }
-  .play-page .header {
-    margin-bottom: 12px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
