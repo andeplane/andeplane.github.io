@@ -10,6 +10,29 @@ Broadside, Captain Calculus, and Captain Reader share their menu layouts, naviga
 
 Review representative screens in all three games when changing shared menu code. Check action placement and safe areas as well as game-specific destinations and behavior.
 
+# Every sub app: tracking, a way back, other projects, credit
+
+The owner's standing rule, in his words: "Remember on all such pages, have a link to 'see my other projects' or similar, and ofc metrics in our database / mixpanel. Every sub app, without exception, must have tracking. And links to main page so people can discover more. And credits to me ofc."
+
+A sub app is any self-contained page served from this site outside the homepage app, above all the demos in `demos/<name>/` (served at `/demos/<name>/`). The owner is Anders Hafreager. Every sub app must have all four:
+
+1. **Tracking.** Demos get it without doing anything: `scripts/build-demos.mjs` adds the site tracker to every HTML page a demo ships (`scripts/demo-tracker.mjs`) and bundles `src/demo-tracker/tracker.ts` to `/demos/site-tracker.js`. It uses the homepage's Mixpanel project and settings (`src/lib/mixpanel-options.ts`), so a visitor keeps one identity across the homepage and the demos, and it sends nothing without `VITE_MIXPANEL_TOKEN` or in local development. Every demo then sends `Demo.Page Viewed`, `Demo.First Interaction`, `Demo.Page Left`, `Demo.Site Link Clicked` and `Demo.Outbound Link Clicked`, each with a `demo` property (the folder name). What is sent is decided in `src/lib/demo-analytics.ts`, which is pure and held to the coverage gate of `npm run test:analytics`. Do not add a second analytics library or a tracker of its own to a demo.
+2. **A visible link back to the main page** (`/`), such as "← Anders Hafreager" at the top.
+3. **A "See my other projects" link** to `/projects`, placed where a visitor who has finished with the demo will see it.
+4. **A credit to Anders Hafreager** on the page itself ("Made by Anders Hafreager"), not only in a meta tag or a comment.
+
+`demos/language-map/` is the reference for all four.
+
+Custom events. Report what is specific to a demo with `window.siteTrack?.('Language Selected', { language: 'nb' })`. Always call it with `?.`; it never throws, queues calls made before the tracker has loaded, and does nothing when tracking is off. The event arrives as `Demo.Language Selected` with `demo` and `path` added. Names are short "Object Verbed" in title case; properties are snake_case with coarse, non-personal values (ids, codes, option names). Never send what a visitor typed, names, addresses or other free text. The rules and limits are in `src/demo-tracker/site-track.d.ts`; copy that file into the demo's `src/` for the types (a test keeps copies identical), and keep the demo's events in one typed place, as `demos/language-map/src/ui/usage.ts` does.
+
+Exclusions. `TRACKING_EXCLUSIONS` in `scripts/demo-tracker.mjs` lists the demos that are not tracked, each with its reason. It contains only `broadside`, whose published privacy policy says the games have no analytics and collect nothing. An exclusion is an exception to "without exception": never add, keep or remove one without the owner's explicit decision, and never work around the list in a demo's own code.
+
+Honesty. What a page says about privacy must match what it sends. Before shipping a sub app, and whenever tracking changes, re-read its on-page text, README and project description for claims such as "nothing is sent anywhere" or "no tracking", and make them true. A tracked page says plainly, near its credits, that it records anonymous usage statistics with Mixpanel and what they cover (see "Usage statistics" under "Data and credits" in the language map). If a page promises no tracking, as Broadside's privacy policy does, it must stay untracked until the owner decides otherwise and the promise is changed first.
+
+Enforcement. `npm run test:demos` checks the injection, the exclusion list and, from each demo's source, the home link, the projects link and the credit (`tests/demos/site-rules.test.ts`; demos written before the rule are in its `NOT_YET_COMPLIANT` list, which may only shrink). `npm run build` runs `npm run test:demo-pages` on the packaged output and fails if any page of a demo that is not excluded lacks the tracker. A new demo must pass both without being added to any list. The checks read source text; whether the links are visible and well placed is part of the design review below.
+
+Not covered automatically: pages served from this site that are not built from `demos/` (for example `public/snakerace/`, `public/snabbit/`, `/explore-titanic/`, and other repositories published under the same domain). The rule applies to them too; they need the tracker and the links added by hand, so raise it with the owner when touching them.
+
 # Mandatory design review
 
 For every UI change, carefully review the complete affected experience before delivery. A passing build, test suite, or one attractive menu screenshot is not a completed design review.
