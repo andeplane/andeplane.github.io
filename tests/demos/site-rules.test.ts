@@ -24,36 +24,9 @@ const demos = readdirSync(demosDir).filter((name) => existsSync(join(demosDir, n
 // fails until you do), and delete its line once nothing is left. Whether and
 // when to retrofit the demos below is the owner's decision.
 const NOT_YET_COMPLIANT: Record<string, Requirement[]> = {
-  // Header links to / as "AH / EXPERIMENTS": initials only, no name.
-  'am-radio': ['projects', 'credit'],
-  'blast-wall': ['home', 'projects', 'credit'],
   // Children's games, also packaged as apps. The support and privacy pages name
   // the owner and link to /about; the games themselves link nowhere.
   broadside: ['home', 'projects'],
-  'flow-defence': ['home', 'projects', 'credit'],
-  // Header "← ANDERS HAFREAGER / PROJECTS" links to the demo's own project page
-  // (an old /#/projects/flute-lab address), not to / or /projects.
-  'flute-lab': ['home', 'projects'],
-  // Footer links "back to the blog" (/#/blog) and to the source on GitHub.
-  grover: ['home', 'projects', 'credit'],
-  'interval-trainer': ['home', 'projects', 'credit'],
-  // The site's address appears only in the exported picture.
-  ising: ['home', 'projects', 'credit'],
-  'la-belle-lucie': ['home', 'projects', 'credit'],
-  'ripple-computer': ['home', 'projects', 'credit'],
-  'ripple-llm': ['home', 'projects', 'credit'],
-  // Footer links to the source on GitHub only.
-  shor: ['home', 'projects', 'credit'],
-  sunken: ['home', 'projects', 'credit'],
-  'three-lefts': ['home', 'projects', 'credit'],
-  'tidal-locking': ['home', 'projects', 'credit'],
-  'tube-sim': ['home', 'projects', 'credit'],
-  verdant: ['home', 'projects', 'credit'],
-  // Links to one project page (/projects/calc-gpt); the name is only in code comments.
-  'water-gpt': ['home', 'projects', 'credit'],
-  // Footer "← Anders Hafreager" links to /.
-  'water-logic': ['projects'],
-  'water-tanks': ['home', 'projects', 'credit'],
 }
 
 test('links to the main page and to the projects are recognised in HTML and in script', () => {
