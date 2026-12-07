@@ -708,8 +708,9 @@ const tf = (newtons: number): string => `${fixed(newtons / tonnesForce(1), 0)} t
       });
       // Curve names at their low ends, pushed apart so they never overlap.
       tags.sort((a, b) => a.y - b.y);
-      for (let i = 1; i < tags.length; i++) if (tags[i].y - tags[i - 1].y < 13) tags[i].y = tags[i - 1].y + 13;
-      for (const tag of tags) label(ctx, tag.text, tag.x, Math.min(tag.y, scales.inner.y + scales.inner.h - 4), { size: 11, color: tag.color });
+      for (let i = 1; i < tags.length; i++) if (tags[i].y - tags[i - 1].y < 16) tags[i].y = tags[i - 1].y + 16;
+      // A patch of background behind each name keeps it readable over the curves it crosses.
+      for (const tag of tags) label(ctx, tag.text, tag.x + 2, Math.min(tag.y, scales.inner.y + scales.inner.h - 4), { size: 11, color: tag.color, backed: true });
     },
   });
   show();
