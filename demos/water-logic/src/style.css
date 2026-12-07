@@ -564,6 +564,13 @@ h1 {
   }
 }
 
+/* Too narrow for the credit on one line: the links stack, so the dot between them goes. */
+@media (max-width: 340px) {
+  .foot .made-by .sep {
+    display: none;
+  }
+}
+
 @media (max-width: 640px) {
   .exhibit,
   .plaques,
