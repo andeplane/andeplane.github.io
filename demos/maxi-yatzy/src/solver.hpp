@@ -212,6 +212,20 @@ class Solver {
   // 462 rolls x padded(classes) values (used to play or explain a turn).
   void solveMask(uint32_t mask, const Real* next, Real* out, Scratch& sc,
                  Real* levels = nullptr) const {
+    solveMaskRows(
+        mask,
+        [&](uint32_t nm, int j) {
+          return next + layout.offset[nm] + size_t(j) * layout.classesOf(nm);
+        },
+        out, sc, levels);
+  }
+
+  // Same, with the next layer given as a function: row(nextMask, j) points to
+  // the values of all classes of nextMask with j saved rolls. Used to play a
+  // turn exactly against an approximate value function for later turns.
+  template <class RowFn>
+  void solveMaskRows(uint32_t mask, const RowFn& row, Real* out, Scratch& sc,
+                     Real* levels = nullptr) const {
     const Config& cfg = layout.config;
     const int m = cfg.boxes();
     const int t = std::popcount(mask);
@@ -259,18 +273,17 @@ class Solver {
       for (int a = 0; a < np; ++a) best[a] = Real(-1e30);
       for (int i : openLower) {
         uint32_t nm = mask | (1u << i);
-        const Real* v = next + layout.offset[nm] + size_t(j) * n;
-        Real* row = sc.rows.data() + size_t(i) * 96;
-        for (int a = 0; a < n; ++a) row[a] = v[a];
-        for (int a = 0; a < np; ++a) best[a] = std::max(best[a], row[a]);
+        const Real* v = row(nm, j);
+        Real* r = sc.rows.data() + size_t(i) * 96;
+        for (int a = 0; a < n; ++a) r[a] = v[a];
+        for (int a = 0; a < np; ++a) best[a] = std::max(best[a], r[a]);
       }
       // Upper boxes: per dice count k of the face, the value of writing it.
       for (size_t u = 0; u < openUpper.size(); ++u) {
         int i = openUpper[u];
         int f = cfg.categories[i] + 1;
         uint32_t nm = mask | (1u << i);
-        const int n2 = layout.classesOf(nm);
-        const Real* v = next + layout.offset[nm] + size_t(j) * n2;
+        const Real* v = row(nm, j);
         const UpperMove& mv = layout.moves[F][f - 1];
         for (int k = 0; k <= kDice; ++k) {
           Real* g = upperG + (u * 7 + k) * np;
@@ -285,11 +298,11 @@ class Solver {
         for (int a = 0; a < np; ++a) w[a] = best[a];
       }
       for (int i : openLower) {
-        const Real* row = sc.rows.data() + size_t(i) * 96;
+        const Real* rw = sc.rows.data() + size_t(i) * 96;
         for (const auto& [r, value] : nonzero[i]) {
           Real* w = L + size_t(six + r) * np;
           const Real s = Real(value);
-          for (int a = 0; a < np; ++a) w[a] = std::max(w[a], s + row[a]);
+          for (int a = 0; a < np; ++a) w[a] = std::max(w[a], s + rw[a]);
         }
       }
       for (size_t u = 0; u < openUpper.size(); ++u) {

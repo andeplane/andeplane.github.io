@@ -4,7 +4,7 @@ CXXFLAGS = -std=c++20 -O3 -march=native -Wall -Wextra -Wpedantic -pthread
 .PHONY: all test clean
 all: build/maxi-yatzy
 
-build/maxi-yatzy: src/main.cpp src/solver.hpp src/rules.hpp
+build/maxi-yatzy: src/main.cpp src/solver.hpp src/rules.hpp src/table.hpp
 	mkdir -p build
 	$(CXX) $(CXXFLAGS) src/main.cpp -o $@
 
