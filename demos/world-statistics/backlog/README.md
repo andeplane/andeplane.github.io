@@ -17,12 +17,12 @@ off in this list.
 | # | Folder | Statistic | Primary source | Status |
 |---|---|---|---|---|
 | 1 | ~~`co2-emissions`~~ | CO₂ emissions, by fuel (all, coal, oil, gas, cement, flaring) and total or per person | Global Carbon Project, Global Carbon Budget 2026 | added 2026-12-07; now `../sources/co2-emissions/` |
-| 2 | `electricity-generation` | Electricity generation, by source, as TWh, share of the mix or kWh per person | Ember, Yearly Electricity Data | ready |
-| 3 | `median-age` | Median age | UN Population Division, World Population Prospects 2024 | ready; add the footnote in its SOURCE.md |
-| 4 | `income` | Income per person (GNI per person, PPP, as the default) | World Bank, World Development Indicators | ready |
-| 5 | `internet-access` | Share of people using the internet | ITU, via World Development Indicators | ready; licence note in its SOURCE.md |
-| 6 | `traffic-deaths` | Road traffic deaths per 100,000 people | WHO estimates, via World Development Indicators | ready; figures are for 2019 |
-| 7 | `house-prices` | House prices, change since 2010, inflation-adjusted | Bank for International Settlements | partial: 57 countries, changes only, no price levels |
+| 2 | ~~`electricity-generation`~~ | Electricity generation, by source, as TWh, share of the mix or kWh per person | Ember, Yearly Electricity Data | added 2026-12-07; now `../sources/electricity-generation/` |
+| 3 | ~~`median-age`~~ | Median age | UN Population Division, World Population Prospects 2024 | added 2026-12-07; now `../sources/median-age/` |
+| 4 | `income` | Income per person (GNI per person, PPP, as the default) | World Bank, World Development Indicators | **blocked**: CHECKS.md has no like-for-like reference. Its IMF figures are GDP per person at *current* PPP; the staged GDP series is at *constant 2021* PPP, and the GNI series have no second publisher. Restage GDP as `NY.GDP.PCAP.PP.CD` or add independent figures. |
+| 5 | `internet-access` | Share of people using the internet | ITU, via World Development Indicators | **on hold for the owner**: licence. The World Bank labels its copy CC BY 4.0, but ITU's own terms allow non-commercial use only and require written permission to redistribute, and the pinned mirror reads them as not open. |
+| 6 | ~~`traffic-deaths`~~ | Road traffic deaths per 100,000 people | WHO estimates, via World Development Indicators | added 2026-12-07; now `../sources/traffic-deaths/` |
+| 7 | ~~`house-prices`~~ | House prices, change since 2010, inflation-adjusted | Bank for International Settlements | added 2026-12-07; now `../sources/house-prices/` |
 
 Blocked until the owner provides a file (see each `SOURCE.md` for the exact download):
 `electricity-prices` (Eurostat, Europe only), `gas-prices` (EU Weekly Oil Bulletin and

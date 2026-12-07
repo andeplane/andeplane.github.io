@@ -23,7 +23,7 @@ const BIS: StatSource = {
   shortName: 'BIS residential property prices',
   dataset:
     'Selected residential property prices (dataflow WS_SPP, version 1.0): one representative series per country, nominal and real (deflated by consumer prices), as an index (2010 = 100) and as the change on a year earlier, fourth quarter of 2025',
-  url: 'https://www.bis.org/statistics/dataportal/pp.htm',
+  url: 'https://www.bis.org/statistics/pp.htm',
   licence: {
     name: 'BIS Terms of Permitted Use of Statistics (free use, citing the BIS as the source)',
     url: 'https://www.bis.org/terms_statistics.htm',
