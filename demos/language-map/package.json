@@ -15,14 +15,17 @@
     "report": "tsx tools/report.ts"
   },
   "dependencies": {
+    "@types/topojson-simplify": "^3.0.3",
     "any-ascii": "^0.3.3",
     "d3-geo": "^3.1.2",
     "topojson-client": "^3.1.0",
+    "topojson-simplify": "^3.0.3",
     "world-atlas": "^2.0.2"
   },
   "devDependencies": {
     "@fontsource/gentium-book-plus": "^5.3.1",
     "@types/d3-geo": "^3.1.1",
+    "@types/geojson": "^7946.0.16",
     "@types/node": "^24.19.4",
     "@types/topojson-client": "^3.1.5",
     "fflate": "^0.8.3",

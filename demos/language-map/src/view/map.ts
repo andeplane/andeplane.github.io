@@ -274,7 +274,9 @@ export class MapView {
 
   private resize(): void {
     const rect = this.canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    // Two device pixels per CSS pixel is as sharp as a map needs; a 3x phone would
+    // otherwise fill more than twice the pixels on every frame of a pan.
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const width = Math.round(rect.width);
     const height = Math.round(rect.height);
     if (width === this.width && height === this.height && dpr === this.dpr) return;
@@ -349,25 +351,32 @@ export class MapView {
     const right = this.view.cx + width / (2 * scale);
     const top = this.view.cy - height / (2 * scale);
     const bottom = this.view.cy + height / (2 * scale);
-    const visible = geometry.features.filter((f) => f.x1 >= left && f.x0 <= right && f.y1 >= top && f.y0 <= bottom);
+    const inView = (box: { x0: number; y0: number; x1: number; y1: number }) =>
+      box.x1 >= left && box.x0 <= right && box.y1 >= top && box.y0 <= bottom;
+    // Shapes at the level of detail of this zoom (see geometry.ts).
+    const level = geometry.levelFor(scale);
 
-    const byColor = new Map<string, MapFeature[]>();
-    const noData: MapFeature[] = [];
-    const selves: MapFeature[] = [];
-    const focused: MapFeature[] = [];
-    for (const feature of visible) {
+    const byColor = new Map<string, Path2D[]>();
+    const noData: Path2D[] = [];
+    const selves: Path2D[] = [];
+    const focused: Path2D[] = [];
+    let hovered: Path2D | null = null;
+    geometry.features.forEach((feature, i) => {
+      if (!inView(feature)) return;
+      const shape = level.paths[i]!;
       const shade = this.shadeOf(feature);
       const color = shadeColor(shade, palette);
       let list = byColor.get(color);
       if (!list) byColor.set(color, (list = []));
-      list.push(feature);
-      if (shade.kind === 'none') noData.push(feature);
-      if (shade.kind === 'self') selves.push(feature);
-      if (feature.code && this.focused.has(feature.code)) focused.push(feature);
-    }
+      list.push(shape);
+      if (shade.kind === 'none') noData.push(shape);
+      if (shade.kind === 'self') selves.push(shape);
+      if (feature.code && this.focused.has(feature.code)) focused.push(shape);
+      else if (feature === this.hovered) hovered = shape;
+    });
     for (const [color, list] of byColor) {
       ctx.fillStyle = color;
-      for (const feature of list) ctx.fill(feature.path);
+      for (const shape of list) ctx.fill(shape);
     }
 
     // "No data" is hatched as well as grey, so it can never pass for "low similarity".
@@ -376,14 +385,14 @@ export class MapView {
       // Keep the hatch at a constant size on screen, anchored to the land.
       hatch.setTransform(new DOMMatrix([1 / pixel, 0, 0, 1 / pixel, 0, 0]));
       ctx.fillStyle = hatch;
-      for (const feature of noData) ctx.fill(feature.path);
+      for (const shape of noData) ctx.fill(shape);
     }
 
     ctx.lineWidth = Math.min(1, 0.45 + this.view.k * 0.06) / scale;
     ctx.strokeStyle = palette.coast;
-    ctx.stroke(geometry.coast);
+    for (const chunk of level.coast) if (inView(chunk)) ctx.stroke(chunk.path);
     ctx.strokeStyle = palette.border;
-    ctx.stroke(geometry.borders);
+    for (const chunk of level.borders) if (inView(chunk)) ctx.stroke(chunk.path);
 
     // Countries that speak the selected language: the far end of the ramp plus an outline.
     // Outlines are thinner at world zoom, where a small country is only a few pixels wide
@@ -392,18 +401,18 @@ export class MapView {
     if (selves.length > 0) {
       ctx.lineWidth = (1.25 * thin) / scale;
       ctx.strokeStyle = palette.outline;
-      for (const feature of selves) ctx.stroke(feature.path);
+      for (const shape of selves) ctx.stroke(shape);
     }
-    const ring = (features: readonly MapFeature[], fullWidth: number) => {
+    const ring = (shapes: readonly Path2D[], fullWidth: number) => {
       const widthPx = fullWidth * thin;
       ctx.lineWidth = (widthPx + 2 * thin) / scale;
       ctx.strokeStyle = palette.surface;
-      for (const feature of features) ctx.stroke(feature.path);
+      for (const shape of shapes) ctx.stroke(shape);
       ctx.lineWidth = widthPx / scale;
       ctx.strokeStyle = palette.outline;
-      for (const feature of features) ctx.stroke(feature.path);
+      for (const shape of shapes) ctx.stroke(shape);
     };
-    if (this.hovered && !focused.includes(this.hovered)) ring([this.hovered], 1.5);
+    if (hovered) ring([hovered], 1.5);
     if (focused.length > 0) ring(focused, 2);
 
     this.lastFrameMs = performance.now() - started;
