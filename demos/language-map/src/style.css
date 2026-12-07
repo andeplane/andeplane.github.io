@@ -710,6 +710,7 @@ a {
   text-align: center;
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
+  white-space: nowrap;
 }
 
 .ramp .swatch {
@@ -1034,7 +1035,12 @@ h2 {
 .rules {
   width: 100%;
   border-collapse: collapse;
+  table-layout: fixed;
   font-size: 0.875rem;
+}
+
+.rules th:first-child {
+  width: 34%;
 }
 
 .rules th,
@@ -1052,7 +1058,6 @@ h2 {
 
 .rules tbody th {
   font-weight: 600;
-  white-space: nowrap;
 }
 
 .limits {
@@ -1553,6 +1558,14 @@ h2 {
 @media (min-width: 1000px) {
   :root {
     --gutter: 24px;
+  }
+}
+
+/* A very narrow map column (a small phone held sideways, notch insets on both sides). */
+@container (max-width: 290px) {
+  .ramp {
+    font-size: 0.6875rem;
+    letter-spacing: -0.02em;
   }
 }
 

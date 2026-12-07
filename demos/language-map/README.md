@@ -12,16 +12,16 @@ it. Two ways of measuring similarity, two ways of spelling:
 
 A country takes the best score among its official languages.
 
-This directory currently holds the data pipeline, the core library and a placeholder page
-that prints a few numbers. The map UI is built on top of `src/core/` and `public/data/`.
+The page (`index.html`, `src/main.ts`) is vanilla TypeScript on top of `src/core/` and
+`public/data/`; see "The page" below.
 
 ## Commands
 
 ```sh
 npm ci
-npm run dev          # placeholder page
+npm run dev          # the page, at http://127.0.0.1:5173/demos/language-map/
 npm run build        # typecheck + tests + vite build; needs no network
-npm test             # unit tests and integrity tests over public/data
+npm test             # unit tests (core, tools, page logic) and integrity tests over public/data
 npm run report       # nearest languages and score distributions (add ids: -- nb fi ja)
 
 npm run fetch-data   # download the raw sources into data-cache/ (gitignored, ~40 MB)
@@ -48,10 +48,45 @@ src/core/      pure TypeScript, no Node or DOM APIs: used by the tools, the test
   countries.ts   country-language rule, best-match rule
   data.ts        types of the data files, DataLoader, score lookup
   glosses.ts     the 207 English glosses
+src/ui/        the page's decisions, DOM-free and unit-tested
+  state.ts       the view state and its URL form (?lang=nb&metric=similar&script=romanized&country=SE)
+  defaults.ts    default language from navigator.languages, metric availability and fallback
+  search.ts      the picker's index and accent-insensitive search over languages and countries
+  scale.ts       the six colour classes, legend labels, and the validated light and dark ramps
+  ranking.ts     country shades, the ranked list, the rows of a country's detail
+  caveats.ts     the limitations that are shown next to the languages and pairs they concern
+  labels.ts      the words for metrics and script modes
+src/view/      the DOM: canvas map (map.ts, geometry.ts), picker, detail panel
 tools/         fetch-data, build-data, report (run with tsx)
 tests/         node --test
 public/data/   the committed, processed data (3.96 MB)
 ```
+
+## The page
+
+- **Map.** Natural Earth 1:50m countries (`world-atlas`, fetched on demand) in an Equal
+  Earth projection centred on 11°E, drawn on a canvas. The shapes are projected once;
+  panning and zooming only change a transform. They are drawn at one of five levels of
+  detail (`topojson-simplify`, about one screen pixel of tolerance for the zoom), which
+  is what keeps a full-world frame cheap on a phone. Antarctica is left out (no national
+  language). Kosovo, Northern Cyprus, Somaliland and the British Indian Ocean Territory
+  have no ISO id in the atlas and are matched by name (to `XK`, `CY`, `SO`, `IO`).
+- **Colour.** Six classes per metric, roughly doubling in width because the scores are
+  heavily right-skewed: 3 / 6 / 12 / 25 / 50 % for identical words and 5 / 10 / 20 / 40 /
+  70 % for the other two. Below the first bound is "no measurable similarity". One hue;
+  countries that speak the selected language take the far end of the ramp plus an
+  outline; no score is grey **and** hatched. The ramps were checked with the dataviz
+  palette validator (`--ordinal`) against the map surface of each theme, and a test keeps
+  `style.css` and `src/ui/scale.ts` in step.
+- **State** lives in the query string (`lang`, `metric`, `script`, optional `via`,
+  `country`, `detail`). Choosing a language adds a history entry; opening a detail adds
+  one that closing (or Back) removes; changing the measure or script replaces the entry.
+- **Layout.** Stacked on a phone (question, map, legend and zoom, controls, list); from
+  700 px, or in a short landscape phone, the rail is on the left and the map is pinned on
+  the right. The detail is a bottom sheet in the stacked layout and takes the place of
+  the list in the rail otherwise.
+- `?debug` in the URL exposes `window.__languageMap` (where a country is on screen, the
+  zoom) for browser-driven review scripts.
 
 ## Data contract
 
@@ -368,7 +403,13 @@ For two languages, over the concepts both have a word for (at least 100, else `n
   under the [Unicode License v3](https://www.unicode.org/license.txt).
 - **Map geometry (for the UI):** [Natural Earth](https://www.naturalearthdata.com/)
   (public domain) via [world-atlas](https://github.com/topojson/world-atlas) (ISC).
+- **Typeface:** [Gentium Book Plus](https://software.sil.org/gentium/) by SIL
+  International, SIL Open Font License 1.1, via
+  [Fontsource](https://fontsource.org/fonts/gentium-book-plus).
 - **Libraries:** [any-ascii](https://github.com/anyascii/anyascii) (ISC) for
-  romanisation; at build time [OpenCC](https://github.com/nk2028/opencc-js)
+  romanisation; [d3-geo](https://github.com/d3/d3-geo),
+  [topojson-client](https://github.com/topojson/topojson-client) and
+  [topojson-simplify](https://github.com/topojson/topojson-simplify) (ISC) for the map;
+  at build time [OpenCC](https://github.com/nk2028/opencc-js)
   (MIT / Apache-2.0) for Simplified ↔ Traditional conversion and
   [fflate](https://github.com/101arrowz/fflate) (MIT) to read the PanLex zip.

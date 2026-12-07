@@ -95,7 +95,7 @@ export const ARABIC_LETTER_FOLDS: readonly FoldRule[] = [
 
 /** Human-readable summary of `foldNative` per script, for the UI. */
 export const FOLD_NATIVE_NOTES: Readonly<Partial<Record<ScriptCode, string>>> = {
-  Latn: 'same simplified alphabet as in romanised mode',
+  Latn: 'same simplified alphabet as in Romanized mode',
   Cyrl: 'lower-case, stress accents and apostrophes removed, ё→е (й, ї, ў stay separate letters)',
   Grek: 'lower-case, accents removed, ς→σ',
   Arab:
