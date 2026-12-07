@@ -17,6 +17,12 @@ Read, in this order:
    prediction, questions, fact table, open questions, and the sources list at the end of
    the file.
 5. Your chapter's notes below.
+6. `docs/research/verified-addendum.md`: figures checked against primary sources after
+   the dossiers were written. Where it covers a figure, it wins over the dossier, and its
+   entries count as `verified`.
+
+If you build more than one chapter, read the shared material once, build the chapters one
+after the other, and check each before starting the next.
 
 ## What "done" means
 
