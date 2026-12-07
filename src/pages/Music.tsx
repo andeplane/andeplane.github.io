@@ -3,6 +3,7 @@ import intervalTrainer from '@/content/projects/interval-trainer'
 import tubeSim from '@/content/projects/tube-sim'
 import recorderLab from '@/content/projects/flute-lab'
 import '@/features/neural-operators/research.css'
+import { fallBackToOriginal, thumbnailFor, THUMB_HEIGHT, THUMB_WIDTH } from '@/lib/thumbnail'
 
 const experiments = [
   {
@@ -99,7 +100,7 @@ export default function Music() {
           {experiments.map(({ project, eyebrow, description, action, post, postTitle }) => (
             <article key={project.slug} className="overflow-hidden rounded-xl border border-[#292c36] bg-[#12151c] flex flex-col">
               <a href={project.liveUrl} aria-label={action} className="block">
-                <img src={project.screenshot} alt={`${project.title} preview`} loading="lazy" className="aspect-video w-full object-cover" />
+                <img src={thumbnailFor(project.screenshot ?? '')} onError={fallBackToOriginal(project.screenshot ?? '')} alt={`${project.title} preview`} width={THUMB_WIDTH} height={THUMB_HEIGHT} decoding="async" loading="lazy" className="aspect-video w-full object-cover" />
               </a>
               <div className="p-6 flex flex-col flex-1">
                 <p className="no-eyebrow">{eyebrow}</p>

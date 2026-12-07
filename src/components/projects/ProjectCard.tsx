@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import Tag from '@/components/ui/Tag'
 import type { ProjectMeta } from '@/types'
+import { fallBackToOriginal, thumbnailFor, THUMB_HEIGHT, THUMB_WIDTH } from '@/lib/thumbnail'
 
 interface Props {
   project: ProjectMeta
@@ -43,8 +44,12 @@ export default function ProjectCard({ project }: Props) {
             justifyContent: 'center',
           }}>
             <img
-              src={project.screenshot}
+              src={thumbnailFor(project.screenshot)}
+              onError={fallBackToOriginal(project.screenshot)}
               alt={`${project.title} preview`}
+              width={THUMB_WIDTH}
+              height={THUMB_HEIGHT}
+              decoding="async"
               style={{
                 width: '100%',
                 height: '100%',
