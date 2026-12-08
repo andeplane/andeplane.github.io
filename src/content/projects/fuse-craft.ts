@@ -1,6 +1,7 @@
 import type { ProjectMeta } from '@/types'
 const project: ProjectMeta = {
   slug: 'fuse-craft', title: 'Fuse Craft',
+  date: '2026-10-13',
   description: 'A neural strategy game: grow a living network across the map, harvest deposits, research and build towers, and destroy the rival brain before it destroys yours.',
   tags: ['TypeScript', 'Game', 'Strategy', 'Multiplayer'],
   liveUrl: 'https://andeplane.github.io/fuse-riders/fuse-craft/',

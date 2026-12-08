@@ -2,6 +2,7 @@ import type { ProjectMeta } from '@/types'
 
 const project: ProjectMeta = {
   slug: 'explore-titanic',
+  date: '2026-10-12',
   title: 'Explore Titanic',
   description:
     'Walk the whole of RMS Titanic in your browser, inside and out: from the boat deck down to the engine rooms, built room by room from the 1912 deck plans, on an open North Atlantic in any weather and under the real night sky of 14 April 1912.',

@@ -2,6 +2,7 @@ import type { ProjectMeta } from '@/types'
 
 const project: ProjectMeta = {
   slug: 'teslacode',
+  date: '2026-06-25',
   title: 'teslacode.dev',
   description: 'Share your Mac screen in your Tesla\'s browser over WebRTC — built for coding with Claude Code from the car while parked or charging.',
   tags: ['TypeScript', 'WebRTC', 'Hono', 'SaaS', 'Claude Code'],

@@ -1,6 +1,7 @@
 import type { ProjectMeta } from '@/types'
 const project: ProjectMeta = {
   slug: 'broadside', title: 'Broadside · The Treasure Cave',
+  date: '2026-10-02',
   description: 'Captain the Black Pearl through islands, rival ships, fortress cannons, and the kraken. Brave stormy seas and bring gold and four special world treasures home to your secret cave.',
   tags: ['TypeScript', 'Babylon.js', 'Game', 'Sailing', 'Touch controls'],
   liveUrl: '/demos/broadside/',

@@ -2,6 +2,7 @@ import type { ProjectMeta } from '@/types'
 
 const project: ProjectMeta = {
   slug: 'sunken',
+  date: '2026-08-04',
   title: 'Sunken',
   description:
     'A coral reef in a browser tab. WebGPU, marching-cube caves, and water that absorbs red before it absorbs blue.',

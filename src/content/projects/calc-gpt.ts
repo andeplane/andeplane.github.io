@@ -2,6 +2,7 @@ import type { ProjectMeta } from '@/types'
 
 const project: ProjectMeta = {
   slug: 'calc-gpt',
+  date: '2026-08-05',
   title: 'calc-gpt',
   description:
     'An interactive blog post where a tiny GPT learns arithmetic live in your tab — hand-written backprop, no ML libraries, then the same model is taught subtraction without starting over.',

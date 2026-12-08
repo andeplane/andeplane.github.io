@@ -2,6 +2,7 @@ import type { ProjectMeta } from '@/types'
 
 const project: ProjectMeta = {
   slug: 'ripple-llm',
+  date: '2026-10-08',
   title: 'The Ripple LLM',
   description:
     'Matrix multiplication done by water, then a tiny language model built from it. Ripple tanks with inverse-designed floors turn wave-maker amplitudes into probe readings through a chosen matrix; twenty-four of them run every multiply–add of a character-level name generator.',

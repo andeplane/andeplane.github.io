@@ -2,6 +2,7 @@ import type { ProjectMeta } from '@/types'
 
 const project: ProjectMeta = {
   slug: 'fyrlysar',
+  date: '2022-08-31',
   title: 'FyrLysAR',
   description: 'Augmented reality iOS app that overlays real Norwegian lighthouses onto the live camera view.',
   tags: ['Qt', 'QML', 'C++', 'AR', 'iOS', 'OpenGL'],

@@ -2,6 +2,7 @@ import type { ProjectMeta } from '@/types'
 
 const project: ProjectMeta = {
   slug: 'water-logic',
+  date: '2026-10-08',
   title: 'Water Logic',
   description:
     'A 4-bit binary adder made of water jets. A real lattice Boltzmann fluid simulation on the GPU, where colliding and wall-hugging jets decide every bit and you can watch the carry ripple through the chambers.',

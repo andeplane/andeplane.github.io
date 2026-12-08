@@ -2,6 +2,7 @@ import type { ProjectMeta } from '@/types'
 
 const project: ProjectMeta = {
   slug: 'flute-lab',
+  date: '2026-09-11',
   title: 'Recorder Lab',
   description: 'Play a recorder-inspired physical model, follow its pressure waves into a room, and measure the notes with a microphone and Fourier spectrum.',
   tags: ['TypeScript', 'Physics', 'Acoustics', 'Web Audio', 'Interactive'],
