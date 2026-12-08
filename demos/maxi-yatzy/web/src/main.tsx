@@ -49,6 +49,10 @@ import { WorkerSolver } from "./solverClient.ts";
 import type { HintOption } from "./solverTypes.ts";
 import { track } from "./usage.ts";
 import "./styles.css";
+import "./theme.css";
+import { DiceTray } from "./dice3d/DiceTray.tsx";
+import { waitForRoll } from "./dice3d/rollSync.ts";
+import { Celebrations } from "./effects/Celebrations.tsx";
 
 const LEARNING_KEY = "maxi-yatzy-learning";
 const ROLL_MS = 420;
@@ -285,7 +289,7 @@ function Game() {
     if (reducedMotion()) return;
     const id = Date.now();
     setRolling({ id, dice: action.hold.map((h) => !h) });
-    await pause(ROLL_MS);
+    await waitForRoll(ROLL_MS);
     if (mine === generation.current) setRolling((r) => (r?.id === id ? null : r));
   }
 
@@ -395,7 +399,7 @@ function Game() {
         const id = Date.now();
         updateSession(seekSession(sessionRef.current, cursor));
         setRolling({ id, dice: node.action.hold.map((h) => !h) });
-        await pause(ROLL_MS);
+        await waitForRoll(ROLL_MS);
         setRolling(null);
       } else updateSession(seekSession(sessionRef.current, cursor));
     });
@@ -562,32 +566,13 @@ function Game() {
                 </div>
               </div>
             ) : (
-              <div className="dice" role="group" aria-label="Dice">
-                {Array.from({ length: 6 }, (_, i) => {
-                  const value = state.dice?.[i] ?? null;
-                  const held = rolled && hold[i];
-                  return (
-                    <button
-                      key={i}
-                      type="button"
-                      className={`die ${held ? "held" : ""} ${rolling?.dice[i] ? "rolling" : ""} ${value === null ? "blank" : ""}`}
-                      data-die={i}
-                      data-value={value ?? ""}
-                      aria-pressed={rolled ? held : undefined}
-                      aria-label={value === null ? `Die ${i + 1}, not rolled` : `Die ${i + 1}: ${value}${held ? ", held" : ""}`}
-                      disabled={disabled || !canReroll}
-                      onClick={() => toggleDie(i)}
-                    >
-                      <span className="die-art" key={rolling?.dice[i] ? rolling.id : 0}>
-                        <DieFace value={value} />
-                      </span>
-                      <span className="held-label" aria-hidden="true">
-                        {held ? "Held" : ""}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
+              <DiceTray
+                dice={state.dice}
+                held={hold.map((h) => rolled && h)}
+                rolling={rolling}
+                canToggle={!disabled && canReroll}
+                onToggle={toggleDie}
+              />
             )}
             <p className="table-message" aria-live="polite">
               {message || status}
@@ -788,6 +773,7 @@ function Game() {
         </section>
       )}
       {rulesOpen && <RulesPanel />}
+      <Celebrations state={state} seed={session.data.seed} />
       <SiteCredit />
     </main>
   );

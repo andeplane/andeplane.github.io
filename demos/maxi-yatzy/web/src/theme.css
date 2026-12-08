@@ -1,0 +1,51 @@
+/* Beat Yahtzee table: the look of the Play view. Loaded after styles.css. */
+
+/* ------------------------------------------------------------ dice tray */
+.dice-tray {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  margin: 10px auto 0;
+}
+.dice-tray.tray-3d {
+  aspect-ratio: 2.75;
+  min-height: 96px;
+}
+.dice-stage {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+.dice-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.dice-tray .dice {
+  margin: 0;
+}
+.tray-3d .dice {
+  position: absolute;
+  inset: 0;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0;
+}
+.tray-3d .die {
+  justify-content: flex-end;
+  min-height: 0;
+  height: 100%;
+  padding: 0 0 2px;
+  border-radius: 10px;
+  -webkit-tap-highlight-color: transparent;
+}
+.tray-3d .die:focus-visible {
+  outline-offset: -3px;
+}
+.tray-skip {
+  position: absolute;
+  inset: -30px 0 0;
+  z-index: 2;
+  cursor: pointer;
+}
