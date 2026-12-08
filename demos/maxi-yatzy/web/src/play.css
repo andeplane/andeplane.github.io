@@ -114,6 +114,14 @@
 }
 
 /* ------------------------------------------------------------- summary */
+/* At game over nothing on the table changes: on phones it scrolls away with
+   the page, so the summary below it gets the whole screen. */
+@media (max-width: 699px), (max-height: 500px) {
+  .play-page .game.game-over {
+    position: relative;
+    top: auto;
+  }
+}
 .game-summary,
 .personal-stats {
   display: grid;
