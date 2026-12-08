@@ -1,0 +1,1099 @@
+import { lazy, StrictMode, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  CATEGORY_COUNT,
+  isGameOver,
+  keepOfHold,
+  NO_HOLD,
+  rerollsLeft,
+  scoreCategory,
+  totalScore,
+  upperTotal,
+  type Action,
+  type CategoryId,
+  type GameState,
+} from "./engine.ts";
+import type { Evaluation, HintResult } from "./hints.ts";
+import { DieFace, GameIcon } from "./GameIcon.tsx";
+import {
+  boxName,
+  formatLoss,
+  formatScore,
+  isLoss,
+  optionLabel,
+  rollsLeft,
+} from "./labels.ts";
+import { Scorecard } from "./Scorecard.tsx";
+import {
+  anyUndoneAfterAlert,
+  appendAction,
+  createSession,
+  currentState,
+  decodeShare,
+  describeNode,
+  encodeShare,
+  fromCompact,
+  HASH_PREFIX,
+  markUndoneAfterAlert,
+  nextCursor,
+  parentCursor,
+  pathToCursor,
+  seekSession,
+  sessionLog,
+  STORAGE_KEY,
+  toCompact,
+  type Session,
+  type SessionNode,
+} from "./session.ts";
+import { formatQualityLoss, HINT_QUALITY, qualitySentence } from "./hintQuality.ts";
+import { SiteCredit } from "./SiteCredit.tsx";
+import { WorkerSolver } from "./solverClient.ts";
+import type { HintOption } from "./solverTypes.ts";
+import { track } from "./usage.ts";
+import { GAME_TITLE, IN_APP, SHARE_BASE, setupApp } from "./app.ts";
+import {
+  ALERT_LEVEL_KEY,
+  isDecision,
+  mistakeThreshold,
+  parseAlertLevel,
+  reviewDecision,
+  shouldAlert,
+  summarize,
+  type AlertLevel,
+  type DecisionReview,
+} from "./mistakes.ts";
+import {
+  addGame,
+  hasGame,
+  loadStats,
+  markLearning,
+  markNotMine,
+  saveStats,
+  summarizeStats,
+  type PersonalStats,
+} from "./personalStats.ts";
+import { AlertSetting, GameSummary, MistakeAlert, PersonalStatsPanel } from "./PlayCoach.tsx";
+import "./styles.css";
+import "./theme.css";
+import { DiceTray } from "./dice3d/DiceTray.tsx";
+import { waitForRoll } from "./dice3d/rollSync.ts";
+import { Celebrations } from "./effects/Celebrations.tsx";
+
+const LEARNING_KEY = "maxi-yatzy-learning";
+const ROLL_MS = 420;
+const BEST_PAUSE_MS = 380;
+
+const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const pause = (ms: number) =>
+  new Promise<void>((resolve) => setTimeout(resolve, reducedMotion() ? 0 : ms));
+const randomSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];
+
+function seedFromUrl(): number | null {
+  const text = new URLSearchParams(location.search).get("seed");
+  if (text === null || !/^\d{1,10}$/.test(text)) return null;
+  const seed = Number(text);
+  return seed <= 0xffffffff ? seed : null;
+}
+
+function savedSession(): Session | null {
+  try {
+    const text = localStorage.getItem(STORAGE_KEY);
+    return text ? fromCompact(JSON.parse(text)) : null;
+  } catch {
+    return null; // A damaged save must not prevent playing.
+  }
+}
+
+function initialSession(): { session: Session; how: "new" | "seed_link" | null } {
+  const saved = savedSession();
+  const seed = seedFromUrl();
+  if (location.hash.startsWith(HASH_PREFIX))
+    return { session: saved ?? createSession(seed ?? randomSeed()), how: null };
+  if (seed !== null && saved?.data.seed !== seed)
+    return { session: createSession(seed), how: "seed_link" };
+  if (saved) return { session: saved, how: null };
+  return { session: createSession(randomSeed()), how: "new" };
+}
+
+const keepKey = (keep: readonly number[]) => keep.join("");
+const storage = () => {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+};
+
+function Game() {
+  const [start] = useState(initialSession);
+  const [session, setSession] = useState(start.session);
+  const sessionRef = useRef(session);
+  const state = currentState(session);
+  const [gameKey, setGameKey] = useState(0);
+  const [hold, setHold] = useState<boolean[]>(() => [...state.held]);
+  const [learning, setLearning] = useState(() => {
+    try {
+      return localStorage.getItem(LEARNING_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
+  const [hint, setHint] = useState<{ key: string; result: HintResult } | null>(null);
+  const [evaluations, setEvaluations] = useState<Record<string, Evaluation | null>>({});
+  const [busy, setBusy] = useState(false);
+  const [thinking, setThinking] = useState(false);
+  const [rolling, setRolling] = useState<{ id: number; dice: boolean[] } | null>(null);
+  const [flash, setFlash] = useState<CategoryId | null>(null);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [loadingShared, setLoadingShared] = useState(() => location.hash.startsWith(HASH_PREFIX));
+  const [sharing, setSharing] = useState(false);
+  const [shareMessage, setShareMessage] = useState("");
+  const [shareFallback, setShareFallback] = useState("");
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [rulesOpen, setRulesOpen] = useState(false);
+  const solver = useRef<WorkerSolver | null>(null);
+  const locked = useRef(false);
+  const generation = useRef(0);
+  const usedBest = useRef(false);
+  /** True once a hint of this game fell back to the provisional source. */
+  const usedProvisional = useRef(false);
+  const finished = useRef(new Set<string>());
+  // Play mode's coach: every decision is reviewed with the hint of its position.
+  const [alertLevel, setAlertLevel] = useState<AlertLevel>(() => parseAlertLevel(storage()?.getItem(ALERT_LEVEL_KEY)));
+  const [reviews, setReviews] = useState<Record<string, DecisionReview | null>>({});
+  const [mistake, setMistake] = useState<{ key: string; node: number; review: DecisionReview } | null>(null);
+  const [stats, setStats] = useState<PersonalStats>(() => loadStats(storage()));
+  const [statsOpen, setStatsOpen] = useState(false);
+  const hintCache = useRef(new Map<string, Promise<HintResult>>());
+  /** Decisions whose mistake alert was shown (game key:node). */
+  const alerted = useRef(new Set<string>());
+  const gameKeyRef = useRef(gameKey);
+  gameKeyRef.current = gameKey;
+  const learningRef = useRef(learning);
+  learningRef.current = learning;
+  const alertLevelRef = useRef(alertLevel);
+  alertLevelRef.current = alertLevel;
+
+  const hintKey = `${gameKey}:${session.data.cursor}`;
+  const currentHint = hint?.key === hintKey ? hint.result : null;
+
+  useEffect(() => {
+    const instance = new WorkerSolver();
+    solver.current = instance;
+    hintCache.current.clear();
+    return () => instance.terminate();
+  }, []);
+
+  useEffect(() => {
+    if (start.how) track("Game Started", { how: start.how });
+  }, [start]);
+
+  // The seed in the address, so a reload or a copied address names this game.
+  useEffect(() => {
+    const url = new URL(location.href);
+    url.searchParams.set("seed", String(session.data.seed));
+    window.history.replaceState(window.history.state, "", url);
+  }, [session.data.seed]);
+
+  useEffect(() => {
+    if (loadingShared) return;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(toCompact(session)));
+    } catch {
+      setError("Could not save the game in this browser. Use Share or Download log to keep a copy.");
+    }
+  }, [session, loadingShared]);
+
+  const updateSession = useCallback((next: Session, newGame = false) => {
+    sessionRef.current = next;
+    setSession(next);
+    setHold([...currentState(next).held]);
+    setShareMessage("");
+    setShareFallback("");
+    if (newGame) {
+      setGameKey((k) => k + 1);
+      setEvaluations({});
+      setReviews({});
+      setMistake(null);
+      hintCache.current.clear();
+      alerted.current.clear();
+      usedBest.current = false;
+      usedProvisional.current = false;
+    }
+  }, []);
+
+  // A shared game in the address replaces the saved one.
+  useEffect(() => {
+    let canceled = false;
+    const load = () => {
+      if (!location.hash.startsWith(HASH_PREFIX)) return;
+      setLoadingShared(true);
+      decodeShare(location.hash)
+        .then((shared) => {
+          if (canceled) return;
+          generation.current++;
+          locked.current = false;
+          setBusy(false);
+          setRolling(null);
+          updateSession(shared, true);
+          setStats((current) => {
+            const next = markNotMine(current, shared.data.seed);
+            saveStats(storage(), next);
+            return next;
+          });
+          setMessage("Shared game loaded. Back and History show how it was played.");
+          setError("");
+          track("Game Started", { how: "shared_link" });
+          const url = new URL(location.href);
+          url.hash = "";
+          window.history.replaceState(window.history.state, "", url);
+        })
+        .catch(() => {
+          if (!canceled)
+            setError("This shared game is invalid or could not be loaded. Your saved game is still here.");
+        })
+        .finally(() => !canceled && setLoadingShared(false));
+    };
+    load();
+    window.addEventListener("hashchange", load);
+    return () => {
+      canceled = true;
+      window.removeEventListener("hashchange", load);
+    };
+  }, [updateSession]);
+
+  /** The hint of the position at a node, requested once per game and node. */
+  function hintFor(node: number, at: GameState): Promise<HintResult> {
+    const key = `${gameKeyRef.current}:${node}`;
+    let promise = hintCache.current.get(key);
+    if (!promise) {
+      promise = solver.current!.hintResult(at);
+      hintCache.current.set(key, promise);
+      promise.catch(() => hintCache.current.delete(key));
+    }
+    return promise;
+  }
+
+  // The hint for the current decision: shown in Learning; in Play it is ready
+  // before the player acts, for the mistake alert.
+  useEffect(() => {
+    if (!solver.current) return;
+    let canceled = false;
+    hintFor(session.data.cursor, state)
+      .then((result) => {
+        if (result.source === "provisional") usedProvisional.current = true;
+        if (!canceled) setHint({ key: hintKey, result });
+      })
+      .catch((e: Error) => !canceled && setError(`Hint failed: ${e.message}`));
+    return () => {
+      canceled = true;
+    };
+    // state is determined by hintKey
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hintKey]);
+
+  // Learning: evaluate every decision on the current line that has not been evaluated.
+  const path = pathToCursor(session);
+  const decisionNodes = path.filter((node) => session.states[session.data.nodes[node - 1].parent].dice !== null);
+  const missing = decisionNodes.filter((node) => !(`${gameKey}:${node}` in evaluations));
+  const missingKey = missing.join(",");
+  useEffect(() => {
+    if (!learning || !missing.length || !solver.current) return;
+    let canceled = false;
+    (async () => {
+      for (const node of missing) {
+        const { parent, action } = sessionRef.current.data.nodes[node - 1];
+        const before = sessionRef.current.states[parent];
+        const evaluation = await solver.current!.evaluate(before, action).catch(() => null);
+        if (canceled) return;
+        setEvaluations((all) => ({ ...all, [`${gameKey}:${node}`]: evaluation }));
+      }
+    })();
+    return () => {
+      canceled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [learning, missingKey, gameKey]);
+
+  const lineEvaluations = decisionNodes
+    .map((node) => evaluations[`${gameKey}:${node}`])
+    .filter((e): e is Evaluation => !!e);
+  const totalLoss = lineEvaluations.reduce((sum, e) => sum + e.loss, 0);
+  const lastNode = session.data.cursor;
+  const lastEvaluation = lastNode ? evaluations[`${gameKey}:${lastNode}`] : undefined;
+  const provisionalLine = lineEvaluations.some((e) => e.source === "provisional");
+  const approximateLine = lineEvaluations.some((e) => !e.exact);
+  // Every decision on the current line is reviewed (for the summary and the
+  // statistics), also those made before this page was opened.
+  const unreviewed = decisionNodes.filter((node) => !(`${gameKey}:${node}` in reviews));
+  const unreviewedKey = unreviewed.join(",");
+  useEffect(() => {
+    if (!unreviewed.length || !solver.current) return;
+    let canceled = false;
+    (async () => {
+      for (const node of unreviewed) {
+        const { parent, action } = sessionRef.current.data.nodes[node - 1];
+        const before = sessionRef.current.states[parent];
+        const review = await hintFor(parent, before).then(
+          (result) => reviewDecision(result.hint, before, action, result),
+          () => null,
+        );
+        if (canceled) return;
+        setReviews((all) => ({ ...all, [`${gameKey}:${node}`]: review }));
+      }
+    })();
+    return () => {
+      canceled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [unreviewedKey, gameKey]);
+  const gameReview = summarize(
+    decisionNodes.map((node) => reviews[`${gameKey}:${node}`]),
+    mistakeThreshold(alertLevel),
+  );
+  const gameOver = isGameOver(state);
+
+  // A finished game of the player's is added to the personal statistics once.
+  useEffect(() => {
+    const seed = session.data.seed;
+    if (!gameOver || gameReview.pending > 0 || loadingShared) return;
+    if (hasGame(stats, seed) || stats.notMine.includes(seed)) return;
+    const undoneAfterAlert = anyUndoneAfterAlert(session);
+    const usedBestMove = session.data.nodes.some((node) => node.actor === "computer");
+    const usedLearning = learning || stats.learningSeeds.includes(seed);
+    const next = addGame(stats, {
+      seed,
+      score: totalScore(state),
+      lost: gameReview.reviewed === decisionNodes.length ? gameReview.lost : null,
+      mistakes: gameReview.mistakes,
+      bonus: upperTotal(state) >= 84,
+      clean: !undoneAfterAlert && !usedBestMove && !usedLearning,
+      undoneAfterAlert,
+      usedBestMove,
+      usedLearning,
+      finishedAt: Date.now(),
+    });
+    setStats(next);
+    saveStats(storage(), next);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gameOver, gameReview.pending, session, loadingShared, stats]);
+
+  // Learning used during a game keeps it out of the clean games.
+  useEffect(() => {
+    if (!learning || gameOver || stats.learningSeeds.includes(session.data.seed)) return;
+    const next = markLearning(stats, session.data.seed);
+    setStats(next);
+    saveStats(storage(), next);
+  }, [learning, gameOver, session.data.seed, stats]);
+
+  /** Reviews a decision the player just made and shows the alert if it cost enough. */
+  function reviewLive(node: number, parent: number, before: GameState, action: Action) {
+    const game = gameKeyRef.current;
+    const key = `${game}:${node}`;
+    hintFor(parent, before).then(
+      (result) => {
+        if (game !== gameKeyRef.current) return;
+        const review = reviewDecision(result.hint, before, action, result);
+        setReviews((all) => ({ ...all, [key]: review }));
+        if (review && !learningRef.current && shouldAlert(review.loss, alertLevelRef.current)) {
+          alerted.current.add(key);
+          setMistake({ key, node, review });
+        }
+      },
+      () => {},
+    );
+  }
+
+  function changeAlertLevel(level: AlertLevel) {
+    setAlertLevel(level);
+    setMistake(null);
+    try {
+      localStorage.setItem(ALERT_LEVEL_KEY, level);
+    } catch {
+      /* Not remembered; still works for this visit. */
+    }
+    track("Alert Level Changed", { level });
+  }
+
+  const hintKind = !currentHint
+    ? ""
+    : currentHint.source === "provisional"
+      ? "provisional"
+      : currentHint.exact
+        ? "exact"
+        : "near-optimal";
+
+  function commit(action: Action, actor: SessionNode["actor"]) {
+    const parent = sessionRef.current.data.cursor;
+    const before = currentState(sessionRef.current);
+    const next = appendAction(sessionRef.current, action, actor);
+    updateSession(next);
+    if (actor === "player" && isDecision(before, action)) reviewLive(next.data.cursor, parent, before, action);
+    const after = currentState(next);
+    const key = `${next.data.seed}:${next.data.cursor}`;
+    if (isGameOver(after) && !finished.current.has(key)) {
+      finished.current.add(key);
+      track("Game Finished", {
+        score: totalScore(after),
+        bonus: upperTotal(after) >= 84,
+        learning,
+        used_best_move: usedBest.current,
+        hints: usedProvisional.current ? "provisional" : "solver",
+        alerts: alertLevelRef.current,
+        undone_after_alert: anyUndoneAfterAlert(next),
+      });
+    }
+  }
+
+  async function performRoll(holdMask: readonly boolean[], actor: SessionNode["actor"]) {
+    const before = currentState(sessionRef.current);
+    const first = before.dice === null;
+    const action: Action = { type: "roll", hold: first ? [...NO_HOLD] : [...holdMask] };
+    const mine = generation.current;
+    commit(action, actor);
+    if (reducedMotion()) return;
+    const id = Date.now();
+    setRolling({ id, dice: action.hold.map((h) => !h) });
+    await waitForRoll(ROLL_MS);
+    if (mine === generation.current) setRolling((r) => (r?.id === id ? null : r));
+  }
+
+  async function run(task: () => Promise<void>) {
+    if (locked.current) return;
+    locked.current = true;
+    setBusy(true);
+    setError("");
+    try {
+      await task();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      locked.current = false;
+      setBusy(false);
+    }
+  }
+
+  const roll = () =>
+    run(async () => {
+      setMistake(null);
+      setMessage("");
+      await performRoll(hold, "player");
+    });
+
+  const pick = (category: CategoryId) =>
+    run(async () => {
+      const current = currentState(sessionRef.current);
+      if (current.dice === null) return;
+      const points = scoreCategory(category, current.dice);
+      const saved = rerollsLeft(current);
+      setMistake(null);
+      commit({ type: points ? "score" : "strike", category }, "player");
+      setMessage(
+        `${points ? `${boxName(category)}: ${points} points` : `${boxName(category)} struck (0)`}${saved ? `, ${saved} roll${saved === 1 ? "" : "s"} saved` : ""}.`,
+      );
+    });
+
+  const bestMove = () =>
+    run(async () => {
+      setMistake(null);
+      const mine = generation.current;
+      const snapshot = sessionRef.current;
+      const current = currentState(snapshot);
+      if (isGameOver(current)) return;
+      setThinking(true);
+      let result: HintResult;
+      try {
+        result =
+          currentHint && sessionRef.current === snapshot
+            ? currentHint
+            : await solver.current!.hintResult(current);
+      } finally {
+        setThinking(false);
+      }
+      if (mine !== generation.current || sessionRef.current !== snapshot) return;
+      if (result.source === "provisional") usedProvisional.current = true;
+      const tag = result.source === "provisional" ? " (provisional hint)" : "";
+      if (!usedBest.current) {
+        usedBest.current = true;
+        const best = result.hint.options[0];
+        track("Best Move Used", {
+          decision: result.hint.decision === "firstRoll" ? "first_roll" : best?.kind === "box" ? "box" : "reroll",
+          turn: current.turn + 1,
+        });
+      }
+      if (result.hint.decision === "firstRoll") {
+        setMessage(`Best move: roll all six dice${tag}.`);
+        await performRoll(NO_HOLD, "computer");
+        return;
+      }
+      const best = result.hint.options[0];
+      setMessage(`Best move: ${optionLabel(best)}${tag}.`);
+      if (best.kind === "reroll") {
+        setHold([...best.hold]);
+        await pause(BEST_PAUSE_MS);
+        if (mine !== generation.current) return;
+        await performRoll(best.hold, "computer");
+      } else {
+        setFlash(best.category);
+        await pause(BEST_PAUSE_MS);
+        setFlash(null);
+        if (mine !== generation.current) return;
+        commit({ type: best.points ? "score" : "strike", category: best.category }, "computer");
+      }
+    });
+
+  /** Back one step. After a mistake alert (or with Undo on it) the step is marked "undone after alert". */
+  function undo(fromAlert = false) {
+    if (locked.current || !sessionRef.current.data.cursor) return;
+    const node = sessionRef.current.data.cursor;
+    const undone = sessionRef.current.data.nodes[node - 1].action;
+    let current = sessionRef.current;
+    const afterAlert = fromAlert || alerted.current.has(`${gameKey}:${node}`);
+    if (afterAlert) current = markUndoneAfterAlert(current, node);
+    updateSession(seekSession(current, parentCursor(current)));
+    // Keep the hold of an undone reroll, so the player can choose again from it.
+    if (undone.type === "roll" && currentState(sessionRef.current).dice !== null) setHold([...undone.hold]);
+    setMistake(null);
+    setMessage(
+      afterAlert
+        ? "Decision taken back: choose again. (This game no longer counts as clean.)"
+        : "Back one step. The same choice gives the same dice again.",
+    );
+    setError("");
+    if (fromAlert) track("Mistake Undone", { turn: currentState(sessionRef.current).turn + 1 });
+  }
+
+  function seek(cursor: number) {
+    if (locked.current) return;
+    setMistake(null);
+    updateSession(seekSession(sessionRef.current, cursor));
+    setMessage("");
+  }
+
+  const replayNext = () =>
+    run(async () => {
+      const cursor = nextCursor(sessionRef.current);
+      if (cursor === undefined) return;
+      const node = sessionRef.current.data.nodes[cursor - 1];
+      if (node.action.type === "roll" && !reducedMotion()) {
+        const id = Date.now();
+        updateSession(seekSession(sessionRef.current, cursor));
+        setRolling({ id, dice: node.action.hold.map((h) => !h) });
+        await waitForRoll(ROLL_MS);
+        setRolling(null);
+      } else updateSession(seekSession(sessionRef.current, cursor));
+    });
+
+  function newGame() {
+    if (locked.current) return;
+    generation.current++;
+    updateSession(createSession(randomSeed()), true);
+    const url = new URL(location.href);
+    url.hash = "";
+    window.history.replaceState(window.history.state, "", url);
+    setMessage("New game. Roll to start turn 1.");
+    setError("");
+    track("Game Started", { how: "new" });
+  }
+
+  function toggleLearning() {
+    const next = !learning;
+    setLearning(next);
+    try {
+      localStorage.setItem(LEARNING_KEY, next ? "1" : "0");
+    } catch {
+      /* Not remembered; still works for this visit. */
+    }
+    track("Learning Toggled", { on: next });
+  }
+
+  async function share() {
+    if (sharing || loadingShared) return;
+    const snapshot = sessionRef.current;
+    setSharing(true);
+    setShareMessage("");
+    setShareFallback("");
+    try {
+      // The app shares a link to the web version of the game.
+      const url = new URL(SHARE_BASE ?? location.href);
+      url.searchParams.delete("view");
+      url.searchParams.set("seed", String(snapshot.data.seed));
+      url.hash = await encodeShare(snapshot);
+      track("Game Shared", { finished: isGameOver(currentState(snapshot)) });
+      try {
+        await navigator.clipboard.writeText(url.toString());
+        setShareMessage(`Link copied: game ${snapshot.data.seed} at step ${snapshot.data.cursor}.`);
+      } catch {
+        setShareMessage("Copy this link to share the game:");
+        setShareFallback(url.toString());
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not create the link.");
+    } finally {
+      setSharing(false);
+    }
+  }
+
+  function downloadLog() {
+    const snapshot = sessionRef.current;
+    const url = URL.createObjectURL(
+      new Blob([JSON.stringify(sessionLog(snapshot), null, 2)], { type: "application/json" }),
+    );
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `maxi-yatzy-${snapshot.data.seed}-step-${snapshot.data.cursor}.json`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    track("Log Downloaded", { finished: isGameOver(currentState(snapshot)) });
+  }
+
+  const over = isGameOver(state);
+  const rolled = state.dice !== null;
+  const left = rollsLeft(state);
+  const canReroll = rolled && rerollsLeft(state) > 0;
+  const allHeld = hold.every(Boolean);
+  const disabled = busy || loadingShared;
+  const canRoll = !over && (!rolled || (canReroll && !allHeld));
+  const options = currentHint?.hint.options ?? [];
+  const bestOption = options[0];
+  const holdOption =
+    rolled && canReroll && !allHeld
+      ? options.find(
+          (o): o is HintOption & { kind: "reroll" } =>
+            o.kind === "reroll" && keepKey(o.keep) === keepKey(keepOfHold(state.dice!, hold)),
+        )
+      : undefined;
+
+  function toggleDie(i: number) {
+    if (disabled || !canReroll || over) return;
+    setHold((h) => h.map((v, j) => (j === i ? !v : v)));
+  }
+
+  let rollLabel: string;
+  let rollDetail: string;
+  if (over) [rollLabel, rollDetail] = ["Game over", ""];
+  else if (!rolled)
+    [rollLabel, rollDetail] = ["Roll", `then ${left.turn} + ${state.savedRolls} saved`];
+  else if (!canReroll) [rollLabel, rollDetail] = ["No rolls left", "pick a box"];
+  else if (allHeld) [rollLabel, rollDetail] = ["Roll", "release a die first"];
+  else [rollLabel, rollDetail] = ["Roll", `${left.turn} left + ${left.saved} saved`];
+
+  const status = over
+    ? `Final score ${totalScore(state)}.`
+    : !rolled
+      ? `Roll to start turn ${state.turn + 1}.`
+      : canReroll
+        ? "Tap dice to hold them, then roll again, or pick a box."
+        : "No rolls left: pick a box.";
+
+  return (
+    <main className="play-page">
+      <div className="top-bar">
+      <header className="header">
+        <div className="game-title">
+          <GameIcon name="dice" />
+          <h1>{GAME_TITLE}</h1>
+        </div>
+        <div className="new-games">
+          <button onClick={newGame} disabled={disabled}>
+            <GameIcon name="new" />
+            <span>New game</span>
+          </button>
+          <button className="share-button" onClick={() => void share()} disabled={sharing || loadingShared}>
+            <GameIcon name="share" />
+            <span>{sharing ? "Preparing link…" : "Share"}</span>
+          </button>
+        </div>
+      </header>
+      {(shareMessage || shareFallback) && (
+        <div className="share-result" role="status">
+          <span>{shareMessage}</span>
+          {shareFallback && (
+            <input aria-label="Game link" readOnly value={shareFallback} onFocus={(e) => e.currentTarget.select()} />
+          )}
+        </div>
+      )}
+      <div className="toolbar">
+        <div className="mode-switch" role="group" aria-label="Play mode">
+          <button aria-pressed={!learning} onClick={() => learning && toggleLearning()}>
+            Play
+          </button>
+          <button aria-pressed={learning} onClick={() => !learning && toggleLearning()}>
+            Learning
+          </button>
+        </div>
+        {!learning && <AlertSetting level={alertLevel} onChange={changeAlertLevel} />}
+      </div>
+      </div>
+      <div className="play-layout">
+        <div className="play-left">
+          <section className={`game ${over ? "game-over" : ""}`} aria-label="Dice table">
+            <div className="table-status">
+              <span>
+                Turn <strong>{Math.min(state.turn + 1, CATEGORY_COUNT)} of {CATEGORY_COUNT}</strong>
+              </span>
+              <span>
+                Score <strong data-score>{totalScore(state)}</strong>
+              </span>
+              <span>
+                Saved rolls <strong data-saved>{rolled ? left.saved : state.savedRolls}</strong>
+              </span>
+            </div>
+            {over ? (
+              <div className="final">
+                <GameIcon name="check" />
+                <div>
+                  <strong>Final score {totalScore(state)}</strong>
+                  <span>{upperTotal(state) >= 84 ? "Upper bonus earned" : "No upper bonus"}</span>
+                </div>
+              </div>
+            ) : (
+              <DiceTray
+                dice={state.dice}
+                held={hold.map((h) => rolled && h)}
+                rolling={rolling}
+                canToggle={!disabled && canReroll}
+                onToggle={toggleDie}
+              />
+            )}
+            <p className="table-message" aria-live="polite">
+              {message || status}
+            </p>
+          </section>
+          <div className="play-actions">
+            <button className="back-button" onClick={() => undo()} disabled={disabled || !session.data.cursor}>
+              <GameIcon name="back" />
+              <span>Back</span>
+            </button>
+            {over ? (
+              <button className="primary" onClick={newGame} disabled={disabled}>
+                <GameIcon name="new" />
+                <span>New game</span>
+              </button>
+            ) : (
+              <>
+                <button className="best-button" onClick={() => void bestMove()} disabled={disabled}>
+                  <GameIcon name="best" />
+                  <span>{thinking ? "Thinking…" : "Best move"}</span>
+                </button>
+                <button className="primary roll-button" onClick={() => void roll()} disabled={disabled || !canRoll} data-roll>
+                  <GameIcon name="roll" />
+                  <span className="roll-text">
+                    <span>{rollLabel}</span>
+                    {rollDetail && <small>({rollDetail})</small>}
+                  </span>
+                </button>
+              </>
+            )}
+          </div>
+          {learning && (
+            <section
+              className="learning-analysis"
+              aria-label="Learning"
+              aria-live="polite"
+              data-best={currentHint?.hint.expectedFinalScore ?? ""}
+              data-loss={totalLoss}
+            >
+              <div className="learning-head">
+                <div className="round-target">
+                  <span>{over ? "Final score" : "Best expected final score"}</span>
+                  <strong>
+                    {over ? totalScore(state) : currentHint ? formatScore(currentHint.hint.expectedFinalScore) : "…"}
+                  </strong>
+                </div>
+                <span
+                  className={`hint-source ${hintKind === "provisional" ? "provisional" : ""}`}
+                  data-hint-source={hintKind}
+                  title={hintKind === "near-optimal" ? qualitySentence() : undefined}
+                >
+                  {!currentHint
+                    ? "Calculating…"
+                    : hintKind === "exact"
+                      ? "Exact (endgame)"
+                      : hintKind === "near-optimal"
+                        ? "Near-optimal"
+                        : "Provisional hints"}
+                </span>
+              </div>
+              <div className="evaluation-detail">
+                <span>
+                  Lost so far{" "}
+                  {isLoss(totalLoss) ? (
+                    <strong className="evaluation-loss" data-total-loss>
+                      {formatLoss(totalLoss)}
+                    </strong>
+                  ) : (
+                    <strong data-total-loss>0</strong>
+                  )}
+                  {missing.length > 0 && <small> (evaluating…)</small>}
+                  {provisionalLine ? (
+                    <small> (provisional)</small>
+                  ) : (
+                    approximateLine && <small> (near-optimal)</small>
+                  )}
+                </span>
+                {lastEvaluation && (
+                  <span className={isLoss(lastEvaluation.loss) ? "move-mistake" : "move-preserved"}>
+                    {isLoss(lastEvaluation.loss)
+                      ? `Last choice ${formatLoss(lastEvaluation.loss)}`
+                      : "Last choice: best kept"}
+                  </span>
+                )}
+              </div>
+              {!over && rolled && currentHint && (
+                <>
+                  <p className="your-choice">
+                    {holdOption ? (
+                      <>
+                        Rolling with these dice held: <strong>{formatScore(holdOption.expectedFinalScore)}</strong>
+                        {isLoss(currentHint.hint.expectedFinalScore - holdOption.expectedFinalScore) && (
+                          <strong className="evaluation-loss">
+                            {" "}
+                            {formatLoss(currentHint.hint.expectedFinalScore - holdOption.expectedFinalScore)}
+                          </strong>
+                        )}
+                      </>
+                    ) : canReroll ? (
+                      "Hold fewer dice to compare a reroll, or compare the boxes below."
+                    ) : (
+                      "No rolls left: compare the boxes below."
+                    )}
+                  </p>
+                  <ol className="options" aria-label="Top options">
+                    {options.slice(0, 6).map((option, index) => {
+                      const loss = currentHint.hint.expectedFinalScore - option.expectedFinalScore;
+                      const mine = option === holdOption;
+                      return (
+                        <li key={index} className={`${index === 0 ? "top" : ""} ${mine ? "mine" : ""}`}>
+                          <span className="option-label">
+                            {optionLabel(option)}
+                            {mine && <small> · your hold</small>}
+                          </span>
+                          <span className="option-value">{formatScore(option.expectedFinalScore)}</span>
+                          <span className={`option-loss ${isLoss(loss) ? "evaluation-loss" : ""}`}>
+                            {isLoss(loss) ? formatLoss(loss) : "best"}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </>
+              )}
+              {hintKind === "near-optimal" && <p className="provisional-note">{qualitySentence()}</p>}
+              {hintKind === "provisional" && (
+                <p className="provisional-note">
+                  Provisional hints: the hint data could not be loaded, so later turns are valued by a rough estimate
+                  (exact only when four or fewer boxes are open), not the optimal strategy.
+                </p>
+              )}
+            </section>
+          )}
+          {over && (
+            <GameSummary
+              score={totalScore(state)}
+              review={gameReview}
+              mistakeThreshold={mistakeThreshold(alertLevel)}
+              undoneAfterAlert={anyUndoneAfterAlert(session)}
+              onShowStats={() => setStatsOpen(true)}
+            />
+          )}
+          {error && (
+            <p className="error" role="alert">
+              {error}
+            </p>
+          )}
+        </div>
+        <Scorecard
+          state={state}
+          disabled={disabled}
+          flash={flash}
+          bestBox={learning && bestOption?.kind === "box" && rolled && !over ? bestOption.category : null}
+          onPick={(category) => void pick(category)}
+        />
+      </div>
+      <footer className="play-footer">
+        <span>
+          Game <strong data-seed>{session.data.seed}</strong> · Step {session.data.cursor}
+        </span>
+        <div className="footer-actions">
+          <button className="text-button" onClick={() => setHistoryOpen(!historyOpen)} aria-expanded={historyOpen}>
+            History
+          </button>
+          <button className="text-button" onClick={() => setRulesOpen(!rulesOpen)} aria-expanded={rulesOpen}>
+            Rules
+          </button>
+          <button className="text-button" onClick={() => setStatsOpen(!statsOpen)} aria-expanded={statsOpen}>
+            My stats
+          </button>
+        </div>
+      </footer>
+      {historyOpen && (
+        <section className="history-panel" aria-label="Game history">
+          <div className="history-heading">
+            <h2>Game history</h2>
+            <div>
+              <button disabled={disabled || !session.data.cursor} onClick={() => undo()}>
+                Previous step
+              </button>
+              <button disabled={disabled || nextCursor(session) === undefined} onClick={() => void replayNext()}>
+                Replay next
+              </button>
+              {!IN_APP && <button onClick={downloadLog}>Download log</button>}
+            </div>
+          </div>
+          <ol>
+            <li>
+              <button aria-current={session.data.cursor === 0 ? "step" : undefined} onClick={() => seek(0)} disabled={disabled}>
+                New game · seed {session.data.seed}
+              </button>
+            </li>
+            {session.data.nodes.map((node, index) => (
+              <li key={index + 1}>
+                <button
+                  aria-current={session.data.cursor === index + 1 ? "step" : undefined}
+                  onClick={() => seek(index + 1)}
+                  disabled={disabled}
+                >
+                  <span className="history-number">#{index + 1}</span>{" "}
+                  {describeNode(session.states[node.parent], session.states[index + 1], node.action)}
+                  <span className="history-meta">
+                    {node.actor === "computer" ? "Best move" : "You"}
+                    {node.parent !== index ? ` · from #${node.parent}` : ""}
+                    {node.undoneAfterAlert ? " · undone after alert" : ""}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+      {rulesOpen && <RulesPanel />}
+      {statsOpen && <PersonalStatsPanel summary={summarizeStats(stats)} onClose={() => setStatsOpen(false)} />}
+      {/* Shown once the dice are at rest, when Undo can act. */}
+      {mistake && !learning && !busy && (
+        <MistakeAlert
+          key={mistake.key}
+          review={mistake.review}
+          canUndo={session.data.cursor === mistake.node && !loadingShared}
+          onUndo={() => undo(true)}
+          onDismiss={() => setMistake(null)}
+        />
+      )}
+      <Celebrations state={state} seed={session.data.seed} />
+      <SiteCredit />
+    </main>
+  );
+}
+
+function RulesPanel() {
+  return (
+    <section className="rules">
+      <h2>Rules</h2>
+      <ul>
+        <li>Six dice, twenty boxes, twenty turns. Each turn fills one box, with points or with 0 (a strike).</li>
+        <li>
+          Each turn: roll all six, then up to two rerolls of any dice you do not hold. Rerolls you do not use are
+          saved for later turns, with no limit. Rolls left at the end are lost.
+        </li>
+        <li>Only the dice that form a combination count. Groups in one box need different values.</li>
+        <li>+100 bonus when Ones to Sixes reach 84 together (four of each face is “par”).</li>
+        <li>
+          Learning compares each choice with the best one found by the hint solver. Hints are exact when four or
+          fewer boxes are open and near-optimal before that: following them loses on average{" "}
+          {formatQualityLoss(HINT_QUALITY.meanLossPerGame)} points per game against the exact optimum.
+        </li>
+      </ul>
+      <p>
+        <a href="?view=theory">Scoring of every box and why saved rolls matter</a> ·{" "}
+        <a href="https://github.com/andeplane/andeplane.github.io/blob/main/demos/maxi-yatzy/RULES.md" rel="noreferrer">
+          Full rules with worked examples
+        </a>
+      </p>
+    </section>
+  );
+}
+
+const StatisticsPage = lazy(() => import("./StatisticsPage.tsx"));
+const TheoryPage = lazy(() => import("./TheoryPage.tsx"));
+type Page = "game" | "stats" | "theory";
+const requestedPage = (): Page => {
+  const view = new URLSearchParams(location.search).get("view");
+  return view === "stats" || view === "theory" ? view : "game";
+};
+const viewName = (page: Page) => (page === "game" ? "play" : page);
+
+function App() {
+  const [page, setPage] = useState(requestedPage);
+  const [visitedGame, setVisitedGame] = useState(page === "game");
+  useEffect(() => {
+    const update = () => {
+      const next = requestedPage();
+      setPage(next);
+      if (next === "game") setVisitedGame(true);
+    };
+    window.addEventListener("popstate", update);
+    return () => window.removeEventListener("popstate", update);
+  }, []);
+  const href = (next: Page) => {
+    const url = new URL(location.href);
+    if (next === "game") url.searchParams.delete("view");
+    else url.searchParams.set("view", next);
+    url.hash = "";
+    return url.toString();
+  };
+  const navigate = (next: Page) => {
+    window.history.pushState(null, "", href(next));
+    setPage(next);
+    if (next === "game") setVisitedGame(true);
+    window.scrollTo({ top: 0 });
+    track("View Opened", { view: viewName(next) });
+  };
+  return (
+    <>
+      <nav className="site-navigation" aria-label="Main navigation">
+        {(
+          [
+            ["game", "Play"],
+            ["stats", "Statistics"],
+            ["theory", "Theory"],
+          ] as const
+        ).map(([value, label]) => (
+          <a
+            key={value}
+            href={href(value)}
+            aria-current={page === value ? "page" : undefined}
+            onClick={(event) => {
+              if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+              event.preventDefault();
+              navigate(value);
+            }}
+          >
+            {label}
+          </a>
+        ))}
+        <a className="home-link" href="/">
+          ← Anders Hafreager
+        </a>
+      </nav>
+      <div hidden={page !== "game"}>{visitedGame && <Game />}</div>
+      <Suspense
+        fallback={
+          <main aria-busy="true">
+            <p role="status">Loading page…</p>
+          </main>
+        }
+      >
+        {page === "stats" && <StatisticsPage />}
+        {page === "theory" && <TheoryPage />}
+      </Suspense>
+    </>
+  );
+}
+
+setupApp();
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+);
