@@ -64,3 +64,8 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          # The site artifact is about 540 MB, and GitHub's file sync now takes
+          # close to the action's default 10-minute timeout (8 min on 2026-12-08,
+          # then three timeouts in a row for the same artifact size). Allow 30.
+          timeout: 1800000
