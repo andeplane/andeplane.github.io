@@ -281,19 +281,6 @@ async function review(viewport) {
   if (!/^[1-6]{6}$/.test(first)) fail(`${viewport.name}: no dice after roll (${first})`);
   await settled(page);
   if ((await faceUp(page)) !== first) fail(`${viewport.name}: 3D dice show ${await faceUp(page)}, engine ${first}`);
-  await page.click('[data-die="0"]');
-  await page.click('[data-die="2"]');
-  const pressed = await page.$$eval("[data-die]", (els) => els.map((e) => e.getAttribute("aria-pressed")).join(","));
-  if (!pressed.startsWith("true,false,true")) fail(`${viewport.name}: hold state not shown (${pressed})`);
-  await shot("02-held");
-  await page.click("[data-roll]");
-  const second = await dice();
-  if (second[0] !== first[0] || second[2] !== first[2]) fail(`${viewport.name}: held dice changed`);
-  await settled(page);
-  if ((await faceUp(page)) !== second) fail(`${viewport.name}: 3D dice show ${await faceUp(page)} after reroll, engine ${second}`);
-  await page.click(".back-button");
-  await page.click("[data-roll]");
-  if ((await dice()) !== second) fail(`${viewport.name}: Back then Roll gave different dice`);
 
   // Best move only shows the move: no step, die or hold changes.
   const holds = () => page.$$eval("[data-die]", (els) => els.map((e) => (e.getAttribute("aria-pressed") === "true" ? 1 : 0)).join(""));
@@ -306,6 +293,11 @@ async function review(viewport) {
   if ((await page.getAttribute(".best-button", "aria-pressed")) !== "true") fail(`${viewport.name}: Best move not shown as pressed`);
   if (!/^Best: /.test(await bestLine.textContent())) fail(`${viewport.name}: no words for the best move`);
   const bestKind = await bestLine.getAttribute("data-best-move");
+  // A second press hides it, a third shows it again.
+  await page.click(".best-button");
+  if (await page.isVisible("[data-best-move]")) fail(`${viewport.name}: a second press did not hide Best move`);
+  await page.click(".best-button");
+  await page.waitForSelector("[data-best-move]", { timeout: 20000 });
   if (bestKind === "reroll") {
     const advice = await page.$$eval("[data-die]", (els) => els.map((e) => e.dataset.advice ?? "").join(","));
     const hold = (await bestLine.getAttribute("data-best-hold")).split("");
@@ -327,10 +319,25 @@ async function review(viewport) {
     }
   } else {
     await shot(`02b-best-${bestKind}`);
-    // A second press hides it.
-    await page.click(".best-button");
-    if (await page.isVisible("[data-best-move]")) fail(`${viewport.name}: a second press did not hide Best move`);
   }
+  // Hidden, and every die released again for the checks below.
+  if (await page.isVisible("[data-best-move]")) await page.click(".best-button");
+  for (let d = 0; d < 6; d++)
+    if ((await page.getAttribute(`[data-die="${d}"]`, "aria-pressed")) === "true") await page.click(`[data-die="${d}"]`);
+
+  await page.click('[data-die="0"]');
+  await page.click('[data-die="2"]');
+  const pressed = await page.$$eval("[data-die]", (els) => els.map((e) => e.getAttribute("aria-pressed")).join(","));
+  if (!pressed.startsWith("true,false,true")) fail(`${viewport.name}: hold state not shown (${pressed})`);
+  await shot("02-held");
+  await page.click("[data-roll]");
+  const second = await dice();
+  if (second[0] !== first[0] || second[2] !== first[2]) fail(`${viewport.name}: held dice changed`);
+  await settled(page);
+  if ((await faceUp(page)) !== second) fail(`${viewport.name}: 3D dice show ${await faceUp(page)} after reroll, engine ${second}`);
+  await page.click(".back-button");
+  await page.click("[data-roll]");
+  if ((await dice()) !== second) fail(`${viewport.name}: Back then Roll gave different dice`);
 
   // Learning mode.
   await page.click(".mode-switch >> text=Learning");

@@ -183,6 +183,9 @@ async function open(viewport, errors) {
   await context.addInitScript(() => {
     window.__opened = [];
     window.open = (url) => (window.__opened.push(String(url)), null);
+    // The usage events the page sends, recorded instead of sent.
+    window.__events = [];
+    window.siteTrack = (event, properties) => window.__events.push([event, properties]);
   });
   const page = await context.newPage();
   page.on("pageerror", (e) => errors.push(e.message));
@@ -311,16 +314,21 @@ async function reviewClean(viewport) {
   await page.waitForSelector(".game-summary");
   await page.waitForFunction(() => !/Reviewing/.test(document.querySelector(".game-summary")?.textContent ?? "Reviewing"), null, { timeout: 60000 });
   if (/not counted as clean/.test(await page.textContent(".game-summary"))) fail(`${viewport.name}: a game played straight is not clean`);
-  // A second game with one Back (no new choice): not clean.
+  // A second game with one Back (no new choice), and Learning turned on and
+  // off again: not clean, and Game Finished says Learning was used.
   await page.click(".play-actions .primary");
   await page.click("[data-roll]");
   await page.click(".back-button");
   if (!/no longer counts as clean/.test(await page.textContent(".table-message"))) fail(`${viewport.name}: Back does not say the game is no longer clean`);
+  await page.click(".mode-switch >> text=Learning");
+  await page.click(".mode-switch >> text=Play");
   await playByHand(page);
   await page.waitForSelector(".game-summary");
   await page.waitForFunction(() => !/Reviewing/.test(document.querySelector(".game-summary")?.textContent ?? "Reviewing"), null, { timeout: 60000 });
   const summary = await page.textContent(".game-summary");
-  if (!/not counted as clean: you used Back, History or Undo\./.test(summary)) fail(`${viewport.name}: summary after Back: "${summary}"`);
+  if (!/not counted as clean: you used Back, History or Undo and Learning\./.test(summary)) fail(`${viewport.name}: summary after Back: "${summary}"`);
+  const finished = await page.evaluate(() => window.__events.filter(([e]) => e === "Game Finished").map(([, p]) => p.learning));
+  if (finished.join(",") !== "false,true") fail(`${viewport.name}: Game Finished learning ${finished.join(",")}, expected false,true`);
   await page.click(".summary-stats-button");
   const stats = await page.textContent("[data-personal-stats]");
   if (!/Games played2 \(1 clean\)/.test(stats)) fail(`${viewport.name}: stats after a clean game and a game with Back: "${stats.slice(0, 120)}"`);
