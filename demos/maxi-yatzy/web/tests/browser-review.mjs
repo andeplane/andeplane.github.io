@@ -12,7 +12,8 @@
 // header that is not compact (at game start the dice tray must start in the
 // top quarter at 390x844 with at least 3 score rows visible, and at least 1
 // score row must be visible at 320x568; the top area is one row in short
-// landscape) or a game options menu (⋯) that does not open and close. Best
+// landscape) or a game options menu (⋯) that does not open and close (focus
+// back on ⋯ after Escape or a choice in it). Best
 // move must only highlight: pressing it changes no step, die or hold, marks
 // the dice to hold and to reroll (or the box, inside the visible part of the
 // score sheet), keeps the marks while the player follows them, clears them on
@@ -375,9 +376,13 @@ async function review(viewport) {
   await shot("06-history");
 
   // Share link opens the same game in a fresh browser.
-  if (await page.isVisible(".menu-button")) await page.click(".menu-button");
+  const phoneMenu = await page.isVisible(".menu-button");
+  if (phoneMenu) await page.click(".menu-button");
   await page.click(".share-button");
   await page.waitForSelector(".share-result");
+  // The options close after a choice, and focus goes back to ⋯ (not lost with the hidden button).
+  if (phoneMenu && !(await page.evaluate(() => document.activeElement?.classList.contains("menu-button"))))
+    fail(`${viewport.name}: focus not back on ⋯ after Share`);
   const link = (await page.$eval(".share-result input", (e) => e.value).catch(() => null)) ??
     (await page.evaluate(() => navigator.clipboard.readText()));
   if (!/#game=v1\./.test(link)) fail(`${viewport.name}: share link missing (${link})`);

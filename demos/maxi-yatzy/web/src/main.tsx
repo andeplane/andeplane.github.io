@@ -352,6 +352,13 @@ function Game({ nav }: { nav: ReactNode }) {
     track("Game Started", { how: "seed_link" });
   }
 
+  /** Closes the options menu after a choice in it; focus goes back to ⋯ rather than to the hidden button. */
+  function closeMenu() {
+    if (!menuOpen) return;
+    setMenuOpen(false);
+    menuButtonRef.current?.focus();
+  }
+
   // The options menu closes on a tap outside it and on Escape (focus back on its button).
   useEffect(() => {
     if (!menuOpen) return;
@@ -866,7 +873,7 @@ function Game({ nav }: { nav: ReactNode }) {
               <div className="new-games">
                 <button
                   onClick={() => {
-                    setMenuOpen(false);
+                    closeMenu();
                     newGame();
                   }}
                   disabled={disabled}
@@ -877,7 +884,7 @@ function Game({ nav }: { nav: ReactNode }) {
                 <button
                   className="share-button"
                   onClick={() => {
-                    setMenuOpen(false);
+                    closeMenu();
                     void share();
                   }}
                   disabled={sharing || loadingShared}
