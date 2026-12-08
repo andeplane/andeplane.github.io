@@ -3,13 +3,13 @@
 // 128-bit state seeded from the game's 32-bit seed by SplitMix64.
 //
 // Why: the previous generator, Mulberry32, has one 32-bit state that advances
-// by a constant, so every seed lies on the same cycle of 2^32 states, and
-// consecutive seeds of an experiment often start a few hundred draws apart on
-// it (about 3.5% of the games of a million consecutive seeds replayed a
-// stretch of another game's dice). Here the 2^32 seeds map to distinct,
-// scattered points of a cycle of length 2^128 - 1, so the first thousand
-// draws of any two of all 2^32 seeds overlap only with probability about 2^-54
-// (tests/dice_tests.cpp checks every seed used, see ALGORITHM.md).
+// by a constant, so every seed lies on the same cycle of 2^32 states, and the
+// seed ranges of different experiments sat a few hundred draws apart on it:
+// 40.9% of the optimal games replayed about 135 draws of a game of the
+// full-straight-30 experiment. Here the 2^32 seeds map to distinct, scattered
+// points of a cycle of length 2^128 - 1: the expected number of pairs among
+// all 2^32 seeds within 1,000 draws of each other is about 2^-53, and
+// tests/dice_tests.cpp checks every seed used (see "Dice" in ALGORITHM.md).
 //
 // References (primary): D. Blackman and S. Vigna, "Scrambled Linear
 // Pseudorandom Number Generators", ACM Trans. Math. Softw. 47(4), article 36
