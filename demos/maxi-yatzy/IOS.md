@@ -107,7 +107,10 @@ launch image and writes a sheet with the icon at 1024, 180, 60 and 40 px.
 - The credit "Made by Anders Hafreager" and "See my other projects" stay; they
   and the home link open https://andeplane.github.io/ and
   https://andeplane.github.io/projects in Safari.
-- Share makes a link to the web version of the game. Download log is hidden.
+- Share makes a link to the web version of the game. Download log is hidden,
+  and so are the Statistics view's data downloads (a download link would
+  open the raw file in the app's only window, with no way back); the view
+  links to the same page on the website instead, which opens in Safari.
 - The worker gets the hint shards through the page (WKWebView serves the
   app's files through Capacitor's own URL scheme); if the worker cannot start,
   hints are computed on the page instead.
