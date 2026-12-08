@@ -299,10 +299,10 @@ def examples(rec, maxi, delta, start_value):
     out = []
     order = np.lexsort((np.arange(len(final)), -final))
     for k, i in enumerate(order[:3]):
-        out.append(example(rec, i, f"best-{k + 1}", f"Best game #{k + 1}", f"{final[i]} points"))
+        out.append(example(rec, i, f"best-{k + 1}", f"Best game #{k + 1}", ""))
     order = np.lexsort((np.arange(len(final)), final))
     for k, i in enumerate(order[:3]):
-        out.append(example(rec, i, f"worst-{k + 1}", f"Worst game #{k + 1}", f"{final[i]} points"))
+        out.append(example(rec, i, f"worst-{k + 1}", f"Worst game #{k + 1}", ""))
     low = expected[:, :10].min(axis=1)
     i = int(np.argmax(final - low))
     out.append(example(rec, i, "comeback", "Biggest comeback",
@@ -320,7 +320,7 @@ def examples(rec, maxi, delta, start_value):
     nb = np.flatnonzero((rec["bonusTurn"] == 0) & ~maxi)
     if len(nb):
         i = int(nb[np.argmax(final[nb])])
-        out.append(example(rec, i, "best-without", "Best game without bonus or Maxi Yatzy", f"{final[i]} points"))
+        out.append(example(rec, i, "best-without", "Best game without bonus or Maxi Yatzy", ""))
     return out
 
 
@@ -353,6 +353,8 @@ def main():
     parser.add_argument("--stats", type=Path, default=ROOT / "build" / "stats")
     parser.add_argument("--output", type=Path, default=ROOT / "web" / "public" / "stats")
     parser.add_argument("--fixture", type=Path, default=ROOT / "tests" / "fixtures" / "stats-replays.json")
+    parser.add_argument("--partial", action="store_true",
+                        help="development only: skip experiments that are not finished (never publish this)")
     args = parser.parse_args()
     rng = np.random.default_rng(20261207)
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
@@ -361,7 +363,11 @@ def main():
     main_data = None
     for eid, label, kind, description in EXPERIMENTS:
         directory = args.stats / eid
-        if not (directory / "run.json").exists():
+        if not (directory / "run.json").exists() or (args.partial and eid != "optimal" and len(
+                list(directory.glob("chunk-*.bin"))) < math.ceil(json.loads((directory / "run.json").read_text())["games"] / 50000)):
+            if args.partial and eid != "optimal":
+                print(f"{eid}: skipped (--partial)")
+                continue
             raise ValueError(f"missing experiment {eid} in {args.stats}")
         run, summaries, rec, digest = load(directory)
         maxi = check_records(eid, run, summaries, rec)
@@ -426,6 +432,14 @@ def main():
         },
         "final": summary(rec, maxi),
         "boxes": boxes,
+        # The final score by whether the bonus and Maxi Yatzy came: the
+        # distribution is a mixture of these four groups.
+        "groups": [
+            {"bonus": bool(b), "maxiYatzy": bool(m), "games": int(sel.sum()),
+             "mean": r(final[sel].mean()) if sel.any() else None, "histogram": dense(np.bincount(final[sel]))}
+            for b in (True, False) for m in (True, False)
+            for sel in [((bonus_turn > 0) == b) & (maxi == m)]
+        ],
         "upper": {
             "after": [dense(np.bincount(rec["upperAfter"][:, t], minlength=1)) for t in range(20)],
             "bonusTurn": [int(c) for c in np.bincount(bonus_turn, minlength=21)],  # index 0 = never
@@ -445,7 +459,7 @@ def main():
         "luck": luck_data,
         "cohorts": cohorts(rec, maxi, start_value),
         "experiments": experiments,
-        "headToHead": head_to_head(hists, [e[0] for e in EXPERIMENTS if e[2] == "strategy"], rng),
+        "headToHead": head_to_head(hists, [e[0] for e in EXPERIMENTS if e[2] == "strategy" and e[0] in hists], rng),
         "examples": examples(rec, maxi, delta, start_value),
     }
     verify(data)
@@ -492,6 +506,8 @@ def verify(data):
         raise ValueError("bonus turns do not add up")
     if sum(data["maxiYatzy"]["scoredTurn"][1:]) != data["final"]["maxiYatzy"]:
         raise ValueError("Maxi Yatzy turns do not add up")
+    if sum(g["games"] for g in data["groups"]) != n:
+        raise ValueError("bonus and Maxi Yatzy groups do not add up")
     lv = data["luck"]
     if abs(lv["sumOfTurnVariances"] - lv["finalMinusStart"]["variance"]) > 0.02 * lv["finalMinusStart"]["variance"]:
         raise ValueError("turn variances do not add up to the variance of the final score")

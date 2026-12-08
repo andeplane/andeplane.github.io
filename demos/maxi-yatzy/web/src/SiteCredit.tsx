@@ -14,7 +14,8 @@ export function SiteCredit() {
           Mixpanel
         </a>
         : when it is opened and for how long, which view you open, links you follow, and game events (a game started,
-        finished with its score, shared or downloaded, and whether Learning or Best move was used). Mixpanel also
+        finished with its score, shared or downloaded, and whether Learning or Best move was used), and which example
+        game you replay from the statistics. Mixpanel also
         gets your browser and device type, the page address, the page you came from and, from your IP address,
         roughly where you are, and tells visits apart by a random ID kept in this browser. Your game itself is saved
         only in this browser.

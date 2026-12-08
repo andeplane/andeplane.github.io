@@ -68,6 +68,10 @@ void writeLayer(const Layout& L, const std::string& dir, int t, const std::vecto
     out.flush();
     if (!out) throw std::runtime_error("write failed: " + tmp.string());
   }
+  // On disk before the rename, so a restart cannot leave a valid-looking empty layer.
+  int fd = ::open(tmp.c_str(), O_RDONLY);
+  if (fd < 0 || ::fsync(fd) != 0) throw std::runtime_error("fsync failed: " + tmp.string());
+  ::close(fd);
   fs::rename(tmp, p);
 }
 

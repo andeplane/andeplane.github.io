@@ -22,6 +22,8 @@ export interface UsageEvents {
   "Game Shared": { finished: boolean };
   "Log Downloaded": { finished: boolean };
   "View Opened": { view: "play" | "stats" | "theory" };
+  /** A "Replay this game" link of the Statistics view was followed (example id, a fixed word). */
+  "Stats Replay Opened": { example: string };
 }
 
 export function track<E extends keyof UsageEvents>(event: E, properties: UsageEvents[E]): void {

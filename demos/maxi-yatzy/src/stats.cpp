@@ -42,6 +42,7 @@
 #include <string>
 #include <thread>
 #include <vector>
+#include <fcntl.h>
 #include <unistd.h>
 
 #include "solver.hpp"
@@ -563,6 +564,12 @@ int commandPlay(const Options& o) {
       for (int b = 0; b < 800; ++b)
         if (s.histogram[b]) f << (firstBin ? "" : ", ") << "\"" << b << "\": " << s.histogram[b], firstBin = false;
       f << "}}\n";
+    }
+    // The machine may restart at any time: data on disk before the rename.
+    for (const std::string& path : {bin + ".tmp", json + ".tmp"}) {
+      int fd = ::open(path.c_str(), O_RDONLY);
+      if (fd < 0 || ::fsync(fd) != 0) throw std::runtime_error("fsync failed: " + path);
+      ::close(fd);
     }
     fs::rename(bin + ".tmp", bin);
     fs::rename(json + ".tmp", json);

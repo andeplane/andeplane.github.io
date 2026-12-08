@@ -40,7 +40,11 @@ function audit() {
     const s = getComputedStyle(el);
     return r.width > 0 && r.height > 0 && s.visibility !== "hidden" && !el.closest("[hidden]");
   };
-  const targets = [...document.querySelectorAll("button, .site-navigation a, .site-credit a")].filter(visible);
+  const targets = [
+    ...document.querySelectorAll(
+      "button, select, input, .site-navigation a, .site-credit a, .stats-jumps a, .stats-download, .example-links a, .stats-downloads a",
+    ),
+  ].filter(visible);
   for (const el of targets) {
     const r = el.getBoundingClientRect();
     if (r.width < 43.5 || r.height < 43.5)
@@ -98,6 +102,76 @@ function audit() {
     window.scrollTo(0, 0);
   }
   return issues;
+}
+
+/** The Statistics view: every section, its controls and a replay link. */
+async function reviewStatistics(page, viewport, shot) {
+  const sections = ["scores", "boxes", "bonus", "rolls", "conditional", "luck", "strategies", "head-to-head", "games", "method"];
+  for (const id of sections)
+    if (!(await page.isVisible(`#${id}`))) fail(`${viewport.name}: statistics section ${id} missing`);
+  const at = async (selector, offset = 0) =>
+    page.evaluate(
+      ([sel, dy]) => window.scrollTo(0, document.querySelector(sel).getBoundingClientRect().top + window.scrollY + dy),
+      [selector, offset],
+    );
+  // Scores: the threshold control answers.
+  await page.click("#scores .stats-presets >> text=600");
+  if (!/at least 600 points/.test(await page.textContent("#scores .stats-answer"))) fail(`${viewport.name}: score threshold`);
+  await at("#scores");
+  await shot("12-stats-scores");
+  await at("#boxes .stats-table-scroll");
+  await shot("13-stats-boxes");
+  await at("#boxes .chart-scroll");
+  await page.focus("#boxes .chart-scroll [role=group]");
+  await page.keyboard.press("ArrowUp");
+  await shot("14-stats-heatmap");
+  await at("#bonus");
+  await shot("15-stats-bonus");
+  await at("#rolls");
+  await shot("16-stats-rolls");
+  // Conditional: a different turn and variable change the cohort.
+  const games = () => page.getAttribute("[data-testid=conditional-result]", "data-games");
+  const before = await games();
+  await page.selectOption("[aria-label='After turn']", "5");
+  await page.selectOption("[aria-label='Cohort variable']", "saved");
+  await page.selectOption("[aria-label='Condition type']", "atLeast");
+  const after = await games();
+  if (before === after || !(Number(after) > 0)) fail(`${viewport.name}: conditional cohort did not change (${before} -> ${after})`);
+  await page.fill("[aria-label='Condition value']", "999");
+  await page.selectOption("[aria-label='Condition type']", "exact");
+  if (!(await page.isVisible("text=No game matched this condition"))) fail(`${viewport.name}: empty cohort not explained`);
+  await page.fill("[aria-label='Condition value']", "4");
+  await at("#conditional");
+  await shot("17-stats-conditional");
+  await at("#conditional .conditional-layout", 200);
+  await shot("18-stats-conditional-result");
+  await at("#luck");
+  await shot("19-stats-luck");
+  await at("#strategies .stats-answer", -40);
+  await shot("20-stats-strategies");
+  await at("#head-to-head");
+  await shot("21-stats-head-to-head");
+  await page.selectOption("[aria-label='Streak success']", "beat");
+  await page.selectOption("[aria-label='Streak opponent']", "greedy").catch(() => {});
+  await at("#head-to-head .streak-controls", -20);
+  await shot("22-stats-streaks");
+  await at("#games");
+  await page.waitForSelector("#games .example-links a[target=_blank] >> text=Replay this game");
+  await shot("23-stats-games");
+  await at("#method");
+  await shot("24-stats-method");
+  // A replay link opens the recorded game, finished, with its final score.
+  const link = page.locator("#games article").first();
+  const expected = (await link.textContent()).match(/final (\d+)/)?.[1];
+  const [replay] = await Promise.all([
+    page.context().waitForEvent("page"),
+    link.locator("text=Replay this game").click(),
+  ]);
+  await replay.waitForSelector(".final", { timeout: 20000 }).catch(() => fail(`${viewport.name}: replay did not open a finished game`));
+  const total = await replay.textContent("[data-total]").catch(() => "");
+  if (!expected || total !== expected) fail(`${viewport.name}: replay total ${total} differs from ${expected}`);
+  await replay.close();
+  await page.evaluate(() => window.scrollTo(0, 0));
 }
 
 async function review(viewport) {
@@ -210,8 +284,9 @@ async function review(viewport) {
 
   // Statistics and Theory keep the game.
   await page.click(".site-navigation >> text=Statistics");
-  await page.waitForSelector(".coming-soon");
+  await page.waitForSelector("[data-testid=statistics]", { timeout: 30000 });
   await shot("08-statistics");
+  await reviewStatistics(page, viewport, shot);
   await page.click(".site-navigation >> text=Theory");
   await page.waitForSelector(".theory");
   await shot("09-theory");
