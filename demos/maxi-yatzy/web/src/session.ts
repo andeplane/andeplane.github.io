@@ -22,6 +22,8 @@ export interface SessionNode {
   parent: number;
   actor: "player" | "computer";
   action: Action;
+  /** The player took this decision back with Undo (or Back) after a mistake alert. */
+  undoneAfterAlert?: true;
 }
 export interface SessionData {
   version: 1;
@@ -82,6 +84,16 @@ export function appendAction(
   };
 }
 
+/** Marks a node as taken back after a mistake alert (kept in the tree, the log and shares). */
+export function markUndoneAfterAlert(session: Session, node: number): Session {
+  if (!Number.isInteger(node) || node < 1 || node > session.data.nodes.length) throw new Error("Invalid node");
+  if (session.data.nodes[node - 1].undoneAfterAlert) return session;
+  const nodes = session.data.nodes.map((n, i) => (i === node - 1 ? { ...n, undoneAfterAlert: true as const } : n));
+  return { ...session, data: { ...session.data, nodes } };
+}
+export const anyUndoneAfterAlert = (session: Session): boolean =>
+  session.data.nodes.some((node) => node.undoneAfterAlert);
+
 // ------------------------------------------------------------ describing
 
 const name = (id: CategoryId) => CATEGORIES[CATEGORY_IDS.indexOf(id)].name;
@@ -121,8 +133,11 @@ export function decodeAction(code: unknown): Action {
   return { type: code[0] === "s" ? "score" : "strike", category: CATEGORY_IDS[value] };
 }
 
-/** [parent, actor (0 player, 1 computer), action code] per node. */
-type CompactNode = [number, 0 | 1, string];
+/**
+ * [parent, actor (0 player, 1 computer), action code] per node, with a fourth
+ * element 1 when the decision was undone after a mistake alert.
+ */
+type CompactNode = [number, 0 | 1, string] | [number, 0 | 1, string, 1];
 export interface CompactSession {
   v: 1;
   seed: number;
@@ -133,11 +148,10 @@ export const toCompact = (session: Session): CompactSession => ({
   v: 1,
   seed: session.data.seed,
   cursor: session.data.cursor,
-  nodes: session.data.nodes.map((node) => [
-    node.parent,
-    node.actor === "computer" ? 1 : 0,
-    encodeAction(node.action),
-  ]),
+  nodes: session.data.nodes.map((node): CompactNode => {
+    const compact: [number, 0 | 1, string] = [node.parent, node.actor === "computer" ? 1 : 0, encodeAction(node.action)];
+    return node.undoneAfterAlert ? [...compact, 1] : compact;
+  }),
 });
 
 const integer = (value: unknown, min: number, max: number): number => {
@@ -154,13 +168,14 @@ export function fromCompact(value: unknown): Session {
     throw new Error("Unsupported or oversized saved game");
   const session = createSession(integer(source.seed, 0, 0xffffffff));
   source.nodes.forEach((raw, index) => {
-    if (!Array.isArray(raw) || raw.length !== 3) throw new Error("Invalid saved node");
+    if (!Array.isArray(raw) || (raw.length !== 3 && raw.length !== 4)) throw new Error("Invalid saved node");
     const parent = integer(raw[0], 0, index);
     const actor = integer(raw[1], 0, 1) ? "computer" : "player";
     const action = decodeAction(raw[2]);
+    if (raw.length === 4 && raw[3] !== 1) throw new Error("Invalid saved node");
     // applyAction throws on an illegal action, so a forged log cannot load.
     session.states.push(applyAction(session.states[parent], action));
-    session.data.nodes.push({ parent, actor, action });
+    session.data.nodes.push(raw.length === 4 ? { parent, actor, action, undoneAfterAlert: true } : { parent, actor, action });
   });
   session.data.cursor = integer(source.cursor, 0, session.data.nodes.length);
   return session;
@@ -234,6 +249,7 @@ export function sessionLog(session: Session) {
       node: i + 1,
       parent: node.parent,
       actor: node.actor,
+      ...(node.undoneAfterAlert ? { undoneAfterAlert: true } : {}),
       action: node.action,
       dice: session.states[i + 1].dice ?? session.states[i + 1].log.at(-1)?.dice ?? null,
     })),
