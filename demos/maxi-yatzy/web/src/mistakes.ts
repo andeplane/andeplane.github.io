@@ -165,6 +165,42 @@ export function roughCostText(loss: number): string {
 /** Why a rough alert is rough. */
 export const ROUGH_NOTE = "Hint data unavailable, so this is not exact.";
 
+// ------------------------------------------------------------- best move
+
+/** What Best move shows: the decision, the dice to hold for a reroll, and one line of words. */
+export interface BestMoveHighlight {
+  kind: "firstRoll" | "reroll" | "box";
+  /** For a reroll: true for each die to hold, false for each to reroll. */
+  hold: readonly boolean[] | null;
+  /** For a box: the option (box, points, rerolls it saves). */
+  box: (HintOption & { kind: "box" }) | null;
+  /** "Best: hold 5 5 5, reroll 3 dice (expected 498.2)". */
+  text: string;
+}
+
+/**
+ * The highlight of the best option of a hint (null at game over). It only
+ * describes the decision; Best move never makes it.
+ */
+export function bestMoveHighlight(meta: { hint: Hint; exact: boolean; source: string }): BestMoveHighlight | null {
+  const { hint } = meta;
+  const value = isRoughHint(meta)
+    ? "(rough estimate: hint data unavailable)"
+    : `(expected ${hint.expectedFinalScore.toFixed(1)})`;
+  if (hint.decision === "firstRoll")
+    return { kind: "firstRoll", hold: null, box: null, text: `Best: roll all six dice ${value}` };
+  const best = hint.options[0];
+  if (hint.decision !== "afterRoll" || !best) return null;
+  if (best.kind === "reroll") {
+    const kept = keptDice(best.keep);
+    const words = kept.length
+      ? `hold ${kept.join(" ")}, reroll ${diceWord(best.rerolledDice)}`
+      : "reroll all 6 dice";
+    return { kind: "reroll", hold: [...best.hold], box: null, text: `Best: ${words} ${value}` };
+  }
+  return { kind: "box", hold: null, box: best, text: `Best: ${optionWords(best)} ${value}` };
+}
+
 /** The lines of an alert; `note` only for a rough one. */
 export function alertText(review: DecisionReview): { cost: string; best: string; yours: string; note?: string } {
   if (review.rough)

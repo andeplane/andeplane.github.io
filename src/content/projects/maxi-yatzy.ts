@@ -17,8 +17,9 @@ for later turns.
 ## Play and learn
 
 The [game](/demos/maxi-yatzy/) shows the points every open box would give for
-the dice on the table. **Best move** plays the recommended choice: which dice to
-hold, or which box to fill and when stopping early to save rolls is worth it.
+the dice on the table. **Best move** shows the recommended choice and leaves
+the move to you: which dice to hold, or which box to fill and when stopping
+early to save rolls is worth it.
 **Learning** shows the best expected final score for the current decision, the
 value of your own choice and the points lost, added up over the game. Back,
 History, share links and a downloadable log make every game reproducible from

@@ -18,7 +18,10 @@
 // game without asking (Escape, a tap outside and "Keep my game" keep it),
 // that a game is clean only without Back (a Back makes it not clean), and,
 // with the hint data blocked, that mistake alerts say they are rough
-// estimates and the game's loss is marked incomplete. With APP=1 it also
+// estimates and the game's loss is marked incomplete. Best move only
+// highlights (games are finished by following it), its highlight must sit
+// inside the visible part of the page, clear of the bottom bar and the
+// table, and using it keeps a game out of the clean ones. With APP=1 it also
 // blocks every request that is not to the preview server and fails on any
 // such request, on hints that are not from the bundled table, on the
 // Mixpanel sentence, and on site links that do not open the website outside.
@@ -83,7 +86,7 @@ function audit(insets) {
     }
     return { r: 0xf2, g: 0xf3, b: 0xef, a: 1 };
   };
-  const scope = [...document.querySelectorAll(".mistake-alert, .game-summary, .personal-stats, .top-bar, .replace-dialog, .site-credit-block, .play-footer")];
+  const scope = [...document.querySelectorAll(".mistake-alert, .game-summary, .personal-stats, .top-bar, .replace-dialog, .site-credit-block, .play-footer, .game, [data-suggested], .play-actions")];
   for (const root of scope) {
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
@@ -123,7 +126,42 @@ function audit(insets) {
     if (r.left < insets.left - 0.5 || r.right > innerWidth - insets.right + 0.5 || r.top < insets.top - 0.5 || r.bottom > innerHeight - insets.bottom + 0.5)
       issues.push("dialog outside the viewport or the safe areas");
   }
+  // Best move's box: inside the viewport, below the table where they share a column, above the bar and any alert.
+  const suggested = document.querySelector("[data-suggested]");
+  if (suggested && visible(suggested)) {
+    const r = suggested.getBoundingClientRect();
+    const bar = document.querySelector(".play-actions");
+    const bottom = bar && getComputedStyle(bar).position === "fixed" ? bar.getBoundingClientRect().top : innerHeight;
+    const table = document.querySelector(".play-page .game").getBoundingClientRect();
+    const sameColumn = table.right > r.left && table.left < r.right;
+    if (r.bottom > bottom + 0.5) issues.push(`best box under the bottom bar (${Math.round(r.bottom)} > ${Math.round(bottom)})`);
+    if (sameColumn && r.top < table.bottom - 0.5 && r.bottom > table.top) issues.push("best box under the table");
+    if (r.top < 0) issues.push("best box above the viewport");
+    const alertBox = document.querySelector(".mistake-alert")?.getBoundingClientRect();
+    if (alertBox && r.bottom > alertBox.top && r.top < alertBox.bottom) issues.push("best box under the mistake alert");
+  }
   return issues;
+}
+
+/**
+ * One step of following Best move: press it, read its highlight, and make
+ * that move as the player would. Returns the kind of move.
+ */
+async function followBest(page) {
+  await page.click(".best-button");
+  const line = await page.waitForSelector("[data-best-move]", { timeout: 20000 });
+  const kind = await line.getAttribute("data-best-move");
+  if (kind === "box") await page.click(`[data-box="${await line.getAttribute("data-best-box")}"]`);
+  else {
+    if (kind === "reroll") {
+      const hold = (await line.getAttribute("data-best-hold")).split("").map((c) => c === "1");
+      for (let d = 0; d < 6; d++)
+        if (((await page.getAttribute(`[data-die="${d}"]`, "aria-pressed")) === "true") !== hold[d]) await page.click(`[data-die="${d}"]`);
+    }
+    await page.click("[data-roll]");
+  }
+  await page.waitForFunction(() => document.querySelector(".final") || !document.querySelector(".best-button")?.disabled, null, { timeout: 20000 });
+  return kind;
 }
 
 /** A browser context at a phone size with its safe areas, recording page errors. */
@@ -319,11 +357,7 @@ async function reviewRough(viewport) {
     await page.click(".table-status", { position: { x: 4, y: 4 } });
   }
   await setAlerts(page, "off");
-  for (let i = 0; i < 400; i++) {
-    if (await page.isVisible(".final")) break;
-    await page.click(".best-button");
-    await page.waitForFunction(() => !document.querySelector(".best-button")?.disabled || document.querySelector(".final"), null, { timeout: 20000 });
-  }
+  for (let i = 0; i < 400 && !(await page.isVisible(".final")); i++) await followBest(page);
   await page.waitForSelector(".game-summary", { timeout: 20000 }).catch(() => fail(`${viewport.name}: no summary without hint data`));
   await page.waitForFunction(() => !/Reviewing/.test(document.querySelector(".game-summary")?.textContent ?? "Reviewing"), null, { timeout: 60000 }).catch(() => {});
   const summary = await page.textContent(".game-summary");
@@ -468,14 +502,28 @@ async function review(viewport) {
     if (!(await page.evaluate(() => document.documentElement.classList.contains("in-app")))) fail(`${viewport.name}: no app shell`);
   } else if (!(await page.isVisible("text=Usage statistics"))) fail(`${viewport.name}: web page lost its usage note`);
 
-  // Best move to the end; the summary and the statistics.
+  // Follow Best move to the end; the summary and the statistics. Best move
+  // only highlights: the step, dice and holds stay as they were.
   await setAlerts(page, "off");
-  for (let i = 0; i < 400; i++) {
-    if (await page.isVisible(".final")) break;
+  const shown = new Set();
+  for (let i = 0; i < 400 && !(await page.isVisible(".final")); i++) {
+    const before = await page.evaluate(() => document.querySelector(".play-footer span").textContent + [...document.querySelectorAll("[data-die]")].map((e) => e.dataset.value + e.getAttribute("aria-pressed")).join(""));
     await page.click(".best-button");
-    await page.waitForFunction(() => !document.querySelector(".best-button")?.disabled || document.querySelector(".final"), null, { timeout: 20000 });
+    const line = await page.waitForSelector("[data-best-move]", { timeout: 20000 });
+    const kind = await line.getAttribute("data-best-move");
+    const after = await page.evaluate(() => document.querySelector(".play-footer span").textContent + [...document.querySelectorAll("[data-die]")].map((e) => e.dataset.value + e.getAttribute("aria-pressed")).join(""));
+    if (after !== before) fail(`${viewport.name}: pressing Best move changed the game`);
+    if (!shown.has(kind)) {
+      shown.add(kind);
+      await page.waitForTimeout(400); // the scroll to the box
+      await shot(`03b-best-${kind}`);
+    }
+    await page.click(".best-button"); // hidden again, then followed as a player would
+    if (await page.isVisible("[data-best-move]")) fail(`${viewport.name}: a second press did not hide Best move`);
+    await followBest(page);
   }
   if (!(await page.isVisible(".final"))) fail(`${viewport.name}: game did not finish`);
+  if (shown.size < 3) fail(`${viewport.name}: Best move highlights seen: ${[...shown].join(", ")}`);
   await page.waitForSelector(".game-summary", { timeout: 20000 }).catch(() => fail(`${viewport.name}: no game summary`));
   await page.waitForFunction(() => !/Reviewing/.test(document.querySelector(".game-summary")?.textContent ?? "Reviewing"), null, { timeout: 60000 })
     .catch(() => fail(`${viewport.name}: summary never finished reviewing`));

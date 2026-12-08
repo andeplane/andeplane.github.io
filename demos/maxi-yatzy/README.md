@@ -30,6 +30,16 @@ total expected final score. For GitHub Pages subpaths build with
 
 ### Play mode and mistake alerts
 
+**Best move** shows the best decision and leaves it to the player: it marks
+the dice to hold ("Hold") and to reroll ("Reroll") on the table, or lights the
+box to fill ("Best · saves N rolls" when stopping early saves rerolls,
+scrolled into view), or the Roll button before the first roll of a turn, with
+one line such as "Best: hold 5 5 5, reroll 3 dice (expected 498.2)". It never
+acts and never changes the holds. The marks stay while the player follows
+them and clear on a different hold, a roll, a box, Back or a second press of
+Best move. Using it is recorded in the game (`bestMoveShown`, kept in saves
+and shares), so the game is not clean.
+
 Play (the default mode) shows no hints, but the worker computes the hint of
 every position before the player acts, and every decision (a reroll with a
 hold, or a box) is valued against the best option of its position

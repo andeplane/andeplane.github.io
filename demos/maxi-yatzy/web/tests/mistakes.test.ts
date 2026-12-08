@@ -5,6 +5,7 @@ import { computeHint, evaluateAction } from "../src/hints.ts";
 import {
   alertText,
   alertThreshold,
+  bestMoveHighlight,
   isIncomplete,
   isRoughHint,
   PROVISIONAL_SOURCE,
@@ -251,4 +252,42 @@ test("rough fallback hints: the alert says so, and the summary leaves them out",
   assert.equal(onlyRough.mistakes, 0);
   assert.equal(onlyRough.biggest, null);
   assert.equal(isIncomplete(summarize([table, exact], 1)), false, "exact endgame hints of the fallback are measured");
+});
+
+test("Best move describes the best decision and changes nothing", () => {
+  // Before the first roll of a turn: roll all six.
+  const start = newGame(11);
+  const first = bestMoveHighlight({ ...computeHint(start), source: "solver table" })!;
+  assert.equal(first.kind, "firstRoll");
+  assert.match(first.text, /^Best: roll all six dice \(expected \d+\.\d\)$/);
+  // A reroll: the dice to hold, as a mask over the dice on the table, and words.
+  const state = position([5, 5, 2, 5, 1, 3]);
+  const frozen = JSON.stringify(state);
+  const result = computeHint(state);
+  const hintBefore = JSON.stringify(result.hint);
+  const best = result.hint.options[0];
+  const highlight = bestMoveHighlight({ ...result, source: "solver table", exact: false })!;
+  assert.equal(JSON.stringify(state), frozen, "the position is not changed");
+  assert.equal(JSON.stringify(result.hint), hintBefore, "the hint is not changed");
+  if (best.kind === "reroll") {
+    assert.equal(highlight.kind, "reroll");
+    assert.deepEqual(highlight.hold, best.hold);
+    const kept = state.dice!.filter((_, i) => highlight.hold![i]).sort().join(" ");
+    assert.equal(kept, best.keep.flatMap((n, f) => Array(n).fill(f + 1)).join(" "));
+    assert.match(highlight.text, /^Best: (hold [1-6]( [1-6])*, reroll \d dic?e|reroll all 6 dice) \(expected \d+\.\d\)$/);
+  } else assert.equal(highlight.kind, "box");
+  // A box: the option, with the rolls it saves.
+  const boxState = position([6, 6, 6, 6, 2, 2], { ones: 3, twos: 6 }, 2, 1);
+  const boxResult = computeHint(boxState);
+  const forced = { ...boxResult, hint: { ...boxResult.hint, options: boxResult.hint.options.filter((o) => o.kind === "box") } };
+  const box = bestMoveHighlight({ ...forced, source: "solver table", exact: true })!;
+  assert.equal(box.kind, "box");
+  assert.equal(box.hold, null);
+  assert.equal(box.box!.category, forced.hint.options[0].kind === "box" ? forced.hint.options[0].category : "");
+  assert.ok(box.box!.savedRolls >= 1, "stopping with rerolls left saves them");
+  assert.match(box.text, /saving \d rolls?/);
+  // Rough hints say so instead of an expected score; game over has nothing to show.
+  const rough = bestMoveHighlight({ ...result, source: PROVISIONAL_SOURCE, exact: false })!;
+  assert.match(rough.text, /\(rough estimate: hint data unavailable\)$/);
+  assert.equal(bestMoveHighlight({ hint: { decision: "gameOver", expectedFinalScore: 1, options: [] }, source: "x", exact: true }), null);
 });

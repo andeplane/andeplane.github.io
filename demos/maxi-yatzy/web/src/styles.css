@@ -515,8 +515,8 @@ h1 {
 .box-empty {
   color: #5f6b63;
 }
-.box-row.flash,
-.box-row.flash:disabled {
+.box-row.suggested,
+.box-row.suggested:disabled {
   background: #fff2bd;
   box-shadow: inset 4px 0 0 var(--gold);
 }

@@ -40,6 +40,8 @@ export interface SessionData {
   cursor: number;
   /** Back, History or Undo moved the cursor back before the game was over. */
   rewound?: true;
+  /** Best move was shown (it highlights the best decision; the player makes it). */
+  bestMoveShown?: true;
 }
 export interface Session {
   data: SessionData;
@@ -91,6 +93,15 @@ export function rewindSession(session: Session, cursor: number): Session {
   if (session.data.rewound || isOnLine(session, session.data.cursor, cursor) || isFinished(session)) return next;
   return { ...next, data: { ...next.data, rewound: true } };
 }
+/** Records that Best move was shown in this game. */
+export const markBestMoveShown = (session: Session): Session =>
+  session.data.bestMoveShown ? session : { ...session, data: { ...session.data, bestMoveShown: true } };
+/**
+ * True if Best move was used: shown (now), or played by the computer (games
+ * saved before Best move only highlighted, and recorded replays).
+ */
+export const usedBestMove = (session: Session): boolean =>
+  !!session.data.bestMoveShown || session.data.nodes.some((node) => node.actor === "computer");
 /** True if any node was added after going back: its parent is not the node before it. */
 export const anyBranch = (session: Session): boolean => session.data.nodes.some((node, i) => node.parent !== i);
 /**
@@ -190,6 +201,8 @@ export interface CompactSession {
   nodes: CompactNode[];
   /** 1 when the game was rewound (SessionData.rewound); absent otherwise and in older saves. */
   rewound?: 1;
+  /** 1 when Best move was shown (SessionData.bestMoveShown); absent otherwise and in older saves. */
+  best?: 1;
 }
 export const toCompact = (session: Session): CompactSession => ({
   v: 1,
@@ -200,6 +213,7 @@ export const toCompact = (session: Session): CompactSession => ({
     return node.undoneAfterAlert ? [...compact, 1] : compact;
   }),
   ...(session.data.rewound ? { rewound: 1 as const } : {}),
+  ...(session.data.bestMoveShown ? { best: 1 as const } : {}),
 });
 
 const integer = (value: unknown, min: number, max: number): number => {
@@ -229,6 +243,10 @@ export function fromCompact(value: unknown): Session {
   if (source.rewound !== undefined) {
     if (source.rewound !== 1) throw new Error("Invalid saved game");
     session.data.rewound = true;
+  }
+  if (source.best !== undefined) {
+    if (source.best !== 1) throw new Error("Invalid saved game");
+    session.data.bestMoveShown = true;
   }
   return session;
 }
@@ -295,6 +313,7 @@ export function sessionLog(session: Session) {
     rng: "xoshiro128** 1.1 seeded by SplitMix64(seed), rejection-sampled dice (see engine.ts)",
     cursor: session.data.cursor,
     ...(session.data.rewound ? { rewound: true } : {}),
+    ...(session.data.bestMoveShown ? { bestMoveShown: true } : {}),
     currentLine: state.log,
     scores: Object.fromEntries(CATEGORY_IDS.map((id, i) => [id, state.scores[i]])),
     savedRolls: state.savedRolls,

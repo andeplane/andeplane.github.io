@@ -8,7 +8,7 @@
 export interface UsageEvents {
   /** A game began: a new random game, a seed from the address, or a shared link. */
   "Game Started": { how: "new" | "seed_link" | "shared_link" };
-  /** Best move was pressed, sent once per game (the first time). */
+  /** Best move was pressed (it highlights the best decision), sent once per game (the first time). */
   "Best Move Used": { decision: "first_roll" | "reroll" | "box"; turn: number };
   "Learning Toggled": { on: boolean };
   /** The last box of a game was filled. */

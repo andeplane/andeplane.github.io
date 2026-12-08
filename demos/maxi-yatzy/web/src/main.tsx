@@ -36,6 +36,7 @@ import {
   HASH_PREFIX,
   isFinished,
   isUnfinished,
+  markBestMoveShown,
   markUndoneAfterAlert,
   nextCursor,
   parentCursor,
@@ -46,6 +47,7 @@ import {
   sessionLog,
   STORAGE_KEY,
   toCompact,
+  usedBestMove,
   wentBack,
   type Session,
   type SessionNode,
@@ -58,6 +60,7 @@ import { track } from "./usage.ts";
 import { GAME_TITLE, IN_APP, SHARE_BASE, setupApp } from "./app.ts";
 import {
   ALERT_LEVEL_KEY,
+  bestMoveHighlight,
   isDecision,
   mistakeThreshold,
   parseAlertLevel,
@@ -65,6 +68,7 @@ import {
   shouldAlert,
   summarize,
   type AlertLevel,
+  type BestMoveHighlight,
   type DecisionReview,
 } from "./mistakes.ts";
 import {
@@ -96,11 +100,8 @@ import { Celebrations } from "./effects/Celebrations.tsx";
 
 const LEARNING_KEY = "maxi-yatzy-learning";
 const ROLL_MS = 420;
-const BEST_PAUSE_MS = 380;
 
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-const pause = (ms: number) =>
-  new Promise<void>((resolve) => setTimeout(resolve, reducedMotion() ? 0 : ms));
 const randomSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];
 
 function seedFromUrl(): number | null {
@@ -179,7 +180,8 @@ function Game({ nav }: { nav: ReactNode }) {
   const [busy, setBusy] = useState(false);
   const [thinking, setThinking] = useState(false);
   const [rolling, setRolling] = useState<{ id: number; dice: boolean[] } | null>(null);
-  const [flash, setFlash] = useState<CategoryId | null>(null);
+  /** Best move's highlight for the position it was asked at (hintKey); the player makes the move. */
+  const [best, setBest] = useState<{ key: string; highlight: BestMoveHighlight } | null>(null);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [loadingShared, setLoadingShared] = useState(() => location.hash.startsWith(HASH_PREFIX));
@@ -195,7 +197,6 @@ function Game({ nav }: { nav: ReactNode }) {
   const solver = useRef<WorkerSolver | null>(null);
   const locked = useRef(false);
   const generation = useRef(0);
-  const usedBest = useRef(false);
   /** True once a hint of this game fell back to the provisional source. */
   const usedProvisional = useRef(false);
   const finished = useRef(new Set<string>());
@@ -221,6 +222,8 @@ function Game({ nav }: { nav: ReactNode }) {
 
   const hintKey = `${gameKey}:${session.data.cursor}`;
   const currentHint = hint?.key === hintKey ? hint.result : null;
+  /** Best move's highlight, while the position it was asked at is shown. */
+  const shownBest = best?.key === hintKey && !rolling ? best.highlight : null;
 
   useEffect(() => {
     const instance = new WorkerSolver();
@@ -253,6 +256,7 @@ function Game({ nav }: { nav: ReactNode }) {
     sessionRef.current = next;
     setSession(next);
     setHold([...currentState(next).held]);
+    setBest(null);
     setShareMessage("");
     setShareFallback("");
     if (newGame) {
@@ -262,7 +266,6 @@ function Game({ nav }: { nav: ReactNode }) {
       setMistake(null);
       hintCache.current.clear();
       alerted.current.clear();
-      usedBest.current = false;
       usedProvisional.current = false;
     }
   }, []);
@@ -467,7 +470,7 @@ function Game({ nav }: { nav: ReactNode }) {
     if (hasGame(stats, seed) || stats.notMine.includes(seed)) return;
     const undoneAfterAlert = anyUndoneAfterAlert(session);
     const usedBack = wentBack(session);
-    const usedBestMove = session.data.nodes.some((node) => node.actor === "computer");
+    const bestMoveUsed = usedBestMove(session);
     const usedLearning = learning || learningUsed(stats, seed);
     const next = addGame(stats, {
       seed,
@@ -477,10 +480,10 @@ function Game({ nav }: { nav: ReactNode }) {
       lostIncomplete: gameReview.reviewed < decisionNodes.length,
       mistakes: gameReview.mistakes,
       bonus: upperTotal(state) >= 84,
-      clean: isClean({ usedBack, usedBestMove, usedLearning }),
+      clean: isClean({ usedBack, usedBestMove: bestMoveUsed, usedLearning }),
       usedBack,
       undoneAfterAlert,
-      usedBestMove,
+      usedBestMove: bestMoveUsed,
       usedLearning,
       finishedAt: Date.now(),
     });
@@ -549,7 +552,7 @@ function Game({ nav }: { nav: ReactNode }) {
         bonus: upperTotal(after) >= 84,
         // Learning used at any time during the game, not only the toggle now.
         learning: learningRef.current || learningUsed(statsRef.current, next.data.seed),
-        used_best_move: usedBest.current,
+        used_best_move: usedBestMove(next),
         hints: usedProvisional.current ? "provisional" : "solver",
         alerts: alertLevelRef.current,
         undone_after_alert: anyUndoneAfterAlert(next),
@@ -605,8 +608,18 @@ function Game({ nav }: { nav: ReactNode }) {
       );
     });
 
-  const bestMove = () =>
-    run(async () => {
+  /**
+   * Best move shows the best decision and leaves it to the player: the dice to
+   * hold and to reroll, the box to fill, or the first roll. It never acts and
+   * never changes the holds. Pressed again, it hides. It marks the game as
+   * not clean.
+   */
+  const bestMove = () => {
+    if (shownBest) {
+      setBest(null);
+      return;
+    }
+    void run(async () => {
       setMistake(null);
       const mine = generation.current;
       const snapshot = sessionRef.current;
@@ -615,44 +628,45 @@ function Game({ nav }: { nav: ReactNode }) {
       setThinking(true);
       let result: HintResult;
       try {
-        result =
-          currentHint && sessionRef.current === snapshot
-            ? currentHint
-            : await solver.current!.hintResult(current);
+        result = await hintFor(snapshot.data.cursor, current);
       } finally {
         setThinking(false);
       }
-      if (mine !== generation.current || sessionRef.current !== snapshot) return;
+      if (mine !== generation.current || sessionRef.current.data.cursor !== snapshot.data.cursor) return;
       if (result.source === "provisional") usedProvisional.current = true;
-      const tag = result.source === "provisional" ? " (provisional hint)" : "";
-      if (!usedBest.current) {
-        usedBest.current = true;
-        const best = result.hint.options[0];
+      const highlight = bestMoveHighlight(result);
+      if (!highlight) return;
+      if (!sessionRef.current.data.bestMoveShown)
         track("Best Move Used", {
-          decision: result.hint.decision === "firstRoll" ? "first_roll" : best?.kind === "box" ? "box" : "reroll",
+          decision: highlight.kind === "firstRoll" ? "first_roll" : highlight.kind,
           turn: current.turn + 1,
         });
-      }
-      if (result.hint.decision === "firstRoll") {
-        setMessage(`Best move: roll all six dice${tag}.`);
-        await performRoll(NO_HOLD, "computer");
-        return;
-      }
-      const best = result.hint.options[0];
-      setMessage(`Best move: ${optionLabel(best)}${tag}.`);
-      if (best.kind === "reroll") {
-        setHold([...best.hold]);
-        await pause(BEST_PAUSE_MS);
-        if (mine !== generation.current) return;
-        await performRoll(best.hold, "computer");
-      } else {
-        setFlash(best.category);
-        await pause(BEST_PAUSE_MS);
-        setFlash(null);
-        if (mine !== generation.current) return;
-        commit({ type: best.points ? "score" : "strike", category: best.category }, "computer");
-      }
+      // Recorded in the game (not clean), without touching the player's holds.
+      const marked = markBestMoveShown(sessionRef.current);
+      sessionRef.current = marked;
+      setSession(marked);
+      setBest({ key: `${gameKeyRef.current}:${marked.data.cursor}`, highlight });
     });
+  };
+
+  // A box Best move points to is scrolled into view if the table or the bar hides it.
+  const bestCategory = shownBest?.kind === "box" ? shownBest.box!.category : null;
+  useEffect(() => {
+    if (!bestCategory) return;
+    const row = document.querySelector<HTMLElement>(`.play-page [data-box="${bestCategory}"]`);
+    if (!row) return;
+    const r = row.getBoundingClientRect();
+    const bar = document.querySelector(".play-actions");
+    const bottom = bar && getComputedStyle(bar).position === "fixed" ? bar.getBoundingClientRect().top : innerHeight;
+    let top = 0;
+    const table = document.querySelector(".play-page .game");
+    if (table && getComputedStyle(table).position === "sticky") {
+      const t = table.getBoundingClientRect();
+      if (t.right > r.left && t.left < r.right) top = Math.max(0, t.bottom);
+    }
+    if (r.top < top + 4 || r.bottom > bottom - 4)
+      row.scrollIntoView({ block: "center", behavior: reducedMotion() ? "auto" : "smooth" });
+  }, [bestCategory, hintKey]);
 
   /** Back one step. After a mistake alert (or with Undo on it) the step is marked "undone after alert". */
   function undo(fromAlert = false) {
@@ -785,6 +799,9 @@ function Game({ nav }: { nav: ReactNode }) {
 
   function toggleDie(i: number) {
     if (disabled || !canReroll || over) return;
+    const next = !hold[i];
+    // Following Best move's advice keeps it on the table; anything else clears it.
+    if (shownBest && (shownBest.kind !== "reroll" || shownBest.hold![i] !== next)) setBest(null);
     setHold((h) => h.map((v, j) => (j === i ? !v : v)));
   }
 
@@ -911,11 +928,26 @@ function Game({ nav }: { nav: ReactNode }) {
                 rolling={rolling}
                 canToggle={!disabled && canReroll}
                 onToggle={toggleDie}
+                suggest={shownBest?.kind === "reroll" ? shownBest.hold : null}
               />
             )}
-            <p className="table-message" aria-live="polite">
-              {message || status}
-            </p>
+            {shownBest ? (
+              // Best move's advice in words; the dice or the box are marked too.
+              <p
+                className="table-message best-line"
+                aria-live="polite"
+                data-best-move={shownBest.kind}
+                data-best-hold={shownBest.hold?.map(Number).join("") ?? undefined}
+                data-best-box={shownBest.box?.category ?? undefined}
+              >
+                <GameIcon name="best" />
+                <span>{shownBest.text}</span>
+              </p>
+            ) : (
+              <p className="table-message" aria-live="polite">
+                {message || status}
+              </p>
+            )}
           </section>
           <div className="play-actions">
             <button className="back-button" onClick={() => undo()} disabled={disabled || !session.data.cursor}>
@@ -929,11 +961,23 @@ function Game({ nav }: { nav: ReactNode }) {
               </button>
             ) : (
               <>
-                <button className="best-button" onClick={() => void bestMove()} disabled={disabled}>
+                <button
+                  className="best-button"
+                  onClick={bestMove}
+                  disabled={disabled}
+                  aria-pressed={!!shownBest}
+                  aria-label="Show best move"
+                  title="Shows the best move; you make it"
+                >
                   <GameIcon name="best" />
                   <span>{thinking ? "Thinking…" : "Best move"}</span>
                 </button>
-                <button className="primary roll-button" onClick={() => void roll()} disabled={disabled || !canRoll} data-roll>
+                <button
+                  className={`primary roll-button ${shownBest?.kind === "firstRoll" ? "suggested" : ""}`}
+                  onClick={() => void roll()}
+                  disabled={disabled || !canRoll}
+                  data-roll
+                >
                   <GameIcon name="roll" />
                   <span className="roll-text">
                     <span>{rollLabel}</span>
@@ -1052,7 +1096,7 @@ function Game({ nav }: { nav: ReactNode }) {
               mistakeThreshold={mistakeThreshold(alertLevel)}
               uncleanBecause={uncleanReasons({
                 usedBack: wentBack(session),
-                usedBestMove: session.data.nodes.some((node) => node.actor === "computer"),
+                usedBestMove: usedBestMove(session),
                 usedLearning: learning || learningUsed(stats, session.data.seed),
               })}
               fromLink={stats.notMine.includes(session.data.seed)}
@@ -1068,7 +1112,11 @@ function Game({ nav }: { nav: ReactNode }) {
         <Scorecard
           state={state}
           disabled={disabled}
-          flash={flash}
+          suggested={
+            shownBest?.kind === "box"
+              ? { category: shownBest.box!.category, savedRolls: shownBest.box!.savedRolls }
+              : null
+          }
           bestBox={learning && bestOption?.kind === "box" && rolled && !over ? bestOption.category : null}
           onPick={(category) => void pick(category)}
         />
@@ -1167,6 +1215,10 @@ function RulesPanel() {
         </li>
         <li>Only the dice that form a combination count. Groups in one box need different values.</li>
         <li>+100 bonus when Ones to Sixes reach 84 together (four of each face is “par”).</li>
+        <li>
+          Best move marks the best decision (the dice to hold, or the box to fill) and leaves the move to you. A game
+          where you used it, Learning, Back or History is not counted as clean in My stats.
+        </li>
         <li>
           Learning compares each choice with the best one found by the hint solver. Hints are exact when four or
           fewer boxes are open and near-optimal before that: following them loses on average{" "}

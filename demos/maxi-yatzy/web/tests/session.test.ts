@@ -15,6 +15,7 @@ import {
   isFinished,
   isOnLine,
   isUnfinished,
+  markBestMoveShown,
   markUndoneAfterAlert,
   nextCursor,
   parentCursor,
@@ -24,6 +25,7 @@ import {
   seekSession,
   sessionLog,
   toCompact,
+  usedBestMove,
   wentBack,
   type Session,
 } from "../src/session.ts";
@@ -163,4 +165,25 @@ test("an unfinished game is one with progress and no finished line", () => {
   assert.equal(sameGame(started, seekSession(started, 0)), true);
   assert.equal(sameGame(started, appendAction(started, HOLD3, "player")), false);
   assert.equal(sameGame(started, appendAction(createSession(41), ROLL, "player")), false);
+});
+
+test("Best move shown is recorded without changing the game; old games with computer moves count too", async () => {
+  let session = appendAction(createSession(50), ROLL, "player");
+  assert.equal(usedBestMove(session), false);
+  const shown = markBestMoveShown(session);
+  assert.equal(usedBestMove(shown), true);
+  assert.deepEqual(shown.states, session.states, "no state changes");
+  assert.equal(shown.data.cursor, session.data.cursor);
+  assert.deepEqual(shown.data.nodes, session.data.nodes);
+  assert.equal(markBestMoveShown(shown), shown, "marking twice changes nothing");
+  // Kept in saves, shares and the log.
+  assert.equal(toCompact(shown).best, 1);
+  assert.equal(fromCompact(JSON.parse(JSON.stringify(toCompact(shown)))).data.bestMoveShown, true);
+  assert.equal((await decodeShare(await encodeShare(shown))).data.bestMoveShown, true);
+  assert.equal(sessionLog(shown).bestMoveShown, true);
+  assert.equal("best" in toCompact(session), false);
+  assert.throws(() => fromCompact({ v: 1, seed: 1, cursor: 0, nodes: [], best: 0 }));
+  // Before Best move only highlighted, it played moves as the computer.
+  session = appendAction(session, { type: "score", category: "chance" }, "computer");
+  assert.equal(usedBestMove(session), true);
 });

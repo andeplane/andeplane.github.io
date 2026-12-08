@@ -12,7 +12,12 @@
 // header that is not compact (at game start the dice tray must start in the
 // top quarter at 390x844 with at least 3 score rows visible, and at least 1
 // score row must be visible at 320x568; the top area is one row in short
-// landscape) or a game options menu (⋯) that does not open and close.
+// landscape) or a game options menu (⋯) that does not open and close. Best
+// move must only highlight: pressing it changes no step, die or hold, marks
+// the dice to hold and to reroll (or the box, inside the visible part of the
+// score sheet), keeps the marks while the player follows them, clears them on
+// a different hold, and hides on a second press. Games are finished by
+// following Best move's highlight.
 import { mkdirSync } from "node:fs";
 
 const { chromium } = await import(process.env.PLAYWRIGHT_CORE ?? "playwright-core");
@@ -40,6 +45,28 @@ const browser = await chromium.launch({
 const faceUp = (page) => page.$eval(".dice-canvas", (c) => c.dataset.faceUp).catch(() => null);
 const settled = (page) =>
   page.waitForFunction(() => document.querySelector(".dice-canvas")?.dataset.animating !== "1", null, { timeout: 5000 });
+
+/**
+ * One step of following Best move: press it, read its highlight, and make
+ * that move as the player would (hold the marked dice and roll, or tap the
+ * marked box). Returns the kind of move.
+ */
+async function followBest(page) {
+  await page.click(".best-button");
+  const line = await page.waitForSelector("[data-best-move]", { timeout: 20000 });
+  const kind = await line.getAttribute("data-best-move");
+  if (kind === "box") await page.click(`[data-box="${await line.getAttribute("data-best-box")}"]`);
+  else {
+    if (kind === "reroll") {
+      const hold = (await line.getAttribute("data-best-hold")).split("").map((c) => c === "1");
+      for (let d = 0; d < 6; d++)
+        if (((await page.getAttribute(`[data-die="${d}"]`, "aria-pressed")) === "true") !== hold[d]) await page.click(`[data-die="${d}"]`);
+    }
+    await page.click("[data-roll]");
+  }
+  await page.waitForFunction(() => document.querySelector(".final") || !document.querySelector(".best-button")?.disabled, null, { timeout: 20000 });
+  return kind;
+}
 
 /** Layout checks that run in the page. */
 function audit() {
@@ -268,6 +295,43 @@ async function review(viewport) {
   await page.click("[data-roll]");
   if ((await dice()) !== second) fail(`${viewport.name}: Back then Roll gave different dice`);
 
+  // Best move only shows the move: no step, die or hold changes.
+  const holds = () => page.$$eval("[data-die]", (els) => els.map((e) => (e.getAttribute("aria-pressed") === "true" ? 1 : 0)).join(""));
+  const footer = () => page.evaluate(() => document.querySelector(".play-footer span")?.textContent);
+  const before = [await footer(), await dice(), await holds()].join(" ");
+  await page.click(".best-button");
+  const bestLine = await page.waitForSelector("[data-best-move]", { timeout: 20000 });
+  await settled(page);
+  if ([await footer(), await dice(), await holds()].join(" ") !== before) fail(`${viewport.name}: pressing Best move changed the game`);
+  if ((await page.getAttribute(".best-button", "aria-pressed")) !== "true") fail(`${viewport.name}: Best move not shown as pressed`);
+  if (!/^Best: /.test(await bestLine.textContent())) fail(`${viewport.name}: no words for the best move`);
+  const bestKind = await bestLine.getAttribute("data-best-move");
+  if (bestKind === "reroll") {
+    const advice = await page.$$eval("[data-die]", (els) => els.map((e) => e.dataset.advice ?? "").join(","));
+    const hold = (await bestLine.getAttribute("data-best-hold")).split("");
+    if (advice !== hold.map((h) => (h === "1" ? "keep" : "reroll")).join(",")) fail(`${viewport.name}: dice marks ${advice} differ from ${hold.join("")}`);
+    await shot("02b-best-reroll");
+    // Following the advice keeps it; a different hold clears it.
+    const held = (await holds()).split("");
+    const toFollow = hold.findIndex((h, i) => h !== held[i]);
+    if (toFollow >= 0) {
+      await page.click(`[data-die="${toFollow}"]`);
+      if (!(await page.isVisible("[data-best-move]"))) fail(`${viewport.name}: following Best move cleared it`);
+    }
+    const now = (await holds()).split("");
+    const contrary = hold.findIndex((h, i) => h === now[i]);
+    if (contrary >= 0) {
+      await page.click(`[data-die="${contrary}"]`);
+      if (await page.isVisible("[data-best-move]")) fail(`${viewport.name}: a different hold did not clear Best move`);
+      await page.click(`[data-die="${contrary}"]`);
+    }
+  } else {
+    await shot(`02b-best-${bestKind}`);
+    // A second press hides it.
+    await page.click(".best-button");
+    if (await page.isVisible("[data-best-move]")) fail(`${viewport.name}: a second press did not hide Best move`);
+  }
+
   // Learning mode.
   await page.click(".mode-switch >> text=Learning");
   await page.waitForSelector("[data-hint-source]:not([data-hint-source=''])");
@@ -284,13 +348,9 @@ async function review(viewport) {
   await page.evaluate(() => window.scrollTo(0, 600));
   await shot("04-learning-scrolled");
 
-  // Best move until the end of the game.
-  for (let i = 0; i < 400; i++) {
-    if (await page.isVisible(".final")) break;
-    await page.click(".best-button");
-    await page.waitForFunction(() => !document.querySelector(".best-button")?.disabled || document.querySelector(".final"), null, { timeout: 20000 });
-  }
-  if (!(await page.isVisible(".final"))) fail(`${viewport.name}: game did not finish with Best move`);
+  // Follow Best move until the end of the game.
+  for (let i = 0; i < 400 && !(await page.isVisible(".final")); i++) await followBest(page);
+  if (!(await page.isVisible(".final"))) fail(`${viewport.name}: game did not finish following Best move`);
   await page.evaluate(() => window.scrollTo(0, 0));
   await shot("05-game-over");
   const final = await page.textContent("[data-total]");
@@ -354,7 +414,7 @@ async function review(viewport) {
 
 /**
  * With motion: the roll animation (frames held with the scene's freezeAt), the
- * 3D dice after every roll of a whole game played with Best move, held dice,
+ * 3D dice after every roll of a game played following Best move, held dice,
  * a skipped roll, and the celebrations that come up.
  */
 async function reviewMotion(viewport) {
@@ -402,11 +462,11 @@ async function reviewMotion(viewport) {
   await page.click("[data-skip-roll]", { timeout: 2000 }).catch(() => {});
   await settled(page);
   if ((await faceUp(page)) !== (await dice())) fail(`${viewport.name} motion: 3D dice differ after a skipped reroll`);
-  // Thirty steps of Best move: every roll must land on the engine's dice.
+  // Thirty steps following Best move: every roll must land on the engine's dice.
   let rolls = 0;
   for (let i = 0; i < 30 && !(await page.isVisible(".final")); i++) {
-    await page.click(".best-button");
-    await page.waitForFunction(() => !document.querySelector(".best-button")?.disabled || document.querySelector(".final"), null, { timeout: 20000 });
+    await settled(page);
+    await followBest(page);
     const values = await dice();
     if (!/^[1-6]{6}$/.test(values)) continue;
     await settled(page);

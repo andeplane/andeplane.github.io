@@ -14,15 +14,16 @@ import {
 interface Props {
   state: GameState;
   disabled: boolean;
-  /** A box to mark, for example the one Best move is about to fill. */
-  flash: CategoryId | null;
+  /** The box Best move points to, and the rerolls filling it now saves. */
+  suggested: { category: CategoryId; savedRolls: number } | null;
   /** The best box in Learning mode, when the best option is a box. */
   bestBox: CategoryId | null;
   onPick: (category: CategoryId) => void;
 }
 
-function BoxRow({ index, state, disabled, flash, bestBox, onPick, justFilled }: Props & { index: number; justFilled: number }) {
+function BoxRow({ index, state, disabled, suggested, bestBox, onPick, justFilled }: Props & { index: number; justFilled: number }) {
   const category = CATEGORIES[index];
+  const isSuggested = suggested?.category === category.id;
   const written = state.scores[index];
   const open = written === null;
   const canPick = open && state.dice !== null && !isGameOver(state);
@@ -35,19 +36,25 @@ function BoxRow({ index, state, disabled, flash, bestBox, onPick, justFilled }: 
         ? `${category.name}: score ${potential} now`
         : `${category.name}: strike, writes 0`
     : `${category.name}: ${struck ? "struck, 0" : written}`;
+  const saves = isSuggested && suggested!.savedRolls ? `saves ${suggested!.savedRolls} roll${suggested!.savedRolls === 1 ? "" : "s"}` : "";
   return (
     <li>
       <button
         type="button"
-        className={`box-row ${open ? "open" : "filled"} ${struck ? "struck" : ""} ${flash === category.id ? "flash" : ""} ${bestBox === category.id ? "best" : ""} ${justFilled === index ? "just-filled" : ""}`}
+        className={`box-row ${open ? "open" : "filled"} ${struck ? "struck" : ""} ${isSuggested ? "suggested" : ""} ${bestBox === category.id ? "best" : ""} ${justFilled === index ? "just-filled" : ""}`}
         data-box={category.id}
+        data-suggested={isSuggested ? "" : undefined}
         disabled={!canPick || disabled}
-        aria-label={label}
+        aria-label={isSuggested ? `${label}. Best move${saves ? `, ${saves}` : ""}` : label}
         onClick={() => onPick(category.id)}
       >
         <span className="box-name">
           {category.name}
-          {bestBox === category.id && <span className="best-tag">Best</span>}
+          {(isSuggested || bestBox === category.id) && (
+            <span className="best-tag" aria-hidden="true">
+              Best{saves && ` · ${saves}`}
+            </span>
+          )}
         </span>
         <span className="box-points">
           {!open ? (
