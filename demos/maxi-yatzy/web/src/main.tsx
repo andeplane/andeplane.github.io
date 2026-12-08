@@ -1097,7 +1097,10 @@ function Game({ nav }: { nav: ReactNode }) {
               uncleanBecause={uncleanReasons({
                 usedBack: wentBack(session),
                 usedBestMove: usedBestMove(session),
-                usedLearning: learning || learningUsed(stats, session.data.seed),
+                // Once the game is recorded, Learning turned on to look back at it
+                // does not change it: the record says whether Learning was used.
+                usedLearning:
+                  (learning && !hasGame(stats, session.data.seed)) || learningUsed(stats, session.data.seed),
               })}
               fromLink={stats.notMine.includes(session.data.seed)}
               onShowStats={() => setStatsOpen(true)}

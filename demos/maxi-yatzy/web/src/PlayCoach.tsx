@@ -106,8 +106,8 @@ export const listWords = (words: readonly string[]): string =>
   words.length < 2 ? (words[0] ?? "") : `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`;
 
 /**
- * Why a game is not clean, as the summary says it: "Back or History", "Best
- * move", "Learning" (empty for a clean game).
+ * Why a game is not clean, as the summary says it: "Back, History or Undo",
+ * "Best move", "Learning" (empty for a clean game).
  */
 export function uncleanReasons(game: { usedBack: boolean; usedBestMove: boolean; usedLearning: boolean }): string[] {
   return [

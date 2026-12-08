@@ -314,6 +314,10 @@ async function reviewClean(viewport) {
   await page.waitForSelector(".game-summary");
   await page.waitForFunction(() => !/Reviewing/.test(document.querySelector(".game-summary")?.textContent ?? "Reviewing"), null, { timeout: 60000 });
   if (/not counted as clean/.test(await page.textContent(".game-summary"))) fail(`${viewport.name}: a game played straight is not clean`);
+  // Learning turned on after the game, to look back at it, leaves it clean.
+  await page.click(".mode-switch >> text=Learning");
+  if (/not counted as clean/.test(await page.textContent(".game-summary"))) fail(`${viewport.name}: Learning after the game makes the summary say not clean`);
+  await page.click(".mode-switch >> text=Play");
   // A second game with one Back (no new choice), and Learning turned on and
   // off again: not clean, and Game Finished says Learning was used.
   await page.click(".play-actions .primary");
