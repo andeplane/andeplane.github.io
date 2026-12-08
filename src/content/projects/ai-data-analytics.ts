@@ -2,6 +2,7 @@ import type { ProjectMeta } from '@/types'
 
 const project: ProjectMeta = {
   slug: 'ai-data-analytics',
+  date: '2025-12-31',
   title: 'AI Data Analytics',
   description: 'Full-stack AI data analytics running entirely in the browser — no server, no setup. Upload a CSV, ask questions in plain English, get answers powered by LLMs.',
   tags: ['Python', 'LLM', 'React', 'TypeScript', 'Browser-only'],

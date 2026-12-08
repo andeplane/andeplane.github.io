@@ -2,6 +2,7 @@ import type { ProjectMeta } from '@/types'
 
 const project: ProjectMeta = {
   slug: 'la-belle-lucie',
+  date: '2026-11-15',
   title: 'La Belle Lucie',
   description:
     'Play the three-deal solitaire, inspect an exact round solver, and explore one million simulated games: conditional odds, score distributions, comebacks and losing streaks.',

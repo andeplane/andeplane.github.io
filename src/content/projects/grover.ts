@@ -2,6 +2,7 @@ import type { ProjectMeta } from '@/types'
 
 const project: ProjectMeta = {
   slug: 'grover',
+  date: '2026-08-15',
   title: "Grover's Algorithm Is Two Mirrors",
   description:
     'An interactive essay on quantum search: run Grover live, watch amplitudes reflect about the mean and rotate toward the answer, and see exactly where √N comes from — on a ~200-line statevector simulator written for the page.',

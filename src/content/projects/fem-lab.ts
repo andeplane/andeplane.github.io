@@ -2,6 +2,7 @@ import type { ProjectMeta } from '@/types'
 
 const project: ProjectMeta = {
   slug: 'fem-lab',
+  date: '2026-09-05',
   title: 'FEM Lab',
   description:
     'A finite element program that runs in the browser: a Rust engine compiled to WebAssembly with a WebGPU solver, a geometry-to-results editor, and an AI assistant that drives the same commands you do.',

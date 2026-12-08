@@ -2,6 +2,7 @@ import type { ProjectMeta } from '@/types'
 
 const project: ProjectMeta = {
   slug: 'world-statistics',
+  date: '2026-12-07',
   title: 'World Statistics',
   description:
     'The world, one map at a time. Pick a statistic and see where every country stands, yours included: life expectancy by sex from the UN, CO₂ emissions by fuel from the Global Carbon Project, how close each country’s language is to yours, and more to come. Every map names its source.',

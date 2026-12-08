@@ -2,6 +2,7 @@ import type { ProjectMeta } from '@/types'
 
 const project: ProjectMeta = {
   slug: 'blast-wall',
+  date: '2026-09-04',
   title: 'Blast Wall Lab',
   description:
     'A 3D finite element simulation of masonry hit by a blast wave: four brick walls bonded at the corners, every mortar joint cracking, sliding, bearing and crushing through constitutive laws.',

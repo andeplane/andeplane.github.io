@@ -2,6 +2,7 @@ import type { ProjectMeta } from '@/types'
 
 const project: ProjectMeta = {
   slug: 'tube-sim',
+  date: '2026-08-16',
   title: 'Tube Acoustics Lab',
   description:
     'A real 2D acoustic FDTD solver, not an animation. Strike a tube, watch the overpressure wave hit a hole in slow motion, and compare the pressure pulses that continue, escape, and reflect.',

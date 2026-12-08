@@ -2,6 +2,7 @@ import type { ProjectMeta } from '@/types'
 
 const project: ProjectMeta = {
   slug: 'shor',
+  date: '2026-10-08',
   title: "Shor's Algorithm, Gate by Gate",
   description:
     'Factor 15, 21 or 91 on a quantum computer simulated on your GPU. Step through Shor’s circuit, open any box down to single phase gates, watch the period appear in the amplitudes, and measure your way to the factors.',

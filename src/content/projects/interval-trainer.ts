@@ -2,6 +2,7 @@ import type { ProjectMeta } from '@/types'
 
 const project: ProjectMeta = {
   slug: 'interval-trainer',
+  date: '2026-08-17',
   title: 'Interval Trainer',
   description:
     'Ear training that shows its physics. Hear the root and fifth together, name the note that follows — while every note you hear ripples across the page at its own wavelength, in a slowed illustration of wave superposition.',

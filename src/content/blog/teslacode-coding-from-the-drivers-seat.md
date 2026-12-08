@@ -5,6 +5,8 @@ description: "Tesla's browser blocks video while the car is in use — so here's
 tags: ["WebRTC", "Claude Code", "TypeScript", "SaaS", "Hack"]
 ---
 
+> **Update:** teslacode.dev has since grown into [Workalong](https://workalong.dev), one place to keep up with all your coding agents from your Mac, phone, watch or Tesla. This post describes the original screen-sharing version.
+
 A confession about how I work now: my coding sessions don't really *end*, they just change rooms. I kick off a Claude Code session, it churns away on something for twenty minutes, and life happens in between — including a lot of time sitting in the car, parked outside a kindergarten or plugged in at a charger. And every time, the agent is back home asking me a question I could answer in five seconds. Squinting at a phone screen while mirroring a Mac is technically possible and spiritually miserable.
 
 Meanwhile the car has a gorgeous fifteen-inch touchscreen with a web browser in it, doing nothing.

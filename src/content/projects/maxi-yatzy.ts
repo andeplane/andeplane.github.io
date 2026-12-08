@@ -2,6 +2,7 @@ import type { ProjectMeta } from '@/types'
 
 const project: ProjectMeta = {
   slug: 'maxi-yatzy',
+  date: '2026-12-08',
   title: 'Maxi Yatzy',
   description:
     'Play Maxi Yatzy with six dice, twenty boxes and saved rolls, compare every choice with near-optimal hints from an exact solver, and explore one million optimally played games.',

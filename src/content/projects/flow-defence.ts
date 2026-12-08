@@ -2,6 +2,7 @@ import type { ProjectMeta } from '@/types'
 
 const project: ProjectMeta = {
   slug: 'flow-defence',
+  date: '2026-09-04',
   title: 'Flow Defence',
   description:
     'A tower defence where the map is a fluid. A real lattice-Boltzmann river runs on your GPU, the enemies are particles it carries, and every wall you draw is an obstacle the water has to get around.',

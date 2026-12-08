@@ -2,6 +2,7 @@ import type { ProjectMeta } from '@/types'
 
 const project: ProjectMeta = {
   slug: 'constellation',
+  date: '2026-10-25',
   title: 'The light we leave',
   description: 'An animated life traced against a scrolling age axis. Friends drift away, a family grows, and younger generations carry on.',
   tags: ['Animation', 'SVG', 'Creative coding'],

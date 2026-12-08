@@ -2,6 +2,7 @@ import type { ProjectMeta } from '@/types'
 
 const project: ProjectMeta = {
   slug: 'verdant',
+  date: '2026-10-02',
   title: 'Verdant',
   description:
     'A botanical survival game. Guide growing roots around stones, find water and nitrogen, and keep a tomato, cactus, or Venus flytrap alive through six different habitats.',

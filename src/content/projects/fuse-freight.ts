@@ -1,6 +1,7 @@
 import type { ProjectMeta } from '@/types'
 const project: ProjectMeta = {
   slug: 'fuse-freight', title: 'Fuse Freight',
+  date: '2026-10-13',
   description: 'Little trains for one to five friends: Snake with cargo and theft. Collect loose carts, cut across rivals to steal their wagons, and deliver them to score.',
   tags: ['TypeScript', 'Game', 'Party', 'Multiplayer'],
   liveUrl: 'https://andeplane.github.io/fuse-riders/fuse-freight/',

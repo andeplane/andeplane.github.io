@@ -1,6 +1,7 @@
 import type { ProjectMeta } from '@/types'
 const project: ProjectMeta = {
   slug: 'hook-havok', title: 'Hook Havok',
+  date: '2026-10-13',
   description: 'An illustrated grappling-hook platformer for up to five players. Swing between ledges in a ruined lantern cathedral and knock your rivals off theirs.',
   tags: ['TypeScript', 'Game', 'Platformer', 'Multiplayer'],
   liveUrl: 'https://andeplane.github.io/fuse-riders/hook-havok/',
