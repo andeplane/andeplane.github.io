@@ -223,7 +223,7 @@ float32 bases; files are gzip. Most masks get `ks` 4 to 6 and `kc` 6 to 17,
 about 0.1 coefficients per value at a target of 0.05 points. The format is in
 `web/public/values/FORMAT.md`; `src/compact.hpp` and `web/src/valueTable.ts`
 decode it with the same double arithmetic in the same order, so the measured
-policy and the browser's are the same (tested on 2,000 values and 766
+policy and the browser's are the same (tested on 2,000 values and 767
 decisions).
 
 Positions with at most three open boxes are not stored: the browser solves
