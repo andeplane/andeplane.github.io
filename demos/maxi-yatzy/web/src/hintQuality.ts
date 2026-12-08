@@ -5,13 +5,13 @@
  */
 export const HINT_QUALITY = {
   /** Mean points lost per game against optimal play, following every hint. */
-  meanLossPerGame: 0.0077,
+  meanLossPerGame: 0.0076,
   /** 95% confidence interval of that mean. */
-  lossCi95: [0.0074, 0.008] as const,
+  lossCi95: [0.0073, 0.0078] as const,
   /** Games played with the hints (paired seeds, every decision checked against the exact table). */
   games: 20000,
   /** Share of those games in which no decision lost anything. */
-  zeroLossGames: 0.7509,
+  zeroLossGames: 0.7506,
   /** Hints are exact when at most this many boxes would be open after the move (solved in the browser). */
   exactOpenLimit: 3,
 } as const;

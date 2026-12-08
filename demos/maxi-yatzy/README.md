@@ -99,9 +99,9 @@ game exactly, as before, so those hints are exact. Everything else in a turn
 (which dice to keep, when to stop and save rolls) is the exact in-turn dynamic
 program; only `V` of the next turn is approximate.
 
-Following the shipped hints loses on average **0.0077 points per game** against
-optimal play (95% CI 0.0074 to 0.0080; 20,000 games; no decision lost anything
-in 75.1% of them). The provisional heuristic used before lost 68.1 points per
+Following the shipped hints loses on average **0.0076 points per game** against
+optimal play (95% CI 0.0073 to 0.0078; 20,000 games; no decision lost anything
+in 75.1% of them). The provisional heuristic used before lost 68.3 points per
 game. All options measured are in `results/hint-quality.json` and in "Hint
 quality" in `ALGORITHM.md`.
 

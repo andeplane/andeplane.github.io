@@ -3,7 +3,7 @@
  * (valueTable.ts); this source remains as the fallback when the table's data
  * cannot be loaded (offline), and the interface then says "provisional". It is
  * NOT optimal: measured natively (src/hint_quality.cpp, source "heuristic")
- * it loses 68.1 points per game against optimal play (results/hint-quality.json).
+ * it loses 68.3 points per game against optimal play (results/hint-quality.json).
  *
  * V(mask, upperTotal, savedRolls) = expected future points from the start of a
  * turn (points already written excluded; the bonus counted when it is earned).

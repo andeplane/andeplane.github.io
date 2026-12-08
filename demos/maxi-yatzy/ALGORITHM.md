@@ -238,13 +238,13 @@ decision lost anything:
 
 | option | size (gzip) | largest file | value RMS error | loss per game (95% CI) | games with no loss |
 | --- | --- | --- | --- | --- | --- |
-| Provisional heuristic (before) | – | – | – | 68.1 (67.8 to 68.5) | 0.0% |
-| (a) Full table, uint16 at 0.01, delta + gzip | 765.5 MB | (one file per layer) | 0.0029 | 0.00007 (0.00006 to 0.00007) | 96.9% |
-| Tucker shards, RMS 0.4 | 12.8 MB | 52 kB | 0.3391 | 0.1318 (0.1290 to 0.1346) | 32.1% |
-| Tucker shards, RMS 0.2 | 19.9 MB | 80 kB | 0.1761 | 0.0500 (0.0487 to 0.0513) | 50.1% |
-| Tucker shards, RMS 0.1 | 30.5 MB | 127 kB | 0.0951 | 0.0252 (0.0245 to 0.0259) | 60.2% |
-| **Tucker shards, RMS 0.05 (shipped)** | 46.9 MB | 206 kB | 0.0494 | 0.0077 (0.0074 to 0.0080) | 75.1% |
-| Tucker shards, RMS 0.03 | 66.7 MB | 302 kB | 0.0299 | 0.0026 (0.0025 to 0.0028) | 84.5% |
+| Provisional heuristic (before) | – | – | – | 68.3 (67.9 to 68.6) | 0.0% |
+| (a) Full table, uint16 at 0.01, delta + gzip | 765.5 MB | (one file per layer) | 0.0029 | 0.00006 (0.00006 to 0.00007) | 97.1% |
+| Tucker shards, RMS 0.4 | 12.8 MB | 52 kB | 0.3391 | 0.1327 (0.1299 to 0.1355) | 31.6% |
+| Tucker shards, RMS 0.2 | 19.9 MB | 80 kB | 0.1761 | 0.0505 (0.0492 to 0.0518) | 50.0% |
+| Tucker shards, RMS 0.1 | 30.5 MB | 127 kB | 0.0951 | 0.0251 (0.0244 to 0.0258) | 60.2% |
+| **Tucker shards, RMS 0.05 (shipped)** | 46.9 MB | 206 kB | 0.0494 | 0.0076 (0.0073 to 0.0078) | 75.1% |
+| Tucker shards, RMS 0.03 | 66.7 MB | 302 kB | 0.0299 | 0.0027 (0.0025 to 0.0028) | 84.6% |
 
 The heuristic row is the previous browser source (exact with at most three
 open boxes, a rough price per open box before), measured with the same
