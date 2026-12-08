@@ -42,9 +42,31 @@ threshold (Off, Big mistakes ≥ 5, Mistakes ≥ 1 (default), Everything ≥ 0.1
 points) is remembered. Game over shows a summary (points lost to decisions,
 mistakes, the biggest one) and "My stats" keeps the player's finished games on
 the device (`web/src/personalStats.ts`): games played, average and best of the
-clean games (Play mode, no Best move, no Learning, no undo after an alert),
-points lost per game and the last ten games. `web/tests/play-review.mjs` is the
-browser review of all of it.
+clean games, points lost per game and the last ten games.
+
+A game is **clean** only if it was played in Play mode without Best move,
+without Learning and without going back at all: no Back, no History step to
+an earlier position, no Undo. Every game state stores its dice generator, so
+going back would let a player see the next dice and then choose again. The
+session records it (`web/src/session.ts`): a node whose parent is not the node
+before it is a decision taken again, and `rewound` marks any move of the
+cursor back before the game was over, even when nothing new was played (it is
+kept in saves, shares and the downloadable log). Looking back over a finished
+game does not count. Records saved before this rule keep the `clean` flag they
+were saved with (then only an undo after an alert excluded a game).
+
+If the hint data cannot be loaded, hints come from the provisional fallback,
+a rough estimate except with three or fewer boxes open. A decision valued by
+it is not measured: its alert says "Rough estimate: maybe … points lost" with
+"Hint data unavailable", and the summary and the statistics leave it out of
+the points lost and the mistakes. The game's loss is then marked incomplete
+(≥ in the summary, + in the last ten games) and kept out of points lost per
+game.
+
+Opening a link that would replace an unfinished game (a shared game, a replay
+or "Play these dice" from the Statistics view, or another `?seed=`) asks
+first: Keep my game (also Escape or a tap outside the dialog) or open the
+link. `web/tests/play-review.mjs` is the browser review of all of it.
 
 ### iOS app
 

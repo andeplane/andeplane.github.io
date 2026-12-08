@@ -8,7 +8,11 @@
 // Takes screenshots at 390x844, 320x568 and 844x390 with simulated phone safe
 // areas, and fails on: horizontal overflow, touch targets under 44x44, text
 // contrast under 4.5:1 (3:1 for large text), content hidden under the bottom
-// action bar, nondeterministic Back, a broken share link or autosave.
+// action bar, nondeterministic Back, a broken share link or autosave, and a
+// header that is not compact (at game start the dice tray must start in the
+// top quarter at 390x844 with at least 3 score rows visible, and at least 1
+// score row must be visible at 320x568; the top area is one row in short
+// landscape) or a game options menu (⋯) that does not open and close.
 import { mkdirSync } from "node:fs";
 
 const { chromium } = await import(process.env.PLAYWRIGHT_CORE ?? "playwright-core");
@@ -49,7 +53,7 @@ function audit() {
   };
   const targets = [
     ...document.querySelectorAll(
-      "button, select, input, .site-navigation a, .site-credit a, .stats-jumps a, .stats-download, .example-links a, .stats-downloads a",
+      "button, select, input, .site-navigation a, .home-link, .site-credit a, .stats-jumps a, .stats-download, .example-links a, .stats-downloads a",
     ),
   ].filter(visible);
   for (const el of targets) {
@@ -209,8 +213,40 @@ async function review(viewport) {
   await page.evaluate(() => localStorage.clear());
   await page.goto(`${base}?seed=12345`);
   await page.waitForSelector("[data-roll]");
+  await page.waitForSelector(".dice-tray");
   await shot("01-start");
   if (!(await page.isVisible("text=← Anders Hafreager"))) fail(`${viewport.name}: home link not visible`);
+  // The compact header leaves the screen to the table and the score sheet.
+  const room = await page.evaluate(() => {
+    const bar = document.querySelector(".play-actions");
+    const barTop = getComputedStyle(bar).position === "fixed" ? bar.getBoundingClientRect().top : innerHeight;
+    const rows = [...document.querySelectorAll(".box-row")].filter((e) => {
+      const r = e.getBoundingClientRect();
+      return r.top >= 0 && r.bottom <= barTop + 0.5;
+    }).length;
+    const top = (s) => document.querySelector(s).getBoundingClientRect().top;
+    return { tray: top(".dice-tray") / innerHeight, rows, nav: top(".site-navigation"), header: top(".play-page .header") };
+  });
+  notes.push(`${viewport.name} start: tray at ${Math.round(room.tray * 100)}% of the height, ${room.rows} score rows visible`);
+  if (viewport.name === "390x844" && (room.tray > 0.25 || room.rows < 3))
+    fail(`${viewport.name}: header not compact (tray at ${Math.round(room.tray * 100)}%, ${room.rows} rows)`);
+  if (viewport.name === "320x568" && room.rows < 1) fail(`${viewport.name}: no score row visible at game start`);
+  if (viewport.name === "844x390" && Math.abs(room.nav - room.header) > 8) fail(`${viewport.name}: top area is not one row`);
+  // The game options: ⋯ on phones opens New game, Share and the alert setting.
+  if (await page.isVisible(".menu-button")) {
+    if (await page.isVisible(".share-button")) fail(`${viewport.name}: options shown before ⋯ is pressed`);
+    await page.click(".menu-button");
+    if (!(await page.isVisible(".share-button")) || !(await page.isVisible("[aria-label='Mistake alerts']")))
+      fail(`${viewport.name}: ⋯ does not show the options`);
+    if ((await page.getAttribute(".menu-button", "aria-expanded")) !== "true") fail(`${viewport.name}: ⋯ not expanded`);
+    await shot("01b-menu");
+    await page.keyboard.press("Escape");
+    if (await page.isVisible(".share-button")) fail(`${viewport.name}: Escape does not close the options`);
+    if (!(await page.evaluate(() => document.activeElement?.classList.contains("menu-button")))) fail(`${viewport.name}: focus not back on ⋯`);
+    await page.click(".menu-button");
+    await page.mouse.click(viewport.width / 2, viewport.height - 160);
+    if (await page.isVisible(".share-button")) fail(`${viewport.name}: a tap outside does not close the options`);
+  } else if (!(await page.isVisible(".share-button"))) fail(`${viewport.name}: Share not visible`);
 
   await page.waitForSelector(".dice-canvas", { timeout: 10000 }).catch(() => fail(`${viewport.name}: no 3D dice (WebGL)`));
   await page.click("[data-roll]");
@@ -233,7 +269,7 @@ async function review(viewport) {
   if ((await dice()) !== second) fail(`${viewport.name}: Back then Roll gave different dice`);
 
   // Learning mode.
-  await page.click("text=Learning");
+  await page.click(".mode-switch >> text=Learning");
   await page.waitForSelector("[data-hint-source]:not([data-hint-source=''])");
   const label = await page.textContent("[data-hint-source]");
   const kind = await page.getAttribute("[data-hint-source]", "data-hint-source");
@@ -266,12 +302,13 @@ async function review(viewport) {
   if ((await page.textContent("[data-total]")) !== final) fail(`${viewport.name}: autosave lost the game`);
 
   // History panel.
-  await page.click("text=History");
+  await page.click(".footer-actions >> text=History");
   await page.waitForSelector(".history-panel");
   await page.evaluate(() => document.querySelector(".history-panel").scrollIntoView());
   await shot("06-history");
 
   // Share link opens the same game in a fresh browser.
+  if (await page.isVisible(".menu-button")) await page.click(".menu-button");
   await page.click(".share-button");
   await page.waitForSelector(".share-result");
   const link = (await page.$eval(".share-result input", (e) => e.value).catch(() => null)) ??
@@ -290,16 +327,16 @@ async function review(viewport) {
 
   // Back from the end, then Rules.
   await page.click(".back-button");
-  await page.click("text=Rules");
+  await page.click(".footer-actions >> text=Rules");
   await page.evaluate(() => document.querySelector(".rules").scrollIntoView());
   await shot("07-rules");
 
-  // Statistics and Theory keep the game.
-  await page.click(".site-navigation >> text=Statistics");
+  // Statistics and Theory keep the game (320 px shows "Stats").
+  await page.click(".site-navigation a[href*='view=stats']");
   await page.waitForSelector("[data-testid=statistics]", { timeout: 30000 });
   await shot("08-statistics");
   await reviewStatistics(page, viewport, shot);
-  await page.click(".site-navigation >> text=Theory");
+  await page.click(".site-navigation a[href*='view=theory']");
   await page.waitForSelector(".theory");
   await shot("09-theory");
   await page.evaluate(() => window.scrollTo(0, document.scrollingElement.scrollHeight));

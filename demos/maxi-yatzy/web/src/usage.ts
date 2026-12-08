@@ -15,6 +15,7 @@ export interface UsageEvents {
   "Game Finished": {
     score: number;
     bonus: boolean;
+    /** Learning was on at some time during the game (not only when it finished). */
     learning: boolean;
     used_best_move: boolean;
     hints: "provisional" | "solver";

@@ -13,9 +13,14 @@
 // a missing or wrong alert, an Undo that does not restore the decision point,
 // an alert that does not dismiss, overlaps the bottom action bar or leaves the
 // safe area, horizontal overflow, touch targets under 44x44, text contrast
-// under 4.5:1 (3:1 large), a missing summary or statistics. With APP=1 it
-// also blocks every request that is not to the preview server and fails on
-// any such request, on hints that are not from the bundled table, on the
+// under 4.5:1 (3:1 large), a missing summary or statistics. It also checks
+// that a link (another ?seed=, a shared game) never replaces an unfinished
+// game without asking (Escape, a tap outside and "Keep my game" keep it),
+// that a game is clean only without Back (a Back makes it not clean), and,
+// with the hint data blocked, that mistake alerts say they are rough
+// estimates and the game's loss is marked incomplete. With APP=1 it also
+// blocks every request that is not to the preview server and fails on any
+// such request, on hints that are not from the bundled table, on the
 // Mixpanel sentence, and on site links that do not open the website outside.
 import { mkdirSync } from "node:fs";
 
@@ -51,7 +56,7 @@ function audit(insets) {
     return r.width > 0 && r.height > 0 && s.visibility !== "hidden" && !el.closest("[hidden]");
   };
   const targets = [
-    ...document.querySelectorAll(".play-page button, .play-page select, .site-navigation a, .site-credit a"),
+    ...document.querySelectorAll(".play-page button, .play-page select, .site-navigation a, .home-link, .site-credit a"),
   ].filter(visible);
   for (const el of targets) {
     if (el.closest(".dice-tray")) continue; // the dice are checked by browser-review.mjs
@@ -78,7 +83,7 @@ function audit(insets) {
     }
     return { r: 0xf2, g: 0xf3, b: 0xef, a: 1 };
   };
-  const scope = [...document.querySelectorAll(".mistake-alert, .game-summary, .personal-stats, .toolbar, .site-credit-block, .play-footer")];
+  const scope = [...document.querySelectorAll(".mistake-alert, .game-summary, .personal-stats, .top-bar, .replace-dialog, .site-credit-block, .play-footer")];
   for (const root of scope) {
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
@@ -111,7 +116,230 @@ function audit(insets) {
       if (b.right > r.right + 0.5 || b.bottom > r.bottom + 0.5) issues.push("alert button clipped");
     }
   }
+  // The question before a link replaces a game: inside the viewport and the safe areas.
+  const dialog = document.querySelector(".replace-dialog[open]");
+  if (dialog) {
+    const r = dialog.getBoundingClientRect();
+    if (r.left < insets.left - 0.5 || r.right > innerWidth - insets.right + 0.5 || r.top < insets.top - 0.5 || r.bottom > innerHeight - insets.bottom + 0.5)
+      issues.push("dialog outside the viewport or the safe areas");
+  }
   return issues;
+}
+
+/** A browser context at a phone size with its safe areas, recording page errors. */
+async function open(viewport, errors) {
+  const context = await browser.newContext({
+    viewport: { width: viewport.width, height: viewport.height },
+    deviceScaleFactor: 2,
+    isMobile: viewport.width < 700,
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  if (app)
+    await context.route("**/*", (route) => {
+      const url = new URL(route.request().url());
+      if (url.origin === new URL(base).origin || url.protocol === "data:" || url.protocol === "blob:") return route.continue();
+      errors.push(`request outside the app: ${url.href}`);
+      return route.abort();
+    });
+  await context.addInitScript(() => {
+    window.__opened = [];
+    window.open = (url) => (window.__opened.push(String(url)), null);
+  });
+  const page = await context.newPage();
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && !/Failed to load resource/.test(m.text()) && errors.push(m.text()));
+  const cdp = await context.newCDPSession(page);
+  await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: viewport.insets });
+  return { context, page };
+}
+
+/** Opens the game options (⋯) on phones; on wide screens they are always shown. */
+async function options(page) {
+  if ((await page.isVisible(".menu-button")) && (await page.getAttribute(".menu-button", "aria-expanded")) !== "true")
+    await page.click(".menu-button");
+}
+async function closeOptions(page) {
+  if ((await page.getAttribute(".menu-button", "aria-expanded")) === "true") await page.keyboard.press("Escape");
+}
+async function setAlerts(page, level) {
+  await options(page);
+  await page.selectOption("[aria-label='Mistake alerts']", level);
+  await closeOptions(page);
+}
+const footer = (page) => page.evaluate(() => document.querySelector(".play-footer span")?.textContent ?? "");
+
+/** Links never replace an unfinished game without asking. */
+async function reviewIncoming(viewport) {
+  const errors = [];
+  const { context, page } = await open(viewport, errors);
+  const shot = async (state) => {
+    await page.screenshot({ path: `${out}/${prefix}${viewport.name}-${state}.png` });
+    for (const issue of new Set(await page.evaluate(audit, viewport.insets))) fail(`${viewport.name} ${state}: ${issue}`);
+    notes.push(`${viewport.name} ${state}: checked`);
+  };
+  const dialogShown = () => page.waitForSelector(".replace-dialog[open]", { timeout: 15000 }).then(() => true, () => false);
+  const kept = async (how) => {
+    if (await page.isVisible(".replace-dialog")) fail(`${viewport.name}: ${how} did not close the dialog`);
+    const where = await footer(page);
+    if (!/Game 12345 · Step 1$/.test(where)) fail(`${viewport.name}: ${how} did not keep the game (${where})`);
+    if (new URL(page.url()).searchParams.get("seed") !== "12345") fail(`${viewport.name}: ${how} left the link's seed in the address`);
+  };
+  await page.goto(`${base}?seed=12345`);
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(`${base}?seed=12345`);
+  await page.waitForSelector("[data-roll]");
+  await page.click("[data-roll]");
+  await page.waitForFunction(() => /Step 1$/.test(document.querySelector(".play-footer span")?.textContent ?? ""));
+
+  // Another seed ("Play these dice", a copied address): asked, and Escape keeps the game.
+  await page.goto(`${base}?seed=777`);
+  if (!(await dialogShown())) fail(`${viewport.name}: no question before another seed replaces an unfinished game`);
+  else {
+    if ((await page.getAttribute(".replace-dialog", "data-replace-dialog")) !== "seed") fail(`${viewport.name}: dialog kind`);
+    if (!(await page.evaluate(() => document.activeElement?.hasAttribute("data-keep-game")))) fail(`${viewport.name}: focus not on Keep my game`);
+    if (!/turn 1 of 20/.test(await page.textContent(".replace-dialog"))) fail(`${viewport.name}: dialog does not describe the game`);
+    await shot("07-dialog-seed");
+    await page.keyboard.press("Escape");
+    await kept("Escape");
+  }
+  // A tap outside keeps it.
+  await page.goto(`${base}?seed=777`);
+  if (await dialogShown()) {
+    await page.mouse.click(Math.max(4, viewport.insets.left + 4), Math.max(4, viewport.insets.top + 4));
+    await kept("A tap outside");
+  } else fail(`${viewport.name}: no question the second time`);
+  // Keep my game keeps it; Start new game starts the linked seed.
+  await page.goto(`${base}?seed=777`);
+  if (await dialogShown()) {
+    await page.click("[data-keep-game]");
+    await kept("Keep my game");
+  }
+  await page.goto(`${base}?seed=777`);
+  if (await dialogShown()) {
+    await page.click("[data-open-link]");
+    if (!/Game 777 · Step 0$/.test(await footer(page))) fail(`${viewport.name}: Start new game did not start game 777 (${await footer(page)})`);
+  }
+  // A shared game from someone else: asked too; Open link opens it.
+  await page.click("[data-roll]");
+  const other = await open(viewport, errors);
+  await other.context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: new URL(base).origin });
+  await other.page.goto(`${base}?seed=4242`);
+  await other.page.waitForSelector("[data-roll]");
+  await other.page.click("[data-roll]");
+  await options(other.page);
+  await other.page.click(".share-button");
+  await other.page.waitForSelector(".share-result", { timeout: 10000 }).catch(() => fail(`${viewport.name}: no share link`));
+  // The app shares a link to the website: open the same fragment on the preview server instead.
+  const shared =
+    (await other.page.$eval(".share-result input", (e) => e.value).catch(() => null)) ??
+    (await other.page.evaluate(() => navigator.clipboard.readText()).catch(() => ""));
+  const link = shared && app ? `${base}?seed=4242${new URL(shared).hash}` : shared;
+  await other.context.close();
+  if (/#game=v1\./.test(link)) {
+    await page.goto(link);
+    if (!(await dialogShown())) fail(`${viewport.name}: no question before a shared game replaces an unfinished game`);
+    else {
+      if (!/Open the game from the link/.test(await page.textContent(".replace-dialog"))) fail(`${viewport.name}: shared dialog title`);
+      await shot("08-dialog-shared");
+      await page.click("[data-open-link]");
+      await page.waitForFunction(() => /Game 4242/.test(document.querySelector(".play-footer span")?.textContent ?? ""), null, { timeout: 10000 })
+        .catch(() => fail(`${viewport.name}: Open link did not open the shared game`));
+      if (new URL(page.url()).hash) fail(`${viewport.name}: the shared game stays in the address`);
+    }
+  }
+  if (errors.length) fail(`${viewport.name} links: ${errors.join(" | ")}`);
+  await context.close();
+}
+
+/** Plays to the end by hand: roll, then the first open box (scored or struck). */
+async function playByHand(page) {
+  for (let turn = 0; turn < 20 && !(await page.isVisible(".final")); turn++) {
+    await page.click("[data-roll]");
+    await page.click(".box-row.open:not(:disabled)");
+  }
+}
+
+/** Clean games: none of Best move, Learning, Back. */
+async function reviewClean(viewport) {
+  const errors = [];
+  const { context, page } = await open(viewport, errors);
+  await page.goto(`${base}?seed=9001`);
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(`${base}?seed=9001`);
+  await page.waitForSelector("[data-roll]");
+  await setAlerts(page, "off");
+  await playByHand(page);
+  await page.waitForSelector(".game-summary");
+  await page.waitForFunction(() => !/Reviewing/.test(document.querySelector(".game-summary")?.textContent ?? "Reviewing"), null, { timeout: 60000 });
+  if (/not counted as clean/.test(await page.textContent(".game-summary"))) fail(`${viewport.name}: a game played straight is not clean`);
+  // A second game with one Back (no new choice): not clean.
+  await page.click(".play-actions .primary");
+  await page.click("[data-roll]");
+  await page.click(".back-button");
+  if (!/no longer counts as clean/.test(await page.textContent(".table-message"))) fail(`${viewport.name}: Back does not say the game is no longer clean`);
+  await playByHand(page);
+  await page.waitForSelector(".game-summary");
+  await page.waitForFunction(() => !/Reviewing/.test(document.querySelector(".game-summary")?.textContent ?? "Reviewing"), null, { timeout: 60000 });
+  const summary = await page.textContent(".game-summary");
+  if (!/not counted as clean: you used Back, History or Undo\./.test(summary)) fail(`${viewport.name}: summary after Back: "${summary}"`);
+  await page.click(".summary-stats-button");
+  const stats = await page.textContent("[data-personal-stats]");
+  if (!/Games played2 \(1 clean\)/.test(stats)) fail(`${viewport.name}: stats after a clean game and a game with Back: "${stats.slice(0, 120)}"`);
+  if (!/back/.test(await page.textContent(".last-games li:first-child .last-tags"))) fail(`${viewport.name}: last game not tagged back`);
+  notes.push(`${viewport.name} clean games: a straight game clean, a game with one Back not`);
+  if (errors.length) fail(`${viewport.name} clean: ${errors.join(" | ")}`);
+  await context.close();
+}
+
+/** Without the hint data: rough alerts, and an incomplete loss. */
+async function reviewRough(viewport) {
+  const errors = [];
+  const { context, page } = await open(viewport, errors);
+  // Registered last, so it is asked first: every hint shard fails.
+  await context.route("**/values/**", (route) => route.abort());
+  const shot = async (state) => {
+    await page.screenshot({ path: `${out}/${prefix}${viewport.name}-${state}.png` });
+    for (const issue of new Set(await page.evaluate(audit, viewport.insets))) fail(`${viewport.name} ${state}: ${issue}`);
+    notes.push(`${viewport.name} ${state}: checked`);
+  };
+  await page.goto(`${base}?seed=12345`);
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(`${base}?seed=12345`);
+  await page.waitForSelector("[data-roll]");
+  await page.click("[data-roll]");
+  await page.click('[data-box="maxiYatzy"]');
+  if (!(await page.waitForSelector(".mistake-alert", { timeout: 20000 }).then(() => true, () => false))) fail(`${viewport.name}: no alert without hint data`);
+  else {
+    const text = await page.textContent(".mistake-alert");
+    if ((await page.getAttribute(".mistake-alert", "data-rough")) !== "1") fail(`${viewport.name}: alert not marked rough`);
+    if (/That cost/.test(text) || !/Rough estimate: maybe \d+\.\d points? lost/.test(text) || !/Hint data unavailable/.test(text))
+      fail(`${viewport.name}: rough alert text "${text}"`);
+    await shot("09-alert-rough");
+    await page.click(".table-status", { position: { x: 4, y: 4 } });
+  }
+  await setAlerts(page, "off");
+  for (let i = 0; i < 400; i++) {
+    if (await page.isVisible(".final")) break;
+    await page.click(".best-button");
+    await page.waitForFunction(() => !document.querySelector(".best-button")?.disabled || document.querySelector(".final"), null, { timeout: 20000 });
+  }
+  await page.waitForSelector(".game-summary", { timeout: 20000 }).catch(() => fail(`${viewport.name}: no summary without hint data`));
+  await page.waitForFunction(() => !/Reviewing/.test(document.querySelector(".game-summary")?.textContent ?? "Reviewing"), null, { timeout: 60000 }).catch(() => {});
+  const summary = await page.textContent(".game-summary");
+  if ((await page.getAttribute(".game-summary", "data-lost-incomplete")) !== "1" || !/≥ \d/.test(summary) || !/could not be measured/.test(summary))
+    fail(`${viewport.name}: loss not marked incomplete: "${summary}"`);
+  await page.evaluate(() => document.querySelector(".game-summary").scrollIntoView({ block: "center" }));
+  await shot("10-summary-rough");
+  await page.click(".summary-stats-button");
+  const stats = await page.textContent("[data-personal-stats]");
+  if (!/1 incomplete left out/.test(stats) || !/\+/.test(await page.textContent(".last-games li:first-child .last-lost")))
+    fail(`${viewport.name}: stats do not mark the incomplete loss: "${stats.slice(0, 200)}"`);
+  if (!/Points lost per game–/.test(stats)) fail(`${viewport.name}: an incomplete loss counted in points lost per game`);
+  await page.evaluate(() => document.querySelector("[data-personal-stats]").scrollIntoView({ block: "start" }));
+  await shot("11-stats-rough");
+  if (errors.length) fail(`${viewport.name} rough: ${errors.join(" | ")}`);
+  await context.close();
 }
 
 async function review(viewport) {
@@ -164,6 +392,9 @@ async function review(viewport) {
     fail(`${viewport.name}: Play is not the default mode`);
   if ((await page.inputValue("[aria-label='Mistake alerts']")) !== "mistakes") fail(`${viewport.name}: alert default is not Mistakes`);
   await shot("01-play");
+  await options(page);
+  await shot("01b-options");
+  await closeOptions(page);
 
   // A box mistake: strike Maxi Yatzy on the first roll.
   await page.click("[data-roll]");
@@ -195,7 +426,7 @@ async function review(viewport) {
   }
 
   // A reroll mistake at "Everything": keep five dice and reroll one.
-  await page.selectOption("[aria-label='Mistake alerts']", "everything");
+  await setAlerts(page, "everything");
   await page.click("[data-roll]");
   await settle();
   let rerollAlert = false;
@@ -228,7 +459,7 @@ async function review(viewport) {
     if (await page.isVisible("text=Mixpanel")) fail(`${viewport.name}: the app mentions Mixpanel`);
     if (!(await page.isVisible("text=Made by"))) fail(`${viewport.name}: credit not visible`);
     await page.click("text=See my other projects");
-    await page.click(".site-navigation .home-link");
+    await page.click(".home-link");
     const opened = await page.evaluate(() => window.__opened);
     if (opened.join(" ") !== "https://andeplane.github.io/projects https://andeplane.github.io/")
       fail(`${viewport.name}: site links opened ${JSON.stringify(opened)}`);
@@ -238,7 +469,7 @@ async function review(viewport) {
   } else if (!(await page.isVisible("text=Usage statistics"))) fail(`${viewport.name}: web page lost its usage note`);
 
   // Best move to the end; the summary and the statistics.
-  await page.selectOption("[aria-label='Mistake alerts']", "off");
+  await setAlerts(page, "off");
   for (let i = 0; i < 400; i++) {
     if (await page.isVisible(".final")) break;
     await page.click(".best-button");
@@ -263,7 +494,7 @@ async function review(viewport) {
   await page.evaluate(() => document.querySelector("[data-personal-stats]").scrollIntoView({ block: "start" }));
   await shot("05-stats");
   // The history records the undo.
-  await page.click("text=History");
+  await page.click(".footer-actions >> text=History");
   if (!(await page.isVisible("text=undone after alert"))) fail(`${viewport.name}: history does not show the undone decision`);
   // Stats survive a reload (autosave) and are counted once.
   await page.reload();
@@ -279,7 +510,12 @@ async function review(viewport) {
   await context.close();
 }
 
-for (const viewport of viewports) await review(viewport);
+for (const viewport of viewports) {
+  await review(viewport);
+  await reviewIncoming(viewport);
+}
+await reviewClean(viewports[1]);
+await reviewRough(viewports[0]);
 await browser.close();
 console.log(notes.join("\n"));
 if (problems.length) {

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-type IconName = "dice" | "new" | "share" | "back" | "best" | "roll" | "check";
+type IconName = "dice" | "new" | "share" | "back" | "best" | "roll" | "check" | "more";
 
 export function GameIcon({ name }: { name: IconName }) {
   const paths: Record<IconName, ReactNode> = {
@@ -25,6 +25,13 @@ export function GameIcon({ name }: { name: IconName }) {
       </>
     ),
     check: <path d="m5 12 4 4L19 6" />,
+    more: (
+      <>
+        <circle cx="5" cy="12" r="1.6" fill="currentColor" />
+        <circle cx="12" cy="12" r="1.6" fill="currentColor" />
+        <circle cx="19" cy="12" r="1.6" fill="currentColor" />
+      </>
+    ),
   };
   return (
     <svg

@@ -67,6 +67,18 @@
   font-size: 13px;
   color: #f1d6da;
 }
+/* A rough estimate (hint data unavailable): said in words, not only by colour. */
+.mistake-note {
+  font-size: 12px;
+  font-style: italic;
+  color: #f1d6da;
+}
+.mistake-alert[data-rough] {
+  background: #3a3220;
+}
+.mistake-alert[data-rough] .mistake-text strong {
+  color: #ffe6a8;
+}
 .mistake-actions {
   display: flex;
   align-items: center;
@@ -230,6 +242,70 @@
 }
 .last-lost {
   color: var(--loss, #b32c35);
+}
+
+/* ------------------------------- before a link replaces an unfinished game */
+.replace-dialog {
+  width: min(440px, calc(100% - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  max-height: calc(100% - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: var(--ivory, #fbf6e8);
+  color: var(--ink, #1b2620);
+  font-family: var(--ui-font, sans-serif);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.55),
+    0 2px 8px rgba(0, 0, 0, 0.35);
+  overflow: auto;
+}
+.replace-dialog::backdrop {
+  background: rgba(3, 16, 11, 0.72);
+}
+.replace-body {
+  display: grid;
+  gap: 12px;
+  padding: 18px 20px 16px;
+}
+.replace-body h2 {
+  margin: 0;
+  font-family: var(--display-font, serif);
+  font-size: 21px;
+  line-height: 1.25;
+}
+.replace-body p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-soft, #46524b);
+}
+.replace-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+.replace-actions button {
+  flex: 1 1 140px;
+  min-height: 48px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  background: #fff;
+  color: var(--ink, #1b2620);
+  border: 1px solid #cdbf9d;
+}
+.replace-actions button:hover:not(:disabled) {
+  background: #f4ead2;
+}
+.replace-actions button.primary {
+  background: var(--brass, #f0c65a);
+  color: var(--brass-ink, #2a1c03);
+  border-color: #c8952e;
+}
+.replace-actions button.primary:hover:not(:disabled) {
+  background: var(--brass-hi, #f7d77d);
 }
 
 /* ------------------------------------------------- the iOS app's shell */

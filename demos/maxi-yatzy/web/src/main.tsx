@@ -1,4 +1,4 @@
-import { lazy, StrictMode, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { lazy, StrictMode, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import {
   CATEGORY_COUNT,
@@ -34,14 +34,19 @@ import {
   encodeShare,
   fromCompact,
   HASH_PREFIX,
+  isFinished,
+  isUnfinished,
   markUndoneAfterAlert,
   nextCursor,
   parentCursor,
   pathToCursor,
+  rewindSession,
+  sameGame,
   seekSession,
   sessionLog,
   STORAGE_KEY,
   toCompact,
+  wentBack,
   type Session,
   type SessionNode,
 } from "./session.ts";
@@ -65,6 +70,8 @@ import {
 import {
   addGame,
   hasGame,
+  isClean,
+  learningUsed,
   loadStats,
   markLearning,
   markNotMine,
@@ -72,7 +79,15 @@ import {
   summarizeStats,
   type PersonalStats,
 } from "./personalStats.ts";
-import { AlertSetting, GameSummary, MistakeAlert, PersonalStatsPanel } from "./PlayCoach.tsx";
+import {
+  AlertSetting,
+  GameSummary,
+  MistakeAlert,
+  PersonalStatsPanel,
+  ReplaceGameDialog,
+  uncleanReasons,
+  type IncomingGame,
+} from "./PlayCoach.tsx";
 import "./styles.css";
 import "./theme.css";
 import { DiceTray } from "./dice3d/DiceTray.tsx";
@@ -104,15 +119,31 @@ function savedSession(): Session | null {
   }
 }
 
-function initialSession(): { session: Session; how: "new" | "seed_link" | null } {
+/**
+ * The game to show when the page opens. A different ?seed= in the address
+ * starts that game, unless an unfinished game is saved: then the player is
+ * asked first (`incoming`). A shared game in the fragment is handled by the
+ * loading effect in Game, which asks in the same way.
+ */
+function initialSession(): { session: Session; how: "new" | "seed_link" | null; incoming: IncomingGame | null } {
   const saved = savedSession();
   const seed = seedFromUrl();
   if (location.hash.startsWith(HASH_PREFIX))
-    return { session: saved ?? createSession(seed ?? randomSeed()), how: null };
-  if (seed !== null && saved?.data.seed !== seed)
-    return { session: createSession(seed), how: "seed_link" };
-  if (saved) return { session: saved, how: null };
-  return { session: createSession(randomSeed()), how: "new" };
+    return { session: saved ?? createSession(seed ?? randomSeed()), how: null, incoming: null };
+  if (seed !== null && saved?.data.seed !== seed) {
+    if (saved && isUnfinished(saved)) return { session: saved, how: null, incoming: { kind: "seed", seed } };
+    return { session: createSession(seed), how: "seed_link", incoming: null };
+  }
+  if (saved) return { session: saved, how: null, incoming: null };
+  return { session: createSession(randomSeed()), how: "new", incoming: null };
+}
+
+/** Puts the current game's seed in the address and drops a shared game's fragment. */
+function showSeedInAddress(seed: number) {
+  const url = new URL(location.href);
+  url.searchParams.set("seed", String(seed));
+  url.hash = "";
+  window.history.replaceState(window.history.state, "", url);
 }
 
 const keepKey = (keep: readonly number[]) => keep.join("");
@@ -124,7 +155,12 @@ const storage = () => {
   }
 };
 
-function Game() {
+/**
+ * The game. `nav` is the site navigation, shown at the top of the game's
+ * header while the Play view is shown (null while another view is), so on
+ * phones it shares the compact top area with the game's controls.
+ */
+function Game({ nav }: { nav: ReactNode }) {
   const [start] = useState(initialSession);
   const [session, setSession] = useState(start.session);
   const sessionRef = useRef(session);
@@ -151,6 +187,10 @@ function Game() {
   const [shareMessage, setShareMessage] = useState("");
   const [shareFallback, setShareFallback] = useState("");
   const [historyOpen, setHistoryOpen] = useState(false);
+  /** The game options (New game, Share, mistake alerts) on phones, behind the ⋯ button. */
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const [rulesOpen, setRulesOpen] = useState(false);
   const solver = useRef<WorkerSolver | null>(null);
   const locked = useRef(false);
@@ -164,7 +204,11 @@ function Game() {
   const [reviews, setReviews] = useState<Record<string, DecisionReview | null>>({});
   const [mistake, setMistake] = useState<{ key: string; node: number; review: DecisionReview } | null>(null);
   const [stats, setStats] = useState<PersonalStats>(() => loadStats(storage()));
+  const statsRef = useRef(stats);
+  statsRef.current = stats;
   const [statsOpen, setStatsOpen] = useState(false);
+  /** A game from the address waiting for the player's answer (an unfinished game would be replaced). */
+  const [incoming, setIncoming] = useState<IncomingGame | null>(start.incoming);
   const hintCache = useRef(new Map<string, Promise<HintResult>>());
   /** Decisions whose mistake alert was shown (game key:node). */
   const alerted = useRef(new Set<string>());
@@ -223,7 +267,29 @@ function Game() {
     }
   }, []);
 
-  // A shared game in the address replaces the saved one.
+  /** Replaces the game with one from a shared or replay link. */
+  const openShared = useCallback(
+    (shared: Session) => {
+      generation.current++;
+      locked.current = false;
+      setBusy(false);
+      setRolling(null);
+      updateSession(shared, true);
+      setStats((current) => {
+        const next = markNotMine(current, shared.data.seed);
+        saveStats(storage(), next);
+        return next;
+      });
+      setMessage("Shared game loaded. Back and History show how it was played.");
+      setError("");
+      track("Game Started", { how: "shared_link" });
+      showSeedInAddress(shared.data.seed);
+    },
+    [updateSession],
+  );
+
+  // A shared game in the address replaces the saved one; an unfinished game
+  // is replaced only if the player says so (see `incoming`).
   useEffect(() => {
     let canceled = false;
     const load = () => {
@@ -232,22 +298,18 @@ function Game() {
       decodeShare(location.hash)
         .then((shared) => {
           if (canceled) return;
-          generation.current++;
-          locked.current = false;
-          setBusy(false);
-          setRolling(null);
-          updateSession(shared, true);
-          setStats((current) => {
-            const next = markNotMine(current, shared.data.seed);
-            saveStats(storage(), next);
-            return next;
-          });
-          setMessage("Shared game loaded. Back and History show how it was played.");
-          setError("");
-          track("Game Started", { how: "shared_link" });
-          const url = new URL(location.href);
-          url.hash = "";
-          window.history.replaceState(window.history.state, "", url);
+          const current = sessionRef.current;
+          if (sameGame(current, shared)) {
+            // The player's own game (a link they shared): it is already here.
+            showSeedInAddress(current.data.seed);
+            setMessage("This link is your own game, already open here.");
+            return;
+          }
+          if (isUnfinished(current)) {
+            setIncoming({ kind: "shared", session: shared });
+            return;
+          }
+          openShared(shared);
         })
         .catch(() => {
           if (!canceled)
@@ -261,7 +323,51 @@ function Game() {
       canceled = true;
       window.removeEventListener("hashchange", load);
     };
-  }, [updateSession]);
+  }, [updateSession, openShared]);
+
+  /** The player's answer about a game from the address: open it, or keep the current game. */
+  function answerIncoming(open: boolean) {
+    const request = incoming;
+    setIncoming(null);
+    if (!request) return;
+    if (!open) {
+      showSeedInAddress(sessionRef.current.data.seed);
+      setMessage("Your game is kept; the link was not opened.");
+      return;
+    }
+    if (request.kind === "shared") {
+      openShared(request.session);
+      return;
+    }
+    generation.current++;
+    locked.current = false;
+    setBusy(false);
+    setRolling(null);
+    updateSession(createSession(request.seed), true);
+    setMessage(`Game ${request.seed}. Roll to start turn 1.`);
+    setError("");
+    track("Game Started", { how: "seed_link" });
+  }
+
+  // The options menu closes on a tap outside it and on Escape (focus back on its button).
+  useEffect(() => {
+    if (!menuOpen) return;
+    const outside = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (!menuRef.current?.contains(target) && !menuButtonRef.current?.contains(target)) setMenuOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setMenuOpen(false);
+      menuButtonRef.current?.focus();
+    };
+    document.addEventListener("pointerdown", outside, true);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside, true);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [menuOpen]);
 
   /** The hint of the position at a node, requested once per game and node. */
   function hintFor(node: number, at: GameState): Promise<HintResult> {
@@ -360,15 +466,19 @@ function Game() {
     if (!gameOver || gameReview.pending > 0 || loadingShared) return;
     if (hasGame(stats, seed) || stats.notMine.includes(seed)) return;
     const undoneAfterAlert = anyUndoneAfterAlert(session);
+    const usedBack = wentBack(session);
     const usedBestMove = session.data.nodes.some((node) => node.actor === "computer");
-    const usedLearning = learning || stats.learningSeeds.includes(seed);
+    const usedLearning = learning || learningUsed(stats, seed);
     const next = addGame(stats, {
       seed,
       score: totalScore(state),
-      lost: gameReview.reviewed === decisionNodes.length ? gameReview.lost : null,
+      // Rough (fallback) and failed reviews are left out: then the sum is incomplete.
+      lost: gameReview.reviewed > 0 ? gameReview.lost : null,
+      lostIncomplete: gameReview.reviewed < decisionNodes.length,
       mistakes: gameReview.mistakes,
       bonus: upperTotal(state) >= 84,
-      clean: !undoneAfterAlert && !usedBestMove && !usedLearning,
+      clean: isClean({ usedBack, usedBestMove, usedLearning }),
+      usedBack,
       undoneAfterAlert,
       usedBestMove,
       usedLearning,
@@ -437,7 +547,8 @@ function Game() {
       track("Game Finished", {
         score: totalScore(after),
         bonus: upperTotal(after) >= 84,
-        learning,
+        // Learning used at any time during the game, not only the toggle now.
+        learning: learningRef.current || learningUsed(statsRef.current, next.data.seed),
         used_best_move: usedBest.current,
         hints: usedProvisional.current ? "provisional" : "solver",
         alerts: alertLevelRef.current,
@@ -549,16 +660,21 @@ function Game() {
     const node = sessionRef.current.data.cursor;
     const undone = sessionRef.current.data.nodes[node - 1].action;
     let current = sessionRef.current;
+    const wasClean = !wentBack(current);
     const afterAlert = fromAlert || alerted.current.has(`${gameKey}:${node}`);
     if (afterAlert) current = markUndoneAfterAlert(current, node);
-    updateSession(seekSession(current, parentCursor(current)));
+    const next = rewindSession(current, parentCursor(current));
+    updateSession(next);
     // Keep the hold of an undone reroll, so the player can choose again from it.
     if (undone.type === "roll" && currentState(sessionRef.current).dice !== null) setHold([...undone.hold]);
     setMistake(null);
+    const nowUnclean = wasClean && wentBack(next) && !isFinished(next);
     setMessage(
       afterAlert
         ? "Decision taken back: choose again. (This game no longer counts as clean.)"
-        : "Back one step. The same choice gives the same dice again.",
+        : nowUnclean
+          ? "Back one step. Going back means this game no longer counts as clean."
+          : "Back one step. The same choice gives the same dice again.",
     );
     setError("");
     if (fromAlert) track("Mistake Undone", { turn: currentState(sessionRef.current).turn + 1 });
@@ -567,8 +683,10 @@ function Game() {
   function seek(cursor: number) {
     if (locked.current) return;
     setMistake(null);
-    updateSession(seekSession(sessionRef.current, cursor));
-    setMessage("");
+    const wasClean = !wentBack(sessionRef.current);
+    const next = rewindSession(sessionRef.current, cursor);
+    updateSession(next);
+    setMessage(wasClean && wentBack(next) ? "Going back in History means this game no longer counts as clean." : "");
   }
 
   const replayNext = () =>
@@ -690,41 +808,79 @@ function Game() {
   return (
     <main className="play-page">
       <div className="top-bar">
-      <header className="header">
-        <div className="game-title">
-          <GameIcon name="dice" />
-          <h1>{GAME_TITLE}</h1>
-        </div>
-        <div className="new-games">
-          <button onClick={newGame} disabled={disabled}>
-            <GameIcon name="new" />
-            <span>New game</span>
-          </button>
-          <button className="share-button" onClick={() => void share()} disabled={sharing || loadingShared}>
-            <GameIcon name="share" />
-            <span>{sharing ? "Preparing link…" : "Share"}</span>
-          </button>
-        </div>
-      </header>
-      {(shareMessage || shareFallback) && (
-        <div className="share-result" role="status">
-          <span>{shareMessage}</span>
-          {shareFallback && (
-            <input aria-label="Game link" readOnly value={shareFallback} onFocus={(e) => e.currentTarget.select()} />
-          )}
-        </div>
-      )}
-      <div className="toolbar">
-        <div className="mode-switch" role="group" aria-label="Play mode">
-          <button aria-pressed={!learning} onClick={() => learning && toggleLearning()}>
-            Play
-          </button>
-          <button aria-pressed={learning} onClick={() => !learning && toggleLearning()}>
-            Learning
-          </button>
-        </div>
-        {!learning && <AlertSetting level={alertLevel} onChange={changeAlertLevel} />}
-      </div>
+        {nav}
+        {/* Wide screens: title and New game/Share, then mode and alerts (two rows).
+            Phones and short screens: one row of title, mode and ⋯, which opens
+            New game, Share and the alert setting (.game-menu). */}
+        <header className="header">
+          <div className="game-title">
+            <GameIcon name="dice" />
+            <h1>{GAME_TITLE}</h1>
+          </div>
+          <div className="header-tools">
+            <div className="mode-switch" role="group" aria-label="Play mode">
+              <button aria-pressed={!learning} onClick={() => learning && toggleLearning()}>
+                Play
+              </button>
+              <button aria-pressed={learning} onClick={() => !learning && toggleLearning()}>
+                Learning
+              </button>
+            </div>
+            <button
+              type="button"
+              className="menu-button"
+              ref={menuButtonRef}
+              aria-expanded={menuOpen}
+              aria-controls="game-menu"
+              aria-label="Game options"
+              title="Game options"
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              <GameIcon name="more" />
+            </button>
+            <div
+              className="game-menu"
+              id="game-menu"
+              ref={menuRef}
+              role="group"
+              aria-label="Game options"
+              data-open={menuOpen ? "" : undefined}
+            >
+              <div className="new-games">
+                <button
+                  onClick={() => {
+                    setMenuOpen(false);
+                    newGame();
+                  }}
+                  disabled={disabled}
+                >
+                  <GameIcon name="new" />
+                  <span>New game</span>
+                </button>
+                <button
+                  className="share-button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    void share();
+                  }}
+                  disabled={sharing || loadingShared}
+                >
+                  <GameIcon name="share" />
+                  <span>{sharing ? "Preparing link…" : "Share"}</span>
+                </button>
+              </div>
+              {!learning && <AlertSetting level={alertLevel} onChange={changeAlertLevel} />}
+            </div>
+          </div>
+        </header>
+        {(shareMessage || shareFallback) && (
+          <div className="share-result" role="status">
+            <span>{shareMessage}</span>
+            {shareFallback && (
+              <input aria-label="Game link" readOnly value={shareFallback} onFocus={(e) => e.currentTarget.select()} />
+            )}
+          </div>
+        )}
       </div>
       <div className="play-layout">
         <div className="play-left">
@@ -894,7 +1050,12 @@ function Game() {
               score={totalScore(state)}
               review={gameReview}
               mistakeThreshold={mistakeThreshold(alertLevel)}
-              undoneAfterAlert={anyUndoneAfterAlert(session)}
+              uncleanBecause={uncleanReasons({
+                usedBack: wentBack(session),
+                usedBestMove: session.data.nodes.some((node) => node.actor === "computer"),
+                usedLearning: learning || learningUsed(stats, session.data.seed),
+              })}
+              fromLink={stats.notMine.includes(session.data.seed)}
               onShowStats={() => setStatsOpen(true)}
             />
           )}
@@ -980,6 +1141,14 @@ function Game() {
           onDismiss={() => setMistake(null)}
         />
       )}
+      {incoming && (
+        <ReplaceGameDialog
+          incoming={incoming}
+          current={state}
+          onKeep={() => answerIncoming(false)}
+          onOpen={() => answerIncoming(true)}
+        />
+      )}
       <Celebrations state={state} seed={session.data.seed} />
       <SiteCredit />
     </main>
@@ -1049,34 +1218,63 @@ function App() {
     window.scrollTo({ top: 0 });
     track("View Opened", { view: viewName(next) });
   };
+  const home = (
+    <a className="home-link" href="/">
+      ← Anders Hafreager
+    </a>
+  );
+  const tabs = (
+    <nav className="site-navigation" aria-label="Main navigation">
+      {(
+        [
+          ["game", "Play"],
+          ["stats", "Statistics", "Stats"],
+          ["theory", "Theory"],
+        ] as const
+      ).map(([value, label, short]) => (
+        <a
+          key={value}
+          href={href(value)}
+          aria-current={page === value ? "page" : undefined}
+          onClick={(event) => {
+            if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            navigate(value);
+          }}
+        >
+          {short ? (
+            // The narrowest phones show the short label (styles.css).
+            <>
+              <span className="nav-long">{label}</span>
+              <span className="nav-short">{short}</span>
+            </>
+          ) : (
+            label
+          )}
+        </a>
+      ))}
+      {page !== "game" && home}
+    </nav>
+  );
+  // The Play view lays out the views and the home link in its own top area
+  // (one row with its header in short landscape); the other views show them above.
   return (
     <>
-      <nav className="site-navigation" aria-label="Main navigation">
-        {(
-          [
-            ["game", "Play"],
-            ["stats", "Statistics"],
-            ["theory", "Theory"],
-          ] as const
-        ).map(([value, label]) => (
-          <a
-            key={value}
-            href={href(value)}
-            aria-current={page === value ? "page" : undefined}
-            onClick={(event) => {
-              if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-              event.preventDefault();
-              navigate(value);
-            }}
-          >
-            {label}
-          </a>
-        ))}
-        <a className="home-link" href="/">
-          ← Anders Hafreager
-        </a>
-      </nav>
-      <div hidden={page !== "game"}>{visitedGame && <Game />}</div>
+      {page !== "game" && tabs}
+      <div hidden={page !== "game"}>
+        {visitedGame && (
+          <Game
+            nav={
+              page === "game" ? (
+                <>
+                  {tabs}
+                  {home}
+                </>
+              ) : null
+            }
+          />
+        )}
+      </div>
       <Suspense
         fallback={
           <main aria-busy="true">
