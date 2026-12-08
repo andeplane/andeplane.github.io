@@ -5,9 +5,11 @@ import { fallBackToOriginal, thumbnailFor, THUMB_HEIGHT, THUMB_WIDTH } from '@/l
 
 interface Props {
   project: ProjectMeta
+  /** Load the thumbnail right away (cards on the first screen). */
+  eager?: boolean
 }
 
-export default function ProjectCard({ project }: Props) {
+export default function ProjectCard({ project, eager = false }: Props) {
   return (
     <Link
       to={`/projects/${project.slug}`}
@@ -56,7 +58,7 @@ export default function ProjectCard({ project }: Props) {
                 objectFit: project.portrait ? 'contain' : 'cover',
                 padding: project.portrait ? '0.5rem' : 0,
               }}
-              loading="lazy"
+              loading={eager ? 'eager' : 'lazy'}
             />
           </div>
         )}

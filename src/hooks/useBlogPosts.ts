@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { parseFrontmatter } from '@/lib/frontmatter'
 import type { BlogPostMeta } from '@/types'
+import blogIndex from 'virtual:blog-index'
 
 const rawModules = import.meta.glob('/src/content/blog/*.md', { query: '?raw', eager: false })
 
@@ -8,37 +9,9 @@ function slugFromPath(path: string): string {
   return path.split('/').pop()!.replace(/\.md$/, '')
 }
 
+/** Every post's front matter, newest first, read at build time (see scripts/vite-blog-index.ts). */
 export function useBlogPosts(): { posts: BlogPostMeta[]; loading: boolean } {
-  const [posts, setPosts] = useState<BlogPostMeta[]>([])
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    let cancelled = false
-    const entries = Object.entries(rawModules)
-
-    Promise.all(
-      entries.map(async ([path, load]) => {
-        const mod = await load() as { default: string }
-        const { data } = parseFrontmatter<Omit<BlogPostMeta, 'slug'>>(mod.default)
-        return {
-          slug: slugFromPath(path),
-          title: data.title ?? 'Untitled',
-          date: data.date ?? '',
-          description: data.description ?? '',
-          tags: data.tags ?? [],
-        } satisfies BlogPostMeta
-      })
-    ).then((result) => {
-      if (!cancelled) {
-        setPosts(result.sort((a, b) => b.date.localeCompare(a.date)))
-        setLoading(false)
-      }
-    })
-
-    return () => { cancelled = true }
-  }, [])
-
-  return { posts, loading }
+  return { posts: blogIndex, loading: false }
 }
 
 export function useBlogPost(slug: string): { content: string; meta: BlogPostMeta | null; loading: boolean } {

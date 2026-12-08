@@ -5,7 +5,7 @@ import { sortProjects } from '@/lib/projectList'
 
 const modules = import.meta.glob<{ default: ProjectMeta }>('/src/content/projects/*.ts', { eager: true })
 
-/** All projects in featured order. Shared by the Projects page and the homepage carousel. */
+/** All projects in featured order. Shared by the Projects page and the homepage Featured grid. */
 export function useProjects(): ProjectMeta[] {
   return useMemo(() => sortProjects(Object.values(modules).map((m) => m.default), 'featured', featuredSlugs), [])
 }
