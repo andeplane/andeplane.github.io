@@ -162,23 +162,23 @@ decisions, valued with the table (95% intervals about ±0.05 points).
 
 | experiment | expected | simulated mean (95% CI) | median | bonus | Maxi Yatzy |
 | --- | --- | --- | --- | --- | --- |
-| optimal | 496.633 | 496.55 (496.42 to 496.67) | 511 | 97.5% | 84.0% |
-| never saves on purpose | 413.29 | 413.19 (413.03 to 413.34) | 415 | 79.3% | 28.7% |
-| old provisional heuristic | 428.50 | 428.45 (428.28 to 428.62) | 423 | 64.8% | 50.0% |
-| greedy (this turn only) | 336.20 | 336.22 (336.09 to 336.34) | 322 | 4.3% | 27.7% |
-| random legal play | 34.63 | 34.62 (34.59 to 34.66) | 34 | 0.0% | 0.01% |
-| optimal, no saved rolls | 394.558 | 394.55 (394.40 to 394.70) | 401 | 72.1% | 22.8% |
-| optimal, Tactic bonus (+50 at 75) | 462.458 | 462.45 (462.34 to 462.56) | 473 | 97.8% | 90.2% |
-| optimal, full straight 30 | 500.238 | 500.30 (500.17 to 500.44) | 514 | 97.5% | 83.7% |
+| optimal | 496.633 | 496.67 (496.54 to 496.80) | 511 | 97.6% | 84.1% |
+| never saves on purpose | 413.28 | 413.35 (413.20 to 413.51) | 415 | 79.3% | 28.8% |
+| old provisional heuristic | 428.51 | 428.43 (428.26 to 428.61) | 423 | 64.8% | 49.9% |
+| greedy (this turn only) | 336.19 | 336.16 (336.04 to 336.29) | 322 | 4.3% | 27.7% |
+| random legal play | 34.65 | 34.60 (34.56 to 34.64) | 33 | 0.0% | 0.006% |
+| optimal, no saved rolls | 394.558 | 394.56 (394.41 to 394.71) | 401 | 72.0% | 22.9% |
+| optimal, Tactic bonus (+50 at 75) | 462.458 | 462.42 (462.31 to 462.54) | 473 | 97.8% | 90.2% |
+| optimal, full straight 30 | 500.238 | 500.13 (500.00 to 500.26) | 514 | 97.5% | 83.6% |
 
 Saving rolls is worth 102.08 points per game (496.633 − 394.558, exact). Two
 optimal players: the first wins 49.73% (ties 0.54%); optimal beats the old
-heuristic 72.2%, the never-saving player 79.3% and greedy play 94.5% of
-independent games. Run times on two cores: 1,000,000 optimal games in 7.1 min;
+heuristic 72.2%, the never-saving player 79.2% and greedy play 94.5% of
+independent games. Run times on two cores: 1,000,000 optimal games in 8.1 min;
 solves of the variants 1.2 min (no saved rolls), 15 min (Tactic) and 7.8 min
-(full straight 30); the other experiments 3 to 10 min each (longer after a
+(full straight 30); the other experiments 3 to 9 min each (longer after a
 restart of the machine, with the table not yet in the page cache, which is
-why the script reads it first). `build_statistics.py` takes 45 s; the
+why the script reads it first). `build_statistics.py` takes 35 s; the
 published bundle is 2.3 MB (`analysis.json` 1.1 MB, 0.47 MB gzipped).
 
 ```sh

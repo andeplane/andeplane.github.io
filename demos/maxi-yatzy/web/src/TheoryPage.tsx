@@ -139,9 +139,9 @@ export default function TheoryPage() {
           <h2>One million games, and what saved rolls are worth</h2>
           <p>
             The <a href="?view=stats">statistics</a> come from one million games played with the optimal strategy by the
-            native solver, each recorded turn by turn and replayable here. They average 496.55 points (95% interval
-            496.42 to 496.67, against the exact 496.63); the median is 511, the middle 80% of games score 390 to 566,
-            and the best scored 622. The bonus came in 97.5% of the games and Maxi Yatzy in 84.0%.
+            native solver, each recorded turn by turn and replayable here. They average 496.67 points (95% interval
+            496.54 to 496.80, against the exact 496.63); the median is 511, the middle 80% of games score 390 to 566,
+            and the best scored 626. The bonus came in 97.6% of the games and Maxi Yatzy in 84.1%.
           </p>
           <p>
             The same solver, run for the rules without saved rolls, gives 394.56: being able to save rolls is worth{" "}

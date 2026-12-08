@@ -39,15 +39,15 @@ games played with the optimal strategy: the score distribution, every box and
 the turn it is filled, the bonus and Maxi Yatzy, saved rolls turn by turn,
 cohorts after any turn with Wilson intervals, the luck of every turn measured
 with the exact table, head-to-head odds and recorded games that open in the
-game for replay. Optimal play averaged **496.55** points (95% interval
-496.42–496.67; exact 496.63), with a median of 511; the bonus came in
-**97.5%** of the games and Maxi Yatzy in **84.0%**.
+game for replay. Optimal play averaged **496.67** points (95% interval
+496.54–496.80; exact 496.63), with a median of 511; the bonus came in
+**97.6%** of the games and Maxi Yatzy in **84.1%**.
 
 Seven more experiments of one million games each compare strategies and
 rules. Saving rolls is worth **102.08 points** per game: the exact optimum
 without saved rolls is 394.56. A player who plays each turn perfectly but
 never stops early to save a roll scores 413.3, the old provisional heuristic
-428.5, a greedy player 336.2 and random play 34.6. The Tactic edition's bonus
+428.5, a greedy player 336.2 and random play 34.7. The Tactic edition's bonus
 (+50 at 75) gives 462.46, a full straight worth 30 gives 500.24.
 
 ## Why it is hard
