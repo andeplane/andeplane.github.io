@@ -157,9 +157,9 @@ the finished layers. Doubles take 5.7 GB in total (float would take 2.85 GB).
 | --- | --- |
 | Expected final score of optimal play | **496.633** points |
 | Same, if the upper bonus were impossible (class 0 at the start) | 425.282 points |
-| Simulated mean, 50,000 games (seed 20261207) | 496.33 ± 0.29 (sd 64.5; z = −1.05) |
+| Simulated mean, 50,000 games (seed 20261207) | 496.89 ± 0.29 (sd 64.3; z = 0.91) |
 | Upper bonus reached | 97.6% of games |
-| Maxi Yatzy (100) scored | 84.0% of games |
+| Maxi Yatzy (100) scored | 84.2% of games |
 | Internal inconsistencies in the simulation | 0 |
 | Monotonicity in saved rolls (`check`) | 678,526,976 pairs, 0 violations |
 
@@ -174,7 +174,7 @@ Per-box means and the score histogram are in
 | `bench`, double, single thread (extrapolated) | 17.0 min |
 | Full solve, double, 2 threads (actual) | 11.3 min |
 | `check` over the whole table | 5 s |
-| `simulate`, 50,000 games, 2 threads | 9.2 min |
+| `simulate`, 50,000 games, 2 threads | 7.5 min |
 
 The table holds 711,999,447 doubles: 5.70 GB (5.3 GiB) on disk, the largest
 layer (t = 11) 1.07 GB.
@@ -258,7 +258,7 @@ uncompressed; interpolating classes fails (2.7 points RMS, above); the
 quantized full table is lossless enough but 10 times over the budget. A
 trained model (MLP or boosted trees) was not needed: the Tucker shards reach
 0.05 points per game at 20 MB. Independent noise of standard deviation 0.05,
-0.2 and 1 point on every value costs about 0.013, 0.20 and 4.3 points per game
+0.2 and 1 point on every value costs about 0.014, 0.19 and 4.4 points per game
 (2,000 games), so the loss grows with the square of the value error, and the
 structured error of the shards costs less than noise of the same size.
 
@@ -277,7 +277,7 @@ class, and only `W_0 .. W_{2+s}` for the `s` rolls actually saved, not every
 simulator therefore has its own scalar turn solver for a single class and
 `j <= 2 + s` (the same recursion, the same keep lattice), which makes a game
 about 20 times cheaper than recomputing the whole mask as `maxi-yatzy
-simulate` does: one million optimal games take 7 minutes on two cores.
+simulate` does: one million optimal games take 8 minutes on two cores.
 
 Checks inside the simulator, on every game:
 
