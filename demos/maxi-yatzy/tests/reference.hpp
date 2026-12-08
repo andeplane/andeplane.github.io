@@ -21,7 +21,7 @@ namespace reference {
 using Dice = std::array<int, 6>;  // values 1..6, kept sorted when stored
 
 // Category ids follow web/src/engine.ts CATEGORY_IDS.
-inline int score(int category, const Dice& dice) {
+inline int score(int category, const Dice& dice, int fullStraight = 21) {
   if (category < 6) {
     int s = 0;
     for (int x : dice)
@@ -73,7 +73,7 @@ inline int score(int category, const Dice& dice) {
       case 17: ok = is({4, 2}); break;
       case 19: ok = is({6}); break;
     }
-    if (ok) best = std::max(best, category == 19 ? 100 : total);
+    if (ok) best = std::max(best, category == 19 ? 100 : category == 14 ? fullStraight : total);
   }
   return best;
 }
@@ -81,6 +81,8 @@ inline int score(int category, const Dice& dice) {
 struct Game {
   std::vector<int> categories;
   int threshold, bonus, rerolls;
+  bool saveRolls = true;  // false: rerolls left when a box is filled are lost
+  int fullStraight = 21;
 };
 
 class Solver {
@@ -142,8 +144,8 @@ class Solver {
       for (size_t i = 0; i < game.categories.size(); ++i) {
         if (mask >> i & 1) continue;
         int c = game.categories[i];
-        int s = score(c, d);
-        best = std::max(best, s + value(mask | (1u << i), upper + (c < 6 ? s : 0), left));
+        int s = score(c, d, game.fullStraight);
+        best = std::max(best, s + value(mask | (1u << i), upper + (c < 6 ? s : 0), game.saveRolls ? left : 0));
       }
       if (after) {
         for (int hold = 0; hold < 63; ++hold) {  // never hold all six

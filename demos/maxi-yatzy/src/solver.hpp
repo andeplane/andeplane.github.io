@@ -26,12 +26,27 @@ struct Config {
   int threshold = kBonusThreshold;
   int bonus = kBonusValue;
   int rerolls = kRerollsPerTurn;
+  int fullStraight = 21;   // points for 1-2-3-4-5-6
+  bool saveRolls = true;   // false: rerolls not used in a turn are lost
 
   static Config full() {
     Config c;
     for (int i = 0; i < kCategories; ++i) c.categories.push_back(i);
     return c;
   }
+  // The full game under a named rule set: "standard" (Alga: saved rolls,
+  // +100 at 84, full straight 21), "nosave" (unused rerolls are lost),
+  // "tactic" (+50 at 75), "fs30" (full straight worth 30).
+  static Config named(const std::string& name) {
+    Config c = full();
+    if (name == "standard") return c;
+    if (name == "nosave") c.saveRolls = false;
+    else if (name == "tactic") c.threshold = 75, c.bonus = 50;
+    else if (name == "fs30") c.fullStraight = 30;
+    else throw std::runtime_error("unknown rules " + name + " (standard|nosave|tactic|fs30)");
+    return c;
+  }
+  int score(int category, const Counts& counts) const { return scoreWith(category, counts, fullStraight); }
   int boxes() const { return static_cast<int>(categories.size()); }
   uint64_t hash() const {
     uint64_t h = 1469598103934665603ull;
@@ -40,6 +55,10 @@ struct Config {
     mix(1000 + threshold);
     mix(2000 + bonus);
     mix(3000 + rerolls);
+    // Mixed in only when not the default, so tables solved before these
+    // options existed keep their hash.
+    if (fullStraight != 21) mix(4000 + fullStraight);
+    if (!saveRolls) mix(5000);
     return h;
   }
 };
@@ -126,8 +145,9 @@ class Layout {
     return F;
   }
   int classesOf(uint32_t mask) const { return upper[facesOf(mask)].n; }
-  // Saved rolls at the start of a turn with t boxes filled: 0..rerolls*t.
-  int rows(int t) const { return config.rerolls * t + 1; }
+  // Saved rolls at the start of a turn with t boxes filled: 0..rerolls*t
+  // (always 0 without saved rolls).
+  int rows(int t) const { return config.saveRolls ? config.rerolls * t + 1 : 1; }
   // Class of an upper total for a mask (totals >= threshold or hopeless: 0).
   int classOf(uint32_t mask, int total) const {
     const UpperClasses& u = upper[facesOf(mask)];
@@ -179,7 +199,7 @@ class Solver {
       int cat = cfg.categories[i];
       for (int r = 0; r < sets.rolls(); ++r) {
         const Counts& c = sets.counts[sets.multisetOfRoll(r)];
-        int value = isUpper(cat) ? c[cat] : score(cat, c);  // upper: dice count
+        int value = isUpper(cat) ? c[cat] : cfg.score(cat, c);  // upper: dice count
         if (value > 0) nonzero[i].push_back({r, value});
       }
     }
@@ -234,7 +254,10 @@ class Solver {
     const int np = padded(n);
     if (np > 96) throw std::runtime_error("too many upper classes");
     const int R = cfg.rerolls;
-    const int J = R * (t + 1);  // rerolls available at most in this turn
+    // Rerolls available at most in this turn; stopping with j left saves j
+    // (or nothing without saved rolls).
+    const int J = cfg.saveRolls ? R * (t + 1) : R;
+    auto saved = [&](int j) { return cfg.saveRolls ? j : 0; };
     Real* L = sc.lattice.data();
     Real* best = sc.best.data();
     Real* acc = sc.acc.data();
@@ -273,7 +296,7 @@ class Solver {
       for (int a = 0; a < np; ++a) best[a] = Real(-1e30);
       for (int i : openLower) {
         uint32_t nm = mask | (1u << i);
-        const Real* v = row(nm, j);
+        const Real* v = row(nm, saved(j));
         Real* r = sc.rows.data() + size_t(i) * 96;
         for (int a = 0; a < n; ++a) r[a] = v[a];
         for (int a = 0; a < np; ++a) best[a] = std::max(best[a], r[a]);
@@ -283,7 +306,7 @@ class Solver {
         int i = openUpper[u];
         int f = cfg.categories[i] + 1;
         uint32_t nm = mask | (1u << i);
-        const Real* v = row(nm, j);
+        const Real* v = row(nm, saved(j));
         const UpperMove& mv = layout.moves[F][f - 1];
         for (int k = 0; k <= kDice; ++k) {
           Real* g = upperG + (u * 7 + k) * np;

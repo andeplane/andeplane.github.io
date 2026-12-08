@@ -53,8 +53,10 @@ inline int highestWith(const Counts& c, int min, int skip = 0) {
   return 0;
 }
 
-// Score of a box for six dice given as face counts (sum must be 6).
-inline int score(int category, const Counts& c) {
+// Score of a box for six dice given as face counts (sum must be 6), with the
+// value of the full straight as a parameter (21 in the Alga rules; rule
+// variants in the statistics use 30).
+inline int scoreWith(int category, const Counts& c, int fullStraight) {
   if (isUpper(category)) return (category + 1) * c[category];
   int sum = 0;
   for (int f = 1; f <= kFaces; ++f) sum += f * c[f - 1];
@@ -76,7 +78,7 @@ inline int score(int category, const Counts& c) {
     case LargeStraight:
       return (c[1] && c[2] && c[3] && c[4] && c[5]) ? 20 : 0;
     case FullStraight:
-      return (c[0] == 1 && c[1] == 1 && c[2] == 1 && c[3] == 1 && c[4] == 1 && c[5] == 1) ? 21 : 0;
+      return (c[0] == 1 && c[1] == 1 && c[2] == 1 && c[3] == 1 && c[4] == 1 && c[5] == 1) ? fullStraight : 0;
     case Cabin: return bestGroups(c, 3, 2);
     case House: return bestGroups(c, 3, 3);
     case Tower: return bestGroups(c, 4, 2);
@@ -88,6 +90,8 @@ inline int score(int category, const Counts& c) {
   }
   return 0;
 }
+
+inline int score(int category, const Counts& c) { return scoreWith(category, c, 21); }
 
 // The 924 multisets of 0..6 dice, ordered by size and then lexicographically
 // by counts (descending counts of face 1 first). Size-6 multisets are the

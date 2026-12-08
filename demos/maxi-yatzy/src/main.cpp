@@ -2,13 +2,15 @@
 //
 //   maxi-yatzy scores                       JSON table of all 462 rolls x 20 boxes
 //   maxi-yatzy bench [--samples N] [--threads T] [--real float|double]
-//   maxi-yatzy solve [--dir D] [--threads T] [--real float|double]
-//   maxi-yatzy value [--dir D] MASK UPPER SAVED
-//   maxi-yatzy check [--dir D]
+//   maxi-yatzy solve [--dir D] [--threads T] [--real float|double] [--rules R]
+//   maxi-yatzy value [--dir D] [--rules R] MASK UPPER SAVED
+//   maxi-yatzy check [--dir D] [--rules R]
 //   maxi-yatzy simulate [--dir D] [--games N] [--seed S] [--threads T] [--output F]
 //
 // `solve` writes one file per layer (t = boxes filled) to D, newest last, and
-// resumes from the finished layers it finds there.
+// resumes from the finished layers it finds there. --rules selects a rule
+// variant for the statistics (standard, nosave, tactic, fs30; see
+// Config::named); the table records it in its header.
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -39,6 +41,7 @@ struct Options {
   long games = 10000;
   uint32_t seed = 20261207;
   std::string output;
+  std::string rules = "standard";
   std::vector<std::string> positional;
 };
 
@@ -57,6 +60,7 @@ Options parse(int argc, char** argv, int first) {
     else if (a == "--games") o.games = std::stol(need());
     else if (a == "--seed") o.seed = static_cast<uint32_t>(std::stoul(need()));
     else if (a == "--output") o.output = need();
+    else if (a == "--rules") o.rules = need();
     else o.positional.push_back(a);
   }
   if (o.threads < 1 || o.threads > 64) throw std::runtime_error("--threads 1..64");
@@ -136,11 +140,11 @@ int commandBench(const Options& o) {
 template <class Real>
 int commandSolve(const Options& o) {
   Multisets sets;
-  Layout L(Config::full());
+  Layout L(Config::named(o.rules));
   Solver<Real> solver(L, sets);
   fs::create_directories(o.dir);
-  std::printf("%s solve start: pid %d, real=%s, threads %d, dir %s\n", timestamp().c_str(), getpid(),
-              o.real.c_str(), o.threads, o.dir.c_str());
+  std::printf("%s solve start: pid %d, real=%s, threads %d, rules %s, dir %s\n", timestamp().c_str(), getpid(),
+              o.real.c_str(), o.threads, o.rules.c_str(), o.dir.c_str());
   int resume = L.m + 1;
   while (resume - 1 >= 0 && layerValid<Real>(L, o.dir, resume - 1)) --resume;
   std::vector<Real> next;
@@ -184,7 +188,7 @@ int commandSolve(const Options& o) {
 template <class Real>
 int commandValue(const Options& o) {
   if (o.positional.size() != 3) throw std::runtime_error("value MASK UPPER SAVED");
-  Layout L(Config::full());
+  Layout L(Config::named(o.rules));
   uint32_t mask = std::stoul(o.positional[0], nullptr, 0);
   int upper = std::stoi(o.positional[1]), saved = std::stoi(o.positional[2]);
   int t = std::popcount(mask);
@@ -198,7 +202,7 @@ int commandValue(const Options& o) {
 
 template <class Real>
 int commandCheck(const Options& o) {
-  Layout L(Config::full());
+  Layout L(Config::named(o.rules));
   size_t violations = 0, pairs = 0;
   double worst = 0;
   for (int t = 0; t <= L.m; ++t) {
@@ -230,6 +234,7 @@ int commandCheck(const Options& o) {
 // must agree with V(start) within sampling error.
 template <class Real>
 int commandSimulate(const Options& o) {
+  if (o.rules != "standard") throw std::runtime_error("simulate supports the standard rules only");
   Multisets sets;
   Layout L(Config::full());
   Solver<Real> solver(L, sets);

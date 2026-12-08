@@ -87,6 +87,8 @@ static void testReduced(const Multisets& sets) {
     const char* name;
     std::vector<int> cats;
     int threshold, bonus, rerolls;
+    bool saveRolls = true;
+    int fullStraight = 21;
   };
   const std::vector<Case> cases = {
       {"fives, sixes, chance; bonus 50 at 30", {4, 5, 18}, 30, 50, 2},
@@ -96,6 +98,9 @@ static void testReduced(const Multisets& sets) {
       {"three pairs, small/full straight, 3/5 of a kind", {8, 12, 14, 9, 11}, 84, 100, 2},
       {"house, tower, sixes; one reroll per turn; bonus 10 at 18", {16, 17, 5}, 18, 10, 1},
       {"twos, chance, maxi yatzy; three rerolls per turn; bonus 25 at 6", {1, 18, 19}, 6, 25, 3},
+      {"no saved rolls: fives, sixes, chance, maxi yatzy; bonus 50 at 30", {4, 5, 18, 19}, 30, 50, 2, false},
+      {"no saved rolls: small/full straight, house; one reroll", {12, 14, 16}, 84, 100, 1, false},
+      {"full straight 30: full straight, large straight, fours", {14, 13, 3}, 12, 50, 2, true, 30},
   };
   for (const Case& c : cases) {
     auto start = std::chrono::steady_clock::now();
@@ -104,7 +109,9 @@ static void testReduced(const Multisets& sets) {
     cfg.threshold = c.threshold;
     cfg.bonus = c.bonus;
     cfg.rerolls = c.rerolls;
-    reference::Solver ref({c.cats, c.threshold, c.bonus, c.rerolls});
+    cfg.saveRolls = c.saveRolls;
+    cfg.fullStraight = c.fullStraight;
+    reference::Solver ref({c.cats, c.threshold, c.bonus, c.rerolls, c.saveRolls, c.fullStraight});
     double start_value = ref.value(0, 0, 0);
     std::printf("reduced game: %s (reference %.6f, %.1f s)\n", c.name, start_value, seconds(start));
     compareReduced<double>(sets, cfg, ref, 1e-9, "double");
@@ -177,8 +184,21 @@ static void testProperties(const Multisets& sets) {
   }
 }
 
+// Tables on disk carry this hash; the rule options must not change it.
+static void testHash() {
+  CHECK(Config::full().hash() == Config::named("standard").hash(), "standard hash");
+  CHECK(Config::named("nosave").hash() != Config::full().hash(), "nosave hash differs");
+  CHECK(Config::named("fs30").hash() != Config::full().hash(), "fs30 hash differs");
+  CHECK(Config::named("tactic").hash() != Config::full().hash(), "tactic hash differs");
+  CHECK(Config::named("nosave").score(FullStraight, Counts{1, 1, 1, 1, 1, 1}) == 21, "fs 21");
+  CHECK(Config::named("fs30").score(FullStraight, Counts{1, 1, 1, 1, 1, 1}) == 30, "fs 30");
+  Layout L(Config::named("nosave"));
+  CHECK(L.rows(7) == 1, "no saved rows");
+}
+
 int main() {
   Multisets sets;
+  testHash();
   testMultisets(sets);
   testScores(sets);
   testProperties(sets);
