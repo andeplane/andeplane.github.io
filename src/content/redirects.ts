@@ -8,4 +8,6 @@
 export const PROJECT_REDIRECTS: Readonly<Record<string, string>> = {
   // The Language Similarity Map became one statistic of World Statistics.
   'language-map': 'world-statistics',
+  // teslacode.dev grew into Workalong (workalong.dev).
+  teslacode: 'workalong',
 }
