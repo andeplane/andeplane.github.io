@@ -7,9 +7,9 @@
 .project-search kbd{font:inherit;font-size:.75rem;line-height:1;padding:4px 7px;border:1px solid var(--color-border);border-radius:5px;color:#8c8c8c;background:var(--color-surface-2)}
 .project-search-clear{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin-right:-12px;background:none;border:0;border-radius:8px;color:#aaa;cursor:pointer}
 .project-search-clear:hover{color:#fff}
-.project-sort{display:flex;align-items:center;flex-wrap:wrap;gap:2px;padding:3px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:10px}
+.project-sort{display:flex;align-items:center;flex-wrap:wrap;gap:2px;padding:0;background:var(--color-surface);border:1px solid var(--color-border);border-radius:10px}
 .project-sort-label{padding:0 8px 0 9px;font-size:.75rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#8c8c8c}
-.project-sort button{min-height:38px;padding:0 13px;background:none;border:0;border-radius:7px;color:#bbb;font:inherit;font-size:.9rem;cursor:pointer;transition:background .15s,color .15s}
+.project-sort button{min-height:44px;padding:0 13px;background:none;border:0;border-radius:9px;color:#bbb;font:inherit;font-size:.9rem;cursor:pointer;transition:background .15s,color .15s}
 .project-sort button:hover{color:#fff}
 .project-sort button[aria-checked=true]{color:#fff;background:var(--color-accent);box-shadow:0 1px 6px #6366f155}
 .project-sort button:focus-visible,.project-search-clear:focus-visible,.project-empty-reset:focus-visible{outline:2px solid #a6a3ff;outline-offset:2px}
