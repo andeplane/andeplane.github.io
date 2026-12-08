@@ -2,11 +2,15 @@ CXX ?= c++
 CXXFLAGS = -std=c++20 -O3 -march=native -Wall -Wextra -Wpedantic -pthread
 
 .PHONY: all test clean
-all: build/maxi-yatzy
+all: build/maxi-yatzy build/hint-quality
 
 build/maxi-yatzy: src/main.cpp src/solver.hpp src/rules.hpp src/table.hpp
 	mkdir -p build
 	$(CXX) $(CXXFLAGS) src/main.cpp -o $@
+
+build/hint-quality: src/hint_quality.cpp src/compact.hpp src/solver.hpp src/rules.hpp src/table.hpp
+	mkdir -p build
+	$(CXX) $(CXXFLAGS) -ffp-contract=off src/hint_quality.cpp -o $@ -lz
 
 build/solver-tests: tests/solver_tests.cpp tests/reference.hpp src/solver.hpp src/rules.hpp
 	mkdir -p build
