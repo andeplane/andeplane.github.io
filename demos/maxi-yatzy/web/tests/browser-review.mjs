@@ -147,7 +147,7 @@ async function reviewStatistics(page, viewport, shot) {
   await shot("18-stats-conditional-result");
   await at("#luck");
   await shot("19-stats-luck");
-  await at("#strategies .stats-answer", -40);
+  await at("#strategies");
   await shot("20-stats-strategies");
   await at("#head-to-head");
   await shot("21-stats-head-to-head");

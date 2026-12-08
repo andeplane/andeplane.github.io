@@ -267,3 +267,59 @@ MB in all, 5 MB per file). Hosted elsewhere, the full table as uint16 at 0.01
 points would be 1.42 GB raw (a hint would range-request at most 20 blocks of
 at most 3.6 kB each), or 766 MB delta-coded and gzipped.
 
+
+## Simulation for the statistics
+
+`build/maxi-stats` (`src/stats.cpp`) plays the games behind the Statistics
+view. A game needs the turn program only for the position it is in: one upper
+class, and only `W_0 .. W_{2+s}` for the `s` rolls actually saved, not every
+`j` up to `2(t + 1)` for all classes of the mask as the full solve does. The
+simulator therefore has its own scalar turn solver for a single class and
+`j <= 2 + s` (the same recursion, the same keep lattice), which makes a game
+about 20 times cheaper than recomputing the whole mask as `maxi-yatzy
+simulate` does: one million optimal games take 7 minutes on two cores.
+
+Checks inside the simulator, on every game:
+
+- at the start of every turn, `Σ_d P(d) W_{2+s}(d)` must equal the stored
+  `V(mask, class, s)` (within 1e-7);
+- at every decision of the optimal policy, the best of the options it
+  enumerates (every open box, every proper sub-multiset to keep) must equal
+  `W_j(d)`, and the exact loss of the chosen option must be 0;
+- the final score is recomputed from the boxes, with the bonus at the end
+  (independent of the bonus credited during play).
+
+No game of any experiment had an inconsistency.
+
+Dice keep their positions as in the web game: the first roll draws six dice
+left to right, a reroll redraws the dice that are not held left to right, and
+a keep is held on the leftmost matching dice (`holdForKeep` in
+`web/src/engine.ts`), all from the same Mulberry32 stream as `newGame(seed)`.
+So a recorded game (seed and actions) replays in the browser exactly;
+`web/tests/statsReplay.test.ts` replays games of every strategy.
+
+Every policy plays each turn with the exact in-turn program, with its own
+value of the position after the turn:
+
+| policy | value of the next position |
+| --- | --- |
+| optimal | the exact table of the rules played |
+| never saves on purpose (`myopic`) | the exact table of the game without saved rolls, whatever is saved |
+| greedy | 0: the most expected points this turn |
+| old heuristic | `web/src/provisionalValue.ts` (exact with at most three boxes open) |
+| random | none: a uniformly random legal action of `legalActions()` |
+
+For the policies other than optimal, every decision is also valued with the
+exact table, as in `hint-quality regret`: the sum of the losses of a game is
+an unbiased estimate of what the policy costs against optimal play, with far
+less variance than the score. The rule variants (`--rules nosave`, `tactic`,
+`fs30`; `Config::named` in `src/solver.hpp`) are separate exact solves; the
+reference solver (`tests/reference.hpp`) has the same options and verifies
+them on reduced games.
+
+Each game is a 276-byte record (`struct Record` in `src/stats.cpp`): the box,
+points, saved rolls before, rerolls, upper total, total and exact expected
+final score after each of the 20 turns, the hold mask of every reroll, the
+bonus turn, the rolls lost at the end and the exact loss. Records are written
+in chunks of 50,000 games, fsynced and renamed, so a run resumes after a
+restart of the machine.

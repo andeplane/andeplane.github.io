@@ -4,7 +4,7 @@
  * readout of the bar or point under the pointer or keyboard cursor, so no
  * number depends on color alone.
  */
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 export const formatCount = (n: number) => new Intl.NumberFormat("en-US").format(n);
 export const formatPercent = (n: number | null, digits = 2) =>
@@ -13,11 +13,13 @@ export const fixed = (n: number | null | undefined, digits = 1) =>
   n === null || n === undefined || !Number.isFinite(n) ? "—" : n.toFixed(digits);
 export const signed = (n: number, digits = 1) => `${n >= 0 ? "+" : "−"}${Math.abs(n).toFixed(digits)}`;
 
-/** Keeps SVG text at about 12 CSS pixels whatever the chart's rendered width. */
+/**
+ * Keeps SVG text at about 12 CSS pixels whatever the chart's rendered width.
+ * A callback ref, so a chart that replaces its SVG element is observed again.
+ */
 function useChartText(viewWidth: number) {
-  const ref = useRef<SVGSVGElement>(null);
+  const [element, setElement] = useState<SVGSVGElement | null>(null);
   useEffect(() => {
-    const element = ref.current;
     if (!element) return;
     const update = () => {
       const width = element.getBoundingClientRect().width;
@@ -27,8 +29,8 @@ function useChartText(viewWidth: number) {
     observer.observe(element);
     update();
     return () => observer.disconnect();
-  }, [viewWidth]);
-  return ref;
+  }, [element, viewWidth]);
+  return setElement;
 }
 
 export interface Bar {
