@@ -1,5 +1,6 @@
-// The solved table on disk: layer files, read-only mappings, and the dice
-// generator shared with the web engine. Used by maxi-yatzy and hint-quality.
+// The solved table on disk: layer files and read-only mappings; includes the
+// dice generator shared with the web engine (dice.hpp). Used by maxi-yatzy,
+// hint-quality and maxi-stats.
 #pragma once
 
 #include <cstdio>
@@ -13,6 +14,7 @@
 #include <sys/mman.h>
 #include <unistd.h>
 
+#include "dice.hpp"
 #include "solver.hpp"
 
 namespace maxi {
@@ -105,23 +107,6 @@ struct MappedLayers {
   }
   ~MappedLayers() {
     for (auto [p, size] : maps) ::munmap(p, size);
-  }
-};
-
-// Mulberry32 and rejection-sampled dice, exactly as web/src/engine.ts.
-struct Dice32 {
-  uint32_t state;
-  uint32_t next() {
-    uint32_t z = (state += 0x6D2B79F5u);
-    z = (z ^ (z >> 15)) * (z | 1u);
-    z ^= z + (z ^ (z >> 7)) * (z | 61u);
-    return z ^ (z >> 14);
-  }
-  int die() {
-    for (;;) {
-      uint32_t x = next();
-      if (x < 4294967292u) return int(x % 6) + 1;
-    }
   }
 };
 

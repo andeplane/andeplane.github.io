@@ -305,7 +305,7 @@ class Runner {
     long bad = 0;
     rec = Record{};
     rec.seed = uint32_t(o.seed + uint32_t(g));
-    Dice32 rng{rec.seed};
+    DiceRng rng(rec.seed);
     uint64_t choice = 0x5EEDull * 1000003ull + rec.seed;  // decisions of the random policy only
     std::vector<double> We, Wp, Ee, Ep;
     uint32_t mask = 0;
@@ -498,8 +498,8 @@ int commandPlay(const Options& o) {
   char runJson[512];
   std::snprintf(runJson, sizeof runJson,
                 "{\"policy\": \"%s\", \"rules\": \"%s\", \"games\": %ld, \"chunk\": %ld, \"seed\": %u, "
-                "\"recordBytes\": %zu}\n",
-                o.policy.c_str(), o.rules.c_str(), o.games, o.chunk, o.seed, sizeof(Record));
+                "\"recordBytes\": %zu, \"dice\": \"%s\"}\n",
+                o.policy.c_str(), o.rules.c_str(), o.games, o.chunk, o.seed, sizeof(Record), kDiceGenerator);
   fs::path runPath = fs::path(o.out) / "run.json";
   if (fs::exists(runPath)) {
     std::ifstream in(runPath);

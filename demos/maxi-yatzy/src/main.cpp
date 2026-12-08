@@ -259,7 +259,7 @@ int commandSimulate(const Options& o) {
     for (;;) {
       long g = cursor.fetch_add(1);
       if (g >= o.games) break;
-      Dice32 rng{uint32_t(o.seed + uint32_t(g))};
+      DiceRng rng(uint32_t(o.seed + uint32_t(g)));
       uint32_t mask = 0;
       int upper = 0, saved = 0, points = 0;
       for (int turn = 0; turn < L.m; ++turn) {
@@ -360,7 +360,7 @@ int commandSimulate(const Options& o) {
               double(bonuses) / played, double(maxis) / played, long(inconsistencies));
   if (!o.output.empty()) {
     std::ofstream f(o.output);
-    f << "{\n  \"games\": " << played << ",\n  \"seed\": " << o.seed << ",\n";
+    f << "{\n  \"games\": " << played << ",\n  \"seed\": " << o.seed << ",\n  \"dice\": \"" << kDiceGenerator << "\",\n";
     f.precision(10);
     f << "  \"expectedScore\": " << predicted << ",\n  \"mean\": " << mean << ",\n  \"sd\": " << std::sqrt(var)
       << ",\n  \"standardError\": " << se << ",\n  \"bonusRate\": " << double(bonuses) / played

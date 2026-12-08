@@ -240,7 +240,7 @@ int commandRegret(const Options& o) {
       long g = cursor.fetch_add(1);
       if (g >= o.games) break;
       GameResult& res = results[g];
-      Dice32 rng{uint32_t(o.seed + uint32_t(g))};
+      DiceRng rng(uint32_t(o.seed + uint32_t(g)));
       uint32_t mask = 0;
       int upper = 0, saved = 0, points = 0;
       std::array<int, 20> scores;
@@ -381,7 +381,8 @@ int commandRegret(const Options& o) {
               decisions / n, 100.0 * mistakes / decisions, smean, 1.96 * ssd / std::sqrt(n), optimal);
   if (fixture) {
     std::FILE* f = std::fopen(o.fixture.c_str(), "w");
-    std::fprintf(f, "{\n  \"source\": \"%s\",\n  \"firstSeed\": %u,\n  \"cases\": [\n", o.source.c_str(), o.seed);
+    std::fprintf(f, "{\n  \"source\": \"%s\",\n  \"firstSeed\": %u,\n  \"dice\": \"%s\",\n  \"cases\": [\n",
+                 o.source.c_str(), o.seed, kDiceGenerator);
     for (size_t k = 0; k < fixtureCases.size(); ++k) {
       const FixtureCase& c = fixtureCases[k];
       std::fprintf(f, "    {\"game\": %ld, \"scores\": [", c.game);
@@ -407,7 +408,7 @@ int commandRegret(const Options& o) {
     std::ofstream f(o.output);
     f.precision(8);
     f << "{\n  \"source\": \"" << o.source << "\",\n  \"games\": " << o.games << ",\n  \"firstSeed\": " << o.seed
-      << ",\n  \"meanLossPerGame\": " << mean << ",\n  \"lossCi95\": [" << mean - 1.96 * se << ", "
+      << ",\n  \"dice\": \"" << kDiceGenerator << "\",\n  \"meanLossPerGame\": " << mean << ",\n  \"lossCi95\": [" << mean - 1.96 * se << ", "
       << mean + 1.96 * se << "],\n  \"lossSd\": " << sd << ",\n  \"zeroLossGames\": " << double(zero) / n
       << ",\n  \"decisionsPerGame\": " << decisions / n << ",\n  \"decisionsWithLoss\": " << mistakes / decisions
       << ",\n  \"meanScore\": " << smean << ",\n  \"scoreSd\": " << ssd << ",\n  \"optimalExpectedScore\": "
