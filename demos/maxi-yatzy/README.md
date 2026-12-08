@@ -193,14 +193,14 @@ decisions, valued with the table (95% intervals about ±0.05 points).
 | greedy (this turn only) | 336.19 | 336.16 (336.04 to 336.29) | 322 | 4.3% | 27.7% |
 | random legal play | 34.65 | 34.60 (34.56 to 34.64) | 33 | 0.0% | 0.006% |
 | optimal, no saved rolls | 394.558 | 394.56 (394.41 to 394.71) | 401 | 72.0% | 22.9% |
-| optimal, Tactic bonus (+50 at 75) | 462.458 | 462.42 (462.31 to 462.54) | 473 | 97.8% | 90.2% |
+| optimal, 75/50 bonus variant (+50 at 75) | 462.458 | 462.42 (462.31 to 462.54) | 473 | 97.8% | 90.2% |
 | optimal, full straight 30 | 500.238 | 500.13 (500.00 to 500.26) | 514 | 97.5% | 83.6% |
 
 Saving rolls is worth 102.08 points per game (496.633 − 394.558, exact). Two
 optimal players: the first wins 49.73% (ties 0.54%); optimal beats the old
 heuristic 72.2%, the never-saving player 79.2% and greedy play 94.5% of
 independent games. Run times on two cores: 1,000,000 optimal games in 8.1 min;
-solves of the variants 1.2 min (no saved rolls), 15 min (Tactic) and 7.8 min
+solves of the variants 1.2 min (no saved rolls), 15 min (75/50 bonus) and 7.8 min
 (full straight 30); the other experiments 3 to 9 min each (longer after a
 restart of the machine, with the table not yet in the page cache, which is
 why the script reads it first). `build_statistics.py` takes 35 s; the

@@ -39,7 +39,7 @@ assert RECORD.itemsize == 276
 RULES = {
     "standard": {"label": "Alga rules", "threshold": 84, "bonus": 100, "fullStraight": 21, "savedRolls": True},
     "nosave": {"label": "No saved rolls", "threshold": 84, "bonus": 100, "fullStraight": 21, "savedRolls": False},
-    "tactic": {"label": "Tactic bonus (+50 at 75)", "threshold": 75, "bonus": 50, "fullStraight": 21, "savedRolls": True},
+    "tactic": {"label": "75/50 bonus (+50 at 75)", "threshold": 75, "bonus": 50, "fullStraight": 21, "savedRolls": True},
     "fs30": {"label": "Full straight worth 30", "threshold": 84, "bonus": 100, "fullStraight": 30, "savedRolls": True},
 }
 EXPERIMENTS = [
@@ -59,8 +59,9 @@ EXPERIMENTS = [
      "open box."),
     ("nosave", "Optimal, no saved rolls", "rules",
      "The same game where rerolls left at the end of a turn are lost; played optimally for those rules."),
-    ("tactic", "Optimal, Tactic bonus", "rules",
-     "Bonus +50 at 75 (the Tactic edition) instead of +100 at 84; played optimally for those rules."),
+    ("tactic", "Optimal, 75/50 bonus", "rules",
+     "Bonus +50 at 75 instead of +100 at 84, a common variant (Swedish rule guides report it for Tactic's "
+     "editions); played optimally for those rules."),
     ("fs30", "Optimal, full straight 30", "rules",
      "Full straight worth 30 instead of 21; played optimally for those rules."),
 ]

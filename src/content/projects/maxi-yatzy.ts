@@ -47,8 +47,9 @@ Seven more experiments of one million games each compare strategies and
 rules. Saving rolls is worth **102.08 points** per game: the exact optimum
 without saved rolls is 394.56. A player who plays each turn perfectly but
 never stops early to save a roll scores 413.3, the old provisional heuristic
-428.5, a greedy player 336.2 and random play 34.7. The Tactic edition's bonus
-(+50 at 75) gives 462.46, a full straight worth 30 gives 500.24.
+428.5, a greedy player 336.2 and random play 34.7. The 75/50 bonus variant
+(+50 at 75, which Swedish rule guides report for Tactic's editions) gives
+462.46, a full straight worth 30 gives 500.24.
 
 ## Why it is hard
 
