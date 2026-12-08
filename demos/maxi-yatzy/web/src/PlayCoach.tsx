@@ -65,7 +65,14 @@ export function MistakeAlert({
   }, []);
   const text = alertText(review);
   return (
-    <div className="mistake-alert" ref={ref} role="status" aria-live="polite" data-mistake-alert={review.loss.toFixed(2)}>
+    <div
+      className="mistake-alert"
+      ref={ref}
+      role="status"
+      aria-live="polite"
+      data-mistake-alert={review.loss.toFixed(2)}
+      data-source={review.source}
+    >
       <div className="mistake-text">
         <strong>{text.cost}</strong>
         <span className="mistake-best">{text.best}</span>
