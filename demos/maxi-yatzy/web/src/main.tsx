@@ -25,6 +25,7 @@ import {
 } from "./labels.ts";
 import { Scorecard } from "./Scorecard.tsx";
 import {
+  anyUndoneAfterAlert,
   appendAction,
   createSession,
   currentState,
@@ -33,6 +34,7 @@ import {
   encodeShare,
   fromCompact,
   HASH_PREFIX,
+  markUndoneAfterAlert,
   nextCursor,
   parentCursor,
   pathToCursor,
@@ -48,6 +50,29 @@ import { SiteCredit } from "./SiteCredit.tsx";
 import { WorkerSolver } from "./solverClient.ts";
 import type { HintOption } from "./solverTypes.ts";
 import { track } from "./usage.ts";
+import { GAME_TITLE, IN_APP, SHARE_BASE, setupApp } from "./app.ts";
+import {
+  ALERT_LEVEL_KEY,
+  isDecision,
+  mistakeThreshold,
+  parseAlertLevel,
+  reviewDecision,
+  shouldAlert,
+  summarize,
+  type AlertLevel,
+  type DecisionReview,
+} from "./mistakes.ts";
+import {
+  addGame,
+  hasGame,
+  loadStats,
+  markLearning,
+  markNotMine,
+  saveStats,
+  summarizeStats,
+  type PersonalStats,
+} from "./personalStats.ts";
+import { AlertSetting, GameSummary, MistakeAlert, PersonalStatsPanel } from "./PlayCoach.tsx";
 import "./styles.css";
 import "./theme.css";
 import { DiceTray } from "./dice3d/DiceTray.tsx";
@@ -91,6 +116,13 @@ function initialSession(): { session: Session; how: "new" | "seed_link" | null }
 }
 
 const keepKey = (keep: readonly number[]) => keep.join("");
+const storage = () => {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+};
 
 function Game() {
   const [start] = useState(initialSession);
@@ -127,6 +159,21 @@ function Game() {
   /** True once a hint of this game fell back to the provisional source. */
   const usedProvisional = useRef(false);
   const finished = useRef(new Set<string>());
+  // Play mode's coach: every decision is reviewed with the hint of its position.
+  const [alertLevel, setAlertLevel] = useState<AlertLevel>(() => parseAlertLevel(storage()?.getItem(ALERT_LEVEL_KEY)));
+  const [reviews, setReviews] = useState<Record<string, DecisionReview | null>>({});
+  const [mistake, setMistake] = useState<{ key: string; node: number; review: DecisionReview } | null>(null);
+  const [stats, setStats] = useState<PersonalStats>(() => loadStats(storage()));
+  const [statsOpen, setStatsOpen] = useState(false);
+  const hintCache = useRef(new Map<string, Promise<HintResult>>());
+  /** Decisions whose mistake alert was shown (game key:node). */
+  const alerted = useRef(new Set<string>());
+  const gameKeyRef = useRef(gameKey);
+  gameKeyRef.current = gameKey;
+  const learningRef = useRef(learning);
+  learningRef.current = learning;
+  const alertLevelRef = useRef(alertLevel);
+  alertLevelRef.current = alertLevel;
 
   const hintKey = `${gameKey}:${session.data.cursor}`;
   const currentHint = hint?.key === hintKey ? hint.result : null;
@@ -134,6 +181,7 @@ function Game() {
   useEffect(() => {
     const instance = new WorkerSolver();
     solver.current = instance;
+    hintCache.current.clear();
     return () => instance.terminate();
   }, []);
 
@@ -166,6 +214,10 @@ function Game() {
     if (newGame) {
       setGameKey((k) => k + 1);
       setEvaluations({});
+      setReviews({});
+      setMistake(null);
+      hintCache.current.clear();
+      alerted.current.clear();
       usedBest.current = false;
       usedProvisional.current = false;
     }
@@ -185,6 +237,11 @@ function Game() {
           setBusy(false);
           setRolling(null);
           updateSession(shared, true);
+          setStats((current) => {
+            const next = markNotMine(current, shared.data.seed);
+            saveStats(storage(), next);
+            return next;
+          });
           setMessage("Shared game loaded. Back and History show how it was played.");
           setError("");
           track("Game Started", { how: "shared_link" });
@@ -206,12 +263,24 @@ function Game() {
     };
   }, [updateSession]);
 
-  // Learning: the hint for the current decision.
+  /** The hint of the position at a node, requested once per game and node. */
+  function hintFor(node: number, at: GameState): Promise<HintResult> {
+    const key = `${gameKeyRef.current}:${node}`;
+    let promise = hintCache.current.get(key);
+    if (!promise) {
+      promise = solver.current!.hintResult(at);
+      hintCache.current.set(key, promise);
+      promise.catch(() => hintCache.current.delete(key));
+    }
+    return promise;
+  }
+
+  // The hint for the current decision: shown in Learning; in Play it is ready
+  // before the player acts, for the mistake alert.
   useEffect(() => {
-    if (!learning || !solver.current) return;
+    if (!solver.current) return;
     let canceled = false;
-    solver.current
-      .hintResult(state)
+    hintFor(session.data.cursor, state)
       .then((result) => {
         if (result.source === "provisional") usedProvisional.current = true;
         if (!canceled) setHint({ key: hintKey, result });
@@ -222,7 +291,7 @@ function Game() {
     };
     // state is determined by hintKey
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [learning, hintKey]);
+  }, [hintKey]);
 
   // Learning: evaluate every decision on the current line that has not been evaluated.
   const path = pathToCursor(session);
@@ -255,6 +324,98 @@ function Game() {
   const lastEvaluation = lastNode ? evaluations[`${gameKey}:${lastNode}`] : undefined;
   const provisionalLine = lineEvaluations.some((e) => e.source === "provisional");
   const approximateLine = lineEvaluations.some((e) => !e.exact);
+  // Every decision on the current line is reviewed (for the summary and the
+  // statistics), also those made before this page was opened.
+  const unreviewed = decisionNodes.filter((node) => !(`${gameKey}:${node}` in reviews));
+  const unreviewedKey = unreviewed.join(",");
+  useEffect(() => {
+    if (!unreviewed.length || !solver.current) return;
+    let canceled = false;
+    (async () => {
+      for (const node of unreviewed) {
+        const { parent, action } = sessionRef.current.data.nodes[node - 1];
+        const before = sessionRef.current.states[parent];
+        const review = await hintFor(parent, before).then(
+          (result) => reviewDecision(result.hint, before, action, result),
+          () => null,
+        );
+        if (canceled) return;
+        setReviews((all) => ({ ...all, [`${gameKey}:${node}`]: review }));
+      }
+    })();
+    return () => {
+      canceled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [unreviewedKey, gameKey]);
+  const gameReview = summarize(
+    decisionNodes.map((node) => reviews[`${gameKey}:${node}`]),
+    mistakeThreshold(alertLevel),
+  );
+  const gameOver = isGameOver(state);
+
+  // A finished game of the player's is added to the personal statistics once.
+  useEffect(() => {
+    const seed = session.data.seed;
+    if (!gameOver || gameReview.pending > 0 || loadingShared) return;
+    if (hasGame(stats, seed) || stats.notMine.includes(seed)) return;
+    const undoneAfterAlert = anyUndoneAfterAlert(session);
+    const usedBestMove = session.data.nodes.some((node) => node.actor === "computer");
+    const usedLearning = learning || stats.learningSeeds.includes(seed);
+    const next = addGame(stats, {
+      seed,
+      score: totalScore(state),
+      lost: gameReview.reviewed === decisionNodes.length ? gameReview.lost : null,
+      mistakes: gameReview.mistakes,
+      bonus: upperTotal(state) >= 84,
+      clean: !undoneAfterAlert && !usedBestMove && !usedLearning,
+      undoneAfterAlert,
+      usedBestMove,
+      usedLearning,
+      finishedAt: Date.now(),
+    });
+    setStats(next);
+    saveStats(storage(), next);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gameOver, gameReview.pending, session, loadingShared, stats]);
+
+  // Learning used during a game keeps it out of the clean games.
+  useEffect(() => {
+    if (!learning || gameOver || stats.learningSeeds.includes(session.data.seed)) return;
+    const next = markLearning(stats, session.data.seed);
+    setStats(next);
+    saveStats(storage(), next);
+  }, [learning, gameOver, session.data.seed, stats]);
+
+  /** Reviews a decision the player just made and shows the alert if it cost enough. */
+  function reviewLive(node: number, parent: number, before: GameState, action: Action) {
+    const game = gameKeyRef.current;
+    const key = `${game}:${node}`;
+    hintFor(parent, before).then(
+      (result) => {
+        if (game !== gameKeyRef.current) return;
+        const review = reviewDecision(result.hint, before, action, result);
+        setReviews((all) => ({ ...all, [key]: review }));
+        if (review && !learningRef.current && shouldAlert(review.loss, alertLevelRef.current)) {
+          alerted.current.add(key);
+          setMistake({ key, node, review });
+        }
+      },
+      () => {},
+    );
+  }
+
+  function changeAlertLevel(level: AlertLevel) {
+    setAlertLevel(level);
+    setMistake(null);
+    try {
+      localStorage.setItem(ALERT_LEVEL_KEY, level);
+    } catch {
+      /* Not remembered; still works for this visit. */
+    }
+    track("Alert Level Changed", { level });
+  }
+
   const hintKind = !currentHint
     ? ""
     : currentHint.source === "provisional"
@@ -264,8 +425,11 @@ function Game() {
         : "near-optimal";
 
   function commit(action: Action, actor: SessionNode["actor"]) {
+    const parent = sessionRef.current.data.cursor;
+    const before = currentState(sessionRef.current);
     const next = appendAction(sessionRef.current, action, actor);
     updateSession(next);
+    if (actor === "player" && isDecision(before, action)) reviewLive(next.data.cursor, parent, before, action);
     const after = currentState(next);
     const key = `${next.data.seed}:${next.data.cursor}`;
     if (isGameOver(after) && !finished.current.has(key)) {
@@ -276,6 +440,8 @@ function Game() {
         learning,
         used_best_move: usedBest.current,
         hints: usedProvisional.current ? "provisional" : "solver",
+        alerts: alertLevelRef.current,
+        undone_after_alert: anyUndoneAfterAlert(next),
       });
     }
   }
@@ -310,6 +476,7 @@ function Game() {
 
   const roll = () =>
     run(async () => {
+      setMistake(null);
       setMessage("");
       await performRoll(hold, "player");
     });
@@ -320,6 +487,7 @@ function Game() {
       if (current.dice === null) return;
       const points = scoreCategory(category, current.dice);
       const saved = rerollsLeft(current);
+      setMistake(null);
       commit({ type: points ? "score" : "strike", category }, "player");
       setMessage(
         `${points ? `${boxName(category)}: ${points} points` : `${boxName(category)} struck (0)`}${saved ? `, ${saved} roll${saved === 1 ? "" : "s"} saved` : ""}.`,
@@ -328,6 +496,7 @@ function Game() {
 
   const bestMove = () =>
     run(async () => {
+      setMistake(null);
       const mine = generation.current;
       const snapshot = sessionRef.current;
       const current = currentState(snapshot);
@@ -374,18 +543,30 @@ function Game() {
       }
     });
 
-  function undo() {
+  /** Back one step. After a mistake alert (or with Undo on it) the step is marked "undone after alert". */
+  function undo(fromAlert = false) {
     if (locked.current || !sessionRef.current.data.cursor) return;
-    const undone = sessionRef.current.data.nodes[sessionRef.current.data.cursor - 1].action;
-    updateSession(seekSession(sessionRef.current, parentCursor(sessionRef.current)));
-    // Keep the hold of an undone reroll, so rolling again repeats it exactly.
+    const node = sessionRef.current.data.cursor;
+    const undone = sessionRef.current.data.nodes[node - 1].action;
+    let current = sessionRef.current;
+    const afterAlert = fromAlert || alerted.current.has(`${gameKey}:${node}`);
+    if (afterAlert) current = markUndoneAfterAlert(current, node);
+    updateSession(seekSession(current, parentCursor(current)));
+    // Keep the hold of an undone reroll, so the player can choose again from it.
     if (undone.type === "roll" && currentState(sessionRef.current).dice !== null) setHold([...undone.hold]);
-    setMessage("Back one step. The same choice gives the same dice again.");
+    setMistake(null);
+    setMessage(
+      afterAlert
+        ? "Decision taken back: choose again. (This game no longer counts as clean.)"
+        : "Back one step. The same choice gives the same dice again.",
+    );
     setError("");
+    if (fromAlert) track("Mistake Undone", { turn: currentState(sessionRef.current).turn + 1 });
   }
 
   function seek(cursor: number) {
     if (locked.current) return;
+    setMistake(null);
     updateSession(seekSession(sessionRef.current, cursor));
     setMessage("");
   }
@@ -434,7 +615,8 @@ function Game() {
     setShareMessage("");
     setShareFallback("");
     try {
-      const url = new URL(location.href);
+      // The app shares a link to the web version of the game.
+      const url = new URL(SHARE_BASE ?? location.href);
       url.searchParams.delete("view");
       url.searchParams.set("seed", String(snapshot.data.seed));
       url.hash = await encodeShare(snapshot);
@@ -511,7 +693,7 @@ function Game() {
       <header className="header">
         <div className="game-title">
           <GameIcon name="dice" />
-          <h1>Maxi Yatzy</h1>
+          <h1>{GAME_TITLE}</h1>
         </div>
         <div className="new-games">
           <button onClick={newGame} disabled={disabled}>
@@ -535,12 +717,13 @@ function Game() {
       <div className="toolbar">
         <div className="mode-switch" role="group" aria-label="Play mode">
           <button aria-pressed={!learning} onClick={() => learning && toggleLearning()}>
-            Play yourself
+            Play
           </button>
           <button aria-pressed={learning} onClick={() => !learning && toggleLearning()}>
             Learning
           </button>
         </div>
+        {!learning && <AlertSetting level={alertLevel} onChange={changeAlertLevel} />}
       </div>
       </div>
       <div className="play-layout">
@@ -579,7 +762,7 @@ function Game() {
             </p>
           </section>
           <div className="play-actions">
-            <button className="back-button" onClick={undo} disabled={disabled || !session.data.cursor}>
+            <button className="back-button" onClick={() => undo()} disabled={disabled || !session.data.cursor}>
               <GameIcon name="back" />
               <span>Back</span>
             </button>
@@ -706,6 +889,15 @@ function Game() {
               )}
             </section>
           )}
+          {over && (
+            <GameSummary
+              score={totalScore(state)}
+              review={gameReview}
+              mistakeThreshold={mistakeThreshold(alertLevel)}
+              undoneAfterAlert={anyUndoneAfterAlert(session)}
+              onShowStats={() => setStatsOpen(true)}
+            />
+          )}
           {error && (
             <p className="error" role="alert">
               {error}
@@ -731,6 +923,9 @@ function Game() {
           <button className="text-button" onClick={() => setRulesOpen(!rulesOpen)} aria-expanded={rulesOpen}>
             Rules
           </button>
+          <button className="text-button" onClick={() => setStatsOpen(!statsOpen)} aria-expanded={statsOpen}>
+            My stats
+          </button>
         </div>
       </footer>
       {historyOpen && (
@@ -738,13 +933,13 @@ function Game() {
           <div className="history-heading">
             <h2>Game history</h2>
             <div>
-              <button disabled={disabled || !session.data.cursor} onClick={undo}>
+              <button disabled={disabled || !session.data.cursor} onClick={() => undo()}>
                 Previous step
               </button>
               <button disabled={disabled || nextCursor(session) === undefined} onClick={() => void replayNext()}>
                 Replay next
               </button>
-              <button onClick={downloadLog}>Download log</button>
+              {!IN_APP && <button onClick={downloadLog}>Download log</button>}
             </div>
           </div>
           <ol>
@@ -765,6 +960,7 @@ function Game() {
                   <span className="history-meta">
                     {node.actor === "computer" ? "Best move" : "You"}
                     {node.parent !== index ? ` · from #${node.parent}` : ""}
+                    {node.undoneAfterAlert ? " · undone after alert" : ""}
                   </span>
                 </button>
               </li>
@@ -773,6 +969,16 @@ function Game() {
         </section>
       )}
       {rulesOpen && <RulesPanel />}
+      {statsOpen && <PersonalStatsPanel summary={summarizeStats(stats)} onClose={() => setStatsOpen(false)} />}
+      {mistake && !learning && (
+        <MistakeAlert
+          key={mistake.key}
+          review={mistake.review}
+          canUndo={session.data.cursor === mistake.node && !loadingShared}
+          onUndo={() => undo(true)}
+          onDismiss={() => setMistake(null)}
+        />
+      )}
       <Celebrations state={state} seed={session.data.seed} />
       <SiteCredit />
     </main>
@@ -884,6 +1090,7 @@ function App() {
   );
 }
 
+setupApp();
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <App />

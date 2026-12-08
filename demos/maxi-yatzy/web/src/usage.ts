@@ -18,7 +18,15 @@ export interface UsageEvents {
     learning: boolean;
     used_best_move: boolean;
     hints: "provisional" | "solver";
+    /** The mistake alert setting when the game finished. */
+    alerts: "off" | "big" | "mistakes" | "everything";
+    /** A decision was taken back after a mistake alert. */
+    undone_after_alert: boolean;
   };
+  /** The mistake alert setting was changed. */
+  "Alert Level Changed": { level: "off" | "big" | "mistakes" | "everything" };
+  /** Undo on a mistake alert was used (turn of the decision, 1-based). */
+  "Mistake Undone": { turn: number };
   "Game Shared": { finished: boolean };
   "Log Downloaded": { finished: boolean };
   "View Opened": { view: "play" | "stats" | "theory" };
