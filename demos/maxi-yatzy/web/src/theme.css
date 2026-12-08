@@ -161,7 +161,7 @@ body:has(#root > div:not([hidden]) > main.play-page) .site-navigation .home-link
   color: #d6e6dc;
   border-radius: 10px;
 }
-.play-page .mode-switch button:hover:not(:disabled) {
+.play-page .mode-switch button:hover:not(:disabled, [aria-pressed="true"]) {
   background: rgba(255, 255, 255, 0.07);
 }
 .play-page .mode-switch button[aria-pressed="true"] {
@@ -369,6 +369,16 @@ body:has(#root > div:not([hidden]) > main.play-page) .site-navigation .home-link
     inset 0 0 0 1px #a9d2bb,
     0 1px 0 #fff;
 }
+.play-page .potential {
+  transition: opacity 220ms ease-out;
+}
+body[data-dice-rolling] .play-page .box-points .potential {
+  opacity: 0;
+  transition: none;
+}
+body[data-dice-rolling] .play-page :is(.new-games, .play-actions) button:disabled {
+  opacity: 1;
+}
 .play-page .potential.zero {
   font-weight: 600;
   color: #75561a;
@@ -535,10 +545,12 @@ body:has(#root > div:not([hidden]) > main.play-page) .site-navigation .home-link
   display: grid;
   justify-items: center;
   gap: 2px;
+  width: max-content;
   min-width: 200px;
+  max-width: calc(100vw - 32px);
   padding: 12px 28px 14px;
   border-radius: 20px;
-  background: rgba(10, 38, 28, 0.92);
+  background: #0b2a1f;
   border: 1px solid rgba(240, 198, 90, 0.7);
   box-shadow:
     0 0 0 4px rgba(240, 198, 90, 0.16),

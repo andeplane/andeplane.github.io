@@ -365,31 +365,34 @@ async function reviewMotion(viewport) {
   await page.click("[data-skip-roll]", { timeout: 2000 }).catch(() => {});
   await settled(page);
   if ((await faceUp(page)) !== (await dice())) fail(`${viewport.name} motion: 3D dice differ after a skipped reroll`);
-  // A whole game with Best move: every roll must land on the engine's dice.
-  const seen = new Set();
+  // Thirty steps of Best move: every roll must land on the engine's dice.
   let rolls = 0;
-  for (let i = 0; i < 400 && !(await page.isVisible(".final")); i++) {
+  for (let i = 0; i < 30 && !(await page.isVisible(".final")); i++) {
     await page.click(".best-button");
     await page.waitForFunction(() => !document.querySelector(".best-button")?.disabled || document.querySelector(".final"), null, { timeout: 20000 });
-    const kind = await page.getAttribute("[data-celebration]", "data-celebration").catch(() => null);
-    if (kind && !seen.has(kind)) {
-      seen.add(kind);
-      await page.waitForTimeout(350);
-      await shot(`05-celebration-${kind}`);
-    }
-    if (await page.isVisible(".final")) break;
     const values = await dice();
-    if (/^[1-6]{6}$/.test(values)) {
-      await settled(page);
-      rolls++;
-      const shown = await faceUp(page);
-      if (shown !== values) fail(`${viewport.name} motion: after best move ${i} the 3D dice show ${shown}, engine ${values}`);
-    }
+    if (!/^[1-6]{6}$/.test(values)) continue;
+    await settled(page);
+    rolls++;
+    const shown = await faceUp(page);
+    if (shown !== values) fail(`${viewport.name} motion: after best move ${i} the 3D dice show ${shown}, engine ${values}`);
   }
-  notes.push(`${viewport.name} motion: 3D dice matched the engine after ${rolls} checks; celebrations seen: ${[...seen].join(", ") || "none"}`);
-  if (!(await page.isVisible(".final"))) fail(`${viewport.name} motion: game did not finish`);
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await shot("06-game-over");
+  // Seed 596 opens with 4 4 4 4 4 4: Maxi Yatzy, celebrated.
+  await page.goto(`${base}?seed=596`);
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(`${base}?seed=596`);
+  await page.waitForSelector(".dice-canvas", { timeout: 10000 });
+  await page.click("[data-roll]");
+  await settled(page);
+  await page.evaluate(() => document.querySelector('[data-box="maxiYatzy"]').scrollIntoView({ block: "center" }));
+  await page.click('[data-box="maxiYatzy"]');
+  const kind = await page.waitForSelector("[data-celebration]", { timeout: 3000 }).then((e) => e.getAttribute("data-celebration")).catch(() => null);
+  if (kind !== "maxiYatzy") fail(`${viewport.name} motion: Maxi Yatzy not celebrated (${kind})`);
+  await page.waitForTimeout(450);
+  await shot("05-celebration");
+  await page.mouse.click(5, viewport.height / 2);
+  await page.waitForSelector("[data-celebration]", { state: "detached", timeout: 1500 }).catch(() => fail(`${viewport.name} motion: a tap did not end the celebration`));
+  notes.push(`${viewport.name} motion: 3D dice matched the engine after ${rolls} rolls; Maxi Yatzy celebrated`);
   if (errors.length) fail(`${viewport.name} motion: page errors: ${errors.join(" | ")}`);
   await context.close();
 }

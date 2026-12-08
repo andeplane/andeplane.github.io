@@ -261,6 +261,11 @@ export class DiceScene {
     return this.anim !== null;
   }
 
+  /** False while the WebGL context is lost. */
+  get usable() {
+    return !this.lost;
+  }
+
   /** The value each die shows, read back from the orientation of its mesh (null when not shown). */
   faceUp(): (number | null)[] {
     return this.dice.map((die) => (die.visible ? faceUpValue(die.quaternion) : null));

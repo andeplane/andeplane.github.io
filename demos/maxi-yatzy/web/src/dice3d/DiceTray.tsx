@@ -50,7 +50,7 @@ export function DiceTray({ dice, held, rolling, canToggle, onToggle }: Props) {
 
   useEffect(() => {
     let alive = true;
-    void loadScene().then((s) => alive && s && setScene(s));
+    void loadScene().then((s) => alive && s?.usable && setScene(s));
     return () => {
       alive = false;
     };
@@ -61,13 +61,18 @@ export function DiceTray({ dice, held, rolling, canToggle, onToggle }: Props) {
     if (!scene || !host) return;
     scene.attach(host);
     scene.events = {
-      onRolling: setAnimating,
+      onRolling: (rolling) => {
+        setAnimating(rolling);
+        // While dice fly the score sheet hides what they will score, and the
+        // controls, though briefly busy, do not dim.
+        document.body.toggleAttribute("data-dice-rolling", rolling);
+      },
       onRollSettled: () => {
         rollSettled();
         emitGameFx({ type: "settle" });
       },
       onLand: () => emitGameFx({ type: "land" }),
-      onLost: () => setScene(null),
+      onLost: () => setScene(null), // flat dice until the tray is shown again with a working context
     };
     const resize = () => {
       const r = host.getBoundingClientRect();
@@ -84,6 +89,7 @@ export function DiceTray({ dice, held, rolling, canToggle, onToggle }: Props) {
       scene.detach(host);
       setTrayActive(false);
       setAnimating(false);
+      document.body.removeAttribute("data-dice-rolling");
       rollSettled();
     };
   }, [scene]);
