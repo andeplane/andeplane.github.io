@@ -1319,7 +1319,8 @@ function GamesSection({ data }: { data: StatisticsData }) {
       <h2>Replay actual games</h2>
       <p>
         These games happened in the sample. <strong>Replay this game</strong> opens it in a new tab, finished, with
-        every roll and box recorded: Back and History step through it. It replaces the game saved in that browser.{" "}
+        every roll and box recorded: Back and History step through it. It replaces the game saved in that browser,
+        after asking if that game is unfinished.{" "}
         <strong>Play these dice</strong> starts the same seed so you can try to do better; the dice follow your own
         choices.
       </p>
