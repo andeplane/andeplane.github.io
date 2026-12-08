@@ -3,19 +3,35 @@
  * browser (or app) under STATS_KEY. A game is recorded once, when it is over
  * and every decision on its line has been reviewed, with its score, the
  * points its decisions lost and whether it was played "clean": in Play mode,
- * without Best move, Learning, or taking a decision back after a mistake
- * alert. Games loaded from a shared link are not the player's and are not
- * recorded.
+ * without Best move, without Learning, and without going back at all (Back,
+ * History or Undo; see wentBack in session.ts), since going back lets a
+ * player see the next dice and choose again. Games loaded from a shared link
+ * are not the player's and are not recorded.
+ *
+ * Records saved before going back was tracked (December 2026) have no
+ * `usedBack` and keep the `clean` they were saved with, which only excluded
+ * an undo after a mistake alert. Records without `lostIncomplete` were
+ * measured completely.
  */
 export interface GameRecord {
   seed: number;
   score: number;
-  /** Points lost to decisions (sum over the line), or null if they could not be reviewed. */
+  /**
+   * Points lost to decisions that were measured (sum over the line), or null
+   * if none could be. With `lostIncomplete` it is a lower bound.
+   */
   lost: number | null;
+  /**
+   * True when some decisions were not measured: their hint came from the
+   * rough fallback (hint data unavailable) or could not be computed.
+   */
+  lostIncomplete?: boolean;
   mistakes: number;
   bonus: boolean;
-  /** Played without Best move, Learning, or an undo after a mistake alert. */
+  /** Played in Play mode without Best move, Learning, Back, History or Undo. */
   clean: boolean;
+  /** Back, History or Undo was used before the game was over. */
+  usedBack?: boolean;
   undoneAfterAlert: boolean;
   usedBestMove: boolean;
   usedLearning: boolean;
@@ -77,6 +93,14 @@ export const markNotMine = (stats: PersonalStats, seed: number): PersonalStats =
 });
 export const markLearning = (stats: PersonalStats, seed: number): PersonalStats =>
   stats.learningSeeds.includes(seed) ? stats : { ...stats, learningSeeds: remember(stats.learningSeeds, seed) };
+/** True if Learning was on at some point during the game with this seed (in progress or recorded). */
+export const learningUsed = (stats: PersonalStats, seed: number): boolean =>
+  stats.learningSeeds.includes(seed) || stats.games.some((g) => g.seed === seed && g.usedLearning);
+/** Whether a finished game counts as clean (see the module comment). */
+export const isClean = (game: { usedBack: boolean; usedBestMove: boolean; usedLearning: boolean }): boolean =>
+  !game.usedBack && !game.usedBestMove && !game.usedLearning;
+/** The points lost of a game that were measured completely, or null. */
+const completeLoss = (game: GameRecord): number | null => (game.lostIncomplete ? null : game.lost);
 
 export interface StatsSummary {
   played: number;
@@ -87,8 +111,10 @@ export interface StatsSummary {
   /** Best score of a clean game (of any game if none is clean). */
   best: number | null;
   bestIsClean: boolean;
-  /** Mean points lost to decisions per game (games that could be reviewed). */
+  /** Mean points lost to decisions per game (games whose decisions were all measured). */
   averageLost: number | null;
+  /** Games left out of averageLost because some of their decisions were not measured. */
+  incompleteLost: number;
   /** Newest first. */
   last10: GameRecord[];
 }
@@ -106,7 +132,8 @@ export function summarizeStats(stats: PersonalStats): StatsSummary {
     cleanAverage: mean(clean.map((g) => g.score)),
     best: pool.length ? Math.max(...pool.map((g) => g.score)) : null,
     bestIsClean: clean.length > 0,
-    averageLost: mean(games.flatMap((g) => (g.lost === null ? [] : [g.lost]))),
+    averageLost: mean(games.flatMap((g) => (completeLoss(g) === null ? [] : [completeLoss(g)!]))),
+    incompleteLost: games.filter((g) => completeLoss(g) === null).length,
     last10: games.slice(-10).reverse(),
   };
 }

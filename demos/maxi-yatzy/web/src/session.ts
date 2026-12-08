@@ -6,11 +6,19 @@
  *
  * Saved in the browser (localStorage), shared as a gzip-compressed URL
  * fragment (#game=v1.<base64url>), and downloadable as JSON.
+ *
+ * Going back is recorded: a branch (a node whose parent is not the node
+ * before it) shows that a decision was taken again, and `rewound` that the
+ * cursor was moved back before the game was over, even without a new branch.
+ * Either keeps the game out of the clean games of the personal statistics,
+ * because the stored RNG state lets a player see the next dice and choose
+ * again.
  */
 import {
   applyAction,
   CATEGORIES,
   CATEGORY_IDS,
+  isGameOver,
   newGame,
   validateSeed,
   type Action,
@@ -30,6 +38,8 @@ export interface SessionData {
   seed: number;
   nodes: SessionNode[];
   cursor: number;
+  /** Back, History or Undo moved the cursor back before the game was over. */
+  rewound?: true;
 }
 export interface Session {
   data: SessionData;
@@ -62,6 +72,41 @@ export function seekSession(session: Session, cursor: number): Session {
     throw new Error("Invalid history position");
   return { ...session, data: { ...session.data, cursor } };
 }
+/** True if node `ancestor` is on the line from the new game to node `node` (or is that node). */
+export function isOnLine(session: Session, ancestor: number, node: number): boolean {
+  for (let at = node; ; at = session.data.nodes[at - 1].parent) {
+    if (at === ancestor) return true;
+    if (at === 0) return false;
+  }
+}
+/** True once any line of the game has reached its end. */
+export const isFinished = (session: Session): boolean => session.states.some(isGameOver);
+/**
+ * Moves the cursor like seekSession; a move that is not forward along the
+ * current line (Back, Undo, an earlier or other step in History) marks the
+ * game as rewound, unless the game was already finished.
+ */
+export function rewindSession(session: Session, cursor: number): Session {
+  const next = seekSession(session, cursor);
+  if (session.data.rewound || isOnLine(session, session.data.cursor, cursor) || isFinished(session)) return next;
+  return { ...next, data: { ...next.data, rewound: true } };
+}
+/** True if any node was added after going back: its parent is not the node before it. */
+export const anyBranch = (session: Session): boolean => session.data.nodes.some((node, i) => node.parent !== i);
+/**
+ * True if the player went back in this game before it was over: Back,
+ * History or Undo (recorded by rewindSession), a branch, or an undo after a
+ * mistake alert.
+ */
+export const wentBack = (session: Session): boolean =>
+  !!session.data.rewound || anyBranch(session) || anyUndoneAfterAlert(session);
+
+/** A game with at least one action on which no line has reached the end: replacing it loses progress. */
+export const isUnfinished = (session: Session): boolean => session.data.nodes.length > 0 && !isFinished(session);
+/** The same game: same seed and the same tree of actions (the cursor may differ). */
+export const sameGame = (a: Session, b: Session): boolean =>
+  a.data.seed === b.data.seed && JSON.stringify(toCompact(a).nodes) === JSON.stringify(toCompact(b).nodes);
+
 /** Nodes from the new game to the cursor, oldest first (1-based node indices). */
 export function pathToCursor(session: Session): number[] {
   const path: number[] = [];
@@ -143,6 +188,8 @@ export interface CompactSession {
   seed: number;
   cursor: number;
   nodes: CompactNode[];
+  /** 1 when the game was rewound (SessionData.rewound); absent otherwise and in older saves. */
+  rewound?: 1;
 }
 export const toCompact = (session: Session): CompactSession => ({
   v: 1,
@@ -152,6 +199,7 @@ export const toCompact = (session: Session): CompactSession => ({
     const compact: [number, 0 | 1, string] = [node.parent, node.actor === "computer" ? 1 : 0, encodeAction(node.action)];
     return node.undoneAfterAlert ? [...compact, 1] : compact;
   }),
+  ...(session.data.rewound ? { rewound: 1 as const } : {}),
 });
 
 const integer = (value: unknown, min: number, max: number): number => {
@@ -178,6 +226,10 @@ export function fromCompact(value: unknown): Session {
     session.data.nodes.push(raw.length === 4 ? { parent, actor, action, undoneAfterAlert: true } : { parent, actor, action });
   });
   session.data.cursor = integer(source.cursor, 0, session.data.nodes.length);
+  if (source.rewound !== undefined) {
+    if (source.rewound !== 1) throw new Error("Invalid saved game");
+    session.data.rewound = true;
+  }
   return session;
 }
 
@@ -242,6 +294,7 @@ export function sessionLog(session: Session) {
     seed: session.data.seed,
     rng: "xoshiro128** 1.1 seeded by SplitMix64(seed), rejection-sampled dice (see engine.ts)",
     cursor: session.data.cursor,
+    ...(session.data.rewound ? { rewound: true } : {}),
     currentLine: state.log,
     scores: Object.fromEntries(CATEGORY_IDS.map((id, i) => [id, state.scores[i]])),
     savedRolls: state.savedRolls,

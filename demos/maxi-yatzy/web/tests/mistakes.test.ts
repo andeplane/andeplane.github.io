@@ -5,6 +5,10 @@ import { computeHint, evaluateAction } from "../src/hints.ts";
 import {
   alertText,
   alertThreshold,
+  isIncomplete,
+  isRoughHint,
+  PROVISIONAL_SOURCE,
+  roughCostText,
   choiceWords,
   costText,
   isDecision,
@@ -148,6 +152,7 @@ test("alert words: cost, the best option and the player's choice", () => {
   assert.equal(choiceWords(strike), "struck Maxi Yatzy, saving 2 rolls");
   const review: DecisionReview = {
     turn: 4, best: 401, chosen: 397.6, loss: 3.4, bestOption: cabin, chosenOption: keep, exact: false, source: "solver table",
+    rough: false,
   };
   assert.deepEqual(alertText(review), {
     cost: "That cost 3.4 points",
@@ -160,6 +165,7 @@ test("the game summary adds up losses, counts mistakes and finds the biggest", (
   const option: HintOption = { kind: "reroll", keep: [0, 0, 0, 0, 0, 0], hold: hold(), rerolledDice: 6, expectedFinalScore: 0 };
   const r = (turn: number, loss: number): DecisionReview => ({
     turn, best: 400, chosen: 400 - loss, loss, bestOption: option, chosenOption: option, exact: false, source: "",
+    rough: false,
   });
   const summary = summarize([r(1, 0), r(2, 2.5), null, r(3, 0.4), undefined, r(9, 7.25)], 1);
   assert.ok(Math.abs(summary.lost - 10.15) < 1e-9);
@@ -167,6 +173,9 @@ test("the game summary adds up losses, counts mistakes and finds the biggest", (
   assert.equal(summary.biggest?.turn, 9);
   assert.equal(summary.reviewed, 4);
   assert.equal(summary.pending, 1);
+  assert.equal(summary.failed, 1);
+  assert.equal(summary.rough, 0);
+  assert.equal(isIncomplete(summary), true, "a decision that could not be reviewed");
   const clean = summarize([r(1, 0), r(2, 0.01)], 0.1);
   assert.equal(clean.mistakes, 0);
   assert.equal(clean.biggest, null, "nothing worth showing");
@@ -203,4 +212,43 @@ test("Undo after an alert restores the decision point and is recorded in the log
   assert.equal(other.data.nodes[other.data.cursor - 1].parent, decisionPoint);
   // Marking twice changes nothing.
   assert.equal(markUndoneAfterAlert(session, mistake), session);
+});
+
+test("rough fallback hints: the alert says so, and the summary leaves them out", () => {
+  // The provisional fallback is rough except in the endgame (exact), and the table is never rough.
+  assert.equal(isRoughHint({ source: PROVISIONAL_SOURCE, exact: false }), true);
+  assert.equal(isRoughHint({ source: PROVISIONAL_SOURCE, exact: true }), false);
+  assert.equal(isRoughHint({ source: "solver table", exact: false }), false);
+  const state = position([6, 6, 6, 6, 2, 2], { ones: 3, twos: 6 }, 2, 2);
+  const { hint } = computeHint(state);
+  const strike: Action = { type: "strike", category: "maxiYatzy" };
+  const rough = reviewDecision(hint, state, strike, { source: PROVISIONAL_SOURCE, exact: false })!;
+  const exact = reviewDecision(hint, state, strike, { source: PROVISIONAL_SOURCE, exact: true })!;
+  const table = reviewDecision(hint, state, strike, { source: "solver table", exact: false })!;
+  assert.equal(rough.rough, true);
+  assert.equal(exact.rough, false);
+  assert.equal(table.rough, false);
+  // The alert of a rough review never claims an exact cost.
+  const text = alertText(rough);
+  assert.doesNotMatch(text.cost, /^That cost/);
+  assert.equal(text.cost, roughCostText(rough.loss));
+  assert.match(text.cost, /^Rough estimate: maybe \d+\.\d points? lost$/);
+  assert.match(text.best, /^Estimated best: /);
+  assert.match(text.note ?? "", /Hint data unavailable/);
+  assert.equal(alertText(table).note, undefined);
+  assert.match(alertText(table).cost, /^That cost/);
+  assert.equal(roughCostText(1), "Rough estimate: maybe 1.0 point lost");
+  // The summary: rough losses are not points lost, mistakes or the biggest mistake.
+  const summary = summarize([table, rough, rough], 1);
+  assert.ok(Math.abs(summary.lost - table.loss) < 1e-9);
+  assert.equal(summary.mistakes, 1);
+  assert.equal(summary.biggest, table);
+  assert.equal(summary.reviewed, 1);
+  assert.equal(summary.rough, 2);
+  assert.equal(isIncomplete(summary), true);
+  const onlyRough = summarize([rough], 1);
+  assert.equal(onlyRough.lost, 0);
+  assert.equal(onlyRough.mistakes, 0);
+  assert.equal(onlyRough.biggest, null);
+  assert.equal(isIncomplete(summarize([table, exact], 1)), false, "exact endgame hints of the fallback are measured");
 });

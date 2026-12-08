@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { NO_HOLD, type Action } from "../src/engine.ts";
+import { CATEGORY_IDS, NO_HOLD, type Action } from "../src/engine.ts";
 import {
+  anyBranch,
   appendAction,
   createSession,
   currentState,
@@ -11,12 +12,20 @@ import {
   encodeAction,
   encodeShare,
   fromCompact,
+  isFinished,
+  isOnLine,
+  isUnfinished,
+  markUndoneAfterAlert,
   nextCursor,
   parentCursor,
   pathToCursor,
+  rewindSession,
+  sameGame,
   seekSession,
   sessionLog,
   toCompact,
+  wentBack,
+  type Session,
 } from "../src/session.ts";
 
 const ROLL: Action = { type: "roll", hold: [...NO_HOLD] };
@@ -80,4 +89,78 @@ test("history lines and the downloadable log", () => {
   assert.equal(log.seed, 5);
   assert.equal(log.tree.length, 2);
   assert.equal(log.currentLine.length, 2);
+});
+
+/** Plays a whole game from `session`: roll, then write the first open box that scores (or strike one). */
+function playToEnd(session: Session): Session {
+  while (!isFinished(session)) {
+    session = appendAction(session, ROLL, "player");
+    const state = currentState(session);
+    const open = state.scores.findIndex((s) => s === null);
+    session = appendAction(session, { type: "strike", category: CATEGORY_IDS[open] }, "player");
+  }
+  return session;
+}
+
+test("going back is recorded: Back, History and branches, but not after the game is over", () => {
+  let session = createSession(31);
+  session = appendAction(session, ROLL, "player");
+  session = appendAction(session, HOLD3, "player");
+  assert.equal(wentBack(session), false, "a straight line");
+  // Back without choosing again: no branch, but the dice of the next step were seen.
+  const back = rewindSession(session, parentCursor(session));
+  assert.equal(back.data.rewound, true);
+  assert.equal(anyBranch(back), false);
+  assert.equal(wentBack(back), true);
+  // Replay forward is not a rewind; History to an earlier step is.
+  const forward = rewindSession(seekSession(session, 1), 2);
+  assert.equal(forward.data.rewound, undefined, "forward along the line");
+  assert.equal(rewindSession(session, 0).data.rewound, true, "History to the start");
+  assert.equal(rewindSession(session, 2).data.rewound, undefined, "the same step");
+  // A branch shows going back even in a save made before rewinds were recorded.
+  const branched = appendAction(seekSession(session, 1), { type: "roll", hold: [true, false, false, false, false, false] }, "player");
+  assert.equal(anyBranch(branched), true);
+  assert.equal(wentBack(branched), true);
+  // Undo after an alert counts too.
+  assert.equal(wentBack(markUndoneAfterAlert(session, 2)), true);
+  // Once a line is finished, looking back at it is not a rewind.
+  const done = playToEnd(createSession(32));
+  assert.equal(isFinished(done), true);
+  const reviewed = rewindSession(done, 3);
+  assert.equal(reviewed.data.rewound, undefined);
+  assert.equal(wentBack(reviewed), false);
+  assert.equal(isOnLine(done, 0, done.data.cursor), true);
+  assert.equal(isOnLine(branched, 2, branched.data.cursor), false, "a sibling branch");
+});
+
+test("the rewound flag survives save, share and the log; old saves without it load", async () => {
+  let session = createSession(33);
+  session = appendAction(session, ROLL, "player");
+  session = rewindSession(session, 0);
+  const compact = toCompact(session);
+  assert.equal(compact.rewound, 1);
+  const saved = fromCompact(JSON.parse(JSON.stringify(compact)));
+  assert.equal(saved.data.rewound, true);
+  assert.equal((await decodeShare(await encodeShare(session))).data.rewound, true);
+  assert.equal(sessionLog(session).rewound, true);
+  // Without the flag nothing is written, so old and new saves look the same.
+  assert.equal("rewound" in toCompact(createSession(5)), false);
+  assert.equal(sessionLog(createSession(5)).rewound, undefined);
+  const old = fromCompact({ v: 1, seed: 1, cursor: 1, nodes: [[0, 0, "r0"]] });
+  assert.equal(old.data.rewound, undefined);
+  assert.throws(() => fromCompact({ v: 1, seed: 1, cursor: 1, nodes: [[0, 0, "r0"]], rewound: 2 }));
+});
+
+test("an unfinished game is one with progress and no finished line", () => {
+  const fresh = createSession(40);
+  assert.equal(isUnfinished(fresh), false, "nothing to lose before the first roll");
+  const started = appendAction(fresh, ROLL, "player");
+  assert.equal(isUnfinished(started), true);
+  const done = playToEnd(createSession(41));
+  assert.equal(isUnfinished(done), false);
+  assert.equal(isUnfinished(seekSession(done, 5)), false, "a finished game looked at from an earlier step");
+  // The same game: same seed and tree, whatever the cursor.
+  assert.equal(sameGame(started, seekSession(started, 0)), true);
+  assert.equal(sameGame(started, appendAction(started, HOLD3, "player")), false);
+  assert.equal(sameGame(started, appendAction(createSession(41), ROLL, "player")), false);
 });

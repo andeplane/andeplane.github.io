@@ -7,6 +7,12 @@
  * minus that of the option taken, both from the same hint (solverTypes.ts),
  * so it is the same number Learning shows. A reroll is matched to its option
  * by the multiset of held dice; a box (scored or struck) by its category.
+ *
+ * When the hint data could not be loaded, a hint comes from the provisional
+ * fallback (provisionalValue.ts), a rough estimate except in the endgame. A
+ * decision reviewed with such a hint is `rough`: its alert says so, and the
+ * summary leaves it out of the points lost and the mistakes, which are then
+ * incomplete.
  */
 import { keepOfHold, rerollsLeft, type Action, type GameState } from "./engine.ts";
 import { boxName } from "./labels.ts";
@@ -27,6 +33,8 @@ export const MISTAKE_POINTS = 1;
 /** Expected final score of perfect play from the start (ALGORITHM.md, "Results"). */
 export const PERFECT_PLAY_AVERAGE = 496.6;
 const EPSILON = 1e-9;
+/** HintResult.source of the fallback used when the hint data cannot be loaded. */
+export const PROVISIONAL_SOURCE = "provisional";
 
 export const parseAlertLevel = (text: string | null | undefined): AlertLevel =>
   ALERT_LEVELS.some((level) => level.id === text) ? (text as AlertLevel) : DEFAULT_ALERT_LEVEL;
@@ -74,7 +82,13 @@ export interface DecisionReview {
   exact: boolean;
   /** Name of the value source, as in HintResult. */
   source: string;
+  /** Valued by the rough fallback (hint data unavailable, not the endgame): not a measurement. */
+  rough: boolean;
 }
+
+/** True when a hint with this source and exactness is only a rough estimate. */
+export const isRoughHint = (meta: { exact: boolean; source: string }): boolean =>
+  meta.source === PROVISIONAL_SOURCE && !meta.exact;
 
 /** Reviews `action` at `state` with the hint of `state`; null if it is not a decision of the hint. */
 export function reviewDecision(
@@ -97,6 +111,7 @@ export function reviewDecision(
     chosenOption,
     exact: meta.exact,
     source: meta.source,
+    rough: isRoughHint(meta),
   };
 }
 
@@ -142,8 +157,23 @@ export function choiceWords(option: HintOption): string {
 
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
-/** The lines of an alert. */
-export function alertText(review: DecisionReview): { cost: string; best: string; yours: string } {
+/** "Rough estimate: maybe 3.4 points", for a decision valued by the fallback. */
+export function roughCostText(loss: number): string {
+  const text = loss.toFixed(1);
+  return `Rough estimate: maybe ${text} ${text === "1.0" ? "point" : "points"} lost`;
+}
+/** Why a rough alert is rough. */
+export const ROUGH_NOTE = "Hint data unavailable, so this is not exact.";
+
+/** The lines of an alert; `note` only for a rough one. */
+export function alertText(review: DecisionReview): { cost: string; best: string; yours: string; note?: string } {
+  if (review.rough)
+    return {
+      cost: roughCostText(review.loss),
+      best: `Estimated best: ${optionWords(review.bestOption)}`,
+      yours: `You ${choiceWords(review.chosenOption)}`,
+      note: ROUGH_NOTE,
+    };
   return {
     cost: costText(review.loss),
     best: `Best: ${optionWords(review.bestOption)}`,
@@ -154,18 +184,29 @@ export function alertText(review: DecisionReview): { cost: string; best: string;
 // ---------------------------------------------------------------- summary
 
 export interface GameReview {
-  /** Sum of the losses of the reviewed decisions. */
+  /** Sum of the losses of the measured decisions (rough ones are left out). */
   lost: number;
-  /** Decisions whose loss reaches `threshold`. */
+  /** Measured decisions whose loss reaches `threshold`. */
   mistakes: number;
-  /** The costliest decision (null if none lost anything worth showing). */
+  /** The costliest measured decision (null if none lost anything worth showing). */
   biggest: DecisionReview | null;
+  /** Decisions measured (not rough). */
   reviewed: number;
   /** Decisions not reviewed yet. */
   pending: number;
+  /** Decisions valued only roughly (hint data unavailable): not in `lost`. */
+  rough: number;
+  /** Decisions that could not be reviewed at all. */
+  failed: number;
 }
 
-/** Sums up the decisions of a game's line; `undefined` entries are not reviewed yet, `null` could not be. */
+/** True when some decisions are left out of `lost`, so it is a lower bound. */
+export const isIncomplete = (review: GameReview): boolean => review.rough + review.failed > 0;
+
+/**
+ * Sums up the decisions of a game's line; `undefined` entries are not
+ * reviewed yet, `null` could not be. Rough reviews are counted apart.
+ */
 export function summarize(
   reviews: readonly (DecisionReview | null | undefined)[],
   threshold: number,
@@ -175,16 +216,25 @@ export function summarize(
   let biggest: DecisionReview | null = null;
   let reviewed = 0;
   let pending = 0;
+  let rough = 0;
+  let failed = 0;
   for (const review of reviews) {
     if (review === undefined) {
       pending++;
       continue;
     }
-    if (review === null) continue;
+    if (review === null) {
+      failed++;
+      continue;
+    }
+    if (review.rough) {
+      rough++;
+      continue;
+    }
     reviewed++;
     lost += review.loss;
     if (review.loss >= threshold - EPSILON) mistakes++;
     if (review.loss >= 0.05 && (!biggest || review.loss > biggest.loss)) biggest = review;
   }
-  return { lost, mistakes, biggest, reviewed, pending };
+  return { lost, mistakes, biggest, reviewed, pending, rough, failed };
 }
