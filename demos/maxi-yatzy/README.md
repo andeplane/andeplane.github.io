@@ -115,3 +115,72 @@ The web tests check that the TypeScript decoder returns bit-identical values to
 the native one and that the TypeScript hints choose what the native
 measurement chose.
 
+
+## Statistics
+
+The Statistics view (`?view=stats`) shows one million games played with the
+optimal strategy, and seven other experiments of one million games each:
+four other strategies under the same rules and three rule variants, each
+played optimally for its own exact table. Everything shown comes from
+per-game records; conditional numbers are counted from the joint records of
+the games in a cohort, with sample sizes and Wilson intervals.
+
+- Final scores: distribution (by bonus and Maxi Yatzy group), percentiles,
+  mean with its interval against the exact 496.633, P(final ≥ X).
+- Every box: points, how often 0, mean turn filled, the box × turn heatmap.
+- Bonus and Maxi Yatzy: when they come, the final upper total.
+- Saved rolls: the bank before every turn (mean, quantiles, distribution),
+  rerolls per turn, how often a turn stops with rolls left, rolls lost.
+- After turn t: cohorts by score, upper total or saved rolls (exactly, at
+  least, at most, between) with the final distribution, P(final ≥ X), P(bonus),
+  P(Maxi Yatzy), and the table's exact expectation for the same games.
+- Luck: the exact expected final score after every turn; its changes are the
+  luck of each turn (their variances add up to the variance of the score).
+- Strategies and rule variants, head to head (P(A beats B) for independent
+  games), a streak calculator, and replay links to recorded games.
+
+Results (one million games per row; seeds in `tools/run_statistics.sh`).
+"Expected" is exact for optimal play (the table of those rules); for the
+other strategies it is 496.633 minus the exact expected loss of their
+decisions, valued with the table (95% intervals about ±0.05 points).
+
+| experiment | expected | simulated mean (95% CI) | median | bonus | Maxi Yatzy |
+| --- | --- | --- | --- | --- | --- |
+| optimal | 496.633 | 496.55 (496.42 to 496.67) | 511 | 97.5% | 84.0% |
+| never saves on purpose | 413.29 | 413.19 (413.03 to 413.34) | 415 | 79.3% | 28.7% |
+| old provisional heuristic | 428.50 | 428.45 (428.28 to 428.62) | 423 | 64.8% | 50.0% |
+| greedy (this turn only) | 336.20 | 336.22 (336.09 to 336.34) | 322 | 4.3% | 27.7% |
+| random legal play | 34.63 | 34.62 (34.59 to 34.66) | 34 | 0.0% | 0.01% |
+| optimal, no saved rolls | 394.558 | 394.55 (394.40 to 394.70) | 401 | 72.1% | 22.8% |
+| optimal, Tactic bonus (+50 at 75) | 462.458 | 462.45 (462.34 to 462.56) | 473 | 97.8% | 90.2% |
+| optimal, full straight 30 | 500.238 | 500.30 (500.17 to 500.44) | 514 | 97.5% | 83.7% |
+
+Saving rolls is worth 102.08 points per game (496.633 − 394.558, exact). Two
+optimal players: the first wins 49.73% (ties 0.54%); optimal beats the old
+heuristic 72.2%, the never-saving player 79.3% and greedy play 94.5% of
+independent games. Run times on two cores: 1,000,000 optimal games in 7.1 min;
+solves of the variants 1.2 min (no saved rolls), 15 min (Tactic) and 7.8 min
+(full straight 30); the other experiments 3 to 10 min each (longer after a
+restart of the machine, with the table not yet in the page cache, which is
+why the script reads it first). `build_statistics.py` takes 45 s; the
+published bundle is 2.3 MB (`analysis.json` 1.1 MB, 0.47 MB gzipped).
+
+```sh
+make                                     # build/maxi-yatzy, build/maxi-stats, ...
+./build/maxi-yatzy solve --dir build/solve --threads 2      # if not done (11 min)
+nohup sh tools/run_statistics.sh >> build/statistics.log 2>&1 &
+python3 tools/build_statistics.py        # web/public/stats/, tests/fixtures/stats-replays.json
+```
+
+`tools/run_statistics.sh` solves the three rule variants
+(`maxi-yatzy solve --rules nosave|tactic|fs30`) and plays the eight
+experiments with `maxi-stats play` (seeds, policies and rules are in the
+script), one job at a time; run it again after an interruption and every step
+resumes (solves by layer, games by chunk of 50,000). Raw records (276 bytes a
+game, 2.2 GB in all) stay in ignored `build/stats/`. `build_statistics.py`
+checks every game (boxes, totals, upper totals, bonus turn, saved rolls
+carried between turns, expected score after the last turn equal to the final
+score) and the records against the simulator's own chunk summaries, then
+checks every published marginal against the cohort tables; the page checks
+the bundle again when it loads. `web/tests/statsReplay.test.ts` replays
+recorded games of every strategy with the web engine.

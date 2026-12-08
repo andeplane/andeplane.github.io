@@ -4,8 +4,8 @@ const project: ProjectMeta = {
   slug: 'maxi-yatzy',
   title: 'Maxi Yatzy',
   description:
-    'Play Maxi Yatzy with six dice, twenty boxes and saved rolls, and compare every choice with the best one in Learning mode.',
-  tags: ['TypeScript', 'React', 'C++', 'Probability', 'Dynamic programming', 'Games'],
+    'Play Maxi Yatzy with six dice, twenty boxes and saved rolls, compare every choice with the exact best one, and explore one million optimally played games.',
+  tags: ['TypeScript', 'React', 'C++', 'Probability', 'Dynamic programming', 'Monte Carlo', 'Games'],
   liveUrl: '/demos/maxi-yatzy/',
   repoUrl: 'https://github.com/andeplane/andeplane.github.io/tree/main/demos/maxi-yatzy',
   longDescription: `
@@ -31,6 +31,24 @@ copy of that table, fetched a few shards at a time. With at most three boxes
 left after the move the browser solves the rest of the game, so those hints are
 exact; the others are near-optimal: over 20,000 games, following them loses on
 average 0.008 points per game against the exact optimum.
+
+## One million games
+
+The [interactive statistics](/demos/maxi-yatzy/?view=stats) show one million
+games played with the optimal strategy: the score distribution, every box and
+the turn it is filled, the bonus and Maxi Yatzy, saved rolls turn by turn,
+cohorts after any turn with Wilson intervals, the luck of every turn measured
+with the exact table, head-to-head odds and recorded games that open in the
+game for replay. Optimal play averaged **496.55** points (95% interval
+496.42–496.67; exact 496.63), with a median of 511; the bonus came in
+**97.5%** of the games and Maxi Yatzy in **84.0%**.
+
+Seven more experiments of one million games each compare strategies and
+rules. Saving rolls is worth **102.08 points** per game: the exact optimum
+without saved rolls is 394.56. A player who plays each turn perfectly but
+never stops early to save a roll scores 413.3, the old provisional heuristic
+428.5, a greedy player 336.2 and random play 34.6. The Tactic edition's bonus
+(+50 at 75) gives 462.46, a full straight worth 30 gives 500.24.
 
 ## Why it is hard
 

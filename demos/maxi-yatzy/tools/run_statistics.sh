@@ -20,6 +20,9 @@ solve() {  # rules
 play() {  # name policy rules table seed [policy table]
   log "play $1"
   if [ -n "${6:-}" ]; then extra="--policy-dir $6"; else extra=""; fi
+  # Read the table once in order: after a restart the page cache is cold and
+  # the simulation's random reads are many times slower than this.
+  if [ ! -f "build/stats/$1/chunk-0019.json" ]; then cat "$4"/layer-*.bin ${6:+"$6"/layer-*.bin} > /dev/null; fi
   # shellcheck disable=SC2086
   ./build/maxi-stats play --policy "$2" --rules "$3" --dir "$4" --seed "$5" $extra \
     --games "$GAMES" --chunk 50000 --threads 2 --out "build/stats/$1"

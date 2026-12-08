@@ -31,6 +31,15 @@ const DATA_URL = `${BASE}stats/analysis.json`;
 const boxName = (id: string) => CATEGORIES.find((c) => c.id === id)?.name ?? id;
 const interval = (value: [number, number] | null, digits = 2) =>
   value ? `${formatPercent(value[0], digits)} to ${formatPercent(value[1], digits)}` : "No observations";
+/** A probability that may be far below 0.01% or within it of 100%: never rounded to 0% or 100%. */
+const formatExtreme = (p: number) =>
+  p <= 0 || p >= 1
+    ? formatPercent(p, 2)
+    : p < 1e-4
+      ? `1 in ${formatCount(Number((1 / p).toPrecision(2)))}`
+      : p > 0.9999
+        ? `> 99.99%`
+        : formatPercent(p, 2);
 const oneIn = (p: number) => (p > 0 ? `about 1 in ${formatCount(Math.round(1 / p))}` : "never observed");
 const clampInt = (value: string, min: number, max: number) =>
   Math.max(min, Math.min(max, Math.round(Number(value) || 0)));
@@ -1245,15 +1254,15 @@ function HeadToHeadSection({ data }: { data: StatisticsData }) {
       <dl className="streak-results" aria-live="polite">
         <div>
           <dt>Success in one game</dt>
-          <dd>{formatPercent(p, p > 0 && p < 0.001 ? 4 : 2)}</dd>
+          <dd>{formatExtreme(p)}</dd>
         </div>
         <div>
           <dt>No success in {games} games</dt>
-          <dd>{formatPercent(result.none, result.none > 0 && result.none < 0.0001 ? 6 : 2)}</dd>
+          <dd>{formatExtreme(result.none)}</dd>
         </div>
         <div>
           <dt>At least one</dt>
-          <dd>{formatPercent(result.atLeastOne)}</dd>
+          <dd>{formatExtreme(result.atLeastOne)}</dd>
         </div>
         <div>
           <dt>Mean wait</dt>

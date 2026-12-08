@@ -135,6 +135,22 @@ export default function TheoryPage() {
             loaded, the game falls back to a rough estimate and labels those hints “provisional”.
           </p>
         </section>
+        <section className="stats-section">
+          <h2>One million games, and what saved rolls are worth</h2>
+          <p>
+            The <a href="?view=stats">statistics</a> come from one million games played with the optimal strategy by the
+            native solver, each recorded turn by turn and replayable here. They average 496.55 points (95% interval
+            496.42 to 496.67, against the exact 496.63); the median is 511, the middle 80% of games score 390 to 566,
+            and the best scored 622. The bonus came in 97.5% of the games and Maxi Yatzy in 84.0%.
+          </p>
+          <p>
+            The same solver, run for the rules without saved rolls, gives 394.56: being able to save rolls is worth{" "}
+            <strong>102.08 points</strong> per game to an optimal player (both numbers exact). A player who plays every
+            turn perfectly but never stops early to save a roll scores about 413.3, so most of that value comes from
+            choosing to save. The Tactic edition's bonus (+50 at 75) gives 462.46, and a full straight worth 30
+            instead of 21 gives 500.24.
+          </p>
+        </section>
       </div>
       <SiteCredit />
     </main>
