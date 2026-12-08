@@ -14,13 +14,16 @@ import {
   isGameOver,
   keepOfHold,
   legalActions,
-  mulberry32,
   newGame,
   NO_HOLD,
   openCategories,
   replay,
   rerollsLeft,
   rollDie,
+  rngOfSeed,
+  splitMix64,
+  xoshiro128ss,
+  type RngState,
   scoreAll,
   scoreCategory,
   totalScore,
@@ -196,24 +199,37 @@ test("every category on all 462 dice multisets matches a subset-enumeration refe
   }
 });
 
-test("mulberry32 matches the reference sequence and dice are uniform", () => {
-  // Reference values of the canonical C implementation for seed 0.
-  let state = 0;
+test("xoshiro128** and SplitMix64 match the reference sequences and dice are uniform", () => {
+  // Values of the reference implementations (xoshiro128starstar.c 1.1 from
+  // the state 1, 2, 3, 4; splitmix64.c), as quoted in the tests of the
+  // rand_xoshiro crate; tests/dice_tests.cpp checks the native code on them.
+  let state: RngState = [1, 2, 3, 4];
   const values: number[] = [];
-  for (let i = 0; i < 3; i++) {
-    const step = mulberry32(state);
+  for (let i = 0; i < 10; i++) {
+    const step = xoshiro128ss(state);
     values.push(step.value);
     state = step.state;
   }
-  assert.deepEqual(values, [1144304738, 1416247, 958946056]);
+  assert.deepEqual(values, [
+    11520, 0, 5927040, 70819200, 2031721883, 1637235492, 1287239034, 3734860849, 3729100597, 4258142804,
+  ]);
+  let x = 1477776061723855037n;
+  const big: bigint[] = [];
+  for (let i = 0; i < 3; i++) {
+    const step = splitMix64(x);
+    big.push(step.value);
+    x = step.state;
+  }
+  assert.deepEqual(big, [1985237415132408290n, 2979275885539914483n, 13511426838097143398n]);
   const counts = [0, 0, 0, 0, 0, 0];
-  state = 12345;
+  state = rngOfSeed(12345);
   for (let i = 0; i < 60000; i++) {
     const step = rollDie(state);
     counts[step.die - 1]++;
     state = step.state;
   }
   for (const count of counts) assert.ok(Math.abs(count - 10000) < 400, String(counts));
+  assert.throws(() => rngOfSeed(-1));
 });
 
 test("a new game waits for the mandatory first roll of all six dice", () => {

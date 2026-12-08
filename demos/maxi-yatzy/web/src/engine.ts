@@ -212,24 +212,72 @@ export function allDiceMultisets(): number[][] {
 // ---------------------------------------------------------------- random
 
 /**
- * Mulberry32 (Tommy Ettinger's 32-bit generator). The state is one uint32;
- * each step adds 0x6D2B79F5 and mixes. Dice use rejection sampling on the
- * 32-bit output (values >= 4294967292 are redrawn) and then value % 6 + 1, so
- * every face is exactly equally likely.
+ * The dice generator, identical to the native simulators (src/dice.hpp):
+ * xoshiro128** 1.1 by David Blackman and Sebastiano Vigna, with its 128-bit
+ * state seeded from the game's 32-bit seed by SplitMix64, as the authors
+ * recommend for initializing their generators. References: Blackman and
+ * Vigna, "Scrambled Linear Pseudorandom Number Generators", ACM Trans. Math.
+ * Softw. 47(4), article 36 (2021), doi:10.1145/3460772; reference code
+ * xoshiro128starstar.c and splitmix64.c at https://prng.di.unimi.it/.
+ *
+ * Why not a 32-bit generator: Mulberry32, used before, has one 32-bit state
+ * advancing by a constant, so every seed lies on one cycle of 2^32 states and
+ * simulated games of different seeds replayed stretches of each other's dice.
+ * Here distinct seeds start at distinct, scattered points of a cycle of
+ * length 2^128 - 1 (see "Dice" in ALGORITHM.md).
+ *
+ * Dice use rejection sampling on the 32-bit output (values >= 4294967292 are
+ * redrawn) and then value % 6 + 1, so every face is exactly equally likely.
  */
-export function mulberry32(state: number): { value: number; state: number } {
-  const next = (state + 0x6d2b79f5) >>> 0;
-  let t = next;
-  t = Math.imul(t ^ (t >>> 15), t | 1);
-  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-  return { value: (t ^ (t >>> 14)) >>> 0, state: next };
+export type RngState = readonly [number, number, number, number];
+
+const MASK64 = (1n << 64n) - 1n;
+const SPLITMIX_GAMMA = 0x9e3779b97f4a7c15n;
+
+/** One step of SplitMix64 (splitmix64.c): add the golden gamma, then mix. */
+export function splitMix64(x: bigint): { value: bigint; state: bigint } {
+  const state = (x + SPLITMIX_GAMMA) & MASK64;
+  let z = state;
+  z = ((z ^ (z >> 30n)) * 0xbf58476d1ce4e5b9n) & MASK64;
+  z = ((z ^ (z >> 27n)) * 0x94d049bb133111ebn) & MASK64;
+  return { value: z ^ (z >> 31n), state };
+}
+
+/**
+ * The generator state of a game: two SplitMix64 outputs from the seed, each
+ * split into its low and high 32 bits. The first output is a bijection of
+ * the seed, so distinct seeds give distinct states, and never all zeros.
+ */
+export function rngOfSeed(seed: number): RngState {
+  validateSeed(seed);
+  const a = splitMix64(BigInt(seed));
+  const b = splitMix64(a.state);
+  const low = (v: bigint) => Number(v & 0xffffffffn);
+  const high = (v: bigint) => Number(v >> 32n);
+  return [low(a.value), high(a.value), low(b.value), high(b.value)];
+}
+
+const rotl = (x: number, k: number): number => ((x << k) | (x >>> (32 - k))) >>> 0;
+
+/** One step of xoshiro128** 1.1 (xoshiro128starstar.c). */
+export function xoshiro128ss(state: RngState): { value: number; state: RngState } {
+  const [s0, s1, s2, s3] = state;
+  const value = Math.imul(rotl(Math.imul(s1, 5), 7), 9) >>> 0;
+  const t = s1 << 9;
+  let n2 = s2 ^ s0;
+  let n3 = s3 ^ s1;
+  const n1 = s1 ^ n2;
+  const n0 = s0 ^ n3;
+  n2 ^= t;
+  n3 = rotl(n3, 11);
+  return { value, state: [n0 >>> 0, n1 >>> 0, n2 >>> 0, n3 >>> 0] };
 }
 
 const REJECT_FROM = 4294967296 - (4294967296 % FACES);
 
-export function rollDie(state: number): { die: Die; state: number } {
+export function rollDie(state: RngState): { die: Die; state: RngState } {
   for (;;) {
-    const step = mulberry32(state);
+    const step = xoshiro128ss(state);
     state = step.state;
     if (step.value < REJECT_FROM) return { die: (step.value % FACES) + 1, state };
   }
@@ -262,8 +310,8 @@ export interface LogEntry {
 export interface GameState {
   /** Seed the game was created with (uint32). */
   readonly seed: number;
-  /** Current RNG state (uint32). */
-  readonly rng: number;
+  /** Current dice generator state (four uint32 words of xoshiro128**). */
+  readonly rng: RngState;
   /** One entry per category in CATEGORY_IDS order; null while the box is open. */
   readonly scores: readonly (number | null)[];
   /** True where the box was filled with 0 by striking or by a missing combination. */
@@ -292,7 +340,7 @@ export function newGame(seed: number): GameState {
   validateSeed(seed);
   return {
     seed,
-    rng: seed,
+    rng: rngOfSeed(seed),
     scores: Array(CATEGORY_COUNT).fill(null),
     struck: Array(CATEGORY_COUNT).fill(false),
     savedRolls: 0,

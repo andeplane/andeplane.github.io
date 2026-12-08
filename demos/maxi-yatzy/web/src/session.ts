@@ -225,7 +225,7 @@ export function sessionLog(session: Session) {
     game: "Maxi Yatzy",
     rules: "Alga Maxi Yatzy: six dice, 20 boxes, saved rolls, +100 at 84 in Ones..Sixes",
     seed: session.data.seed,
-    rng: "mulberry32, rejection-sampled dice (see engine.ts)",
+    rng: "xoshiro128** 1.1 seeded by SplitMix64(seed), rejection-sampled dice (see engine.ts)",
     cursor: session.data.cursor,
     currentLine: state.log,
     scores: Object.fromEntries(CATEGORY_IDS.map((id, i) => [id, state.scores[i]])),
