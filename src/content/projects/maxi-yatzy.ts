@@ -4,7 +4,7 @@ const project: ProjectMeta = {
   slug: 'maxi-yatzy',
   title: 'Maxi Yatzy',
   description:
-    'Play Maxi Yatzy with six dice, twenty boxes and saved rolls, compare every choice with the exact best one, and explore one million optimally played games.',
+    'Play Maxi Yatzy with six dice, twenty boxes and saved rolls, compare every choice with near-optimal hints from an exact solver, and explore one million optimally played games.',
   tags: ['TypeScript', 'React', 'C++', 'Probability', 'Dynamic programming', 'Monte Carlo', 'Games'],
   liveUrl: '/demos/maxi-yatzy/',
   repoUrl: 'https://github.com/andeplane/andeplane.github.io/tree/main/demos/maxi-yatzy',
