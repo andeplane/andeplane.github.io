@@ -27,7 +27,8 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
 // The web game owns layout and controls; Swift only hosts the WebView.
 class GameViewController: CAPBridgeViewController {
-    override var preferredStatusBarStyle: UIStatusBarStyle { .darkContent }
+    // Light status bar text over the deep felt strip the page keeps under it (play.css).
+    override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
 
     override func capacitorDidLoad() {
         webView?.allowsBackForwardNavigationGestures = false

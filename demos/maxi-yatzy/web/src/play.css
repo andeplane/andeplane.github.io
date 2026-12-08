@@ -241,7 +241,8 @@ html.in-app :is(input, textarea) {
   -webkit-user-select: text;
   user-select: text;
 }
-/* The page scrolls under the status bar: keep that strip opaque. */
+/* The page scrolls under the status bar: keep that strip opaque, in the deep
+   felt of the table (the status bar text is light, SceneDelegate.swift). */
 html.in-app body::before {
   content: "";
   position: fixed;
@@ -250,6 +251,6 @@ html.in-app body::before {
   left: 0;
   right: 0;
   height: env(safe-area-inset-top);
-  background: var(--page-bg, #f2f3ef);
+  background: var(--felt-deep, #08241a);
   pointer-events: none;
 }

@@ -28,6 +28,31 @@ interface for hints: ranked options for the current decision, each with the
 total expected final score. For GitHub Pages subpaths build with
 `BASE_PATH=/demos/maxi-yatzy/`.
 
+### Play mode and mistake alerts
+
+Play (the default mode) shows no hints, but the worker computes the hint of
+every position before the player acts, and every decision (a reroll with a
+hold, or a box) is valued against the best option of its position
+(`web/src/mistakes.ts`, the same numbers as Learning). A decision that loses
+at least the chosen threshold gets a compact, non-blocking alert: what it cost,
+the best option in plain words and Undo, which takes the decision back to its
+decision point (the hold of a reroll is restored) and marks it "undone after
+alert" in the log. A tap elsewhere, Escape or the next roll dismisses it. The
+threshold (Off, Big mistakes ≥ 5, Mistakes ≥ 1 (default), Everything ≥ 0.1
+points) is remembered. Game over shows a summary (points lost to decisions,
+mistakes, the biggest one) and "My stats" keeps the player's finished games on
+the device (`web/src/personalStats.ts`): games played, average and best of the
+clean games (Play mode, no Best move, no Learning, no undo after an alert),
+points lost per game and the last ten games. `web/tests/play-review.mjs` is the
+browser review of all of it.
+
+### iOS app
+
+The same game ships as the iPhone app **Beat Yahtzee** (Capacitor 8, fully
+offline, no tracking): see [IOS.md](IOS.md). In short, on a Mac:
+`cd web && npm ci && npm run ios:open`, then pick your team and the phone in
+Xcode and Run.
+
 ### Dice
 
 Dice come from **xoshiro128\*\* 1.1** (Blackman and Vigna, "Scrambled Linear
