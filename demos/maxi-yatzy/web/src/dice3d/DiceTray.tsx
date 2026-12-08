@@ -2,6 +2,7 @@
 // Six buttons lie over the six columns either way; they carry the hold state,
 // the labels for screen readers and a hit area the full height of the tray.
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { GAME_TITLE } from "../app.ts";
 import { DieFace } from "../GameIcon.tsx";
 import { emitGameFx } from "../effects/gameEvents.ts";
 import { rollSettled, setTrayActive } from "./rollSync.ts";
@@ -106,7 +107,7 @@ export function DiceTray({ dice, held, rolling, canToggle, onToggle }: Props) {
 
   const three = scene !== null;
   return (
-    <div className={`dice-tray ${three ? "tray-3d" : "tray-flat"}`}>
+    <div className={`dice-tray ${three ? "tray-3d" : "tray-flat"} ${dice ? "" : "tray-empty"}`} data-mark={GAME_TITLE}>
       <div className="dice-stage" ref={stage} style={{ top: three ? -BLEED : 0 }} aria-hidden="true" />
       <div className="dice" role="group" aria-label="Dice">
         {Array.from({ length: 6 }, (_, i) => {

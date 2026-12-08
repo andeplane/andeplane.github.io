@@ -3,6 +3,7 @@
 // is drawn. One instance is shared for the whole visit, so remounting the tray
 // (a new game after the last one) does not create a new WebGL context.
 import {
+  AdditiveBlending,
   AmbientLight,
   DirectionalLight,
   Group,
@@ -27,8 +28,8 @@ import { slidePath, type Path } from "./motion.ts";
 import { DIE_RADIUS, DIE_SIZE, HOLD_OFFSET, planRoll, restPose, SLOT_SPACING, type DiePose } from "./layout.ts";
 import { contactShadowTexture, faceTextures, glowTexture, softShadowTexture } from "./textures.ts";
 
-const ELEVATION = (66 * Math.PI) / 180; // camera angle above the felt
-const DISTANCE = 10;
+const ELEVATION = (71 * Math.PI) / 180; // camera angle above the felt
+const DISTANCE = 15;
 const HOLD_SECONDS = 0.2;
 const EXIT_SECONDS = 0.34;
 
@@ -73,6 +74,7 @@ export class DiceScene {
   private height = 0;
   private bleed = 0;
   private lost = false;
+  private frozenAt: number | null = null;
   private readonly pose = { p: new Vector3(), q: new Quaternion() };
 
   constructor() {
@@ -150,7 +152,13 @@ export class DiceScene {
       soft.visible = false;
       this.softShadows.push(soft);
 
-      const glowMat = new MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false, opacity: 0 });
+      const glowMat = new MeshBasicMaterial({
+        map: glowTex,
+        transparent: true,
+        depthWrite: false,
+        opacity: 0,
+        blending: AdditiveBlending,
+      });
       this.disposables.push(glowMat);
       const glow = new Mesh(plane, glowMat);
       glow.renderOrder = 0;
@@ -162,6 +170,15 @@ export class DiceScene {
 
     this.canvas.addEventListener("webglcontextlost", this.handleLost);
     this.canvas.addEventListener("webglcontextrestored", this.handleRestored);
+    // Reviews and tests reach the scene through its canvas.
+    Object.defineProperty(this.canvas, "diceScene", { value: this });
+  }
+
+  /** For reviews: hold animations at `seconds` after their start; null runs them in real time again. */
+  freezeAt(seconds: number | null) {
+    if (seconds === null && this.frozenAt !== null && this.anim) this.anim.start = performance.now() - this.frozenAt * 1000;
+    this.frozenAt = seconds;
+    this.invalidate();
   }
 
   /** Size in CSS pixels; `bleed` is extra canvas above the tray where tossed dice may fly. */
@@ -371,16 +388,16 @@ export class DiceScene {
     contact.rotation.y = yaw;
     const cs = 1.12 + h * 0.5;
     contact.scale.set(cs, 1, cs);
-    (contact.material as MeshBasicMaterial).opacity = 0.62 / (1 + h * 3.5);
+    (contact.material as MeshBasicMaterial).opacity = 0.9 / (1 + h * 3.5);
     soft.position.set(pose.p.x + 0.14 + h * 0.32, 0.001, pose.p.z - 0.1 - h * 0.4);
     const ss = 1.9 + h * 0.7;
     soft.scale.set(ss, 1, ss);
-    (soft.material as MeshBasicMaterial).opacity = 0.42 / (1 + h * 1.2);
+    (soft.material as MeshBasicMaterial).opacity = 0.7 / (1 + h * 1.2);
     halo.visible = glow > 0.01;
     halo.position.set(pose.p.x, 0.003, pose.p.z);
     const gs = 1.85 + 0.15 * glow;
     halo.scale.set(gs, 1, gs);
-    halo.material.opacity = 0.85 * glow;
+    halo.material.opacity = 0.75 * glow;
   }
 
   private invalidate() {
@@ -392,7 +409,8 @@ export class DiceScene {
     this.frame = 0;
     const anim = this.anim;
     if (anim) {
-      const t = (now - anim.start) / 1000;
+      const frozen = this.frozenAt !== null;
+      const t = this.frozenAt ?? (now - anim.start) / 1000;
       const fade = Math.min(1, t / HOLD_SECONDS);
       for (let i = 0; i < 6; i++) {
         const path = anim.paths[i];
@@ -408,12 +426,12 @@ export class DiceScene {
         anim.landed = true;
         this.events.onLand?.();
       }
-      if (t >= anim.end) {
+      if (t >= anim.end && !frozen) {
         this.finish();
         return;
       }
       this.render();
-      this.frame = requestAnimationFrame(this.tick);
+      if (!frozen) this.frame = requestAnimationFrame(this.tick);
       return;
     }
     this.render();

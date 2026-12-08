@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import {
   BONUS_THRESHOLD,
   BONUS_VALUE,
@@ -20,7 +21,7 @@ interface Props {
   onPick: (category: CategoryId) => void;
 }
 
-function BoxRow({ index, state, disabled, flash, bestBox, onPick }: Props & { index: number }) {
+function BoxRow({ index, state, disabled, flash, bestBox, onPick, justFilled }: Props & { index: number; justFilled: number }) {
   const category = CATEGORIES[index];
   const written = state.scores[index];
   const open = written === null;
@@ -38,7 +39,7 @@ function BoxRow({ index, state, disabled, flash, bestBox, onPick }: Props & { in
     <li>
       <button
         type="button"
-        className={`box-row ${open ? "open" : "filled"} ${struck ? "struck" : ""} ${flash === category.id ? "flash" : ""} ${bestBox === category.id ? "best" : ""}`}
+        className={`box-row ${open ? "open" : "filled"} ${struck ? "struck" : ""} ${flash === category.id ? "flash" : ""} ${bestBox === category.id ? "best" : ""} ${justFilled === index ? "just-filled" : ""}`}
         data-box={category.id}
         disabled={!canPick || disabled}
         aria-label={label}
@@ -74,8 +75,29 @@ function BoxRow({ index, state, disabled, flash, bestBox, onPick }: Props & { in
   );
 }
 
+/** The box filled by the last step, if the last change was exactly one box being filled. */
+function useJustFilled(scores: GameState["scores"]): number {
+  const previous = useRef(scores);
+  const before = previous.current;
+  let filled = -1;
+  let changes = 0;
+  for (let i = 0; i < scores.length; i++)
+    if (before[i] !== scores[i]) {
+      changes++;
+      if (before[i] === null) filled = i;
+    }
+  useEffect(() => {
+    previous.current = scores;
+  }, [scores]);
+  const shown = useRef(-1);
+  if (changes === 1 && filled >= 0) shown.current = filled;
+  else if (changes > 0) shown.current = -1;
+  return shown.current;
+}
+
 export function Scorecard(props: Props) {
   const { state } = props;
+  const justFilled = useJustFilled(state.scores);
   const upper = upperTotal(state);
   const bonusEarned = upper >= BONUS_THRESHOLD;
   let par = 0;
@@ -96,7 +118,7 @@ export function Scorecard(props: Props) {
       <h2 className="sr-only">Score card</h2>
       <ol className="box-list">
         {CATEGORIES.slice(0, 6).map((c) => (
-          <BoxRow key={c.id} index={c.index} {...props} />
+          <BoxRow key={c.id} index={c.index} {...props} justFilled={justFilled} />
         ))}
       </ol>
       <div className="upper-summary">
@@ -114,14 +136,16 @@ export function Scorecard(props: Props) {
           </span>
         </div>
         <div
-          className="bonus-track"
+          className={`bonus-track ${bonusEarned ? "bonus-earned-track" : ""}`}
           role="progressbar"
           aria-label="Upper total toward the 84-point bonus"
           aria-valuemin={0}
           aria-valuemax={BONUS_THRESHOLD}
           aria-valuenow={Math.min(upper, BONUS_THRESHOLD)}
         >
-          <span style={{ width: `${Math.min(100, (100 * upper) / BONUS_THRESHOLD)}%` }} />
+          <span style={{ width: `${Math.min(100, (100 * upper) / BONUS_THRESHOLD)}%` }}>
+            {upper > 0 && <i key={upper} className="bonus-shine" />}
+          </span>
         </div>
         <div className={`summary-line ${bonusEarned ? "bonus-earned" : ""}`}>
           <span>Bonus at {BONUS_THRESHOLD}</span>
@@ -130,7 +154,7 @@ export function Scorecard(props: Props) {
       </div>
       <ol className="box-list">
         {CATEGORIES.slice(6).map((c) => (
-          <BoxRow key={c.id} index={c.index} {...props} />
+          <BoxRow key={c.id} index={c.index} {...props} justFilled={justFilled} />
         ))}
       </ol>
       <div className="summary-line total-line">

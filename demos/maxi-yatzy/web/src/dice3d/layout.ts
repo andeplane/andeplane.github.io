@@ -12,9 +12,9 @@ export interface DiePose {
 export const DIE_SIZE = 1;
 export const DIE_RADIUS = 0.14;
 /** Distance between column centres. */
-export const SLOT_SPACING = 1.34;
+export const SLOT_SPACING = 1.38;
 /** Held dice move this far toward the player. */
-export const HOLD_OFFSET = 0.5;
+export const HOLD_OFFSET = 0.46;
 /** Duration of a reroll and of a throw from the hand, in seconds. */
 export const REROLL_SECONDS = 0.8;
 export const THROW_SECONDS = 0.9;
@@ -26,7 +26,7 @@ export function restPose(i: number, held: boolean, value: number, seed: number):
   const random = visualRandom(seed * 7 + i * 131 + 17);
   const jx = (random() - 0.5) * 0.14;
   const jz = (random() - 0.5) * 0.22;
-  const yaw = (random() - 0.5) * 0.6;
+  const yaw = (random() - 0.5) * 0.36;
   return {
     p: new Vector3(slotX(i) + jx, DIE_SIZE / 2, jz + (held ? HOLD_OFFSET : 0)),
     q: orientationShowing(value, yaw),
