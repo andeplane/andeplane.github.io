@@ -3,10 +3,11 @@
  * expected final score, built from the exact turn dynamic program
  * (turnSolver.ts) and a pluggable value function for later turns.
  *
- * The value source is set with `setValueSource`. Until the native solver's
- * table is plugged in, it is the provisional source (provisionalValue.ts),
- * and `HintResult.exact` says whether this particular hint used only exact
- * values.
+ * The value source is set with `setValueSource`: the worker uses the solver
+ * table (valueTable.ts); the default here, and the fallback when the table
+ * cannot be loaded, is the provisional source (provisionalValue.ts).
+ * `HintResult.exact` says whether this particular hint used only exact
+ * values, and `HintResult.source` names the source.
  */
 import {
   CATEGORY_IDS,
@@ -37,7 +38,7 @@ export type { ValueSource } from "./provisionalValue.ts";
 /** A hint plus where its values came from. */
 export interface HintResult {
   hint: Hint;
-  /** Name of the value source ("provisional" until the solver table is plugged in). */
+  /** Name of the value source: "solver table", or "provisional" (fallback). */
   source: string;
   /** True when every value this hint used is exact, so the ranking is optimal. */
   exact: boolean;
@@ -53,6 +54,11 @@ export function setValueSource(next: ValueSource): void {
   solver = new TurnSolver(next.value);
 }
 export const valueSource = (): ValueSource => source;
+
+/** Loads what the value source needs for a hint (or an evaluation) at this state. */
+export async function prepareHint(state: GameState): Promise<void> {
+  if (!isGameOver(state)) await source.prepare?.(filledMask(state));
+}
 
 function contextFor(state: GameState) {
   if (solver.size > MAX_CONTEXTS) solver.clear();
@@ -164,12 +170,14 @@ export interface Evaluation {
   /** best - chosen, never negative. */
   loss: number;
   exact: boolean;
+  /** Name of the value source, as in HintResult. */
+  source: string;
 }
 
 export function evaluateAction(state: GameState, action: Action): Evaluation | null {
   const chosen = actionValue(state, action);
   if (chosen === null) return null;
-  const { hint, exact } = computeHint(state);
+  const { hint, exact, source: name } = computeHint(state);
   const best = hint.expectedFinalScore;
-  return { best, chosen, loss: Math.max(0, best - chosen), exact };
+  return { best, chosen, loss: Math.max(0, best - chosen), exact, source: name };
 }

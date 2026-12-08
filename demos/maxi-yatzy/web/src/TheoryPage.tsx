@@ -1,4 +1,5 @@
 import { CATEGORIES } from "./engine.ts";
+import { formatQualityLoss, HINT_QUALITY } from "./hintQuality.ts";
 import { SiteCredit } from "./SiteCredit.tsx";
 
 const RULES_URL = "https://github.com/andeplane/andeplane.github.io/blob/main/demos/maxi-yatzy/RULES.md";
@@ -109,12 +110,29 @@ export default function TheoryPage() {
             Stopping with <i>j</i> rerolls left saves <i>j</i> rolls. The expectation over new dice is built one die
             at a time over the 924 multisets of kept dice. The game uses this program in the browser for every hint.
           </p>
-          <h3>What the hints are today</h3>
+          <h3>The solved game</h3>
           <p>
-            The table of exact values <i>V</i> for every position is being computed by a native solver. Until it is
-            published, the game uses a provisional <i>V</i>: exact when at most three boxes remain open (it then
-            solves the rest of the game in the browser), and a rough estimate before that. Hints are therefore exact
-            only when four or fewer boxes are open, and the interface labels the others “provisional”.
+            A native solver computes <i>V</i> for every position: 33 million combinations of filled boxes and upper
+            total, each for every number of saved rolls, 712 million values in all (5.7 GB), from the last turn back to
+            the first. Optimal play scores <strong>496.63</strong> points on average.
+          </p>
+          <h3>What the hints use</h3>
+          <p>
+            The full table is too large for a web page, so the game ships a compressed copy of about 47 MB, fetched a
+            few hundred kilobytes at a time for the positions a hint needs. Positions with the same filled boxes and
+            the same filled upper boxes share their shape (saved rolls by upper total), and each is stored as a small
+            matrix of whole numbers on two shared bases; the values are within 0.05 points of the exact ones on
+            average (root mean square). When at most three boxes would remain open, the browser solves the rest of
+            the game exactly instead, so those hints are exact.
+          </p>
+          <p>
+            How good are the other hints? The native solver played{" "}
+            {HINT_QUALITY.games.toLocaleString("en-US")} games following them, and valued every decision with the
+            exact table. They lose on average <strong>{formatQualityLoss(HINT_QUALITY.meanLossPerGame)}</strong>{" "}
+            points per game against optimal play (95% interval {formatQualityLoss(HINT_QUALITY.lossCi95[0])} to{" "}
+            {formatQualityLoss(HINT_QUALITY.lossCi95[1])}), and in {Math.round(HINT_QUALITY.zeroLossGames * 100)}% of
+            the games no decision lost anything. The interface calls them “near-optimal”. If the data cannot be
+            loaded, the game falls back to a rough estimate and labels those hints “provisional”.
           </p>
         </section>
       </div>

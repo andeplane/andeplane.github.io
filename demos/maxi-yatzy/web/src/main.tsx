@@ -43,6 +43,7 @@ import {
   type Session,
   type SessionNode,
 } from "./session.ts";
+import { formatQualityLoss, HINT_QUALITY, qualitySentence } from "./hintQuality.ts";
 import { SiteCredit } from "./SiteCredit.tsx";
 import { WorkerSolver } from "./solverClient.ts";
 import type { HintOption } from "./solverTypes.ts";
@@ -119,6 +120,8 @@ function Game() {
   const locked = useRef(false);
   const generation = useRef(0);
   const usedBest = useRef(false);
+  /** True once a hint of this game fell back to the provisional source. */
+  const usedProvisional = useRef(false);
   const finished = useRef(new Set<string>());
 
   const hintKey = `${gameKey}:${session.data.cursor}`;
@@ -160,6 +163,7 @@ function Game() {
       setGameKey((k) => k + 1);
       setEvaluations({});
       usedBest.current = false;
+      usedProvisional.current = false;
     }
   }, []);
 
@@ -204,7 +208,10 @@ function Game() {
     let canceled = false;
     solver.current
       .hintResult(state)
-      .then((result) => !canceled && setHint({ key: hintKey, result }))
+      .then((result) => {
+        if (result.source === "provisional") usedProvisional.current = true;
+        if (!canceled) setHint({ key: hintKey, result });
+      })
       .catch((e: Error) => !canceled && setError(`Hint failed: ${e.message}`));
     return () => {
       canceled = true;
@@ -242,7 +249,15 @@ function Game() {
   const totalLoss = lineEvaluations.reduce((sum, e) => sum + e.loss, 0);
   const lastNode = session.data.cursor;
   const lastEvaluation = lastNode ? evaluations[`${gameKey}:${lastNode}`] : undefined;
-  const provisionalLine = lineEvaluations.some((e) => !e.exact);
+  const provisionalLine = lineEvaluations.some((e) => e.source === "provisional");
+  const approximateLine = lineEvaluations.some((e) => !e.exact);
+  const hintKind = !currentHint
+    ? ""
+    : currentHint.source === "provisional"
+      ? "provisional"
+      : currentHint.exact
+        ? "exact"
+        : "near-optimal";
 
   function commit(action: Action, actor: SessionNode["actor"]) {
     const next = appendAction(sessionRef.current, action, actor);
@@ -256,7 +271,7 @@ function Game() {
         bonus: upperTotal(after) >= 84,
         learning,
         used_best_move: usedBest.current,
-        hints: "provisional",
+        hints: usedProvisional.current ? "provisional" : "solver",
       });
     }
   }
@@ -324,7 +339,8 @@ function Game() {
         setThinking(false);
       }
       if (mine !== generation.current || sessionRef.current !== snapshot) return;
-      const tag = result.exact ? "" : " (provisional hint)";
+      if (result.source === "provisional") usedProvisional.current = true;
+      const tag = result.source === "provisional" ? " (provisional hint)" : "";
       if (!usedBest.current) {
         usedBest.current = true;
         const best = result.hint.options[0];
@@ -619,10 +635,17 @@ function Game() {
                   </strong>
                 </div>
                 <span
-                  className={`hint-source ${currentHint && !currentHint.exact ? "provisional" : ""}`}
-                  data-hint-source={currentHint ? (currentHint.exact ? "exact" : "provisional") : ""}
+                  className={`hint-source ${hintKind === "provisional" ? "provisional" : ""}`}
+                  data-hint-source={hintKind}
+                  title={hintKind === "near-optimal" ? qualitySentence() : undefined}
                 >
-                  {!currentHint ? "Calculating…" : currentHint.exact ? "Exact (endgame)" : "Provisional hints"}
+                  {!currentHint
+                    ? "Calculating…"
+                    : hintKind === "exact"
+                      ? "Exact (endgame)"
+                      : hintKind === "near-optimal"
+                        ? "Near-optimal"
+                        : "Provisional hints"}
                 </span>
               </div>
               <div className="evaluation-detail">
@@ -636,7 +659,11 @@ function Game() {
                     <strong data-total-loss>0</strong>
                   )}
                   {missing.length > 0 && <small> (evaluating…)</small>}
-                  {provisionalLine && <small> (provisional)</small>}
+                  {provisionalLine ? (
+                    <small> (provisional)</small>
+                  ) : (
+                    approximateLine && <small> (near-optimal)</small>
+                  )}
                 </span>
                 {lastEvaluation && (
                   <span className={isLoss(lastEvaluation.loss) ? "move-mistake" : "move-preserved"}>
@@ -685,10 +712,11 @@ function Game() {
                   </ol>
                 </>
               )}
-              {currentHint && !currentHint.exact && (
+              {hintKind === "near-optimal" && <p className="provisional-note">{qualitySentence()}</p>}
+              {hintKind === "provisional" && (
                 <p className="provisional-note">
-                  Provisional hints: exact only when four or fewer boxes are open; before that the value of later
-                  turns is a rough estimate, not the optimal strategy.
+                  Provisional hints: the hint data could not be loaded, so later turns are valued by a rough estimate
+                  (exact only when four or fewer boxes are open), not the optimal strategy.
                 </p>
               )}
             </section>
@@ -778,8 +806,9 @@ function RulesPanel() {
         <li>Only the dice that form a combination count. Groups in one box need different values.</li>
         <li>+100 bonus when Ones to Sixes reach 84 together (four of each face is “par”).</li>
         <li>
-          Learning compares each choice with the best one found by the hint solver. Until the full solver table is
-          published the hints are provisional, except near the end of a game.
+          Learning compares each choice with the best one found by the hint solver. Hints are exact when four or
+          fewer boxes are open and near-optimal before that: following them loses on average{" "}
+          {formatQualityLoss(HINT_QUALITY.meanLossPerGame)} points per game against the exact optimum.
         </li>
       </ul>
       <p>

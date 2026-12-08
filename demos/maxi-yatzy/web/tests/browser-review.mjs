@@ -150,7 +150,11 @@ async function review(viewport) {
   await page.click("text=Learning");
   await page.waitForSelector("[data-hint-source]:not([data-hint-source=''])");
   const label = await page.textContent("[data-hint-source]");
-  if (!/Provisional/.test(label)) fail(`${viewport.name}: early hints not labelled provisional (${label})`);
+  const kind = await page.getAttribute("[data-hint-source]", "data-hint-source");
+  if (kind !== "near-optimal" || !/Near-optimal/.test(label))
+    fail(`${viewport.name}: early hints not from the solver table (${kind}: ${label})`);
+  if (!(await page.isVisible("text=/loses on average .* points per game/")))
+    fail(`${viewport.name}: hint quality sentence not shown`);
   await shot("03-learning");
   // Score a deliberately poor box: strike Maxi Yatzy unless it scores.
   await page.click('[data-box="maxiYatzy"]');

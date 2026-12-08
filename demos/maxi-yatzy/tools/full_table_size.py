@@ -22,6 +22,7 @@ from table_layout import Layout  # noqa: E402
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--step", type=float, default=0.01)
+    ap.add_argument("--output", default="")
     args = ap.parse_args()
     L = Layout()
     raw_total = 0
@@ -50,6 +51,10 @@ def main():
         gz_total += gz
         print(f"layer {t:2d}: raw {raw / 1e6:8.1f} MB gzip {gz / 1e6:8.1f} MB", flush=True)
     print(f"total: raw uint16 {raw_total / 1e6:.1f} MB, delta+gzip {gz_total / 1e6:.1f} MB")
+    if args.output:
+        import json
+        Path(args.output).write_text(json.dumps(
+            {"step": args.step, "rawBytes": raw_total, "gzipBytes": gz_total}, indent=2) + "\n")
 
 
 if __name__ == "__main__":

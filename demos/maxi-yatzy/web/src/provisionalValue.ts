@@ -1,7 +1,9 @@
 /**
- * PROVISIONAL value function, used until the native solver's table of exact
- * values is available. It is NOT optimal in general, and the interface says
- * "provisional hints" whenever it is in use for a decision.
+ * PROVISIONAL value function. The game now uses the solver table
+ * (valueTable.ts); this source remains as the fallback when the table's data
+ * cannot be loaded (offline), and the interface then says "provisional". It is
+ * NOT optimal: measured natively (src/hint_quality.cpp, source "heuristic")
+ * it loses about 69 points per game against optimal play.
  *
  * V(mask, upperTotal, savedRolls) = expected future points from the start of a
  * turn (points already written excluded; the bonus counted when it is earned).
@@ -55,6 +57,11 @@ export interface ValueSource {
   isExact(mask: number): boolean;
   /** Expected future points; see the module comment for the exact meaning. */
   readonly value: ValueFunction;
+  /**
+   * Loads what `value` needs for a hint at a position with this filled mask
+   * (the positions after one more box). Sources that need nothing omit it.
+   */
+  prepare?(mask: number): Promise<void>;
 }
 
 const countOpen = (mask: number): number => openBoxes(mask).length;
