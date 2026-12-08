@@ -178,3 +178,92 @@ Per-box means and the score histogram are in
 
 The table holds 711,999,447 doubles: 5.70 GB (5.3 GiB) on disk, the largest
 layer (t = 11) 1.07 GB.
+
+## Hint quality
+
+The web game plays every turn with the exact in-turn program above, but it
+cannot download the 712 million values of `V` it needs for the next turn.
+What it ships instead, and how much that costs, was measured as follows.
+
+### Measuring a value source
+
+`build/hint-quality regret` (`src/hint_quality.cpp`) plays games with a hint
+policy: at each turn it runs `solveMaskRows` with the approximate `V` of the
+next layer, ranks the options exactly as `web/src/hints.ts` does (ties: boxes
+before rerolls, category order, fewer kept dice), and plays the best. At every
+decision it also takes, from the exact table, the value of the best option
+(`W_j(d)`) and of the chosen one (`score + bonus + V(next)` or `E_{j-1}(K)`).
+Their difference is the expected loss of that decision, and the sum over a game
+is the expected loss of the game (the differences telescope). This is far less
+noisy than comparing final scores (sd 0.02 points per game for the shipped
+hints, against 65 for the score). Game `g` rolls with seed `1 + g` for every
+source. With `--source exact` every loss is 0.
+
+### Compressing the table
+
+For a layer `t` and a set `F` of filled upper boxes, every mask has a block
+of the same shape: `2t + 1` saved-roll rows by the `n` upper classes of `F`.
+Along saved rolls the values are smooth (about +6.5 points for the first
+saved roll, slowly decreasing; cubic interpolation of odd rows from even ones
+is off by 0.007 points RMS). Along the classes they are not: the bonus
+probability jumps where a total crosses what the open upper boxes can add
+(with only Sixes open, totals that differ by less than 6 often behave alike,
+and then jump), so interpolating between classes is off by 2.7 points RMS.
+But those jumps depend only on `F`, which all blocks of the group share. So
+each group gets two orthonormal bases from the eigenvectors of the summed
+row and column products (a higher-order SVD, Tucker-2),
+
+```text
+X_m ≈ Bs · C_m · Bcᵀ     Bs: rows × ks,  Bc: n × kc,  C_m: ks × kc
+```
+
+with the smallest `ks · kc` whose estimated truncation error is below a target
+RMS error. `C_m` is rounded to multiples of `q` and stored as varints after the
+float32 bases; files are gzip. Most masks get `ks` 4 to 6 and `kc` 6 to 17,
+about 0.1 coefficients per value at a target of 0.05 points. The format is in
+`web/public/values/FORMAT.md`; `src/compact.hpp` and `web/src/valueTable.ts`
+decode it with the same double arithmetic in the same order, so the measured
+policy and the browser's are the same (tested on 2,000 values and 766
+decisions).
+
+Positions with at most three open boxes are not stored: the browser solves
+them exactly (the turn program recursively, memoized), so hints with at most
+three boxes open after the move are exact.
+
+### Results
+
+20,000 games each (seeds 1 to 20,000), mean loss per game against optimal
+play with its 95% confidence interval, and the share of games in which no
+decision lost anything:
+
+| option | size (gzip) | largest file | value RMS error | loss per game (95% CI) | games with no loss |
+| --- | --- | --- | --- | --- | --- |
+| Provisional heuristic (before) | – | – | – | 68.1 (67.8 to 68.5) | 0.0% |
+| (a) Full table, uint16 at 0.01, delta + gzip | 765.5 MB | (one file per layer) | 0.0029 | 0.00007 (0.00006 to 0.00007) | 96.9% |
+| Tucker shards, RMS 0.4 | 12.8 MB | 52 kB | 0.3391 | 0.1318 (0.1290 to 0.1346) | 32.1% |
+| Tucker shards, RMS 0.2 | 19.9 MB | 80 kB | 0.1761 | 0.0500 (0.0487 to 0.0513) | 50.1% |
+| Tucker shards, RMS 0.1 | 30.5 MB | 127 kB | 0.0951 | 0.0252 (0.0245 to 0.0259) | 60.2% |
+| **Tucker shards, RMS 0.05 (shipped)** | 46.9 MB | 206 kB | 0.0494 | 0.0077 (0.0074 to 0.0080) | 75.1% |
+| Tucker shards, RMS 0.03 | 66.7 MB | 302 kB | 0.0299 | 0.0026 (0.0025 to 0.0028) | 84.5% |
+
+The heuristic row is the previous browser source (exact with at most three
+open boxes, a rough price per open box before), measured with the same
+games; it lost 68 points per game. The full-table row is the exact table
+rounded to 0.01 points (simulated in place, not shipped): it shows that the
+loss of the shards comes from their approximation, not from the measurement.
+
+Other ideas were checked on the data before building them. A shared
+saved-roll basis alone, or knots in saved rolls, leaves the 44 classes
+uncompressed; interpolating classes fails (2.7 points RMS, above); the
+quantized full table is lossless enough but 10 times over the budget. A
+trained model (MLP or boosted trees) was not needed: the Tucker shards reach
+0.05 points per game at 20 MB. Independent noise of standard deviation 0.05,
+0.2 and 1 point on every value costs about 0.013, 0.20 and 4.3 points per game
+(2,000 games), so the loss grows with the square of the value error, and the
+structured error of the shards costs less than noise of the same size.
+
+The shipped option is the RMS 0.05 shards: the best that fits the budget (60
+MB in all, 5 MB per file). Hosted elsewhere, the full table as uint16 at 0.01
+points would be 1.42 GB raw (a hint would range-request at most 20 blocks of
+at most 3.6 kB each), or 766 MB delta-coded and gzipped.
+

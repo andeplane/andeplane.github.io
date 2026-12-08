@@ -1,5 +1,5 @@
 import { CATEGORIES } from "./engine.ts";
-import { formatQualityLoss, HINT_QUALITY } from "./hintQuality.ts";
+import { HINT_QUALITY } from "./hintQuality.ts";
 import { SiteCredit } from "./SiteCredit.tsx";
 
 const RULES_URL = "https://github.com/andeplane/andeplane.github.io/blob/main/demos/maxi-yatzy/RULES.md";
@@ -128,9 +128,9 @@ export default function TheoryPage() {
           <p>
             How good are the other hints? The native solver played{" "}
             {HINT_QUALITY.games.toLocaleString("en-US")} games following them, and valued every decision with the
-            exact table. They lose on average <strong>{formatQualityLoss(HINT_QUALITY.meanLossPerGame)}</strong>{" "}
-            points per game against optimal play (95% interval {formatQualityLoss(HINT_QUALITY.lossCi95[0])} to{" "}
-            {formatQualityLoss(HINT_QUALITY.lossCi95[1])}), and in {Math.round(HINT_QUALITY.zeroLossGames * 100)}% of
+            exact table. They lose on average <strong>{HINT_QUALITY.meanLossPerGame.toFixed(4)}</strong> points per
+            game against optimal play (95% interval {HINT_QUALITY.lossCi95[0].toFixed(4)} to{" "}
+            {HINT_QUALITY.lossCi95[1].toFixed(4)}), and in {Math.round(HINT_QUALITY.zeroLossGames * 100)}% of
             the games no decision lost anything. The interface calls them “near-optimal”. If the data cannot be
             loaded, the game falls back to a rough estimate and labels those hints “provisional”.
           </p>
