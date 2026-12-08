@@ -14,7 +14,8 @@
     "ios:sync": "npm run build:app && cap sync ios && node tools/iosPackagePlatform.mjs ios/App/CapApp-SPM/Package.swift",
     "ios:open": "npm run ios:sync && cap open ios",
     "ios:sim": "npm run ios:sync && cap run ios --no-sync",
-    "ios:build:sim": "npm run ios:sync && xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination \"generic/platform=iOS Simulator\" -derivedDataPath ios/DerivedData -packageAuthorizationProvider netrc CODE_SIGNING_ALLOWED=NO build"
+    "ios:build:sim": "npm run ios:sync && xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination \"generic/platform=iOS Simulator\" -derivedDataPath ios/DerivedData -packageAuthorizationProvider netrc CODE_SIGNING_ALLOWED=NO build",
+    "test:play-review": "node tests/play-review.mjs"
   },
   "dependencies": {
     "@capacitor/core": "8.5.2",
