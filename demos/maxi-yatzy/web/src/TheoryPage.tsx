@@ -1,5 +1,6 @@
 import { CATEGORIES } from "./engine.ts";
 import { HINT_QUALITY } from "./hintQuality.ts";
+import { GUIDE_URLS } from "./labels.ts";
 import { SiteCredit } from "./SiteCredit.tsx";
 
 const RULES_URL = "https://github.com/andeplane/andeplane.github.io/blob/main/demos/maxi-yatzy/RULES.md";
@@ -147,8 +148,15 @@ export default function TheoryPage() {
             The same solver, run for the rules without saved rolls, gives 394.56: being able to save rolls is worth{" "}
             <strong>102.08 points</strong> per game to an optimal player (both numbers exact). A player who plays every
             turn perfectly but never stops early to save a roll scores about 413.3, so most of that value comes from
-            choosing to save. The Tactic edition's bonus (+50 at 75) gives 462.46, and a full straight worth 30
-            instead of 21 gives 500.24.
+            choosing to save. The 75/50 bonus variant (+50 at 75, a common variant that Swedish rule guides such as{" "}
+            <a href={GUIDE_URLS.reglerIo} rel="noreferrer">
+              regler.io
+            </a>{" "}
+            and{" "}
+            <a href={GUIDE_URLS.yatzyregler} rel="noreferrer">
+              Yatzyregler.se
+            </a>{" "}
+            report for Tactic's editions) gives 462.46, and a full straight worth 30 instead of 21 gives 500.24.
           </p>
         </section>
       </div>

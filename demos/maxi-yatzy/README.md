@@ -30,6 +30,16 @@ total expected final score. For GitHub Pages subpaths build with
 
 ### Play mode and mistake alerts
 
+**Best move** shows the best decision and leaves it to the player: it marks
+the dice to hold ("Hold") and to reroll ("Reroll") on the table, or lights the
+box to fill ("Best · saves N rolls" when stopping early saves rerolls,
+scrolled into view), or the Roll button before the first roll of a turn, with
+one line such as "Best: hold 5 5 5, reroll 3 dice (expected 498.2)". It never
+acts and never changes the holds. The marks stay while the player follows
+them and clear on a different hold, a roll, a box, Back or a second press of
+Best move. Using it is recorded in the game (`bestMoveShown`, kept in saves
+and shares), so the game is not clean.
+
 Play (the default mode) shows no hints, but the worker computes the hint of
 every position before the player acts, and every decision (a reroll with a
 hold, or a box) is valued against the best option of its position
@@ -42,9 +52,31 @@ threshold (Off, Big mistakes ≥ 5, Mistakes ≥ 1 (default), Everything ≥ 0.1
 points) is remembered. Game over shows a summary (points lost to decisions,
 mistakes, the biggest one) and "My stats" keeps the player's finished games on
 the device (`web/src/personalStats.ts`): games played, average and best of the
-clean games (Play mode, no Best move, no Learning, no undo after an alert),
-points lost per game and the last ten games. `web/tests/play-review.mjs` is the
-browser review of all of it.
+clean games, points lost per game and the last ten games.
+
+A game is **clean** only if it was played in Play mode without Best move,
+without Learning and without going back at all: no Back, no History step to
+an earlier position, no Undo. Every game state stores its dice generator, so
+going back would let a player see the next dice and then choose again. The
+session records it (`web/src/session.ts`): a node whose parent is not the node
+before it is a decision taken again, and `rewound` marks any move of the
+cursor back before the game was over, even when nothing new was played (it is
+kept in saves, shares and the downloadable log). Looking back over a finished
+game does not count. Records saved before this rule keep the `clean` flag they
+were saved with (then only an undo after an alert excluded a game).
+
+If the hint data cannot be loaded, hints come from the provisional fallback,
+a rough estimate except with three or fewer boxes open. A decision valued by
+it is not measured: its alert says "Rough estimate: maybe … points lost" with
+"Hint data unavailable", and the summary and the statistics leave it out of
+the points lost and the mistakes. The game's loss is then marked incomplete
+(≥ in the summary, + in the last ten games) and kept out of points lost per
+game.
+
+Opening a link that would replace an unfinished game (a shared game, a replay
+or "Play these dice" from the Statistics view, or another `?seed=`) asks
+first: Keep my game (also Escape or a tap outside the dialog) or open the
+link. `web/tests/play-review.mjs` is the browser review of all of it.
 
 ### iOS app
 
@@ -193,14 +225,14 @@ decisions, valued with the table (95% intervals about ±0.05 points).
 | greedy (this turn only) | 336.19 | 336.16 (336.04 to 336.29) | 322 | 4.3% | 27.7% |
 | random legal play | 34.65 | 34.60 (34.56 to 34.64) | 33 | 0.0% | 0.006% |
 | optimal, no saved rolls | 394.558 | 394.56 (394.41 to 394.71) | 401 | 72.0% | 22.9% |
-| optimal, Tactic bonus (+50 at 75) | 462.458 | 462.42 (462.31 to 462.54) | 473 | 97.8% | 90.2% |
+| optimal, 75/50 bonus variant (+50 at 75) | 462.458 | 462.42 (462.31 to 462.54) | 473 | 97.8% | 90.2% |
 | optimal, full straight 30 | 500.238 | 500.13 (500.00 to 500.26) | 514 | 97.5% | 83.6% |
 
 Saving rolls is worth 102.08 points per game (496.633 − 394.558, exact). Two
 optimal players: the first wins 49.73% (ties 0.54%); optimal beats the old
 heuristic 72.2%, the never-saving player 79.2% and greedy play 94.5% of
 independent games. Run times on two cores: 1,000,000 optimal games in 8.1 min;
-solves of the variants 1.2 min (no saved rolls), 15 min (Tactic) and 7.8 min
+solves of the variants 1.2 min (no saved rolls), 15 min (75/50 bonus) and 7.8 min
 (full straight 30); the other experiments 3 to 9 min each (longer after a
 restart of the machine, with the table not yet in the page cache, which is
 why the script reads it first). `build_statistics.py` takes 35 s; the

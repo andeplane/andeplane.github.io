@@ -1,13 +1,17 @@
 /**
  * Play mode's coach: the mistake alert, its setting, the game-over summary
- * and the personal statistics. The numbers come from mistakes.ts and
- * personalStats.ts; main.tsx decides when each is shown.
+ * and the personal statistics, and the question before a link replaces an
+ * unfinished game. The numbers come from mistakes.ts and personalStats.ts;
+ * main.tsx decides when each is shown.
  */
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
+import { CATEGORY_COUNT, isGameOver, totalScore, type GameState } from "./engine.ts";
+import { currentState, type Session } from "./session.ts";
 import {
   ALERT_LEVELS,
   alertText,
   choiceWords,
+  isIncomplete,
   optionWords,
   PERFECT_PLAY_AVERAGE,
   type AlertLevel,
@@ -72,11 +76,13 @@ export function MistakeAlert({
       aria-live="polite"
       data-mistake-alert={review.loss.toFixed(2)}
       data-source={review.source}
+      data-rough={review.rough ? "1" : undefined}
     >
       <div className="mistake-text">
         <strong>{text.cost}</strong>
         <span className="mistake-best">{text.best}</span>
         <span className="mistake-yours">{text.yours}</span>
+        {text.note && <span className="mistake-note">{text.note}</span>}
       </div>
       <div className="mistake-actions">
         {canUndo && (
@@ -93,24 +99,53 @@ export function MistakeAlert({
 }
 
 const points = (value: number) => value.toFixed(1);
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+/** "a", "a and b", "a, b and c". */
+export const listWords = (words: readonly string[]): string =>
+  words.length < 2 ? (words[0] ?? "") : `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`;
+
+/**
+ * Why a game is not clean, as the summary says it: "Back, History or Undo",
+ * "Best move", "Learning" (empty for a clean game).
+ */
+export function uncleanReasons(game: { usedBack: boolean; usedBestMove: boolean; usedLearning: boolean }): string[] {
+  return [
+    game.usedBack && "Back, History or Undo",
+    game.usedBestMove && "Best move",
+    game.usedLearning && "Learning",
+  ].filter((reason): reason is string => !!reason);
+}
 
 export function GameSummary({
   score,
   review,
   mistakeThreshold,
-  undoneAfterAlert,
+  uncleanBecause,
+  fromLink,
   onShowStats,
 }: {
   score: number;
   review: GameReview;
   mistakeThreshold: number;
-  undoneAfterAlert: boolean;
+  /** Why the game is not clean (uncleanReasons); empty if it is. */
+  uncleanBecause: readonly string[];
+  /** Opened from a shared or replay link: not the player's, not in the stats. */
+  fromLink: boolean;
   onShowStats: () => void;
 }) {
   const biggest = review.biggest;
   const evaluating = review.pending > 0;
+  const incomplete = !evaluating && isIncomplete(review);
+  const unmeasured = review.rough + review.failed;
   return (
-    <section className="game-summary" aria-label="Game summary" data-game-summary data-lost={review.lost.toFixed(2)}>
+    <section
+      className="game-summary"
+      aria-label="Game summary"
+      data-game-summary
+      data-lost={review.lost.toFixed(2)}
+      data-lost-incomplete={incomplete ? "1" : undefined}
+    >
       <h2>Game summary</h2>
       <dl className="summary-grid">
         <div>
@@ -119,7 +154,10 @@ export function GameSummary({
         </div>
         <div>
           <dt>Points lost to decisions</dt>
-          <dd>{evaluating ? "…" : points(review.lost)}</dd>
+          <dd>
+            {evaluating ? "…" : incomplete ? `≥ ${points(review.lost)}` : points(review.lost)}
+            {incomplete && <small> incomplete</small>}
+          </dd>
         </div>
         <div>
           <dt>Mistakes (≥ {mistakeThreshold < 1 ? mistakeThreshold.toFixed(1) : mistakeThreshold} {mistakeThreshold === 1 ? "point" : "points"})</dt>
@@ -134,12 +172,25 @@ export function GameSummary({
           {biggest.bestOption.kind === "box" ? "write " : ""}
           {optionWords(biggest.bestOption)} (cost {points(biggest.loss)}).
         </p>
+      ) : incomplete ? (
+        <p className="summary-biggest">No measured decision lost anything worth mentioning.</p>
       ) : (
         <p className="summary-biggest">No decision lost anything worth mentioning. Perfect play.</p>
       )}
+      {incomplete && (
+        <p className="summary-note summary-incomplete">
+          {plural(unmeasured, "decision")} could not be measured
+          {review.rough ? " (the hint data was unavailable, so only a rough estimate was possible)" : ""} and{" "}
+          {unmeasured === 1 ? "is" : "are"} left out of the points lost and the mistakes. The loss is incomplete and is
+          not counted in your stats&rsquo; points lost per game.
+        </p>
+      )}
       <p className="summary-note">
         Perfect play averages {PERFECT_PLAY_AVERAGE} points; luck decides the rest.
-        {undoneAfterAlert && " You took back a decision after an alert, so this game is not counted as clean."}
+        {fromLink
+          ? " This game was opened from a link, so it is not added to your stats."
+          : uncleanBecause.length > 0 &&
+            ` This game is not counted as clean: you used ${listWords(uncleanBecause)}.`}
       </p>
       <button type="button" className="summary-stats-button" onClick={onShowStats}>
         My stats
@@ -192,7 +243,12 @@ export function PersonalStatsPanel({ summary, onClose }: { summary: StatsSummary
             </div>
             <div>
               <dt>Points lost per game</dt>
-              <dd>{fmt(summary.averageLost)}</dd>
+              <dd>
+                {fmt(summary.averageLost)}
+                {summary.incompleteLost > 0 && (
+                  <small> {summary.incompleteLost} incomplete left out</small>
+                )}
+              </dd>
             </div>
           </dl>
           <h3>Last 10 games</h3>
@@ -201,15 +257,24 @@ export function PersonalStatsPanel({ summary, onClose }: { summary: StatsSummary
               <li key={`${game.seed}:${game.finishedAt}`}>
                 <span className="last-when">{when(game.finishedAt)}</span>
                 <strong className="last-score">{game.score}</strong>
-                <span className="last-lost">{game.lost === null ? "–" : `−${game.lost.toFixed(1)}`}</span>
+                {game.lost === null ? (
+                  <span className="last-lost">–</span>
+                ) : game.lostIncomplete ? (
+                  <span className="last-lost" title="Incomplete: some decisions could not be measured">
+                    −{game.lost.toFixed(1)}+<span className="sr-only"> (incomplete)</span>
+                  </span>
+                ) : (
+                  <span className="last-lost">−{game.lost.toFixed(1)}</span>
+                )}
                 <span className="last-tags">
                   {[
-                    game.undoneAfterAlert && "undo",
+                    game.undoneAfterAlert ? "undo" : game.usedBack && "back",
                     game.usedBestMove && "best move",
                     game.usedLearning && "learning",
+                    game.lostIncomplete && "rough hints",
                   ]
                     .filter(Boolean)
-                    .join(", ") || "clean"}
+                    .join(", ") || (game.clean ? "clean" : "")}
                 </span>
               </li>
             ))}
@@ -218,8 +283,77 @@ export function PersonalStatsPanel({ summary, onClose }: { summary: StatsSummary
       )}
       <p className="summary-note">
         Saved only on this device. Perfect play averages {PERFECT_PLAY_AVERAGE} points. A game is clean when it was
-        played in Play mode without Best move, Learning, or Undo after a mistake alert.
+        played in Play mode without Best move, Learning, Back, History or Undo (going back shows the next dice, so you
+        could choose again).
+        {summary.last10.some((game) => game.lostIncomplete) &&
+          " A loss marked + is incomplete: some decisions had only rough hints because the hint data was unavailable."}
       </p>
     </section>
+  );
+}
+
+/** A game the address asks to open: a seed (?seed=, "Play these dice") or a shared or replayed game. */
+export type IncomingGame = { kind: "seed"; seed: number } | { kind: "shared"; session: Session };
+
+/**
+ * Asked before a link replaces an unfinished game. Escape, a tap outside and
+ * "Keep my game" keep it; only "Open link" / "Start new game" replaces it.
+ */
+export function ReplaceGameDialog({
+  incoming,
+  current,
+  onKeep,
+  onOpen,
+}: {
+  incoming: IncomingGame;
+  current: GameState;
+  onKeep: () => void;
+  onOpen: () => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const keepRef = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    const dialog = ref.current!;
+    if (!dialog.open) dialog.showModal();
+    keepRef.current?.focus();
+    // Closed before it leaves the page, so the browser returns focus.
+    return () => dialog.close();
+  }, []);
+  const turn = Math.min(current.turn + 1, CATEGORY_COUNT);
+  const score = totalScore(current);
+  const linked = incoming.kind === "shared" ? currentState(incoming.session) : null;
+  const what =
+    incoming.kind === "seed"
+      ? `The link starts game ${incoming.seed} from the first roll.`
+      : `The link opens game ${incoming.session.data.seed}${isGameOver(linked!) ? ", finished," : ""} at step ${incoming.session.data.cursor}.`;
+  return (
+    <dialog
+      ref={ref}
+      className="replace-dialog"
+      aria-labelledby="replace-title"
+      aria-describedby="replace-text"
+      data-replace-dialog={incoming.kind}
+      onCancel={(event) => {
+        event.preventDefault();
+        onKeep();
+      }}
+      onClick={(event) => event.target === event.currentTarget && onKeep()}
+    >
+      <div className="replace-body">
+        <h2 id="replace-title">{incoming.kind === "seed" ? "Start a new game?" : "Open the game from the link?"}</h2>
+        <p id="replace-text">
+          You have an unfinished game here: turn {turn} of {CATEGORY_COUNT}, {score} {score === 1 ? "point" : "points"}.{" "}
+          {what} Opening the link replaces your game, and it cannot be brought back.
+        </p>
+        <div className="replace-actions">
+          <button type="button" ref={keepRef} onClick={onKeep} data-keep-game>
+            Keep my game
+          </button>
+          <button type="button" className="primary" onClick={onOpen} data-open-link>
+            {incoming.kind === "seed" ? "Start new game" : "Open link"}
+          </button>
+        </div>
+      </div>
+    </dialog>
   );
 }

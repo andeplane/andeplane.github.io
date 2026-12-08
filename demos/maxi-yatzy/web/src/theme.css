@@ -52,7 +52,8 @@ body:has(#root > div:not([hidden]) > main.play-page) {
 .play-page {
   font-family: var(--ui-font);
 }
-body:has(#root > div:not([hidden]) > main.play-page) .site-navigation a {
+body:has(#root > div:not([hidden]) > main.play-page) .site-navigation a,
+.play-page .home-link {
   color: #d9e8df;
 }
 body:has(#root > div:not([hidden]) > main.play-page) .site-navigation a:hover {
@@ -64,7 +65,8 @@ body:has(#root > div:not([hidden]) > main.play-page) .site-navigation a[aria-cur
   font-weight: 600;
   box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
 }
-body:has(#root > div:not([hidden]) > main.play-page) .site-navigation .home-link:hover {
+body:has(#root > div:not([hidden]) > main.play-page) .site-navigation .home-link:hover,
+.play-page .home-link:hover {
   background: none;
 }
 
@@ -85,6 +87,7 @@ body:has(#root > div:not([hidden]) > main.play-page) .site-navigation .home-link
 /* Buttons with depth: dark felt chips, a brass primary. */
 .play-page :is(.new-games, .play-actions, .history-heading, .summary-stats-button) button,
 .play-page .summary-stats-button,
+.play-page .menu-button,
 .play-page .personal-stats-heading button {
   background: var(--felt-chip);
   color: var(--on-felt);
@@ -100,10 +103,12 @@ body:has(#root > div:not([hidden]) > main.play-page) .site-navigation .home-link
     background-color 120ms;
 }
 .play-page :is(.new-games, .play-actions, .history-heading) button:hover:not(:disabled),
+.play-page .menu-button:hover:not(:disabled),
 .play-page .summary-stats-button:hover:not(:disabled) {
   background: var(--felt-chip-hover);
 }
 .play-page :is(.new-games, .play-actions, .history-heading) button:active:not(:disabled),
+.play-page .menu-button:active:not(:disabled),
 .play-page .summary-stats-button:active:not(:disabled) {
   transform: translateY(2px);
   box-shadow:
@@ -216,6 +221,64 @@ body:has(#root > div:not([hidden]) > main.play-page) .site-navigation .home-link
 .play-page .table-message {
   color: #e3ede7;
   text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+}
+/* Best move's advice under each die: brass "Hold", outlined "Reroll". */
+.advice-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 18px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-family: var(--ui-font);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.advice-label-keep {
+  background: var(--brass);
+  color: var(--brass-ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+.advice-label-reroll {
+  background: rgba(6, 30, 22, 0.78);
+  color: #eef4f0;
+  box-shadow: inset 0 0 0 1px rgba(238, 244, 240, 0.55);
+}
+.play-page .tray-3d .die.advice-keep {
+  background: radial-gradient(ellipse 60% 55% at 50% 52%, rgba(240, 198, 90, 0.3), transparent 72%);
+}
+.play-page .tray-flat .die.advice-keep .die-art {
+  outline: 3px dashed var(--brass);
+  outline-offset: 3px;
+}
+/* The words of Best move on the table, and the Roll button it points to. */
+.play-page .table-message.best-line {
+  color: var(--gold-text);
+  font-weight: 600;
+}
+.play-page .best-line .control-icon {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-right: 5px;
+  vertical-align: -3px;
+}
+.play-page .play-actions button.best-button[aria-pressed="true"],
+.play-page .play-actions button.best-button[aria-pressed="true"]:hover:not(:disabled) {
+  background: #3d3313;
+  border-color: var(--brass);
+  box-shadow:
+    inset 0 0 0 1px rgba(240, 198, 90, 0.45),
+    0 0 14px rgba(240, 198, 90, 0.35);
+}
+.play-page .play-actions button.roll-button.suggested {
+  box-shadow:
+    0 0 0 3px #0b2a1f,
+    0 0 0 6px var(--brass-hi),
+    0 0 22px rgba(240, 198, 90, 0.7);
 }
 .play-page .held-label {
   color: var(--gold-text);
@@ -400,10 +463,30 @@ body[data-dice-rolling] .play-page :is(.new-games, .play-actions) button:disable
     opacity: 1;
   }
 }
-.play-page .box-row.flash,
-.play-page .box-row.flash:disabled {
+/* Best move's box: lit, with a brass edge and "Best · saves N rolls". */
+.play-page .box-row.suggested,
+.play-page .box-row.suggested:disabled {
   background: #fff0bf;
-  box-shadow: inset 5px 0 0 var(--brass);
+  box-shadow:
+    inset 5px 0 0 var(--brass),
+    inset 0 0 0 2px rgba(200, 149, 46, 0.55);
+  animation: suggest-in 700ms ease-out;
+}
+/* On a narrow sheet the tag goes under the box name rather than squeezing it. */
+.play-page .box-row.suggested .box-name {
+  flex-wrap: wrap;
+  row-gap: 3px;
+}
+.play-page .box-row.suggested .best-tag {
+  white-space: nowrap;
+}
+.play-page .box-row.suggested:not(:disabled):hover {
+  background: #ffe9a8;
+}
+@keyframes suggest-in {
+  0% {
+    background-color: #ffe08a;
+  }
 }
 .play-page .box-row.best {
   box-shadow: inset 5px 0 0 var(--brass);
@@ -625,10 +708,35 @@ body[data-celebrate="bonus"] .play-page .upper-summary {
     top: max(6px, env(safe-area-inset-top));
   }
 }
-@media (max-width: 699px) {
+/* Phones and short screens: the compact header row and its options panel. */
+@media (max-width: 699px), (max-height: 500px) {
   .play-page h1 {
-    font-size: 26px;
+    font-size: 22px;
   }
+  .play-page .menu-button[aria-expanded="true"] {
+    background: var(--felt-chip-hover);
+    border-color: rgba(240, 198, 90, 0.55);
+  }
+  .play-page .game-menu[data-open] {
+    background: #0b2a1f;
+    border: 1px solid rgba(240, 198, 90, 0.4);
+    border-radius: 16px;
+    box-shadow:
+      0 0 0 4px rgba(240, 198, 90, 0.08),
+      0 18px 40px rgba(0, 0, 0, 0.55);
+    animation: menu-in 140ms ease-out;
+  }
+  .play-page .game-menu .alert-setting {
+    color: var(--on-felt-soft);
+  }
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@media (max-width: 699px) {
   .play-page .game {
     padding: 10px 10px 8px;
     border-width: 6px;
@@ -640,7 +748,12 @@ body[data-celebrate="bonus"] .play-page .upper-summary {
 }
 @media (max-width: 400px) {
   .play-page h1 {
-    font-size: 24px;
+    font-size: 20px;
+  }
+  .advice-label {
+    padding: 1px 4px;
+    font-size: 10.5px;
+    letter-spacing: 0;
   }
   .play-page .game {
     padding: 8px 6px 6px;

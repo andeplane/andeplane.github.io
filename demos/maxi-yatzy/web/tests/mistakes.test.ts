@@ -5,6 +5,11 @@ import { computeHint, evaluateAction } from "../src/hints.ts";
 import {
   alertText,
   alertThreshold,
+  bestMoveHighlight,
+  isIncomplete,
+  isRoughHint,
+  PROVISIONAL_SOURCE,
+  roughCostText,
   choiceWords,
   costText,
   isDecision,
@@ -148,6 +153,7 @@ test("alert words: cost, the best option and the player's choice", () => {
   assert.equal(choiceWords(strike), "struck Maxi Yatzy, saving 2 rolls");
   const review: DecisionReview = {
     turn: 4, best: 401, chosen: 397.6, loss: 3.4, bestOption: cabin, chosenOption: keep, exact: false, source: "solver table",
+    rough: false,
   };
   assert.deepEqual(alertText(review), {
     cost: "That cost 3.4 points",
@@ -160,6 +166,7 @@ test("the game summary adds up losses, counts mistakes and finds the biggest", (
   const option: HintOption = { kind: "reroll", keep: [0, 0, 0, 0, 0, 0], hold: hold(), rerolledDice: 6, expectedFinalScore: 0 };
   const r = (turn: number, loss: number): DecisionReview => ({
     turn, best: 400, chosen: 400 - loss, loss, bestOption: option, chosenOption: option, exact: false, source: "",
+    rough: false,
   });
   const summary = summarize([r(1, 0), r(2, 2.5), null, r(3, 0.4), undefined, r(9, 7.25)], 1);
   assert.ok(Math.abs(summary.lost - 10.15) < 1e-9);
@@ -167,6 +174,9 @@ test("the game summary adds up losses, counts mistakes and finds the biggest", (
   assert.equal(summary.biggest?.turn, 9);
   assert.equal(summary.reviewed, 4);
   assert.equal(summary.pending, 1);
+  assert.equal(summary.failed, 1);
+  assert.equal(summary.rough, 0);
+  assert.equal(isIncomplete(summary), true, "a decision that could not be reviewed");
   const clean = summarize([r(1, 0), r(2, 0.01)], 0.1);
   assert.equal(clean.mistakes, 0);
   assert.equal(clean.biggest, null, "nothing worth showing");
@@ -203,4 +213,81 @@ test("Undo after an alert restores the decision point and is recorded in the log
   assert.equal(other.data.nodes[other.data.cursor - 1].parent, decisionPoint);
   // Marking twice changes nothing.
   assert.equal(markUndoneAfterAlert(session, mistake), session);
+});
+
+test("rough fallback hints: the alert says so, and the summary leaves them out", () => {
+  // The provisional fallback is rough except in the endgame (exact), and the table is never rough.
+  assert.equal(isRoughHint({ source: PROVISIONAL_SOURCE, exact: false }), true);
+  assert.equal(isRoughHint({ source: PROVISIONAL_SOURCE, exact: true }), false);
+  assert.equal(isRoughHint({ source: "solver table", exact: false }), false);
+  const state = position([6, 6, 6, 6, 2, 2], { ones: 3, twos: 6 }, 2, 2);
+  const { hint } = computeHint(state);
+  const strike: Action = { type: "strike", category: "maxiYatzy" };
+  const rough = reviewDecision(hint, state, strike, { source: PROVISIONAL_SOURCE, exact: false })!;
+  const exact = reviewDecision(hint, state, strike, { source: PROVISIONAL_SOURCE, exact: true })!;
+  const table = reviewDecision(hint, state, strike, { source: "solver table", exact: false })!;
+  assert.equal(rough.rough, true);
+  assert.equal(exact.rough, false);
+  assert.equal(table.rough, false);
+  // The alert of a rough review never claims an exact cost.
+  const text = alertText(rough);
+  assert.doesNotMatch(text.cost, /^That cost/);
+  assert.equal(text.cost, roughCostText(rough.loss));
+  assert.match(text.cost, /^Rough estimate: maybe \d+\.\d points? lost$/);
+  assert.match(text.best, /^Estimated best: /);
+  assert.match(text.note ?? "", /Hint data unavailable/);
+  assert.equal(alertText(table).note, undefined);
+  assert.match(alertText(table).cost, /^That cost/);
+  assert.equal(roughCostText(1), "Rough estimate: maybe 1.0 point lost");
+  // The summary: rough losses are not points lost, mistakes or the biggest mistake.
+  const summary = summarize([table, rough, rough], 1);
+  assert.ok(Math.abs(summary.lost - table.loss) < 1e-9);
+  assert.equal(summary.mistakes, 1);
+  assert.equal(summary.biggest, table);
+  assert.equal(summary.reviewed, 1);
+  assert.equal(summary.rough, 2);
+  assert.equal(isIncomplete(summary), true);
+  const onlyRough = summarize([rough], 1);
+  assert.equal(onlyRough.lost, 0);
+  assert.equal(onlyRough.mistakes, 0);
+  assert.equal(onlyRough.biggest, null);
+  assert.equal(isIncomplete(summarize([table, exact], 1)), false, "exact endgame hints of the fallback are measured");
+});
+
+test("Best move describes the best decision and changes nothing", () => {
+  // Before the first roll of a turn: roll all six.
+  const start = newGame(11);
+  const first = bestMoveHighlight({ ...computeHint(start), source: "solver table" })!;
+  assert.equal(first.kind, "firstRoll");
+  assert.match(first.text, /^Best: roll all six dice \(expected \d+\.\d\)$/);
+  // A reroll: the dice to hold, as a mask over the dice on the table, and words.
+  const state = position([5, 5, 2, 5, 1, 3]);
+  const frozen = JSON.stringify(state);
+  const result = computeHint(state);
+  const hintBefore = JSON.stringify(result.hint);
+  const best = result.hint.options[0];
+  const highlight = bestMoveHighlight({ ...result, source: "solver table", exact: false })!;
+  assert.equal(JSON.stringify(state), frozen, "the position is not changed");
+  assert.equal(JSON.stringify(result.hint), hintBefore, "the hint is not changed");
+  if (best.kind === "reroll") {
+    assert.equal(highlight.kind, "reroll");
+    assert.deepEqual(highlight.hold, best.hold);
+    const kept = state.dice!.filter((_, i) => highlight.hold![i]).sort().join(" ");
+    assert.equal(kept, best.keep.flatMap((n, f) => Array(n).fill(f + 1)).join(" "));
+    assert.match(highlight.text, /^Best: (hold [1-6]( [1-6])*, reroll \d dic?e|reroll all 6 dice) \(expected \d+\.\d\)$/);
+  } else assert.equal(highlight.kind, "box");
+  // A box: the option, with the rolls it saves.
+  const boxState = position([6, 6, 6, 6, 2, 2], { ones: 3, twos: 6 }, 2, 1);
+  const boxResult = computeHint(boxState);
+  const forced = { ...boxResult, hint: { ...boxResult.hint, options: boxResult.hint.options.filter((o) => o.kind === "box") } };
+  const box = bestMoveHighlight({ ...forced, source: "solver table", exact: true })!;
+  assert.equal(box.kind, "box");
+  assert.equal(box.hold, null);
+  assert.equal(box.box!.category, forced.hint.options[0].kind === "box" ? forced.hint.options[0].category : "");
+  assert.ok(box.box!.savedRolls >= 1, "stopping with rerolls left saves them");
+  assert.match(box.text, /saving \d rolls?/);
+  // Rough hints say so instead of an expected score; game over has nothing to show.
+  const rough = bestMoveHighlight({ ...result, source: PROVISIONAL_SOURCE, exact: false })!;
+  assert.match(rough.text, /\(rough estimate: hint data unavailable\)$/);
+  assert.equal(bestMoveHighlight({ hint: { decision: "gameOver", expectedFinalScore: 1, options: [] }, source: "x", exact: true }), null);
 });

@@ -43,3 +43,12 @@ export const formatScore = (value: number): string => value.toFixed(1);
 export const formatLoss = (loss: number): string => `−${loss.toFixed(1)}`;
 export const isLoss = (loss: number | null | undefined): loss is number =>
   loss !== null && loss !== undefined && loss >= 0.05;
+
+/**
+ * Swedish rule guides that report the 75/50 bonus variant (+50 at 75) as common
+ * and associate it with Tactic's editions (RULES.md, "Sources").
+ */
+export const GUIDE_URLS = {
+  reglerIo: "https://regler.io/maxi-yatzy-regler/",
+  yatzyregler: "https://yatzyregler.se/maxi-yatzy/",
+} as const;

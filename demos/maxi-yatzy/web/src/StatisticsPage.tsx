@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { IN_APP, SHARE_BASE } from "./app.ts";
 import { CATEGORIES } from "./engine.ts";
+import { GUIDE_URLS } from "./labels.ts";
 import { replayHref } from "./replayLink.ts";
 import { SiteCredit } from "./SiteCredit.tsx";
 import { BarChart, Heatmap, LineChart, fixed, formatCount, formatPercent, signed, type Bar } from "./StatisticsCharts.tsx";
@@ -1097,7 +1098,15 @@ function StrategiesSection({ data }: { data: StatisticsData }) {
       {table(strategies, "Strategies · Alga rules (+100 at 84, full straight 21, saved rolls)")}
       {table([optimal, ...rules], "Rule variants · each played optimally for its own rules")}
       <p className="stats-note">
-        The Tactic edition gives +50 at 75; the full-straight variant only changes that box from 21 to 30 points.
+        The 75/50 bonus variant gives +50 at 75 instead of +100 at 84, a common variant that Swedish rule guides (
+        <a href={GUIDE_URLS.reglerIo} rel="noreferrer">
+          regler.io
+        </a>
+        ,{" "}
+        <a href={GUIDE_URLS.yatzyregler} rel="noreferrer">
+          Yatzyregler.se
+        </a>
+        ) report for Tactic's editions; the full-straight variant only changes that box from 21 to 30 points.
         Each variant has its own exact solve. Scores under different rules are not comparable as play: they show what
         each rule is worth.
       </p>
@@ -1310,7 +1319,8 @@ function GamesSection({ data }: { data: StatisticsData }) {
       <h2>Replay actual games</h2>
       <p>
         These games happened in the sample. <strong>Replay this game</strong> opens it in a new tab, finished, with
-        every roll and box recorded: Back and History step through it. It replaces the game saved in that browser.{" "}
+        every roll and box recorded: Back and History step through it. It replaces the game saved in that browser,
+        after asking if that game is unfinished.{" "}
         <strong>Play these dice</strong> starts the same seed so you can try to do better; the dice follow your own
         choices.
       </p>

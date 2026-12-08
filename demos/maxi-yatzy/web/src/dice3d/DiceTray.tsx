@@ -18,6 +18,8 @@ interface Props {
   /** Whether tapping a die toggles its hold. */
   canToggle: boolean;
   onToggle: (index: number) => void;
+  /** Best move's advice for a reroll: true for each die to hold, false for each to reroll. */
+  suggest?: readonly boolean[] | null;
 }
 
 /** Room above the tray where tossed dice may fly, in CSS pixels. */
@@ -39,7 +41,7 @@ function useReducedMotion() {
   );
 }
 
-export function DiceTray({ dice, held, rolling, canToggle, onToggle }: Props) {
+export function DiceTray({ dice, held, rolling, canToggle, onToggle, suggest = null }: Props) {
   const stage = useRef<HTMLDivElement>(null);
   const [scene, setScene] = useState<DiceScene | null>(null);
   const [animating, setAnimating] = useState(false);
@@ -120,15 +122,22 @@ export function DiceTray({ dice, held, rolling, canToggle, onToggle }: Props) {
           const value = dice?.[i] ?? null;
           const isHeld = value !== null && held[i];
           const tumbling = !three && rolling?.dice[i];
+          // Best move's advice, shown under the die instead of "Held".
+          const advice = value !== null && suggest ? (suggest[i] ? "keep" : "reroll") : null;
           return (
             <button
               key={i}
               type="button"
-              className={`die ${isHeld ? "held" : ""} ${tumbling ? "rolling" : ""} ${value === null ? "blank" : ""}`}
+              className={`die ${isHeld ? "held" : ""} ${tumbling ? "rolling" : ""} ${value === null ? "blank" : ""} ${advice ? `advice-${advice}` : ""}`}
               data-die={i}
               data-value={value ?? ""}
+              data-advice={advice ?? undefined}
               aria-pressed={value !== null ? isHeld : undefined}
-              aria-label={value === null ? `Die ${i + 1}, not rolled` : `Die ${i + 1}: ${value}${isHeld ? ", held" : ""}`}
+              aria-label={
+                value === null
+                  ? `Die ${i + 1}, not rolled`
+                  : `Die ${i + 1}: ${value}${isHeld ? ", held" : ""}${advice ? `; best move: ${advice === "keep" ? "hold it" : "reroll it"}` : ""}`
+              }
               disabled={!canToggle}
               onClick={() => {
                 if (!canToggle) return;
@@ -141,9 +150,15 @@ export function DiceTray({ dice, held, rolling, canToggle, onToggle }: Props) {
                   <DieFace value={value} />
                 </span>
               )}
-              <span className="held-label" aria-hidden="true">
-                {isHeld ? "Held" : ""}
-              </span>
+              {advice ? (
+                <span className={`advice-label advice-label-${advice}`} aria-hidden="true">
+                  {advice === "keep" ? "Hold" : "Reroll"}
+                </span>
+              ) : (
+                <span className="held-label" aria-hidden="true">
+                  {isHeld ? "Held" : ""}
+                </span>
+              )}
             </button>
           );
         })}

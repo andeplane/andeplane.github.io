@@ -94,7 +94,22 @@ reroll five times.
 - The rules were confirmed by the user (the owner) for this project:
   Alga Maxi Yatzy, six dice, 20 boxes, saved rolls, 100-point bonus at 84.
 - Upper bonus: the Alga rules give 100 points at 84 or more (as confirmed by
-  the user), which is the rule used here. The Tactic edition of Maxi Yatzy
-  uses a 50-point bonus at 75; that variant is **not** used.
+  the user), which is the rule used here.
+- The **75/50 bonus variant** (+50 when Ones … Sixes reach 75) is not used
+  here; the Statistics view solves it as a rule variant. Swedish rule guides
+  describe it as common and associate it with Tactic's editions, without
+  saying that every Tactic edition uses it:
+  - regler.io, "Maxi Yatzy – regler och så spelar du" (Christopher Hammer,
+    10 September 2026, <https://regler.io/maxi-yatzy-regler/>): exact limits
+    vary between manufacturers; Alga's rules use 84 points for a 100-point
+    bonus, "medan Tactics utgåvor ofta använder 75 poäng för 50 i bonus"
+    (while Tactic's editions often use 75 points for a 50-point bonus).
+  - Yatzyregler.se, "Maxi Yatzy – regler, poängtabell, bonus & maxpoäng"
+    (7 September 2026, <https://yatzyregler.se/maxi-yatzy/>): scoresheets
+    differ; some games, often older ones from Tactic, give 50 points at 75 or
+    more, others (often Alga's) 100 at 84, and neither is more "correct".
+
+  We have not checked a Tactic rule sheet ourselves, so this project calls it
+  a variant, not Tactic's official rule.
 - Box names: English first, with the Norwegian names Hytte, Hus and Tårn kept
   in parentheses for Cabin, House and Tower.

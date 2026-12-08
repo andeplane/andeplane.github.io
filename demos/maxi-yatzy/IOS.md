@@ -69,6 +69,8 @@ Turn on Airplane Mode and open Beat Yahtzee:
    hint data works offline.
 2. Optional: switch to **Learning**; the badge must say "Near-optimal" (not
    "Provisional hints").
+3. Optional: tap **Best move**; it marks the dice to hold or the box to fill,
+   with "(expected …)" (not "rough estimate"), and does not move by itself.
 
 ## After changing the game
 

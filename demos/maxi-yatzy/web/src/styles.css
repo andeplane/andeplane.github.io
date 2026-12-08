@@ -86,7 +86,8 @@ h1 {
   align-items: center;
   flex-wrap: wrap;
 }
-.site-navigation a {
+.site-navigation a,
+.home-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -103,21 +104,22 @@ h1 {
   background: var(--green);
   color: #fff;
 }
-.site-navigation .home-link {
+.site-navigation .home-link,
+.home-link {
   margin: 0 -8px 0 auto;
   padding-right: 8px;
   font-size: 14px;
+  white-space: nowrap;
 }
-.site-navigation .home-link:hover {
+.site-navigation .home-link:hover,
+.home-link:hover {
   background: none;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
 /* ---------------------------------------------------------------- header */
-.header,
 .new-games,
-.toolbar,
 .table-status,
 .play-footer {
   display: flex;
@@ -126,14 +128,78 @@ h1 {
   gap: 12px;
   flex-wrap: wrap;
 }
-.play-page .header {
+/* The Play view's top area: the views and the home link, then the header (in
+   short landscape all in one row). Wide screens: title | New game, Share; then
+   mode | mistake alerts. The tools and the menu are only wrappers there; the ⋯
+   button is for phones. */
+.play-page {
+  padding-top: 16px;
+}
+.play-page .top-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "nav home"
+    "header header"
+    "share share";
+  align-items: center;
+}
+.play-page .site-navigation {
+  grid-area: nav;
+  max-width: none;
+  padding: 0;
+  margin: 0 0 20px;
+}
+.play-page .top-bar > .home-link {
+  grid-area: home;
   margin-bottom: 20px;
-  gap: 18px;
+}
+.play-page .top-bar > .header {
+  grid-area: header;
+}
+.play-page .top-bar > .share-result {
+  grid-area: share;
+}
+.play-page .header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "title new"
+    "mode alerts";
+  align-items: center;
+  gap: 20px 18px;
+  margin-bottom: 16px;
+}
+.header-tools,
+.game-menu {
+  display: contents;
+}
+.play-page .game-title {
+  grid-area: title;
+}
+.play-page .mode-switch {
+  grid-area: mode;
+  justify-self: start;
+}
+.play-page .new-games {
+  grid-area: new;
+  justify-content: flex-end;
+}
+.play-page .alert-setting {
+  grid-area: alerts;
+  justify-self: end;
+}
+.play-page .header .menu-button {
+  display: none;
+}
+.nav-short {
+  display: none;
 }
 .game-title {
   display: flex;
   align-items: center;
   gap: 12px;
+  min-width: 0;
 }
 .game-title .icon-dice {
   width: 30px;
@@ -144,7 +210,7 @@ h1 {
   justify-content: flex-start;
   gap: 8px;
 }
-.play-page :is(.new-games, .toolbar, .play-actions, .history-heading, .footer-actions) button {
+.play-page :is(.new-games, .header-tools, .play-actions, .history-heading, .footer-actions) button {
   display: inline-flex;
   justify-content: center;
   align-items: center;
@@ -155,9 +221,6 @@ h1 {
 }
 .play-page button.primary {
   font-weight: 600;
-}
-.toolbar {
-  margin-bottom: 16px;
 }
 .mode-switch {
   display: flex;
@@ -371,6 +434,7 @@ h1 {
   flex-direction: column;
   align-items: flex-start;
   line-height: 1.15;
+  text-align: left;
 }
 .roll-text small {
   font-size: 12px;
@@ -451,8 +515,8 @@ h1 {
 .box-empty {
   color: #5f6b63;
 }
-.box-row.flash,
-.box-row.flash:disabled {
+.box-row.suggested,
+.box-row.suggested:disabled {
   background: #fff2bd;
   box-shadow: inset 4px 0 0 var(--gold);
 }
@@ -840,6 +904,88 @@ h1 {
   .play-page {
     padding-bottom: 104px;
   }
+  /* Compact top: the navigation row, then one row of title, mode and ⋯. */
+  main.play-page {
+    padding-top: 4px;
+  }
+  .play-page .site-navigation {
+    margin: 0;
+  }
+  .play-page .top-bar > .home-link {
+    margin: 0 -4px 0 0;
+  }
+  .play-page .header {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 4px 0 10px;
+  }
+  .play-page .game-title {
+    flex: 1 1 auto;
+    gap: 8px;
+  }
+  .play-page h1 {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .header-tools {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+  }
+  .play-page .mode-switch {
+    padding: 2px;
+  }
+  .play-page .mode-switch button {
+    padding: 8px 11px;
+  }
+  .play-page .header .menu-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    padding: 0;
+  }
+  .menu-button .control-icon {
+    width: 22px;
+    height: 22px;
+  }
+  /* The options panel drops down under the header, above the table. */
+  .game-menu {
+    display: none;
+  }
+  .game-menu[data-open] {
+    position: absolute;
+    z-index: 700;
+    top: calc(100% + 6px);
+    right: 0;
+    display: grid;
+    gap: 12px;
+    width: min(320px, 100%);
+    padding: 12px;
+  }
+  .play-page .game-menu > * {
+    grid-area: auto;
+    justify-self: stretch;
+  }
+  .game-menu .new-games {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .game-menu .alert-setting {
+    display: grid;
+    gap: 6px;
+  }
+  .game-menu .alert-setting select {
+    width: 100%;
+  }
+  .play-page .share-result {
+    margin: -2px 0 10px;
+  }
   /* The dice stay in view while the score card scrolls under them. Sticky
      works inside the parent, so the column must span the score card too. */
   .play-left {
@@ -882,27 +1028,28 @@ h1 {
     font-size: 23px;
   }
   .game-title .icon-dice {
-    width: 26px;
-    height: 26px;
+    width: 24px;
+    height: 24px;
   }
+  /* One row: the views on the left, the way home on the right (wrapping
+     rather than overlapping if a phone is narrower still). */
   .site-navigation {
-    padding: 12px 16px 0;
+    gap: 0 2px;
+    padding: 8px 16px 0;
   }
   .site-navigation a {
-    padding: 9px 13px;
+    padding: 9px 10px;
+    font-size: 15px;
   }
-  .site-navigation::before {
-    content: "";
-    order: -1;
-    flex-basis: 100%;
+  .site-navigation .home-link,
+  .home-link {
+    margin: 0 -4px 0 auto;
+    padding: 9px 4px 9px 8px;
+    font-size: 13px;
   }
-  .site-navigation .home-link {
-    order: -2;
-    margin: -8px 0 -12px -8px;
-    padding-left: 8px;
-  }
-  .play-page .header {
-    margin-bottom: 14px;
+  main.play-page {
+    padding-left: 16px;
+    padding-right: 16px;
   }
   .game {
     padding: 10px 12px 8px;
@@ -934,13 +1081,17 @@ h1 {
   main {
     padding: 10px;
   }
+  main.play-page {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
   .site-navigation {
     padding-left: 10px;
     padding-right: 10px;
   }
   .site-navigation a {
-    padding-left: 11px;
-    padding-right: 11px;
+    padding-left: 9px;
+    padding-right: 9px;
   }
   .play-actions {
     padding-left: max(10px, env(safe-area-inset-left));
@@ -980,39 +1131,109 @@ h1 {
     gap: 6px;
   }
 }
-/* Short landscape: two columns and no room for a tall table. */
-@media (min-width: 700px) and (max-height: 500px) {
+/* The narrowest phones: shorter tab label, no title icon, a tighter mode switch. */
+@media (max-width: 360px) {
+  .site-navigation a {
+    min-width: 44px;
+    padding-left: 8px;
+    padding-right: 8px;
+    font-size: 14px;
+  }
+  .home-link {
+    padding-left: 4px;
+  }
+  .nav-long {
+    display: none;
+  }
+  .nav-short {
+    display: inline;
+  }
+  .play-page .game-title .icon-dice {
+    display: none;
+  }
+  .play-page .mode-switch button {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  /* Room for "(then 2 + 0 saved)" on one line. */
+  .play-actions .roll-button .control-icon {
+    display: none;
+  }
+}
+/* Tablets: the table's column is narrow, so Back shows only its arrow. */
+@media (min-width: 700px) and (max-width: 959px) {
+  .play-actions .back-button {
+    min-width: 52px;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .play-actions .back-button span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .play-actions :is(.best-button, .roll-button) .control-icon {
+    display: none;
+  }
+}
+/* Short landscape (from 640 px, the iPhone SE's 667 included): two columns
+   and no room for a tall table. One top row: the views, the title with mode
+   and ⋯, the home link. */
+@media (min-width: 640px) and (max-height: 500px) {
+  .play-layout {
+    grid-template-columns: minmax(0, 1.15fr) minmax(260px, 1fr);
+    gap: 16px;
+  }
+  .play-left {
+    display: grid;
+    gap: 14px;
+  }
   .site-navigation {
     padding-top: 6px;
   }
   main.play-page {
-    padding-top: 10px;
+    padding-top: 6px;
   }
-  .top-bar {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px 16px;
-    margin-bottom: 12px;
+  .play-page .top-bar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "nav header home"
+      "share share share";
+    column-gap: 14px;
+    margin-bottom: 8px;
   }
-  .top-bar .header {
-    flex: 1;
+  .play-page .top-bar > .header {
     margin: 0;
   }
-  .top-bar .toolbar {
-    margin: 0;
+  .play-page .site-navigation {
+    gap: 2px;
   }
-  .top-bar h1 {
+  .play-page .site-navigation a,
+  .play-page .home-link {
+    padding-left: 9px;
+    padding-right: 9px;
+    font-size: 15px;
+  }
+  .play-page .home-link {
+    margin: 0 -4px 0 0;
+    padding-right: 4px;
+    font-size: 13px;
+  }
+  .play-page .game-title .icon-dice {
+    display: none;
+  }
+  .play-page h1 {
     font-size: 21px;
   }
-  .top-bar .game-title .icon-dice {
-    width: 24px;
-    height: 24px;
+  .play-page .mode-switch button {
+    padding-left: 10px;
+    padding-right: 10px;
   }
-  .top-bar .share-result {
-    order: 2;
-    flex-basis: 100%;
-    margin: 0;
+  .play-page .share-result {
+    margin: 8px 0 0;
   }
   .game {
     top: max(8px, env(safe-area-inset-top));
@@ -1022,6 +1243,41 @@ h1 {
     margin-top: 8px;
     gap: 6px;
     grid-template-columns: repeat(6, minmax(0, 60px));
+  }
+}
+/* Small landscape phones: "Stats" keeps the top row on one line. */
+@media (min-width: 640px) and (max-width: 759px) and (max-height: 500px) {
+  .nav-long {
+    display: none;
+  }
+  .nav-short {
+    display: inline;
+  }
+  .play-page .top-bar {
+    column-gap: 10px;
+  }
+  .play-page .top-bar h1 {
+    font-size: 20px;
+  }
+  .play-page .top-bar .mode-switch button {
+    padding-left: 9px;
+    padding-right: 9px;
+  }
+}
+@media (min-width: 640px) and (max-width: 659px) and (max-height: 500px) {
+  .play-page .site-navigation a {
+    padding-left: 7px;
+    padding-right: 7px;
+  }
+  .play-page .top-bar {
+    column-gap: 6px;
+  }
+  .play-page .top-bar h1 {
+    font-size: 19px;
+  }
+  .play-page .top-bar .mode-switch button {
+    padding-left: 8px;
+    padding-right: 8px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
