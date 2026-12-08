@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { IN_APP, SHARE_BASE } from "./app.ts";
 import { CATEGORIES } from "./engine.ts";
 import { replayHref } from "./replayLink.ts";
 import { SiteCredit } from "./SiteCredit.tsx";
@@ -105,9 +106,12 @@ function StatisticsExplorer({ data }: { data: StatisticsData }) {
             compare.
           </p>
         </div>
-        <a className="stats-download" href={DATA_URL} download>
-          Download data
-        </a>
+        {/* The app's web view has no downloads (as with Download log in the game); see MethodSection. */}
+        {!IN_APP && (
+          <a className="stats-download" href={DATA_URL} download>
+            Download data
+          </a>
+        )}
       </header>
       <nav className="stats-jumps" aria-label="Statistics sections">
         <a href="#scores">Scores</a>
@@ -1426,15 +1430,24 @@ function MethodSection({ data }: { data: StatisticsData }) {
               <code>{e.simulatorSha256}</code>
             </dd>
           </dl>
-          <ul className="stats-downloads">
-            {files.map(([file, label]) => (
-              <li key={file}>
-                <a href={`${BASE}stats/${file}`} download>
-                  {label}
-                </a>
+          {IN_APP ? (
+            // A download link would open the raw file in the app's only window, with no way back.
+            <ul className="stats-downloads">
+              <li>
+                <a href={`${SHARE_BASE}?view=stats`}>Data files: this page on the website (opens in Safari)</a>
               </li>
-            ))}
-          </ul>
+            </ul>
+          ) : (
+            <ul className="stats-downloads">
+              {files.map(([file, label]) => (
+                <li key={file}>
+                  <a href={`${BASE}stats/${file}`} download>
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
           <p>
             <a href={`${BASE}?view=theory`}>The rules and how the game is solved</a>
           </p>
