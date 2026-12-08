@@ -970,7 +970,8 @@ function Game() {
       )}
       {rulesOpen && <RulesPanel />}
       {statsOpen && <PersonalStatsPanel summary={summarizeStats(stats)} onClose={() => setStatsOpen(false)} />}
-      {mistake && !learning && (
+      {/* Shown once the dice are at rest, when Undo can act. */}
+      {mistake && !learning && !busy && (
         <MistakeAlert
           key={mistake.key}
           review={mistake.review}
