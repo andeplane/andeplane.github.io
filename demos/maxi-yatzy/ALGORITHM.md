@@ -345,8 +345,8 @@ twice and identically: `src/dice.hpp` and `web/src/engine.ts`.
   Flood, "Fast splittable pseudorandom number generators", OOPSLA 2014,
   doi:10.1145/2660193.2660195). Seeds stay 32-bit integers (URLs, share
   links, game ids): SplitMix64 starts from the seed, and its first two
-  outputs `a`, `b` give the state `(low a, high a, low b, high b)`, the
-  little-endian order of `seed_from_u64` in the `rand_xoshiro` crate.
+  outputs `a`, `b` give the state `(low a, high a, low b, high b)` (each
+  split into its low and high 32 bits).
 - **Faces:** rejection sampling on the 32-bit output (outputs of at least
   4,294,967,292 = 6 × 715,827,882 are drawn again), then `x % 6 + 1`, so
   every face has probability exactly 1/6.

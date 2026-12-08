@@ -63,8 +63,7 @@ struct Xoshiro128ss {
 };
 
 // The state of game seed `seed`: two SplitMix64 outputs from the seed, each
-// split into its low and high 32 bits (the little-endian order of
-// rand_xoshiro's seed_from_u64). The first output is a bijection of the seed,
+// split into its low and high 32 bits. The first output is a bijection of the seed,
 // so distinct seeds give distinct states, and none is the forbidden all-zero
 // state (that would need seed = -gamma mod 2^64, which is not a 32-bit seed).
 inline std::array<uint32_t, 4> diceStateOfSeed(uint32_t seed) {
