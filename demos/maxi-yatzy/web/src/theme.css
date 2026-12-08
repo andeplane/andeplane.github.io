@@ -240,7 +240,12 @@ body:has(#root > div:not([hidden]) > main.play-page) .site-navigation .home-link
 }
 .dice-tray.tray-3d {
   aspect-ratio: 2.75;
-  min-height: 96px;
+  /* No min-height: with aspect-ratio it would force a minimum width and push
+     the table out of a narrow column (short landscape). */
+  min-width: 0;
+}
+.play-page .game {
+  min-width: 0;
 }
 .dice-stage {
   position: absolute;
@@ -641,7 +646,7 @@ body[data-celebrate="bonus"] .play-page .upper-summary {
 }
 @media (max-height: 500px) {
   .dice-tray.tray-3d {
-    aspect-ratio: 3.4;
+    aspect-ratio: 3;
     max-width: 420px;
   }
   .tray-3d::before {

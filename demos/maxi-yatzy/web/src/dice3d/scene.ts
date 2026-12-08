@@ -34,8 +34,8 @@ const HOLD_SECONDS = 0.2;
 const EXIT_SECONDS = 0.34;
 
 export interface SceneEvents {
-  /** A roll, slide or exit started or ended (the tray shows a skip layer while true). */
-  onAnimating?: (animating: boolean) => void;
+  /** A roll started or ended (the tray shows a tap-to-skip layer while true). */
+  onRolling?: (rolling: boolean) => void;
   /** The dice of a roll have all come to rest (or the roll was skipped). */
   onRollSettled?: () => void;
   /** The first die of a roll hit the felt. */
@@ -334,7 +334,7 @@ export class DiceScene {
   private startAnimation(kind: Animation["kind"], paths: (Path | null)[], end: number) {
     const firstImpact = Math.min(Infinity, ...paths.map((p) => p?.impacts[0] ?? Infinity));
     this.anim = { kind, start: performance.now(), paths, end, landed: false, firstImpact };
-    this.events.onAnimating?.(true);
+    if (kind === "roll") this.events.onRolling?.(true);
     this.canvas.dataset.animating = "1";
     this.invalidate();
   }
@@ -347,8 +347,10 @@ export class DiceScene {
     for (let i = 0; i < 6; i++) this.glowLevel[i] = this.held[i] ? 1 : 0;
     this.place();
     this.canvas.dataset.animating = "0";
-    this.events.onAnimating?.(false);
-    if (anim.kind === "roll") this.events.onRollSettled?.();
+    if (anim.kind === "roll") {
+      this.events.onRolling?.(false);
+      this.events.onRollSettled?.();
+    }
   }
 
   /** Put every die at its resting pose and draw once. */

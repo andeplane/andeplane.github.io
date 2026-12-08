@@ -28,7 +28,14 @@ const viewports = [
 const browser = await chromium.launch({
   executablePath: process.env.CHROME ?? "/usr/bin/google-chrome",
   headless: true,
+  // WebGL for the 3D dice in headless Chrome without a GPU.
+  args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
 });
+
+/** The value each 3D die shows, read back from its orientation; null with flat dice. */
+const faceUp = (page) => page.$eval(".dice-canvas", (c) => c.dataset.faceUp).catch(() => null);
+const settled = (page) =>
+  page.waitForFunction(() => document.querySelector(".dice-canvas")?.dataset.animating !== "1", null, { timeout: 5000 });
 
 /** Layout checks that run in the page. */
 function audit() {
@@ -205,9 +212,12 @@ async function review(viewport) {
   await shot("01-start");
   if (!(await page.isVisible("text=← Anders Hafreager"))) fail(`${viewport.name}: home link not visible`);
 
+  await page.waitForSelector(".dice-canvas", { timeout: 10000 }).catch(() => fail(`${viewport.name}: no 3D dice (WebGL)`));
   await page.click("[data-roll]");
   const first = await dice();
   if (!/^[1-6]{6}$/.test(first)) fail(`${viewport.name}: no dice after roll (${first})`);
+  await settled(page);
+  if ((await faceUp(page)) !== first) fail(`${viewport.name}: 3D dice show ${await faceUp(page)}, engine ${first}`);
   await page.click('[data-die="0"]');
   await page.click('[data-die="2"]');
   const pressed = await page.$$eval("[data-die]", (els) => els.map((e) => e.getAttribute("aria-pressed")).join(","));
@@ -216,6 +226,8 @@ async function review(viewport) {
   await page.click("[data-roll]");
   const second = await dice();
   if (second[0] !== first[0] || second[2] !== first[2]) fail(`${viewport.name}: held dice changed`);
+  await settled(page);
+  if ((await faceUp(page)) !== second) fail(`${viewport.name}: 3D dice show ${await faceUp(page)} after reroll, engine ${second}`);
   await page.click(".back-button");
   await page.click("[data-roll]");
   if ((await dice()) !== second) fail(`${viewport.name}: Back then Roll gave different dice`);
@@ -303,7 +315,87 @@ async function review(viewport) {
   await context.close();
 }
 
+/**
+ * With motion: the roll animation (frames held with the scene's freezeAt), the
+ * 3D dice after every roll of a whole game played with Best move, held dice,
+ * a skipped roll, and the celebrations that come up.
+ */
+async function reviewMotion(viewport) {
+  const context = await browser.newContext({
+    viewport: { width: viewport.width, height: viewport.height },
+    deviceScaleFactor: 2,
+    isMobile: viewport.width < 700,
+    hasTouch: true,
+    reducedMotion: "no-preference",
+  });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  const cdp = await context.newCDPSession(page);
+  await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: viewport.insets });
+  const shot = (state) => page.screenshot({ path: `${out}/${viewport.name}-motion-${state}.png` });
+  const dice = () => page.$$eval("[data-die]", (els) => els.map((e) => e.dataset.value).join(""));
+  const freeze = (t) => page.evaluate((t) => document.querySelector(".dice-canvas").diceScene.freezeAt(t), t);
+  await page.goto(`${base}?seed=777`);
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(`${base}?seed=777`);
+  await page.waitForSelector(".dice-canvas", { timeout: 10000 });
+  await shot("01-empty-tray");
+  // Mid-roll frames of the first throw.
+  await freeze(0.05);
+  await page.click("[data-roll]");
+  for (const t of [0.18, 0.32, 0.5]) {
+    await freeze(t);
+    await page.waitForTimeout(120);
+    await shot(`02-throw-${Math.round(t * 1000)}ms`);
+  }
+  await freeze(null);
+  await settled(page);
+  if ((await faceUp(page)) !== (await dice())) fail(`${viewport.name} motion: 3D dice differ after the throw`);
+  // Hold two dice; then a reroll, frozen mid-air, then skipped with a tap.
+  await page.click('[data-die="1"]');
+  await page.click('[data-die="4"]');
+  await settled(page);
+  await shot("03-held");
+  await freeze(0.2);
+  await page.click("[data-roll]");
+  await page.waitForTimeout(120);
+  await shot("04-reroll-mid-air");
+  await freeze(null);
+  await page.click("[data-skip-roll]", { timeout: 2000 }).catch(() => {});
+  await settled(page);
+  if ((await faceUp(page)) !== (await dice())) fail(`${viewport.name} motion: 3D dice differ after a skipped reroll`);
+  // A whole game with Best move: every roll must land on the engine's dice.
+  const seen = new Set();
+  let rolls = 0;
+  for (let i = 0; i < 400 && !(await page.isVisible(".final")); i++) {
+    await page.click(".best-button");
+    await page.waitForFunction(() => !document.querySelector(".best-button")?.disabled || document.querySelector(".final"), null, { timeout: 20000 });
+    const kind = await page.getAttribute("[data-celebration]", "data-celebration").catch(() => null);
+    if (kind && !seen.has(kind)) {
+      seen.add(kind);
+      await page.waitForTimeout(350);
+      await shot(`05-celebration-${kind}`);
+    }
+    if (await page.isVisible(".final")) break;
+    const values = await dice();
+    if (/^[1-6]{6}$/.test(values)) {
+      await settled(page);
+      rolls++;
+      const shown = await faceUp(page);
+      if (shown !== values) fail(`${viewport.name} motion: after best move ${i} the 3D dice show ${shown}, engine ${values}`);
+    }
+  }
+  notes.push(`${viewport.name} motion: 3D dice matched the engine after ${rolls} checks; celebrations seen: ${[...seen].join(", ") || "none"}`);
+  if (!(await page.isVisible(".final"))) fail(`${viewport.name} motion: game did not finish`);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await shot("06-game-over");
+  if (errors.length) fail(`${viewport.name} motion: page errors: ${errors.join(" | ")}`);
+  await context.close();
+}
+
 for (const viewport of viewports) await review(viewport);
+await reviewMotion(viewports[0]);
 await browser.close();
 console.log(notes.join("\n"));
 if (problems.length) {

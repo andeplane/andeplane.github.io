@@ -61,7 +61,7 @@ export function DiceTray({ dice, held, rolling, canToggle, onToggle }: Props) {
     if (!scene || !host) return;
     scene.attach(host);
     scene.events = {
-      onAnimating: setAnimating,
+      onRolling: setAnimating,
       onRollSettled: () => {
         rollSettled();
         emitGameFx({ type: "settle" });
