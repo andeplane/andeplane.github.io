@@ -294,7 +294,8 @@ No game of any experiment had an inconsistency.
 Dice keep their positions as in the web game: the first roll draws six dice
 left to right, a reroll redraws the dice that are not held left to right, and
 a keep is held on the leftmost matching dice (`holdForKeep` in
-`web/src/engine.ts`), all from the same Mulberry32 stream as `newGame(seed)`.
+`web/src/engine.ts`), all from the same generator stream as `newGame(seed)`
+(see "Dice" below).
 So a recorded game (seed and actions) replays in the browser exactly;
 `web/tests/statsReplay.test.ts` replays games of every strategy.
 
@@ -323,3 +324,74 @@ final score after each of the 20 turns, the hold mask of every reroll, the
 bonus turn, the rolls lost at the end and the exact loss. Records are written
 in chunks of 50,000 games, fsynced and renamed, so a run resumes after a
 restart of the machine.
+
+
+## Dice
+
+Every simulation and the web game roll with one generator, implemented
+twice and identically: `src/dice.hpp` and `web/src/engine.ts`.
+
+- **Generator: xoshiro128\*\* 1.1** (David Blackman and Sebastiano Vigna),
+  128 bits of state in four 32-bit words, period 2^128 − 1, 32-bit outputs.
+  The code follows the authors' reference implementation
+  `xoshiro128starstar.c` at <https://prng.di.unimi.it/>. The generators and
+  their analysis are in D. Blackman and S. Vigna, "Scrambled Linear
+  Pseudorandom Number Generators", *ACM Transactions on Mathematical
+  Software* 47(4), article 36 (2021), doi:10.1145/3460772 (preprint
+  arXiv:1805.01407).
+- **Seeding: SplitMix64**, as the same page recommends for initializing the
+  state of the xoshiro generators from a 64-bit seed (reference code
+  `splitmix64.c` there; the generator is from G. L. Steele, D. Lea and C. H.
+  Flood, "Fast splittable pseudorandom number generators", OOPSLA 2014,
+  doi:10.1145/2660193.2660195). Seeds stay 32-bit integers (URLs, share
+  links, game ids): SplitMix64 starts from the seed, and its first two
+  outputs `a`, `b` give the state `(low a, high a, low b, high b)`, the
+  little-endian order of `seed_from_u64` in the `rand_xoshiro` crate.
+- **Faces:** rejection sampling on the 32-bit output (outputs of at least
+  4,294,967,292 = 6 × 715,827,882 are drawn again), then `x % 6 + 1`, so
+  every face has probability exactly 1/6.
+
+**Why.** The previous generator, Mulberry32, has one 32-bit state that
+advances by a constant (`0x6D2B79F5`), so all seeds lie on one cycle of
+2^32 states, and seed `a` after `k` draws is in the state that seed
+`a + k·0x6D2B79F5 (mod 2^32)` starts in. Within one experiment's million
+consecutive seeds that never happened in the first thousand draws, but the
+experiments' seed ranges (`tools/run_statistics.sh`) lie at fixed distances,
+and between them it did. Counted from the records of the earlier runs (the
+draws each game actually used, 227 on average and at most 288): 40.9% of
+the optimal games shared on average 135 consecutive draws with a game of
+the full-straight-30 experiment, and 10.3% shared on average 55 draws with
+a game of the old heuristic; a few hundred more pairs touched other
+experiments. Such games are not independent, which the head-to-head
+probabilities and the comparisons between experiments assume.
+
+**Why it cannot happen now.** The first SplitMix64 output is a bijection of
+the 64-bit seed, so distinct seeds give distinct start states (none of them
+the forbidden all-zero state). Two games share dice only if, within the
+draws they use, one game reaches the other's start state (the xoshiro
+transition is invertible, so streams that meet later met there). The start
+states of the 2^32 seeds are scattered over a cycle of length 2^128 − 1:
+the expected number of pairs among all of them within 1,000 draws of each
+other is about 2^64 · 2,000 / 2^128 ≈ 10^-16.
+
+`build/dice-tests` (`tests/dice_tests.cpp`, part of `make test`) checks
+this directly:
+
+- the reference values of xoshiro128\*\* 1.1 and SplitMix64 (as quoted from
+  the reference implementations in the tests of the `rand_xoshiro` crate),
+  and uniform faces;
+- distinct start states for all 8,020,000 seeds used (the eight ranges of
+  `tools/run_statistics.sh` and the hint-quality games 1 to 20,000);
+- the window check: for each game, each of its states after 1 to 1,000 draws
+  (a game uses at most 6·20 + 6·40 = 360) is inverted through SplitMix64,
+  and is a collision if it is the start state of *any* 32-bit seed. `make
+  test` checks 2,000 seeds of each range; `build/dice-tests --full` checks all
+  8,020,000 × 1,000 states (20 s on two cores): no collision. The same check
+  of Mulberry32 flags 10% to 100% of the games of five of the experiments.
+
+`tests/fixtures/dice-streams.json` (`build/dice-tests fixture`) holds the
+start state, the first 1,000 dice and the state after them for 29 seeds (the
+first and last of every range among them; the first 1,000 raw outputs for six
+of them), and `web/tests/dice.test.ts` checks that the web engine draws
+exactly the same.
+

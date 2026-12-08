@@ -1377,9 +1377,11 @@ function MethodSection({ data }: { data: StatisticsData }) {
           <p>
             A native C++ simulator plays each turn with the exact in-turn program and the solved table for the next
             turn, and checks at every turn that the program reproduces the table's value of the position (no
-            inconsistency in any game). Dice come from the web game's own generator (Mulberry32, seed by game), with
-            the same positions and holds, so every recorded game replays exactly in this page's game; a test replays
-            games of every strategy.
+            inconsistency in any game). Dice come from the web game's own generator (xoshiro128**, with a 128-bit state
+            seeded from each game's seed by SplitMix64), with the same positions and holds, so every recorded game
+            replays exactly in this page's game; a test replays games of every strategy. No two games of any
+            experiment share a stretch of dice: a test follows the first 1,000 draws of every game and finds none
+            that reaches the start of another game.
           </p>
           <h3>How are cohorts counted?</h3>
           <p>

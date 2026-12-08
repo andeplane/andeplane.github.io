@@ -22,17 +22,33 @@ npm --prefix web test
 `web/src/engine.ts` is the pure, deterministic engine: scoring for every box,
 game state (scores, upper total and bonus, saved rolls, dice, held dice,
 rolls used, turn), legal actions (roll/reroll with a hold mask, score a box,
-strike a box), a seeded Mulberry32 generator so a game replays exactly from
-its seed and action list, and the action log. `web/src/solverTypes.ts` is the
+strike a box), a seeded generator so a game replays exactly from its seed and
+action list, and the action log. `web/src/solverTypes.ts` is the
 interface for hints: ranked options for the current decision, each with the
 total expected final score. For GitHub Pages subpaths build with
 `BASE_PATH=/demos/maxi-yatzy/`.
+
+### Dice
+
+Dice come from **xoshiro128\*\* 1.1** (Blackman and Vigna, "Scrambled Linear
+Pseudorandom Number Generators", ACM TOMS 47(4), 2021,
+doi:10.1145/3460772; reference code `xoshiro128starstar.c` at
+<https://prng.di.unimi.it/>), with its 128-bit state seeded from the 32-bit
+game seed by SplitMix64 (`splitmix64.c` on the same page, which recommends it
+for seeding), and rejection sampling for exactly uniform faces. The web engine
+and the native simulators (`src/dice.hpp`) are identical, checked on 1,000
+draws of 29 seeds (`tests/fixtures/dice-streams.json`). It replaced Mulberry32,
+whose single 32-bit state put every seed on one 2^32 cycle: games of different
+experiments replayed stretches of each other's dice (40.9% of the optimal
+games shared about 135 draws with a full-straight-30 game). Now no game's
+first 1,000 draws reach the start of any seed (`build/dice-tests --full`, every
+seed used); see "Dice" in `ALGORITHM.md`.
 
 ## Native solver
 
 ```sh
 make            # build/maxi-yatzy
-make test       # reference comparison, properties, score fixture (about 2 min)
+make test       # dice, reference comparison, properties, score fixture (about 2 min)
 ```
 
 Requires a C++20 compiler and Make.
