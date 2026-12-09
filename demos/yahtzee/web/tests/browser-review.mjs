@@ -243,7 +243,7 @@ async function review(viewport) {
   await page.waitForSelector("[data-roll]");
   await page.waitForSelector(".dice-tray");
   await shot("01-start");
-  if (!(await page.isVisible("text=← Anders Hafreager"))) fail(`${viewport.name}: home link not visible`);
+  if (!(await page.isVisible(".home-link"))) fail(`${viewport.name}: home link not visible`);
   // The compact header leaves the screen to the table and the score sheet.
   const room = await page.evaluate(() => {
     const bar = document.querySelector(".play-actions");
@@ -413,7 +413,7 @@ async function review(viewport) {
   await shot("09-theory");
   await page.evaluate(() => window.scrollTo(0, document.scrollingElement.scrollHeight));
   await page.screenshot({ path: `${out}/${viewport.name}-10-theory-end.png` });
-  await page.click(".site-navigation >> text=Play");
+  await page.click("[data-game-tab=\"maxi\"]");
   if ((await page.textContent("[data-total]")) === null) fail(`${viewport.name}: game lost when switching views`);
   if (await page.isVisible(".final")) fail(`${viewport.name}: Back position lost when switching views`);
 
