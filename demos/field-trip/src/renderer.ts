@@ -9,6 +9,7 @@ import cityDataSrc from './shaders/citydata.glsl?raw';
 import terrainSrc from './shaders/terrain.glsl?raw';
 import citySrc from './shaders/city.glsl?raw';
 import carsSrc from './shaders/cars.glsl?raw';
+import walkersSrc from './shaders/walkers.glsl?raw';
 import treesSrc from './shaders/trees.glsl?raw';
 import worldSrc from './shaders/world.glsl?raw';
 import shadeSrc from './shaders/shade.glsl?raw';
@@ -65,6 +66,8 @@ export interface QueryResult {
 
 /** Metres per second of traffic. */
 export const CAR_SPEED = 11;
+/** Walking pace of the people on the pavements, metres per second. */
+export const WALK_SPEED = 1.35;
 
 type Uniforms = Record<string, WebGLUniformLocation | null>;
 
@@ -125,7 +128,7 @@ export class Renderer {
     const defines = ['#define FEATURE_CITY', '#define FEATURE_TREES', '#define FEATURE_REFLECT'];
     if (!this.hdr) defines.push('#define LDR');
     const head = `#version 300 es\n${defines.join('\n')}\n`;
-    const world = [commonSrc, skySrc, cityDataSrc, terrainSrc, citySrc, carsSrc, treesSrc, worldSrc].join('\n');
+    const world = [commonSrc, skySrc, cityDataSrc, terrainSrc, citySrc, carsSrc, walkersSrc, treesSrc, worldSrc].join('\n');
     this.start('scene', vertSrc, head + world + shadeSrc + sceneSrc, (p) => (this.scene = p));
     this.start('post', vertSrc, head + postSrc, (p) => (this.post = p));
     if (this.hdr) this.start('resolve', vertSrc, head + resolveSrc, (p) => (this.resolve = p));
@@ -286,6 +289,7 @@ export class Renderer {
     // Wrapped so the numbers stay small and precise however long the page is open.
     gl.uniform1f(u.uTime, f.time % 7200);
     gl.uniform1f(u.uCarDist, (f.time * CAR_SPEED) % (PLATOON * 1024));
+    gl.uniform1f(u.uWalkDist, (f.time * WALK_SPEED) % (13 * 4096));
     gl.uniform3fv(u.uSunDir, f.sky.sunDir);
     gl.uniform3fv(u.uMoonDir, f.sky.moonDir);
     gl.uniform3fv(u.uKeyDir, f.sky.keyDir);

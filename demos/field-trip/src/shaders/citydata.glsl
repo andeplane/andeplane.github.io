@@ -101,6 +101,10 @@ ivec2 gRoadCell;   // the cell, or (-1, -1)
 int gCarSegs[6];
 int gCarSegN;
 float gCarClear;
+// The same for people on the pavements: segments whose pavement is near the point.
+int gWalkSegs[4];
+int gWalkSegN;
+float gWalkClear;
 vec2 gRoadAt = vec2(1.0e9);
 
 void roadQuery(vec2 x) {
@@ -109,6 +113,8 @@ void roadQuery(vec2 x) {
   gRoadEdge = 1.0e3;
   gCarSegN = 0;
   gCarClear = 1.0e3;
+  gWalkSegN = 0;
+  gWalkClear = 1.0e3;
   gRoadCell = cityCell(x);
   if (gRoadCell.x < 0) return;
   vec4 cell = texelFetch(uCityCells, gRoadCell, 0);
@@ -130,11 +136,23 @@ void roadQuery(vec2 x) {
     } else {
       gCarClear = min(gCarClear, e + 1.35);
     }
+    // People walk 1.15 m and 2.85 m out from the kerb, and are 0.4 m wide either side.
+    if (e < -0.4) {
+      gWalkClear = min(gWalkClear, -e + 0.75);
+    } else if (e > 3.65) {
+      gWalkClear = min(gWalkClear, e - 3.25);
+    } else if (gWalkSegN < 4) {
+      gWalkSegs[gWalkSegN] = segOf(code);
+      gWalkSegN++;
+    } else {
+      gWalkClear = 0.0;
+    }
   }
   // Roads not on the list are at least this far.
   float beyond = cellEdge(x, gRoadCell) + SEG_REACH;
   gRoadEdge = min(gRoadEdge, beyond);
   gCarClear = min(gCarClear, beyond + 1.35);
+  gWalkClear = min(gWalkClear, beyond - 3.25);
 }
 
 // Height of the city's ground above the street: a kerb up from the carriageway.

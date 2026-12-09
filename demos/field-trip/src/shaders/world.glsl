@@ -6,6 +6,7 @@ const float M_BUILDING = 2.0;
 const float M_CAR = 3.0;
 const float M_TREE = 4.0;
 const float M_LAMP = 5.0;
+const float M_PERSON = 6.0;
 
 // True while a shadow ray is being marched: thin and tiny things are left out.
 bool gShadowPass = false;
@@ -31,6 +32,11 @@ vec2 objectsMap(vec3 p, float ground, float city, bool cars, bool rec) {
         if (cars && cam < clamp(1.3 / uMarchPixel, 120.0, uQuality > 1 ? 900.0 : 600.0)) {
           float c = carsSD(p, rec);
           if (c < d) { d = c; m = gReal ? M_CAR : 0.0; }
+        }
+        // People: only near, and only where traffic is looked at too.
+        if (cars && cam < clamp(0.9 / uMarchPixel, 60.0, 220.0)) {
+          float w = walkersSD(p, rec);
+          if (w < d) { d = w; m = gReal ? M_PERSON : 0.0; }
         }
         if (cam < 260.0 && !gShadowPass) {
           float l = lampsSD(p, rec);
@@ -161,6 +167,16 @@ vec3 objectNormal(vec3 p, float ground, float city, float t) {
   for (int i = ZERO; i < 4; i++) {
     vec3 k = 2.0 * vec3(float(((i + 3) >> 1) & 1), float((i >> 1) & 1), float(i & 1)) - 1.0;
     n += k * objectsMap(p + k * e, ground, city, false, false).x;
+  }
+  return normalize(n);
+}
+
+vec3 personNormal(vec3 p, float t) {
+  float e = max(0.003, 0.45 * uPixel * t);
+  vec3 n = vec3(0.0);
+  for (int i = ZERO; i < 4; i++) {
+    vec3 k = 2.0 * vec3(float(((i + 3) >> 1) & 1), float((i >> 1) & 1), float(i & 1)) - 1.0;
+    n += k * walkersSD(p + k * e, false);
   }
   return normalize(n);
 }

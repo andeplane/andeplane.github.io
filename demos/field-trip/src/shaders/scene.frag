@@ -42,6 +42,7 @@ vec3 render(vec3 ro, vec3 rd) {
     t = tW;
     gDepth = tW;
     gMotion = vec2(0.0);
+    gMover = false;
     hit = true;
   }
   if (!hit) return skyFull(ro, rd);
@@ -59,5 +60,5 @@ void main() {
   col = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));
 #endif
   outColor = vec4(max(col, 0.0), gDepth);
-  outAux = vec4(gMotion * 0.5 + 0.5, dot(gMotion, gMotion) > 0.25 ? 1.0 : 0.0, 1.0);
+  outAux = vec4(gMotion * 0.5 + 0.5, gMover ? 1.0 : 0.0, 1.0);
 }

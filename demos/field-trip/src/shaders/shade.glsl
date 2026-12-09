@@ -398,6 +398,26 @@ Surf treeSurf(vec3 p) {
   return s;
 }
 
+Surf personSurf() {
+  vec3 q = gWalkQ;
+  vec4 r = gWalkR;
+  vec3 top = hash32(r.xy * 17.0 + 3.0);
+  vec3 shirt = mix(vec3(0.05), top * top, 0.8);
+  float tr = fract(r.w * 13.1);
+  vec3 trousers = tr < 0.4 ? vec3(0.03, 0.04, 0.08) : (tr < 0.7 ? vec3(0.06) : vec3(0.22, 0.19, 0.14));
+  float tone = fract(r.y * 7.3);
+  vec3 skin = mix(vec3(0.42, 0.24, 0.15), vec3(0.11, 0.06, 0.035), tone);
+  vec3 hair = fract(r.z * 5.7) < 0.7 ? vec3(0.03, 0.02, 0.015) : vec3(0.3, 0.2, 0.08);
+  vec3 col = q.y < 0.92 ? trousers : shirt;
+  if (q.y < 0.14) col = vec3(0.025);                          // shoes
+  if (q.y > 1.45) col = q.y > 1.62 && q.x < 0.06 ? hair : skin;
+  if (q.y < 1.0 && q.y > 0.88 && abs(q.z) > 0.2) col = skin;  // hands
+  Surf s = newSurf(col);
+  s.spec = 0.15;
+  s.gloss = 12.0;
+  return s;
+}
+
 Surf lampSurf() {
   vec3 q = gLampQ;
   Surf s = newSurf(vec3(0.05, 0.055, 0.06));
@@ -469,6 +489,9 @@ vec3 lightSurface(vec3 p, vec3 n, vec3 rd, Surf s, float sha, float occ, float c
 // occlusion; it is used for what the water mirrors.
 // Direction of travel of what the pixel shows (cars), zero for everything that stands still.
 vec2 gMotion = vec2(0.0);
+bool gMover = false;
+const float WALK_SPEED = 1.35;
+const float CAR_SPEED = 11.0;
 
 vec3 shade(vec3 ro, vec3 rd, float t, float mat, bool lite) {
   vec3 p = ro + rd * t;
@@ -497,13 +520,21 @@ vec3 shade(vec3 ro, vec3 rd, float t, float mat, bool lite) {
     }
   } else {
     bool car = !lite && mat > 2.5 && mat < 3.5;
+    bool person = !lite && mat > 5.5;
     // The normal first, then the point itself, which leaves its details for shading.
-    if (car) {
+    if (person) {
+      n = personNormal(p, t);
+      walkersSD(p, true);
+      // People move too, at walking pace.
+      gMotion = gWalkDir * (WALK_SPEED / CAR_SPEED);
+      gMover = true;
+    } else if (car) {
       n = carNormal(p, t);
       carsSD(p, true);
-      // A car is the one thing that moves: note which way, for the pass that follows
-      // each point of the picture from frame to frame.
+      // Cars and people are the things that move: note which way, for the pass that
+      // follows each point of the picture from frame to frame.
       gMotion = gCarDir;
+      gMover = true;
     } else {
       n = objectNormal(p, ground, city, t);
       objectsMap(p, ground, city, false, true);
@@ -511,7 +542,8 @@ vec3 shade(vec3 ro, vec3 rd, float t, float mat, bool lite) {
     if (mat < 2.5) s = buildingSurf(p, n, t);
     else if (mat < 3.5) s = carSurf(n);
     else if (mat < 4.5) s = treeSurf(p);
-    else s = lampSurf();
+    else if (mat < 5.5) s = lampSurf();
+    else s = personSurf();
   }
   if (uDebug == 2) return n * 0.5 + 0.5;
   float occ = 1.0;
