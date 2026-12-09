@@ -722,3 +722,54 @@ body.in-intro #lock-hint {
     font-size: 12px;
   }
 }
+
+/* ------------------------------------------------------------------ speed test */
+
+@media (pointer: fine) {
+  #stats {
+    pointer-events: auto;
+    cursor: pointer;
+  }
+}
+#speedtest {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(460px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: rgba(14, 16, 22, 0.94);
+  color: #eef0f4;
+  font-size: 13px;
+  line-height: 1.4;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+  z-index: 50;
+}
+#speedtest p {
+  margin: 6px 0;
+  color: #c8ccd6;
+}
+#speedtest table {
+  width: 100%;
+  border-collapse: collapse;
+  font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+#speedtest td:nth-child(n + 2) {
+  text-align: right;
+  white-space: nowrap;
+  padding-left: 10px;
+}
+#speedtest button {
+  margin-top: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 10px;
+  background: #f2c46d;
+  color: #1a1408;
+  font-weight: 600;
+  cursor: pointer;
+}

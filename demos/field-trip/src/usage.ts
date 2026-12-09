@@ -21,6 +21,9 @@ export const usage = {
   qualityChanged(quality: 'low' | 'medium' | 'high', how: How): void {
     send('Quality Changed', { quality, how });
   },
+  speedTestFinished(msAll: number, msMarch: number): void {
+    send('Speed Test Finished', { ms_all: Math.round(msAll), ms_march: Math.round(msMarch) });
+  },
   introReopened(): void {
     send('Intro Reopened');
   },

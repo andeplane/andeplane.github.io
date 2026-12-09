@@ -20,6 +20,10 @@ uniform vec3 uMoonCol;
 uniform float uNight;   // 0 by day, 1 in full night
 uniform float uLamps;   // 0 lamps off, 1 on
 uniform float uHaze;    // fog density multiplier
+uniform int uOff;      // features switched off, for the speed test (see OFF in renderer.ts)
+bool isOff(int bit) {
+  return (uOff & bit) != 0;
+}
 uniform int uQuality;   // 0 low, 1 medium, 2 high
 uniform int uDebug;     // 0 picture, 1 steps, 2 normals, 3 distance
 uniform int uZero;      // always 0; stops compilers from unrolling loops

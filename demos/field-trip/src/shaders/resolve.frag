@@ -127,6 +127,15 @@ void main() {
     // Measured on a still night street, frame against frame: more weight on new samples
     // makes edges shimmer, less leaves the clamping to jitter them. This is the calm middle.
     float alpha = mix(0.03, 0.08, near) + 0.15 * stale;
+    // Around a car or a person the history is least trustworthy: what was behind them a
+    // moment ago is not what is behind them now. Lean on the new samples there, so no
+    // trail of blocks follows them.
+    float moving = 0.0;
+    for (int k = 0; k < 4; k++) {
+      ivec2 q = clamp(i0 + bi - 1 + ivec2(k & 1, k >> 1), ivec2(0), size - 1);
+      moving = max(moving, texelFetch(uAux, q, 0).b);
+    }
+    alpha = max(alpha, 0.5 * step(0.5, moving));
     col = mix(kept, cur, alpha);
   }
   outColor = vec4(unsquash(clamp(fromYcc(col), 0.0, 0.996)) / uExposure, 1.0);

@@ -4,6 +4,7 @@ import { Input, type Action } from './input.ts';
 import { look, probes, setMode, step, type Mode, type Player } from './player.ts';
 import { Renderer, type FrameParams } from './renderer.ts';
 import { Resolution } from './resolution.ts';
+import { SpeedTest, gpuName } from './speedtest.ts';
 import { clockText, skyState } from './sky.ts';
 import { usage } from './usage.ts';
 import { CEILING } from './world.ts';
@@ -96,7 +97,9 @@ let exposure = 1;
 let locked = false;
 let sliderHeld = false;
 const loadStart = performance.now();
-const resolution = new Resolution(isTouch ? 0.5 : 0.6);
+const resolution = new Resolution(0.85);
+// Set once the visitor picks a quality: from then on it is theirs, never changed for them.
+let qualityPicked = false;
 if (params.has('scale')) resolution.fix(numberParam('scale', 1));
 
 // ---------------------------------------------------------------- small UI helpers
@@ -155,10 +158,11 @@ function changeView(next: number, how: 'key' | 'button' | 'auto'): void {
 
 /** Lowest, comfortable and highest render scale for the quality level (see resolution.ts). */
 function applyResolutionRange(): void {
-  // Below about a third of the screen's CSS resolution the picture is too soft to be worth its frame rate.
-  if (quality === 0) resolution.setRange(0.35, 0.5, 0.8);
-  else if (quality === 1) resolution.setRange(0.4, 0.55, 1.25);
-  else resolution.setRange(0.5, 0.75, 2);
+  // Sharpness comes first: the picture never drops far below one rendered pixel per CSS
+  // pixel. Lower quality levels save time with fewer effects, not with fewer pixels.
+  if (quality === 0) resolution.setRange(0.75, 0.85, 1);
+  else if (quality === 1) resolution.setRange(0.85, 1, 1.5);
+  else resolution.setRange(1, 1.25, 2);
 }
 
 function changeQuality(next: number, how: 'button' | 'auto'): void {
@@ -188,6 +192,7 @@ const input = new Input(canvas, {
     else if (action === 'time-pause') setClockRunning(!clockRunning);
     else if (action === 'view-next') changeView((view + 1) % 4, 'key');
     else if (action === 'help') openIntro();
+    else if (action === 'speed-test') runSpeedTest();
   },
 });
 
@@ -208,6 +213,7 @@ viewSelect.addEventListener('change', () => {
   viewSelect.blur();
 });
 qualitySelect.addEventListener('change', () => {
+  qualityPicked = true;
   changeQuality(Number(qualitySelect.value), 'button');
   qualitySelect.blur();
 });
@@ -307,6 +313,21 @@ function frameParams(): FrameParams {
   return { camera, sky, time: worldTime, quality, debug: view, cloudCover: numberParam('cloud', 0.5), haze: numberParam('haze', 1), accumulate: params.get('taa') !== '0' };
 }
 
+// The speed test (T, or a click on the readout): see speedtest.ts.
+const speedTest = new SpeedTest(gpuName(renderer.gl), (results) => {
+  usage.speedTestFinished(results[0].ms, results[1].ms);
+});
+const SPEED_TEST_SCALE = 0.6;
+function runSpeedTest(): void {
+  if (inIntro || speedTest.active) return;
+  speedTest.start();
+}
+stats.addEventListener('click', runSpeedTest);
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !speedTest.active) speedTest.close();
+});
+stats.title = 'Run a speed test';
+
 let last = performance.now();
 let lastClock = '';
 let statsTimer = 0;
@@ -327,8 +348,9 @@ function frame(now: number): void {
   const cssH = window.innerHeight;
   const outScale = Math.min(window.devicePixelRatio || 1, 2, 2560 / cssW);
   renderer.setOutputSize(Math.round(cssW * outScale), Math.round(cssH * outScale));
-  resolution.frame(dtMs, workMs);
-  const scale = Math.min(resolution.scale, outScale);
+  const testing = speedTest.active;
+  if (!testing) resolution.frame(dtMs, workMs);
+  const scale = Math.min(testing ? SPEED_TEST_SCALE : resolution.scale, outScale);
   renderer.setSceneSize(cssW * scale, cssH * scale);
 
   const workStart = performance.now();
@@ -336,8 +358,9 @@ function frame(now: number): void {
   const target = skyState(tod).exposure;
   exposure += (target - exposure) * (1 - Math.exp(-dt * 2.5));
   f.sky.exposure = exposure;
+  if (testing) speedTest.apply(f, renderer.sceneSize);
 
-  if (!inIntro) {
+  if (!inIntro && !testing) {
     const [body, head] = probes(player);
     const around = renderer.query(f, body, head);
     step(player, input.controls(), around, dt, { ceiling: CEILING });
@@ -346,6 +369,7 @@ function frame(now: number): void {
   renderer.render(f);
   renderer.sync();
   workMs = performance.now() - workStart;
+  if (testing) speedTest.record(workMs);
 
   // The clock and the slider follow the sun.
   const text = clockText(tod);
@@ -364,10 +388,11 @@ function frame(now: number): void {
     stats.textContent = `${Math.round(resolution.fps)} fps · ${Math.round(resolution.workMs)} ms\n${w}×${h}`;
     // If even the smallest picture cannot hold 30 frames per second, drop a quality level, once per level.
     slowSeconds = resolution.atFloor && resolution.target === 30 ? slowSeconds + 0.5 : 0;
-    if (slowSeconds >= 4 && quality > 0 && !inIntro) {
+    // Only while the visitor has not chosen a quality themselves.
+    if (slowSeconds >= 4 && quality > 0 && !inIntro && !qualityPicked) {
       slowSeconds = 0;
       changeQuality(quality - 1, 'auto');
-      showToast(`Switched to ${QUALITIES[quality]} quality to keep things smooth.`);
+      showToast(`Switched to ${QUALITIES[quality]} quality (fewer effects, same sharpness) to keep things smooth.`);
     }
   }
   requestAnimationFrame(frame);

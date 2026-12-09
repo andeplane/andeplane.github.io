@@ -37,7 +37,15 @@ export interface FrameParams {
   tiles?: number;
   /** False to draw this frame on its own, without the picture built over earlier frames. */
   accumulate?: boolean;
+  /** Features switched off (OFF bits), for the speed test. */
+  off?: number;
 }
+
+/** Bits of FrameParams.off: what the speed test can switch off to see what it costs. */
+export const OFF = {
+  cars: 1, people: 2, lamps: 4, trees: 8, shadows: 16, occlusion: 32, reflections: 64,
+  rooms: 128, markings: 256, lampLight: 512, city: 4096,
+} as const;
 
 // Shifts of the rays within a pixel, a different one each frame (Halton 2,3): over
 // sixteen frames they cover the pixel evenly.
@@ -305,6 +313,7 @@ export class Renderer {
     gl.uniform1f(u.uSkyTurn, (f.sky.tod / 24) * 2 * Math.PI);
     gl.uniform1i(u.uQuality, f.quality);
     gl.uniform1i(u.uDebug, f.debug);
+    gl.uniform1i(u.uOff, f.off ?? 0);
     gl.uniform1i(u.uZero, 0);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.skyTex);

@@ -10,7 +10,7 @@ export interface InputEvents {
   onLockChange(locked: boolean): void;
 }
 
-export type Action = 'toggle-mode' | 'time-back' | 'time-forward' | 'time-pause' | 'view-next' | 'help';
+export type Action = 'toggle-mode' | 'time-back' | 'time-forward' | 'time-pause' | 'view-next' | 'help' | 'speed-test';
 
 const MOUSE_SENS = 0.0022;
 const TOUCH_SENS = 0.005;
@@ -89,6 +89,7 @@ export class Input {
       KeyP: 'time-pause',
       KeyV: 'view-next',
       KeyH: 'help',
+      KeyT: 'speed-test',
     };
     const action = actions[code];
     if (action) {

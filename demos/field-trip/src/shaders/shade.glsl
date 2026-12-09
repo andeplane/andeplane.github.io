@@ -148,7 +148,7 @@ Surf streetSurf(vec3 p, float t) {
   Seg near = Seg(vec2(0.0), vec2(1.0, 0.0), 0.0, 0.0, 0.0, -1.0);
   vec2 nuv = vec2(0.0);
   ivec2 c = cityCell(p.xz);
-  if (c.x >= 0) {
+  if (c.x >= 0 && !isOff(256)) {
     vec4 cell = texelFetch(uCityCells, c, 0);
     int n = int(cell.y);
     int start = int(cell.x);
@@ -380,7 +380,7 @@ Surf buildingSurf(vec3 p, vec3 nw, vec3 rdw, float t) {
   if (shop) warm = mix(vec3(1.0, 0.8, 0.55), hash32(vec2(floor(cellId.x / 3.0), id * 5.0)), 0.18);
   vec3 glass = vec3(0.028, 0.034, 0.04);
   s.albedo = mix(wall, glass, win);
-  if (win > 0.0) {
+  if (win > 0.0 && !isOff(128)) {
     // The room behind the glass.
     bool isRound = gBkind > 1.5 && gBkind < 2.5;
     vec3 rl = vec3(dot(rdw.xz, gBrot), rdw.y, dot(rdw.xz, vec2(-gBrot.y, gBrot.x)));
@@ -572,7 +572,7 @@ vec3 lightSurface(vec3 p, vec3 n, vec3 rd, Surf s, float sha, float occ, float c
   vec3 bounce = uKeyCol * saturate(uKeyDir.y) * 0.1 * saturate(0.6 - 0.6 * n.y) * vec3(0.85, 0.75, 0.6);
   vec3 dif = key + (amb + bounce) * occ;
 #ifdef FEATURE_CITY
-  if (city > 0.0 && uLamps > 0.0 && p.y < CITY_Y + 30.0) {
+  if (city > 0.0 && uLamps > 0.0 && p.y < CITY_Y + 30.0 && !isOff(512)) {
     dif += LAMP_COL * (uLamps * occ) * lampLight(p, n) * 0.3;
     if (p.y < CITY_Y + 0.4 && n.y > 0.8) dif += vec3(1.0, 0.92, 0.8) * (uLamps * 0.3) * headlightPool(p);
     dif += vec3(1.0, 0.72, 0.45) * 0.006 * uLamps * occ;
@@ -661,8 +661,8 @@ vec3 shade(vec3 ro, vec3 rd, float t, float mat, bool lite) {
   float sha = 1.0;
   if (!lite) {
     bool crowded = city > -90.0 || (p.y - ground < TREE_LAYER && mat > 1.5) || landUse(p.xz) > 0.5;
-    if (crowded && t < 700.0 && uQuality > 0) occ = objectsAO(p, n, ground, city);
-    if (dot(uKeyCol, vec3(1.0)) > 1.0e-4 && (dot(n, uKeyDir) > 0.0 || s.trans > 0.0)) {
+    if (crowded && t < 700.0 && uQuality > 0 && !isOff(32)) occ = objectsAO(p, n, ground, city);
+    if (!isOff(16) && dot(uKeyCol, vec3(1.0)) > 1.0e-4 && (dot(n, uKeyDir) > 0.0 || s.trans > 0.0)) {
       sha = softShadow(p + n * (0.03 + 0.002 * t), uKeyDir, 0.05 + 0.004 * t, uQuality > 1 ? 48 : (uQuality > 0 ? 32 : 20));
       sha *= cloudShadow(p);
     }
@@ -708,7 +708,7 @@ vec3 shadeWater(vec3 ro, vec3 rd, float tW, vec3 below, float through) {
   rr = normalize(rr);
   vec3 refl = skyDome(p, rr);
 #ifdef FEATURE_REFLECT
-  if (uQuality > 0 && rr.y < 0.4) {
+  if (uQuality > 0 && rr.y < 0.4 && !isOff(64)) {
     float rm;
     float steps0 = gSteps;
     float tr2 = march(p + vec3(0.0, 0.05, 0.0), rr, 0.5, 2600.0, 48, false, rm);

@@ -21,7 +21,7 @@ vec2 objectsMap(vec3 p, float ground, float city, bool cars, bool rec) {
   float m = 0.0;
   float clearance = p.y - ground;
 #ifdef FEATURE_CITY
-  if (city > -90.0) {
+  if (city > -90.0 && !isOff(4096)) {
     if (p.y < CITY_TOP) {
       float b = buildingsSD(p, rec);
       if (b < d) { d = b; m = gReal ? M_BUILDING : 0.0; }
@@ -29,16 +29,16 @@ vec2 objectsMap(vec3 p, float ground, float city, bool cars, bool rec) {
         float cam = distance(p, uCamPos);
         // Beyond this a car is about a pixel tall, and every car a ray passes costs
         // steps: a ray skimming a street has to edge past each one.
-        if (cars && cam < clamp(1.3 / uMarchPixel, 120.0, uQuality > 1 ? 900.0 : 600.0)) {
+        if (cars && !isOff(1) && cam < clamp(1.3 / uMarchPixel, 120.0, uQuality > 1 ? 900.0 : 600.0)) {
           float c = carsSD(p, rec);
           if (c < d) { d = c; m = gReal ? M_CAR : 0.0; }
         }
         // People: only near, and only where traffic is looked at too.
-        if (cars && cam < clamp(0.9 / uMarchPixel, 60.0, 220.0)) {
+        if (cars && !isOff(2) && cam < clamp(0.9 / uMarchPixel, 60.0, 220.0)) {
           float w = walkersSD(p, rec);
           if (w < d) { d = w; m = gReal ? M_PERSON : 0.0; }
         }
-        if (cam < 260.0 && !gShadowPass) {
+        if (cam < 260.0 && !gShadowPass && !isOff(4)) {
           float l = lampsSD(p, rec);
           if (l < d) { d = l; m = gReal ? M_LAMP : 0.0; }
         }
@@ -55,8 +55,8 @@ vec2 objectsMap(vec3 p, float ground, float city, bool cars, bool rec) {
 #ifdef FEATURE_TREES
   // Trees are only shapes near the eye; further away they are painted on the ground.
   float camDist = distance(p, uCamPos);
-  if (camDist > 445.0) {
-    d = min(d, camDist - 415.0);
+  if (camDist > 445.0 || isOff(8)) {
+    d = min(d, max(camDist - 415.0, isOff(8) ? 1.0e3 : 0.0));
   } else if (clearance < TREE_LAYER) {
     float t = treesSD(p, ground, city, rec);
     if (t < d) { d = t; m = gReal ? M_TREE : 0.0; }
