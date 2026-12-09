@@ -214,9 +214,78 @@ Surf streetSurf(vec3 p, float t) {
   return s;
 }
 
+// ---------------------------------------------------------------- rooms
+
+// Interior mapping: a window shows a whole room without any geometry. The ray
+// through the glass is followed into a box (the room) behind the facade and
+// coloured by whichever of its walls, floor or ceiling it reaches first, plus
+// one piece of furniture. rd and o are in room axes: x along the facade, y into
+// the building, z up; o is the point on the glass, size the room's extent.
+vec3 roomRadiance(vec3 rd, vec3 o, vec3 size, float seed, float l2, float lit, vec3 warm, int kind, float footprint) {
+  rd.y = max(rd.y, 0.04);
+  rd.xz = sign(rd.xz + 1.0e-9) * max(abs(rd.xz), vec2(1.0e-4));
+  vec3 inv = 1.0 / rd;
+  vec3 far = (step(0.0, rd) * size - o) * inv;
+  float t = min(min(far.x, far.y), far.z);
+  vec3 h = o + rd * t;
+  // Colours of this room.
+  vec3 tint = hash32(vec2(seed * 31.0, l2 * 17.0));
+  vec3 wallC = mix(vec3(0.7, 0.66, 0.58), tint, 0.2);
+  if (kind == 1) wallC = mix(vec3(0.62, 0.64, 0.66), tint, 0.12);
+  vec3 floorC = fract(seed * 11.0) < 0.6 ? vec3(0.34, 0.21, 0.11) : vec3(0.24, 0.25, 0.27);
+  vec3 col;
+  float edge = 0.0;
+  if (t == far.z) {
+    if (rd.z < 0.0) {
+      col = floorC * (0.85 + 0.15 * stripe(h.x * 4.0, 0.92, footprint * 4.0));
+      if (kind != 1 && floorC.r > 0.3) col = mix(col, mix(vec3(0.5, 0.2, 0.15), tint, 0.5) * 0.7, step(abs(h.x - size.x * 0.5), size.x * 0.3) * step(abs(h.y - size.y * 0.45), size.y * 0.25));
+    } else {
+      col = vec3(0.78);
+      edge = 1.0;
+    }
+  } else if (t == far.y) {
+    col = wallC;
+    // A picture, or a door to the next room.
+    vec2 pc = vec2(size.x * (0.3 + 0.4 * l2), 1.55);
+    vec2 d = abs(h.xz - pc) - vec2(0.38, 0.28) * (0.7 + 0.6 * fract(l2 * 9.0));
+    if (kind == 1) col = mix(col, vec3(0.15, 0.17, 0.2), step(abs(h.x - size.x * 0.75), 0.45) * step(h.z, 2.1));
+    else col = mix(col, mix(vec3(0.1), hash32(vec2(l2, seed)) * 0.6, step(max(d.x, d.y), -0.03)), step(max(d.x, d.y), 0.0));
+  } else {
+    col = wallC * 0.82;
+  }
+  // One piece of furniture: a sofa or sideboard against the back wall, a desk in
+  // an office, a counter in a shop.
+  vec3 bmin = kind == 1 ? vec3(size.x * 0.15, size.y * 0.35, 0.0) : vec3(size.x * (0.15 + 0.2 * l2), size.y - 0.9, 0.0);
+  vec3 bmax = kind == 1 ? vec3(size.x * 0.85, size.y * 0.35 + 0.8, 0.76) : bmin + vec3(size.x * 0.45, 0.85, kind == 2 ? 1.0 : 0.8);
+  vec3 t0 = (bmin - o) * inv, t1 = (bmax - o) * inv;
+  vec3 tn = min(t0, t1), tf = max(t0, t1);
+  float tin = max(max(tn.x, tn.y), tn.z);
+  float tout = min(min(tf.x, tf.y), tf.z);
+  if (tin < tout && tin > 0.0 && tin < t) {
+    t = tin;
+    h = o + rd * t;
+    vec3 fc = kind == 1 ? vec3(0.28, 0.26, 0.24) : mix(vec3(0.2, 0.17, 0.15), tint * 0.6, 0.5);
+    col = fc * (tin == tn.z ? 1.25 : 0.8);
+  }
+  // Light: daylight from the window falls off into the room; at night the ceiling
+  // lamp lights it, brightest under the lamp.
+  float back = h.y / size.y;
+  vec3 day = skyLookup(vec3(0.0, 1.0, 0.0)) * (1.4 * (1.0 - uNight)) * (1.0 - 0.5 * back);
+  vec3 lamp = vec3(size.x * 0.5, size.y * 0.5, size.z);
+  float dl = length(h - lamp);
+  vec3 night = warm * (lit * 0.12 / (1.0 + 0.1 * dl * dl)) * (1.0 - 0.6 * edge);
+  vec3 L = col * (day + night + 0.004);
+  // The lamp itself.
+  float glow = edge * smoothstep(0.32, 0.26, length(h.xy - lamp.xy));
+  L = mix(L, warm * (0.2 + 1.2 * lit), glow * max(lit, 0.0));
+  // Far away a room is only a few pixels: show its average.
+  vec3 avg = wallC * (skyLookup(vec3(0.0, 1.0, 0.0)) * (0.9 * (1.0 - uNight)) + warm * (lit * 0.045));
+  return mix(L, avg, smoothstep(0.12, 0.35, footprint / size.x));
+}
+
 // ---------------------------------------------------------------- buildings
 
-Surf buildingSurf(vec3 p, vec3 nw, float t) {
+Surf buildingSurf(vec3 p, vec3 nw, vec3 rdw, float t) {
   // Work in the building's own frame.
   vec2 l = bldLocal(p.xz, gBc, gBrot);
   vec3 q = vec3(l.x, p.y - CITY_Y, l.y);
@@ -295,11 +364,39 @@ Surf buildingSurf(vec3 p, vec3 nw, float t) {
   vec3 warm = tone < 0.55 ? vec3(1.0, 0.56, 0.22) : (tone < 0.9 ? vec3(1.0, 0.76, 0.48) : vec3(0.62, 0.8, 1.0));
   if (glassy) warm = mix(warm, vec3(0.8, 0.9, 1.0), 0.4);
   if (shop) warm = mix(vec3(1.0, 0.8, 0.55), hash32(vec2(floor(cellId.x / 3.0), id * 5.0)), 0.18);
-  // Blinds and furniture: the light is not even across the pane.
-  float inner = (0.3 + 0.7 * wh * wh) * mix(1.0, 0.35 + 0.65 * f.y, step(0.5, fract(wh * 7.0)));
   vec3 glass = vec3(0.028, 0.034, 0.04);
   s.albedo = mix(wall, glass, win);
-  s.emit = warm * (lit * win * inner * 0.13);
+  if (win > 0.0) {
+    // The room behind the glass.
+    bool isRound = gBkind > 1.5 && gBkind < 2.5;
+    vec3 rl = vec3(dot(rdw.xz, gBrot), rdw.y, dot(rdw.xz, vec2(-gBrot.y, gBrot.x)));
+    vec2 nn = normalize(n.xz);
+    vec2 dU = isRound ? vec2(-nn.y, nn.x) : (abs(n.x) > abs(n.z) ? vec2(0.0, 1.0) : vec2(1.0, 0.0));
+    float span = shop ? 3.0 : (glassy ? 4.0 : 1.0);
+    vec2 room = vec2(floor(g.x / span), shop ? 0.0 : cellId.y);
+    float W = bay * span;
+    float oa = fract(g.x / span) * W;
+    float H = shop ? 4.3 : floorH - 0.3;
+    float oc = shop ? v : f.y * floorH;
+    float deep = isRound ? min(gBhalf.x, gBhalf.y) * 0.6 : (abs(n.x) > abs(n.z) ? gBhalf.x : gBhalf.y);
+    float D = clamp(deep * 0.9, 2.0, shop ? 8.0 : 6.0);
+    float seed = hash12(room + id * 91.0 + (abs(n.x) > abs(n.z) ? 13.0 : 0.0));
+    float l2 = hash12(room * 1.7 + id * 13.0 + 4.0);
+    s.emit = roomRadiance(vec3(dot(rl.xz, dU), -dot(rl.xz, nn), rl.y), vec3(oa, 0.0, oc), vec3(W, D, H),
+                          seed, l2, lit, warm, shop ? 2 : (glassy ? 1 : 0), footprint);
+    // Blinds part-way down some windows.
+    if (!glassy && !shop) {
+      float wy = (f.y - 0.3) / 0.46;
+      float blind = fract(seed * 23.0) < 0.4 ? mix(0.15, 0.75, fract(seed * 57.0)) : 0.0;
+      float cover = smoothstep(1.0 - blind - fw.y * 2.0, 1.0 - blind + fw.y * 2.0, wy);
+      vec3 bc = house ? mix(vec3(0.6, 0.55, 0.45), vec3(0.5, 0.2, 0.15), step(0.5, fract(seed * 7.0))) : vec3(0.62, 0.6, 0.55);
+      vec3 behind = bc * (skyLookup(vec3(0.0, 1.0, 0.0)) * 0.4 * (1.0 - uNight) + warm * (lit * 0.09));
+      s.emit = mix(s.emit, behind, cover);
+    }
+    // What the glass reflects it does not let through.
+    float fr = s.f0 + (1.0 - s.f0) * pow(1.0 - saturate(dot(nw, -rdw)), 5.0);
+    s.emit *= win * (1.0 - 0.85 * recess * fr);
+  }
   s.refl = win * 0.85 * recess;
   s.f0 = glassy ? 0.16 : 0.1;
   s.spec = mix(0.04, 0.6, win);
@@ -539,7 +636,7 @@ vec3 shade(vec3 ro, vec3 rd, float t, float mat, bool lite) {
       n = objectNormal(p, ground, city, t);
       objectsMap(p, ground, city, false, true);
     }
-    if (mat < 2.5) s = buildingSurf(p, n, t);
+    if (mat < 2.5) s = buildingSurf(p, n, rd, t);
     else if (mat < 3.5) s = carSurf(n);
     else if (mat < 4.5) s = treeSurf(p);
     else if (mat < 5.5) s = lampSurf();
