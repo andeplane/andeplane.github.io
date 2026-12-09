@@ -19,6 +19,7 @@ export class Resolution {
   private cooldown = 0;
   private backoff = 5;
   private probing = false;
+  private warmup = 8;
 
   constructor(initial: number) {
     this.scale = initial;
@@ -38,8 +39,14 @@ export class Resolution {
 
   /** Feed the time the last frame took, in milliseconds. */
   frame(dtMs: number): void {
-    // A long gap is a hidden tab or a stall elsewhere, not the cost of a frame.
-    if (dtMs > 250 || dtMs <= 0) return;
+    // A gap of seconds is a hidden tab, not the cost of a frame. Anything shorter counts,
+    // or a card that needs half a second per frame would never be given fewer pixels.
+    if (dtMs > 2000 || dtMs <= 0) return;
+    // The first frames include shader warm-up and say nothing about the steady cost.
+    if (this.warmup > 0) {
+      this.warmup--;
+      return;
+    }
     this.acc += dtMs;
     this.count++;
     if (this.acc < 500) return;

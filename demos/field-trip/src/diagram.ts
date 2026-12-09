@@ -111,7 +111,8 @@ export function startDiagram(canvas: HTMLCanvasElement, isVisible: () => boolean
     ctx.stroke();
 
     // Which ray, and how far along its story.
-    let time = reduced ? durations[0] - FADE - 0.1 : ((now - start) / 1000) % total;
+    // The first animation frame can carry a timestamp from just before 'start'.
+    let time = reduced ? durations[0] - FADE - 0.1 : (Math.max(0, now - start) / 1000) % total;
     let index = 0;
     while (time > durations[index]) {
       time -= durations[index];

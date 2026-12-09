@@ -53,3 +53,10 @@ test('a pinned scale stays put and long gaps are ignored', () => {
   s.frame(5000);
   assert.equal(s.scale, 0.5);
 });
+
+test('a card that needs half a second per frame is still brought down to the floor', () => {
+  const r = new Resolution(0.6);
+  for (let i = 0; i < 12; i++) r.frame(500);
+  assert.ok(r.fps < 3, `reports the real frame rate: ${r.fps}`);
+  assert.ok(r.atFloor, `scale ${r.scale}`);
+});
