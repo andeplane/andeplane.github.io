@@ -22,6 +22,6 @@ export const featuredSlugs = [
   'workalong',
   'blast-wall',
   'ripple-computer',
-  'maxi-yatzy',
+  'yahtzee',
   'broadside',
 ]
