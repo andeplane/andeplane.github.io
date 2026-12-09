@@ -1,5 +1,4 @@
 export const BACKGROUNDS = [
-  { id: 'porous', label: 'Living rock' },
   { id: 'flow', label: 'Flow' },
   { id: 'flow-lenia', label: 'Flow + Lenia' },
   { id: 'flow-gray-scott', label: 'Flow + Gray-Scott' },
@@ -9,7 +8,7 @@ export const BACKGROUNDS = [
 
 export type BackgroundChoice = (typeof BACKGROUNDS)[number]['id']
 
-export const DEFAULT_BACKGROUND: BackgroundChoice = 'porous'
+export const DEFAULT_BACKGROUND: BackgroundChoice = 'off'
 const STORAGE_KEY = 'site-background'
 const PICKER_KEY = 'site-background-picker'
 

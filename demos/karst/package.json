@@ -1,0 +1,17 @@
+{
+  "name": "karst",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Karst: water carving channels through a crystal that dissolves and regrows",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0",
+    "vite": "^7.0.0"
+  }
+}

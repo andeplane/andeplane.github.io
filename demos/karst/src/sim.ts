@@ -1,4 +1,4 @@
-// "Living rock": slow flow through a crystal that keeps dissolving and regrowing.
+// Karst: slow flow through a crystal that keeps dissolving and regrowing.
 // Pure simulation, no DOM, so it can be tested in Node.
 //
 //  * Fluid: lattice Boltzmann (D2Q9, linearised for creeping/Stokes flow), pushed
@@ -17,7 +17,7 @@
 
 const W0 = 4 / 9, W1 = 1 / 9, W2 = 1 / 36
 
-export interface PorousParams {
+export interface KarstParams {
   /** Reflectivity of a crystal cell (1 = sealed). Permeability ~ (1 - ns) / (12 ns). */
   ns: number
   /** Target mean flux (lattice units) held by the pump. */
@@ -46,7 +46,7 @@ export interface PorousParams {
   atomsPerPoreCell: number
 }
 
-export const DEFAULT_PARAMS: PorousParams = {
+export const DEFAULT_PARAMS: KarstParams = {
   ns: 0.996,
   q0: 0.002,
   v0: 0.9,
@@ -75,11 +75,11 @@ function mulberry32(seed: number) {
   }
 }
 
-export class PorousCore {
+export class KarstSim {
   readonly nx: number
   readonly ny: number
   readonly n: number
-  readonly p: PorousParams
+  readonly p: KarstParams
   solid: Uint8Array
   /** Crystal neighbours (0-8) of every cell. */
   nb: Uint8Array
@@ -107,7 +107,12 @@ export class PorousCore {
   force = 1e-5
   angle = 0
   flux = 0
-  /** Event counters, for tuning. */
+  /** User controls: multipliers on detachment (solubility) and attachment (growth). */
+  solubility = 1
+  growth = 1
+  /** Fixed pump direction (radians), or null to let it wander. */
+  fixedAngle: number | null = null
+  /** Event counters since the last read. */
   stats = { attached: 0, detached: 0, washed: 0 }
   private rand: () => number
   private lbmDebt = 0
@@ -117,7 +122,7 @@ export class PorousCore {
   heatY = -1e4
   heat = 0
 
-  constructor(nx: number, ny: number, params: Partial<PorousParams> = {}, seed = (Math.random() * 2 ** 32) >>> 0) {
+  constructor(nx: number, ny: number, params: Partial<KarstParams> = {}, seed = (Math.random() * 2 ** 32) >>> 0) {
     this.nx = nx; this.ny = ny; this.n = nx * ny
     this.p = { ...DEFAULT_PARAMS, ...params }
     this.rand = mulberry32(seed)
@@ -299,7 +304,7 @@ export class PorousCore {
     const invQ = 1 / p.q0
     // Detachment: crystal atoms with an exposed side.
     const table = new Float64Array(9)
-    for (let k = 0; k < 9; k++) table[k] = p.detach * Math.exp(-p.bond * (k - 5)) * dt
+    for (let k = 0; k < 9; k++) table[k] = this.solubility * p.detach * Math.exp(-p.bond * (k - 5)) * dt
     table[8] = 0
     const heatR2 = 36
     for (let c = 0; c < n; c++) {
@@ -338,7 +343,7 @@ export class PorousCore {
       const c = Math.floor(this.ay[i]) * nx + Math.floor(this.ax[i])
       if (solid[c]) continue
       const k = nb[c]
-      let rate = p.attach[k]
+      let rate = p.attach[k] * this.growth
       if (k === 0) {
         // Nucleation: two free atoms meeting in open fluid can start a new crystal.
         if (p.nucleate > 0 && this.occupancy[c] >= 0) rate = p.nucleate
@@ -357,12 +362,15 @@ export class PorousCore {
   }
 
   /** Advance by dt seconds of wall time. */
-  step(dt: number, lbmRate = 60) {
+  step(dt: number, lbmRate = 60, maxLbmSteps = 8) {
     this.time += dt
-    // Ease the pump direction towards its wandering target.
-    this.angle += (this.targetAngle() - this.angle) * Math.min(1, dt)
+    // Ease the pump direction towards its target (wandering, or set by the user).
+    const target = this.fixedAngle ?? this.targetAngle()
+    let d = target - this.angle
+    d -= 2 * Math.PI * Math.round(d / (2 * Math.PI))
+    this.angle += d * Math.min(1, dt)
     this.lbmDebt += dt * lbmRate
-    const steps = Math.min(8, Math.floor(this.lbmDebt))
+    const steps = Math.min(maxLbmSteps, Math.floor(this.lbmDebt))
     this.lbmDebt -= Math.floor(this.lbmDebt)
     for (let s = 0; s < steps; s++) this.lbm()
     this.moveAtoms(dt)
@@ -378,6 +386,38 @@ export class PorousCore {
   /** Let the flow settle before the first frame (no crystal changes). */
   settle(steps: number) {
     for (let s = 0; s < steps; s++) this.lbm()
+  }
+
+  /** Turn the pore cells in a disc into crystal (atoms caught inside stay trapped until it dissolves). */
+  paintCrystal(cx: number, cy: number, r: number) {
+    const { nx, ny } = this
+    for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) {
+      if ((x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2 > r * r) continue
+      const c = (((y % ny) + ny) % ny) * nx + (((x % nx) + nx) % nx)
+      if (!this.solid[c]) { this.setSolid(c, 1); this.born[c] = 1 }
+    }
+  }
+
+  /** Darcy permeability in lattice units (cells^2): k = q nu / F, with nu = 1/6 for omega = 1. */
+  permeability() {
+    return this.flux / (6 * this.force)
+  }
+
+  /** Share of the total flow carried by the fastest 10% of the pore cells (channelling). */
+  channelling() {
+    const speeds: number[] = []
+    let total = 0
+    for (let c = 0; c < this.n; c++) {
+      if (this.solid[c]) continue
+      const s = Math.hypot(this.ux[c], this.uy[c])
+      speeds.push(s); total += s
+    }
+    if (!speeds.length || total === 0) return 0
+    speeds.sort((a, b) => b - a)
+    let top = 0
+    const k = Math.max(1, Math.floor(speeds.length * 0.1))
+    for (let i = 0; i < k; i++) top += speeds[i]
+    return top / total
   }
 
   porosity() {
