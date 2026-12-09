@@ -39,7 +39,8 @@ export default function SiteBackground() {
 
     const sizeCanvas = () => {
       if (choice === 'lj-life') return // the 2D canvas sizes itself
-      const scale = Math.min(window.devicePixelRatio || 1, 1.5)
+      const cap = choice === 'porous' ? 2 : 1.5
+      const scale = Math.min(window.devicePixelRatio || 1, cap)
       canvas.width = Math.max(1, Math.round(canvas.clientWidth * scale))
       canvas.height = Math.max(1, Math.round(canvas.clientHeight * scale))
     }
