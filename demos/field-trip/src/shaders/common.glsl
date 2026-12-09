@@ -7,7 +7,9 @@ uniform vec2 uRes;
 uniform vec3 uCamPos;
 uniform mat3 uCam;      // columns: right, up, forward
 uniform float uTanFov;  // tan(vertical field of view / 2)
-uniform float uPixel;   // angle covered by one pixel, radians
+uniform float uPixel;   // angle covered by one pixel of the finished picture, radians (for patterns and normals)
+uniform float uMarchPixel; // angle covered by one pixel as raymarched this frame, which may be coarser
+uniform vec2 uJitter;   // this frame's shift of the rays, in pixels
 uniform float uTime;    // world clock, seconds (drives cars, water and clouds)
 uniform vec3 uSunDir;
 uniform vec3 uMoonDir;

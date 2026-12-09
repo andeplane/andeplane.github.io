@@ -12,6 +12,7 @@ const float CAR_TOP = 2.3;
 // The nearest car at the last sample, for shading.
 vec3 gCarQ;   // point in the car's frame: x forward, y up, z to the side
 vec4 gCarR;   // its random numbers
+vec2 gCarDir; // the way it drives, along x or z
 bool gCarReal;
 
 float carSD(vec3 q, float van) {
@@ -67,6 +68,7 @@ float laneCars(vec3 p, bool alongZ) {
     d = dc;
     gCarQ = q;
     gCarR = r;
+    gCarDir = alongZ ? vec2(0.0, dir) : vec2(dir, 0.0);
     gCarReal = true;
   }
   return d;
@@ -75,17 +77,21 @@ float laneCars(vec3 p, bool alongZ) {
 float carsSD(vec3 p) {
   vec3 q0 = gCarQ;
   vec4 r0 = gCarR;
+  vec2 d0 = gCarDir;
   float dx = laneCars(p, false);
   vec3 qx = gCarQ;
   vec4 rx = gCarR;
+  vec2 dirX = gCarDir;
   bool realX = gCarReal;
   gCarQ = q0;
   gCarR = r0;
+  gCarDir = d0;
   float dz = laneCars(p, true);
   gReal = gCarReal;
   if (dx < dz) {
     gCarQ = qx;
     gCarR = rx;
+    gCarDir = dirX;
     gReal = realX;
   }
   return min(dx, dz);

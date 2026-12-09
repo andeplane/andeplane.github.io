@@ -1,5 +1,11 @@
 // The picture: one ray per pixel, marched through the world.
-out vec4 outColor;
+layout(location = 0) out vec4 outColor;
+// Second output: which way the surface in this pixel is moving (r: x, g: z; 0.5 is still).
+layout(location = 1) out vec4 outAux;
+
+// Distance to what the pixel shows, for the pass that builds the picture over several
+// frames. Anything past 60 km counts as sky.
+float gDepth = 1.0e5;
 
 vec3 render(vec3 ro, vec3 rd) {
   const float FAR = 34000.0;
@@ -15,6 +21,7 @@ vec3 render(vec3 ro, vec3 rd) {
   float mat;
   int steps = uQuality > 1 ? 220 : (uQuality > 0 ? 160 : 110);
   float t = march(ro, rd, tmin, tmax, steps, mat);
+  gDepth = t > 0.0 ? t : (tW > 0.0 && tW < FAR ? tW : 1.0e5);
   if (uDebug == 1) {
     float s = gSteps / float(steps);
     return mix(mix(vec3(0.02, 0.03, 0.12), vec3(0.1, 0.7, 0.9), saturate(s * 3.0)), vec3(1.0, 0.85, 0.3), saturate(s * 1.5 - 0.5)) + vec3(1.0, 0.0, 0.0) * step(0.98, s);
@@ -32,6 +39,8 @@ vec3 render(vec3 ro, vec3 rd) {
   if (water) {
     col = shadeWater(ro, rd, tW, hit ? col : vec3(-1.0), hit ? t - tW : 1.0e3);
     t = tW;
+    gDepth = tW;
+    gMotion = vec2(0.0);
     hit = true;
   }
   if (!hit) return skyFull(ro, rd);
@@ -39,7 +48,8 @@ vec3 render(vec3 ro, vec3 rd) {
 }
 
 void main() {
-  vec2 uv = (2.0 * gl_FragCoord.xy - uRes) / uRes.y;
+  // The ray goes through a point shifted by a fraction of a pixel, different every frame.
+  vec2 uv = (2.0 * (gl_FragCoord.xy + uJitter) - uRes) / uRes.y;
   vec3 rd = normalize(uCam * vec3(uv * uTanFov, 1.0));
   vec3 col = render(uCamPos, rd);
 #ifdef LDR
@@ -47,5 +57,6 @@ void main() {
   col = (col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14);
   col = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));
 #endif
-  outColor = vec4(max(col, 0.0), 1.0);
+  outColor = vec4(max(col, 0.0), gDepth);
+  outAux = vec4(gMotion * 0.5 + 0.5, 0.0, 1.0);
 }

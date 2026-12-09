@@ -73,11 +73,12 @@ float march(vec3 ro, vec3 rd, float tmin, float tmax, int maxSteps, out float ma
   mat = 0.0;
   for (int i = ZERO; i < maxSteps; i++) {
     vec3 p = ro + rd * t;
-    gOct = octFor(t);
+    gOct = octMarch(t);
+    gAmpCut = 0.3 * uMarchPixel * t;
     vec2 h = map(p);
     gSteps += 1.0;
     if (h.y > 0.5) {
-      if (h.x < 0.5 * uPixel * t + 0.0015) {
+      if (h.x < 0.5 * uMarchPixel * t + 0.0015) {
         mat = h.y;
         return t;
       }
@@ -103,6 +104,7 @@ float softShadow(vec3 ro, vec3 rd, float tmin, int maxSteps) {
   float res = 1.0;
   float t = tmin;
   gShadowPass = true;
+  gAmpCut = 0.0;
   for (int i = ZERO; i < maxSteps; i++) {
     vec3 p = ro + rd * t;
     gOct = min(octFor(t * 4.0 + 60.0), 7);

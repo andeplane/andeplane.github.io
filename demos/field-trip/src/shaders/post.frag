@@ -1,7 +1,9 @@
 // Turns the rendered light into a picture: bloom from the mip chain, exposure, a
 // filmic tone curve, a slight vignette and a dither against banding.
 precision highp float;
-uniform sampler2D uScene;
+uniform sampler2D uScene;     // the raymarched frame and its mip chain
+uniform sampler2D uResolved;  // the full-resolution picture built over several frames
+uniform float uUseResolved;
 uniform vec2 uOutRes;
 uniform float uExposure;
 uniform float uBloom;
@@ -80,7 +82,17 @@ void main() {
   vec3 col = uSharpen > 0.0 ? enlarge(uv, 1.0) : textureLod(uScene, uv, 0.0).rgb;
 #else
   // From here on the light is scaled by the exposure.
-  vec3 col = uSharpen > 0.0 ? enlarge(uv, uExposure) : textureLod(uScene, uv, 0.0).rgb * uExposure;
+  vec3 col;
+  if (uUseResolved > 0.5) {
+    // Already at screen resolution. Accumulating softens a little; win some edge back.
+    vec2 px = 1.0 / vec2(textureSize(uResolved, 0));
+    vec3 c = squash(textureLod(uResolved, uv, 0.0).rgb * uExposure);
+    vec3 around = (squash(textureLod(uResolved, uv + vec2(px.x, 0.0), 0.0).rgb * uExposure) + squash(textureLod(uResolved, uv - vec2(px.x, 0.0), 0.0).rgb * uExposure) +
+                   squash(textureLod(uResolved, uv + vec2(0.0, px.y), 0.0).rgb * uExposure) + squash(textureLod(uResolved, uv - vec2(0.0, px.y), 0.0).rgb * uExposure)) * 0.25;
+    col = unsquash(clamp(c + (c - around) * uSharpen, 0.0, 0.996));
+  } else {
+    col = uSharpen > 0.0 ? enlarge(uv, uExposure) : textureLod(uScene, uv, 0.0).rgb * uExposure;
+  }
   if (uBloom > 0.0) {
     vec3 b = smoothLod(uv, 2.0) * 0.3 + smoothLod(uv, 3.0) * 0.25 + smoothLod(uv, 4.0) * 0.2 + smoothLod(uv, 5.0) * 0.15 + smoothLod(uv, 6.0) * 0.1;
     col = mix(col, b * uExposure, uBloom);

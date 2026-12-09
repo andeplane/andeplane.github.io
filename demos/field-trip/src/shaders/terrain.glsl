@@ -74,6 +74,9 @@ float kerbAt(vec2 p, float cf) {
 // raise the ground, so a sample far above it (y) can stop early and return an upper
 // bound. This is the "Elevated" recipe: each octave is damped where the slopes
 // gathered so far are steep, which carves ridges and valleys that look eroded.
+// While a ray is marched: the height below which further octaves cannot be seen.
+float gAmpCut = 0.0;
+
 float terrainCore(vec2 p, float y, int oct) {
   vec2 cf = cityFields(p);
   float city = min(cf.x, cf.y);
@@ -99,6 +102,11 @@ float terrainCore(vec2 p, float y, int oct) {
     q = M2 * q * 2.0;
     h = base + amp * (a - TOFF);
     float rem = amp * b * 2.0;
+    // What is left to add is smaller than a pixel at this distance: stop here.
+    if (rem < gAmpCut) {
+      h += rem;
+      break;
+    }
     if (y - h > 3.0 * rem + 18.0 && i < oct - 1) {
       h += rem;
       gExact = false;
@@ -130,6 +138,11 @@ float terrainSD(vec3 p) {
 // wavelength shrinks to a couple of pixels.
 int octFor(float t) {
   return int(clamp(log2(TSCALE / (2.5 * uPixel * t + 1.0e-4)), 4.0, 11.0));
+}
+
+// The same for a ray being marched, which only needs the shape, not the fine relief.
+int octMarch(float t) {
+  return int(clamp(log2(TSCALE / (2.5 * uMarchPixel * t + 1.0e-4)), 4.0, 11.0));
 }
 
 vec3 terrainNormal(vec2 p, float t) {

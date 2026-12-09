@@ -417,8 +417,12 @@ vec3 lightSurface(vec3 p, vec3 n, vec3 rd, Surf s, float sha, float occ, float c
 
 // Colour of the surface a ray has hit at distance t. `lite` skips shadows and
 // occlusion; it is used for what the water mirrors.
+// Direction of travel of what the pixel shows (cars), zero for everything that stands still.
+vec2 gMotion = vec2(0.0);
+
 vec3 shade(vec3 ro, vec3 rd, float t, float mat, bool lite) {
   vec3 p = ro + rd * t;
+  gAmpCut = 0.0;
   int oct = min(octFor(t) + 1, 11);
   float ground = terrainH(p.xz, oct);
   float city = gCity;
@@ -442,6 +446,9 @@ vec3 shade(vec3 ro, vec3 rd, float t, float mat, bool lite) {
     }
   } else {
     objectsMap(p, ground, city);
+    // A car is the one thing that moves: note which way, for the pass that follows
+    // each point of the picture from frame to frame.
+    if (!lite && mat > 2.5 && mat < 3.5) gMotion = gCarDir;
     n = objectNormal(p, ground, city, t);
     if (mat < 2.5) s = buildingSurf(p, n, t);
     else if (mat < 3.5) s = carSurf(n);

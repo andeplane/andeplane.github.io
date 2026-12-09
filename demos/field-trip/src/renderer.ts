@@ -14,6 +14,7 @@ import shadeSrc from './shaders/shade.glsl?raw';
 import sceneSrc from './shaders/scene.frag?raw';
 import querySrc from './shaders/query.frag?raw';
 import postSrc from './shaders/post.frag?raw';
+import resolveSrc from './shaders/resolve.frag?raw';
 import skyLutSrc from './shaders/skylut.frag?raw';
 import vertSrc from './shaders/fullscreen.vert?raw';
 import { cameraBasis, type Camera } from './camera.ts';
@@ -31,7 +32,22 @@ export interface FrameParams {
   haze: number;
   /** Split the scene pass into this many strips (for slow software GPUs). */
   tiles?: number;
+  /** False to draw this frame on its own, without the picture built over earlier frames. */
+  accumulate?: boolean;
 }
+
+// Shifts of the rays within a pixel, a different one each frame (Halton 2,3): over
+// sixteen frames they cover the pixel evenly.
+function halton(index: number, base: number): number {
+  let f = 1;
+  let r = 0;
+  for (let i = index; i > 0; i = Math.floor(i / base)) {
+    f /= base;
+    r += f * (i % base);
+  }
+  return r;
+}
+const JITTER: [number, number][] = Array.from({ length: 16 }, (_, i) => [halton(i + 1, 2) - 0.5, halton(i + 1, 3) - 0.5]);
 
 export interface QueryResult {
   /** Distance from the body to the nearest surface, and the direction away from it. */
@@ -62,6 +78,7 @@ export class Renderer {
   readonly canQuery: boolean;
   private scene!: Program;
   private post!: Program;
+  private resolve!: Program;
   private skyLut!: Program;
   private queryProg!: Program;
   private pending: { program: WebGLProgram; vs: WebGLShader; fs: WebGLShader; name: string; assign: (p: Program) => void }[] = [];
@@ -69,6 +86,8 @@ export class Renderer {
   private skyTex: WebGLTexture;
   private skyFbo: WebGLFramebuffer;
   private sceneTex: WebGLTexture | null = null;
+  private auxTex: WebGLTexture | null = null;
+  private prevTime = 0;
   private sceneFbo: WebGLFramebuffer;
   private queryTex: WebGLTexture | null = null;
   private queryFbo: WebGLFramebuffer | null = null;
@@ -76,6 +95,17 @@ export class Renderer {
   private sceneW = 0;
   private sceneH = 0;
   private frame = 0;
+  // The picture built over several frames: two textures at screen resolution, written in turn.
+  private histTex: WebGLTexture[] = [];
+  private histFbo: WebGLFramebuffer[] = [];
+  private histW = 0;
+  private histH = 0;
+  private histIndex = 0;
+  private histValid = false;
+  private prevPos: Vec3 = [0, 0, 0];
+  private prevCam: number[] = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+  private prevTanFov = 1;
+  private skyKey = '';
   readonly canvas: HTMLCanvasElement;
 
   constructor(canvas: HTMLCanvasElement) {
@@ -95,6 +125,7 @@ export class Renderer {
     const world = [commonSrc, skySrc, terrainSrc, citySrc, carsSrc, treesSrc, worldSrc].join('\n');
     this.start('scene', vertSrc, head + world + shadeSrc + sceneSrc, (p) => (this.scene = p));
     this.start('post', vertSrc, head + postSrc, (p) => (this.post = p));
+    if (this.hdr) this.start('resolve', vertSrc, head + resolveSrc, (p) => (this.resolve = p));
     this.start('sky', vertSrc, head + skyLutSrc, (p) => (this.skyLut = p));
     this.start('query', vertSrc, head + world + querySrc, (p) => (this.queryProg = p));
 
@@ -170,6 +201,26 @@ export class Renderer {
       this.canvas.width = width;
       this.canvas.height = height;
     }
+    if (this.hdr && (this.histW !== width || this.histH !== height)) {
+      const gl = this.gl;
+      for (let i = 0; i < 2; i++) {
+        if (this.histTex[i]) gl.deleteTexture(this.histTex[i]);
+        this.histTex[i] = gl.createTexture()!;
+        gl.bindTexture(gl.TEXTURE_2D, this.histTex[i]);
+        gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA16F, width, height);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        this.histFbo[i] ??= gl.createFramebuffer()!;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, this.histFbo[i]);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.histTex[i], 0);
+      }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      this.histW = width;
+      this.histH = height;
+      this.histValid = false;
+    }
   }
 
   /** Resolution the world is raymarched at. */
@@ -187,8 +238,19 @@ export class Renderer {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    // Second target of the scene pass: the direction each pixel's surface moves in.
+    if (this.auxTex) gl.deleteTexture(this.auxTex);
+    this.auxTex = gl.createTexture()!;
+    gl.bindTexture(gl.TEXTURE_2D, this.auxTex);
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, width, height);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.sceneFbo);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.sceneTex, 0);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, this.auxTex, 0);
+    gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     this.sceneW = width;
     this.sceneH = height;
@@ -198,7 +260,12 @@ export class Renderer {
     return [this.sceneW, this.sceneH];
   }
 
-  private worldUniforms(p: Program, f: FrameParams, width: number, height: number): void {
+  /** Forget the picture built so far (after a jump to somewhere else). */
+  resetHistory(): void {
+    this.histValid = false;
+  }
+
+  private worldUniforms(p: Program, f: FrameParams, width: number, height: number, jitter: [number, number] = [0, 0], detail = 1): void {
     const gl = this.gl;
     const u = p.uniforms;
     const cam = f.camera;
@@ -208,7 +275,10 @@ export class Renderer {
     gl.uniform3fv(u.uCamPos, cam.pos);
     gl.uniformMatrix3fv(u.uCam, false, [...right, ...up, ...forward]);
     gl.uniform1f(u.uTanFov, tanFov);
-    gl.uniform1f(u.uPixel, (2 * tanFov) / height);
+    // Patterns and normals may be finer than this frame's pixels when frames are accumulated.
+    gl.uniform1f(u.uPixel, ((2 * tanFov) / height) * detail);
+    gl.uniform1f(u.uMarchPixel, (2 * tanFov) / height);
+    gl.uniform2f(u.uJitter, jitter[0], jitter[1]);
     // Wrapped so the numbers stay small and precise however long the page is open.
     gl.uniform1f(u.uTime, f.time % 7200);
     gl.uniform1f(u.uCarDist, (f.time * CAR_SPEED) % (BLOCK * 1024));
@@ -240,22 +310,31 @@ export class Renderer {
     gl.disable(gl.DEPTH_TEST);
     gl.disable(gl.SCISSOR_TEST);
 
-    // Sky texture.
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.skyFbo);
-    gl.viewport(0, 0, 256, 128);
-    gl.useProgram(this.skyLut.program);
-    gl.uniform3fv(this.skyLut.uniforms.uSunDir, f.sky.sunDir);
-    gl.uniform3fv(this.skyLut.uniforms.uMoonDir, f.sky.moonDir);
-    gl.uniform1f(this.skyLut.uniforms.uSunE, f.sky.sunE);
-    gl.uniform1f(this.skyLut.uniforms.uMoonE, f.sky.moonDir[1] > -0.2 ? f.sky.moonE : 0);
-    gl.uniform1f(this.skyLut.uniforms.uTurbidity, f.haze);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    // Sky texture: only when the sun or the moon has moved enough to tell (a tenth of
+    // a degree), which is a few times per second at most.
+    const skyKey = [...f.sky.sunDir, ...f.sky.moonDir].map((v) => Math.round(v * 600)).join() + f.haze.toFixed(3);
+    if (skyKey !== this.skyKey) {
+      this.skyKey = skyKey;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this.skyFbo);
+      gl.viewport(0, 0, 256, 128);
+      gl.useProgram(this.skyLut.program);
+      gl.uniform3fv(this.skyLut.uniforms.uSunDir, f.sky.sunDir);
+      gl.uniform3fv(this.skyLut.uniforms.uMoonDir, f.sky.moonDir);
+      gl.uniform1f(this.skyLut.uniforms.uSunE, f.sky.sunE);
+      gl.uniform1f(this.skyLut.uniforms.uMoonE, f.sky.moonDir[1] > -0.2 ? f.sky.moonE : 0);
+      gl.uniform1f(this.skyLut.uniforms.uTurbidity, f.haze);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
 
-    // The world.
+    // The world, with the rays shifted within the pixel when frames are accumulated.
+    const accumulate = this.hdr && f.accumulate !== false && this.histTex.length === 2;
+    const jitter: [number, number] = accumulate ? JITTER[this.frame % JITTER.length] : [0, 0];
+    // With accumulation, patterns can carry detail down to about a pixel and a half of the screen.
+    const detail = accumulate ? Math.min(1, Math.max(0.5, (1.5 * this.sceneH) / this.histH)) : 1;
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.sceneFbo);
     gl.viewport(0, 0, this.sceneW, this.sceneH);
     gl.useProgram(this.scene.program);
-    this.worldUniforms(this.scene, f, this.sceneW, this.sceneH);
+    this.worldUniforms(this.scene, f, this.sceneW, this.sceneH, jitter, detail);
     const tiles = f.tiles ?? 1;
     if (tiles > 1) {
       gl.enable(gl.SCISSOR_TEST);
@@ -271,19 +350,67 @@ export class Renderer {
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
 
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, this.sceneTex);
+    if (this.hdr) gl.generateMipmap(gl.TEXTURE_2D);
+
+    // Blend this frame into the picture built so far.
+    const cam = f.camera;
+    const { right, up, forward } = cameraBasis(cam.yaw, cam.pitch);
+    const camMatrix = [...right, ...up, ...forward];
+    const tanFov = Math.tan(cam.fov / 2);
+    if (accumulate) {
+      const target = 1 - this.histIndex;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this.histFbo[target]);
+      gl.viewport(0, 0, this.histW, this.histH);
+      gl.useProgram(this.resolve.program);
+      const ru = this.resolve.uniforms;
+      gl.uniform1i(ru.uScene, 0);
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, this.histTex[this.histIndex]);
+      gl.uniform1i(ru.uHistory, 1);
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D, this.auxTex);
+      gl.uniform1i(ru.uAux, 2);
+      // The traffic's step since the last frame; none after a pause or a jump in time.
+      const elapsed = f.time - this.prevTime;
+      gl.uniform1f(ru.uCarStep, elapsed > 0 && elapsed < 0.5 ? elapsed * CAR_SPEED : 0);
+      gl.uniform2f(ru.uOutRes, this.histW, this.histH);
+      gl.uniform2f(ru.uJitter, jitter[0], jitter[1]);
+      gl.uniform3fv(ru.uCamPos, cam.pos);
+      gl.uniformMatrix3fv(ru.uCam, false, camMatrix);
+      gl.uniform1f(ru.uTanFov, tanFov);
+      gl.uniform3fv(ru.uPrevPos, this.prevPos);
+      gl.uniformMatrix3fv(ru.uPrevCam, false, this.prevCam);
+      gl.uniform1f(ru.uPrevTanFov, this.prevTanFov);
+      gl.uniform1f(ru.uExposure, f.sky.exposure);
+      gl.uniform1f(ru.uKeep, this.histValid ? 1 : 0);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      this.histIndex = target;
+      this.histValid = true;
+      this.prevPos = [...cam.pos];
+      this.prevCam = camMatrix;
+      this.prevTanFov = tanFov;
+      this.prevTime = f.time;
+    } else {
+      this.histValid = false;
+    }
+
     // To the screen.
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
     gl.useProgram(this.post.program);
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, this.sceneTex);
-    if (this.hdr) gl.generateMipmap(gl.TEXTURE_2D);
     const pu = this.post.uniforms;
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, accumulate ? this.histTex[this.histIndex] : this.sceneTex);
+    gl.uniform1i(pu.uResolved, 1);
+    gl.uniform1f(pu.uUseResolved, accumulate ? 1 : 0);
+    gl.activeTexture(gl.TEXTURE0);
     gl.uniform1i(pu.uScene, 0);
     gl.uniform2f(pu.uOutRes, this.canvas.width, this.canvas.height);
     gl.uniform1f(pu.uExposure, f.sky.exposure);
     gl.uniform1f(pu.uBloom, f.debug === 0 ? 0.1 : 0);
-    gl.uniform1f(pu.uSharpen, this.sceneW < this.canvas.width * 0.95 ? 0.35 : 0);
+    gl.uniform1f(pu.uSharpen, accumulate ? 0.3 : this.sceneW < this.canvas.width * 0.95 ? 0.35 : 0);
     gl.uniform1f(pu.uSeed, (this.frame * 7.13) % 97);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }

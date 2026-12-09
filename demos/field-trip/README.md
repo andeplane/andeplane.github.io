@@ -18,6 +18,11 @@ dependencies, so it also runs in Safari and on phones.
   (`npx vite --port 5199`). `"agl": 2` places the camera that high above the ground.
 - `node tools/ui.cjs outdir [width height [touch]]` — drive the real page: intro, start,
   walking, flying, views
+- `node tools/phone.cjs out.png "scale=0.5&tod=17" [width height dpr waitMs]` — a
+  screenshot of the running page on an emulated phone
+- Stills take `"frames": 16` to add up shifted frames, `"sceneScale": 0.33` to raymarch
+  coarser than the output, and `"step": {"pos": [0.2, 0, 0], "yaw": 1, "time": 0.033}`
+  to move the camera and the clock every frame (for checking the resolve pass in motion)
 
 Address parameters, for sharing a view or testing: `?intro=0`, `?tod=21.5` (freezes the
 clock), `?pos=x,y,z`, `?yaw=`, `?pitch=`, `?mode=fly`, `?view=1`, `?quality=2`,
@@ -25,17 +30,27 @@ clock), `?pos=x,y,z`, `?yaw=`, `?pitch=`, `?mode=fly`, `?view=1`, `?quality=2`,
 
 ## How it is put together
 
-Four passes, each one full-screen triangle (`src/renderer.ts`):
+Five passes, each one full-screen triangle (`src/renderer.ts`):
 
 1. **Sky** (`shaders/skylut.frag`): single scattering of sunlight and moonlight by air,
    haze and ozone on a round planet, integrated into a 256x128 texture every frame.
    It colours the sky, the fog, the ambient light and every reflection, which is why
    they always agree.
 2. **Scene** (`shaders/scene.frag` and the `.glsl` chunks): sphere tracing of
-   `map(p)`, at a resolution that `src/resolution.ts` adjusts to hold the frame rate.
-3. **Post** (`shaders/post.frag`): bloom from the mip chain, exposure, filmic curve,
-   dither, scaled up to the screen.
-4. **Query** (`shaders/query.frag`): two pixels that evaluate the same `map(p)` at the
+   `map(p)`, at a resolution that `src/resolution.ts` adjusts. It is steered by the
+   time the graphics card really needed (the page waits for the finished frame once
+   per frame), aims for 60 frames per second, and settles for 30 rather than let the
+   picture get too coarse.
+3. **Resolve** (`shaders/resolve.frag`): the scene pass is usually coarser than the
+   screen, and its rays are shifted by a different fraction of a pixel every frame.
+   This pass keeps a screen-resolution picture, moves it to where each surface is now
+   (the scene pass stores the distance, and for cars the direction of travel), and
+   blends the new samples in. Standing still it converges to a sharp, smooth picture;
+   moving it stays close. It is what makes a phone look good at a third of its
+   resolution. `?taa=0` turns it off.
+4. **Post** (`shaders/post.frag`): bloom from the mip chain, exposure, filmic curve,
+   dither.
+5. **Query** (`shaders/query.frag`): two pixels that evaluate the same `map(p)` at the
    player's body and straight down from the head. Walking, bumping into walls and
    standing on roofs or cars all come from that, so the collision can never disagree
    with the picture.

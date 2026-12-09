@@ -298,7 +298,7 @@ function frameParams(): FrameParams {
     const pos: [number, number, number] = [Math.sin(a) * r, 210 + 40 * Math.sin(worldTime * 0.05), -Math.cos(a) * r * 0.9 - 60];
     camera = { pos, yaw: Math.atan2(-pos[0], 60 - pos[2]), pitch: -0.075, fov: (58 * Math.PI) / 180 };
   }
-  return { camera, sky, time: worldTime, quality, debug: view, cloudCover: numberParam('cloud', 0.5), haze: numberParam('haze', 1) };
+  return { camera, sky, time: worldTime, quality, debug: view, cloudCover: numberParam('cloud', 0.5), haze: numberParam('haze', 1), accumulate: params.get('taa') !== '0' };
 }
 
 let last = performance.now();
@@ -376,10 +376,11 @@ canvas.addEventListener('webglcontextlost', (e) => {
 (window as unknown as { __ft: unknown }).__ft = {
   renderer,
   player,
-  async still(o: { pos: [number, number, number]; yaw: number; pitch: number; tod: number; width: number; height: number; agl?: number; time?: number; quality?: number; debug?: number; fov?: number; cloud?: number; haze?: number }): Promise<string> {
+  async still(o: { pos: [number, number, number]; yaw: number; pitch: number; tod: number; width: number; height: number; agl?: number; time?: number; quality?: number; debug?: number; fov?: number; cloud?: number; haze?: number; tiles?: number; frames?: number; sceneScale?: number; step?: { pos?: [number, number, number]; yaw?: number; pitch?: number; time?: number } }): Promise<string> {
     await renderer.ready();
     renderer.setOutputSize(o.width, o.height);
-    renderer.setSceneSize(o.width, o.height);
+    const sceneScale = o.sceneScale ?? 1;
+    renderer.setSceneSize(o.width * sceneScale, o.height * sceneScale);
     const sky = skyState(o.tod, o.haze ?? 1);
     if (o.agl !== undefined) {
       // Place the camera a given height above whatever is below it.
@@ -387,16 +388,25 @@ canvas.addEventListener('webglcontextlost', (e) => {
       const q = renderer.query({ camera: { pos: probe, yaw: 0, pitch: 0, fov: 1 }, sky, time: o.time ?? 100, quality: 2, debug: 0, cloudCover: 0, haze: 1 }, probe, probe);
       if (q) o.pos = [o.pos[0], Math.max(q.ground, 0) + o.agl, o.pos[2]];
     }
-    renderer.render({
-      camera: { pos: o.pos, yaw: (o.yaw * Math.PI) / 180, pitch: (o.pitch * Math.PI) / 180, fov: ((o.fov ?? 62) * Math.PI) / 180 },
-      sky,
-      time: o.time ?? 100,
-      quality: o.quality ?? 2,
-      debug: o.debug ?? 0,
-      cloudCover: o.cloud ?? 0.5,
-      haze: o.haze ?? 1,
-      tiles: Math.ceil(o.height / 8),
-    });
+    // Several frames of the same view, each with the rays shifted within the pixel, add up to a smooth still.
+    renderer.resetHistory();
+    for (let i = 0; i < (o.frames ?? 1); i++) {
+      // For testing motion: the camera and the clock advance by "step" every frame.
+      const k = o.step ? i : 0;
+      const st = o.step ?? {};
+      const pos: [number, number, number] = [o.pos[0] + k * (st.pos?.[0] ?? 0), o.pos[1] + k * (st.pos?.[1] ?? 0), o.pos[2] + k * (st.pos?.[2] ?? 0)];
+      renderer.render({
+        camera: { pos, yaw: ((o.yaw + k * (st.yaw ?? 0)) * Math.PI) / 180, pitch: ((o.pitch + k * (st.pitch ?? 0)) * Math.PI) / 180, fov: ((o.fov ?? 62) * Math.PI) / 180 },
+        sky,
+        time: (o.time ?? 100) + k * (st.time ?? 0),
+        quality: o.quality ?? 2,
+        debug: o.debug ?? 0,
+        cloudCover: o.cloud ?? 0.5,
+        haze: o.haze ?? 1,
+        tiles: o.tiles ?? Math.ceil(o.height / 8),
+        accumulate: (o.frames ?? 1) > 1,
+      });
+    }
     renderer.gl.finish();
     return canvas.toDataURL('image/png');
   },
