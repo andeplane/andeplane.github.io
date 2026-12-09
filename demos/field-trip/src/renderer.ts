@@ -20,7 +20,7 @@ import skyLutSrc from './shaders/skylut.frag?raw';
 import vertSrc from './shaders/fullscreen.vert?raw';
 import { cameraBasis, type Camera } from './camera.ts';
 import type { SkyState, Vec3 } from './sky.ts';
-import { BLOCK } from './world.ts';
+import { PLATOON } from './world.ts';
 import { CELL, GRID_NX, GRID_NZ, GRID_X0, GRID_Z0, MASK_NX, MASK_NZ, MASK_RES, TEX_W, type CityTables } from './citygen.ts';
 
 export interface FrameParams {
@@ -285,7 +285,7 @@ export class Renderer {
     gl.uniform2f(u.uJitter, jitter[0], jitter[1]);
     // Wrapped so the numbers stay small and precise however long the page is open.
     gl.uniform1f(u.uTime, f.time % 7200);
-    gl.uniform1f(u.uCarDist, (f.time * CAR_SPEED) % (BLOCK * 1024));
+    gl.uniform1f(u.uCarDist, (f.time * CAR_SPEED) % (PLATOON * 1024));
     gl.uniform3fv(u.uSunDir, f.sky.sunDir);
     gl.uniform3fv(u.uMoonDir, f.sky.moonDir);
     gl.uniform3fv(u.uKeyDir, f.sky.keyDir);

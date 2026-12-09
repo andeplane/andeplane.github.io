@@ -628,7 +628,7 @@ export function generateCity(seed = 7): CityPlan {
           b.h = 5.6 + 2.6 * Math.floor(rr[0] * 2);
           // The ridge runs along the road.
         } else if (b.h > 44) {
-          b.kind = pick < 0.4 ? 1 : pick < 0.62 ? 2 : 3;
+          b.kind = pick < 0.45 ? 1 : pick < 0.57 ? 2 : 3;
           if (b.kind === 2) { const m = Math.min(b.hx, b.hz); b.hx = b.hz = m; }
         } else {
           b.kind = 0;
@@ -667,7 +667,7 @@ export function generateCity(seed = 7): CityPlan {
     b.h = floors * 3.3 + 1.2;
     if (b.h > 44) {
       const pick = fract(rr[0] * 7.31 + rr[1] * 3.17);
-      b.kind = pick < 0.4 ? 1 : pick < 0.62 ? 2 : 3;
+      b.kind = pick < 0.45 ? 1 : pick < 0.57 ? 2 : 3;
       if (b.kind === 2) { const m = Math.min(b.hx, b.hz); b.hx = b.hz = m; }
     }
     if (fits(b, 2 + 3 * brand())) place(b);
@@ -705,21 +705,29 @@ export function generateCity(seed = 7): CityPlan {
     }
   }
 
-  // Start on the pavement of the main road nearest the old start point, looking along it.
+  // Start on the seaward pavement of the waterfront road, looking across it at the
+  // old town's towers with the mountains behind.
   let spawn: CityPlan['spawn'] = { pos: [-409, 6.86, -392], yaw: 35 };
   {
     let best = Infinity;
     for (const s of segs) {
       if (s.hw < 6 || s.len < 20) continue;
       const mx = s.ax + s.dx * s.len * 0.5, mz = s.az + s.dz * s.len * 0.5;
-      const d = Math.hypot(mx + 380, mz + 300);
-      if (d < best) {
-        best = d;
-        const nx = s.dz, nz = -s.dx; // right-hand side
-        const x = mx + nx * (s.hw + 2), z = mz + nz * (s.hw + 2);
-        // Facing the old town's towers.
-        spawn = { pos: [x, 6.86, z], yaw: (Math.atan2(-x, 150 - z) * 180) / Math.PI };
+      const d = Math.hypot(mx + 330, mz + 375);
+      if (d >= best) continue;
+      best = d;
+      // The side towards the sea.
+      let nx = -s.dz, nz = s.dx;
+      if (cityField(mx + nx * 10, mz + nz * 10) > cityField(mx - nx * 10, mz - nz * 10)) { nx = -nx; nz = -nz; }
+      // Along the segment, the spot furthest from any lamp post: none in the way.
+      let bx = 0, bz = 0, room = -1;
+      for (let u = 2; u < s.len - 2; u += 1) {
+        const x = s.ax + s.dx * u + nx * (s.hw + 2.2), z = s.az + s.dz * u + nz * (s.hw + 2.2);
+        let m = Infinity;
+        for (const l of lamps) m = Math.min(m, Math.hypot(l.x - x, l.z - z));
+        if (m > room) { room = m; bx = x; bz = z; }
       }
+      spawn = { pos: [bx, 6.86, bz], yaw: (Math.atan2(-bx + 40, 120 - bz) * 180) / Math.PI };
     }
   }
 
