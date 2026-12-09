@@ -287,6 +287,14 @@ Surf buildingSurf(vec3 p, vec3 n, float t) {
 
 // ---------------------------------------------------------------- cars, trees, lamps
 
+// The share of a pixel w wide, centred at x, that falls between a and b.
+float cover(float x, float a, float b, float w) {
+  return saturate((min(x + 0.5 * w, b) - max(x - 0.5 * w, a)) / w);
+}
+
+// Size of a pixel on the surface being shaded, metres.
+float gFootprint = 0.0;
+
 Surf carSurf(vec3 n) {
   vec3 q = gCarQ;
   vec4 r = gCarR;
@@ -323,8 +331,11 @@ Surf carSurf(vec3 n) {
     s.f0 = 0.1;
     return s;
   }
-  // Lamps: white ahead, red behind.
-  float lampZone = step(0.42, abs(q.z)) * step(abs(q.z), 0.8) * step(abs(q.y - (van ? 0.75 : 0.72)), 0.1);
+  // Lamps: white ahead, red behind. Each is averaged over the patch of car a pixel
+  // covers, so a far car's lights stay lit instead of blinking as the pixel lands on
+  // or off a lamp from one frame to the next.
+  float fw = max(gFootprint, 0.02);
+  float lampZone = cover(abs(q.z), 0.42, 0.8, fw) * cover(q.y, (van ? 0.75 : 0.72) - 0.1, (van ? 0.75 : 0.72) + 0.1, fw);
   if (q.x > 1.9 && n.x > 0.5) {
     s.emit = vec3(1.0, 0.93, 0.78) * lampZone * mix(0.2, 2.6, uLamps);
     s.albedo = mix(s.albedo, vec3(0.6), lampZone);
@@ -359,9 +370,15 @@ Surf lampSurf() {
   Surf s = newSurf(vec3(0.05, 0.055, 0.06));
   s.spec = 0.4;
   s.gloss = 40.0;
-  if (q.y > LAMP_H - 0.12 && q.x > 1.3) {
-    // The glowing underside of the head.
-    s.emit = vec3(1.0, 0.74, 0.42) * uLamps * 3.5 * smoothstep(LAMP_H - 0.02, LAMP_H - 0.1, q.y);
+  float g = gLampGrow;
+  if (q.y > LAMP_H - 0.12 - g && q.x > 1.3 - g) {
+    // The glowing underside of the head. Far away, where the head has been fattened,
+    // the whole of it glows, dimmed by how much bigger it was made.
+    float under = smoothstep(LAMP_H - 0.02, LAMP_H - 0.1, q.y);
+    float far = saturate(g / 0.06);
+    float dim = 0.24 * 0.86 / ((0.24 + 2.0 * g) * (0.86 + 2.0 * g));
+    s.emit = vec3(1.0, 0.74, 0.42) * uLamps * 3.5 * mix(under, 0.7 * dim, far);
+    s.albedo = mix(s.albedo, vec3(0.0), far);
   }
   return s;
 }
@@ -422,6 +439,7 @@ vec2 gMotion = vec2(0.0);
 
 vec3 shade(vec3 ro, vec3 rd, float t, float mat, bool lite) {
   vec3 p = ro + rd * t;
+  gFootprint = uMarchPixel * t;
   gAmpCut = 0.0;
   int oct = min(octFor(t) + 1, 11);
   float ground = terrainH(p.xz, oct);

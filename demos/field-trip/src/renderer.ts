@@ -207,8 +207,9 @@ export class Renderer {
         if (this.histTex[i]) gl.deleteTexture(this.histTex[i]);
         this.histTex[i] = gl.createTexture()!;
         gl.bindTexture(gl.TEXTURE_2D, this.histTex[i]);
-        gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA16F, width, height);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        // With a mip chain, for the glow around bright things.
+        gl.texStorage2D(gl.TEXTURE_2D, Math.min(8, Math.floor(Math.log2(Math.max(width, height))) + 1), gl.RGBA16F, width, height);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -386,6 +387,8 @@ export class Renderer {
       gl.uniform1f(ru.uExposure, f.sky.exposure);
       gl.uniform1f(ru.uKeep, this.histValid ? 1 : 0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.bindTexture(gl.TEXTURE_2D, this.histTex[target]);
+      if (f.debug === 0) gl.generateMipmap(gl.TEXTURE_2D);
       this.histIndex = target;
       this.histValid = true;
       this.prevPos = [...cam.pos];

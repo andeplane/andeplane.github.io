@@ -122,8 +122,10 @@ void main() {
     vec3 mean = m1 / 9.0;
     vec3 spread = sqrt(max(m2 / 9.0 - mean * mean, 0.0)) * 1.6 + 0.003;
     vec3 kept = clamp(hist, max(lo, mean - spread), min(hi, mean + spread));
-    float stale = clamp(distance(hist, kept) * 6.0, 0.0, 1.0);
-    float alpha = mix(mix(0.025, 0.14, near), 0.6, stale);
+    float stale = clamp(distance(hist, kept) * 3.0, 0.0, 1.0);
+    // Measured on a still night street, frame against frame: more weight on new samples
+    // makes edges shimmer, less leaves the clamping to jitter them. This is the calm middle.
+    float alpha = mix(0.03, 0.08, near) + 0.15 * stale;
     col = mix(kept, cur, alpha);
   }
   outColor = vec4(unsquash(clamp(fromYcc(col), 0.0, 0.996)) / uExposure, 1.0);

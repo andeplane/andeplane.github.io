@@ -140,10 +140,15 @@ float buildingsSD(vec3 p) {
 // Street lamps: four to a block side, on the pavement, arm reaching over the road.
 // The layout is mirror symmetric in a block, so one folded quadrant covers it.
 vec3 gLampQ;
-float lampOne(vec3 q) {
-  float d = sdCapsule(q, vec3(0.0), vec3(0.0, LAMP_H - 0.3, 0.0), 0.085);
-  d = min(d, sdCapsule(q, vec3(0.0, LAMP_H - 0.3, 0.0), vec3(1.5, LAMP_H, 0.0), 0.06));
-  return min(d, sdRoundBox(q - vec3(1.75, LAMP_H, 0.0), vec3(0.38, 0.07, 0.17), 0.05));
+// How much a lamp head is fattened at the last sample, metres. A head a long way off
+// is thinner than a pixel, and a ray would hit or miss it from frame to frame, which
+// makes the light blink. Grown to a pixel and a half and dimmed to match, it holds.
+float gLampGrow = 0.0;
+
+float lampOne(vec3 q, float grow) {
+  float d = sdCapsule(q, vec3(0.0), vec3(0.0, LAMP_H - 0.3, 0.0), 0.085 + 0.3 * grow);
+  d = min(d, sdCapsule(q, vec3(0.0, LAMP_H - 0.3, 0.0), vec3(1.5, LAMP_H, 0.0), 0.06 + 0.3 * grow));
+  return min(d, sdRoundBox(q - vec3(1.75, LAMP_H, 0.0), vec3(0.38, 0.07, 0.17) + grow, 0.05 + grow));
 }
 float lampsSD(vec3 p) {
   vec2 cell = floor(p.xz / BLK + 0.5);
@@ -158,8 +163,11 @@ float lampsSD(vec3 p) {
   // One on the side facing the z-running street (arm along +x), one facing the x-running street.
   vec3 qa = vec3(a.x - LAMP_OFF, y, a.y - l.y);
   vec3 qb = vec3(a.y - LAMP_OFF, y, a.x - l.x);
-  float da = lampOne(qa);
-  float db = lampOne(qb);
+  // The head is 0.24 m thick; keep it at least a pixel and a half on screen.
+  float grow = max(0.0, 0.75 * uMarchPixel * distance(p, uCamPos) - 0.12);
+  gLampGrow = grow;
+  float da = lampOne(qa, grow);
+  float db = lampOne(qb, grow);
   gLampQ = da < db ? qa : qb;
   gReal = min(da, db) < d;
   return min(d, min(da, db));

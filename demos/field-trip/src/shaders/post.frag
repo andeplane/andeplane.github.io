@@ -18,8 +18,8 @@ float hash(vec2 p) {
 }
 
 // Smooth (cubic B-spline) sampling of one mip level, from four bilinear taps.
-vec3 smoothLod(vec2 uv, float lod) {
-  vec2 size = vec2(textureSize(uScene, int(lod)));
+vec3 smoothLod(sampler2D tex, vec2 uv, float lod) {
+  vec2 size = vec2(textureSize(tex, int(lod)));
   vec2 st = uv * size - 0.5;
   vec2 f = fract(st);
   vec2 i = st - f;
@@ -31,8 +31,8 @@ vec3 smoothLod(vec2 uv, float lod) {
   vec2 g1 = w2 + w3;
   vec2 h0 = (i - 0.5 + w1 / g0) / size;
   vec2 h1 = (i + 1.5 + w3 / g1) / size;
-  return (textureLod(uScene, vec2(h0.x, h0.y), lod).rgb * g0.x + textureLod(uScene, vec2(h1.x, h0.y), lod).rgb * g1.x) * g0.y +
-         (textureLod(uScene, vec2(h0.x, h1.y), lod).rgb * g0.x + textureLod(uScene, vec2(h1.x, h1.y), lod).rgb * g1.x) * g1.y;
+  return (textureLod(tex, vec2(h0.x, h0.y), lod).rgb * g0.x + textureLod(tex, vec2(h1.x, h0.y), lod).rgb * g1.x) * g0.y +
+         (textureLod(tex, vec2(h0.x, h1.y), lod).rgb * g0.x + textureLod(tex, vec2(h1.x, h1.y), lod).rgb * g1.x) * g1.y;
 }
 
 // Light spans a huge range: a lamp next to a night sky is thousands of times brighter.
@@ -94,7 +94,14 @@ void main() {
     col = uSharpen > 0.0 ? enlarge(uv, uExposure) : textureLod(uScene, uv, 0.0).rgb * uExposure;
   }
   if (uBloom > 0.0) {
-    vec3 b = smoothLod(uv, 2.0) * 0.3 + smoothLod(uv, 3.0) * 0.25 + smoothLod(uv, 4.0) * 0.2 + smoothLod(uv, 5.0) * 0.15 + smoothLod(uv, 6.0) * 0.1;
+    // The glow comes from the steady picture when there is one, or it would blink with
+    // every shifted frame. That picture is larger, so its levels start one further down.
+    vec3 b;
+    if (uUseResolved > 0.5) {
+      b = smoothLod(uResolved, uv, 3.0) * 0.3 + smoothLod(uResolved, uv, 4.0) * 0.25 + smoothLod(uResolved, uv, 5.0) * 0.2 + smoothLod(uResolved, uv, 6.0) * 0.15 + smoothLod(uResolved, uv, 7.0) * 0.1;
+    } else {
+      b = smoothLod(uScene, uv, 2.0) * 0.3 + smoothLod(uScene, uv, 3.0) * 0.25 + smoothLod(uScene, uv, 4.0) * 0.2 + smoothLod(uScene, uv, 5.0) * 0.15 + smoothLod(uScene, uv, 6.0) * 0.1;
+    }
     col = mix(col, b * uExposure, uBloom);
   }
   // ACES-like filmic curve (Narkowicz's fit).
