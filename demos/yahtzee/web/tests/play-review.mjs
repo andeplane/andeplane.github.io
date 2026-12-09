@@ -187,6 +187,8 @@ async function open(viewport, errors) {
     window.__events = [];
     window.siteTrack = (event, properties) => window.__events.push([event, properties]);
   });
+  // The first-visit introduction is checked by hand; these reviews start past it.
+  await context.addInitScript(() => localStorage.setItem("yahtzee-intro-seen", "1"));
   const page = await context.newPage();
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => m.type() === "error" && !/Failed to load resource/.test(m.text()) && errors.push(m.text()));
@@ -409,6 +411,8 @@ async function review(viewport) {
     window.__opened = [];
     window.open = (url) => (window.__opened.push(String(url)), null);
   });
+  // The first-visit introduction is checked by hand; these reviews start past it.
+  await context.addInitScript(() => localStorage.setItem("yahtzee-intro-seen", "1"));
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));

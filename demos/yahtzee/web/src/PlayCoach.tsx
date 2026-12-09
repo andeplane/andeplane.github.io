@@ -7,6 +7,7 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { isGameOver, rulesOf, totalScore, type GameState, type VariantId } from "./engine.ts";
 import { currentState, type Session } from "./session.ts";
+import { DieFace, GameIcon } from "./GameIcon.tsx";
 import {
   ALERT_LEVELS,
   alertText,
@@ -464,6 +465,108 @@ export function GameChooser({
           })}
         </div>
         <p className="chooser-note">Each game keeps its own saved game and stats, so switching loses nothing.</p>
+      </div>
+    </dialog>
+  );
+}
+
+export const INTRO_KEY = "yahtzee-intro-seen";
+
+/**
+ * What this is, for a first-time visitor (and "How it works" later): a
+ * trainer for perfect play. Leads with the idea, then the three things the
+ * player will see (alerts, the streak, Best move and Learning), then how to
+ * pick the other game.
+ */
+export function IntroDialog({ variant, onClose }: { variant: VariantId; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const startRef = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    const dialog = ref.current!;
+    if (!dialog.open) dialog.showModal();
+    // Focus on Start, but show the dialog from its headline on short screens.
+    startRef.current?.focus({ preventScroll: true });
+    dialog.scrollTop = 0;
+    return () => dialog.close();
+  }, []);
+  const yahtzee = variant === "yahtzee";
+  return (
+    <dialog
+      ref={ref}
+      className="replace-dialog intro-dialog"
+      aria-labelledby="intro-title"
+      data-intro
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onClick={(event) => event.target === event.currentTarget && onClose()}
+    >
+      <div className="replace-body">
+        <div className="intro-hero" aria-hidden="true">
+          {[6, 6, 6, 6, 6].map((value, i) => (
+            <span key={i} className="intro-die" style={{ animationDelay: `${i * 70}ms` }}>
+              <DieFace value={value} />
+            </span>
+          ))}
+          <span className="intro-checks">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <GameIcon key={i} name="check" />
+            ))}
+          </span>
+        </div>
+        <h2 id="intro-title">Learn to play {yahtzee ? "Yahtzee" : "Maxi Yahtzee"} perfectly</h2>
+        <p className="intro-lead">
+          A solver has worked out the best decision in every position of the game. You play; it checks every choice
+          you make, so you learn which dice to keep and which box to fill.
+        </p>
+        <ul className="intro-points">
+          <li>
+            <span className="intro-icon">
+              <GameIcon name="roll" />
+            </span>
+            <span>
+              <strong>Play as usual.</strong> Roll, tap dice to hold them, roll again (twice per turn), then tap a box
+              on the score card. The card shows what each box would score now.
+            </span>
+          </li>
+          <li>
+            <span className="intro-icon intro-icon-alert">!</span>
+            <span>
+              <strong>Mistakes are flagged.</strong> If a choice costs you expected points, a short alert says how
+              many, what was better, and lets you <em>Undo</em>.
+            </span>
+          </li>
+          <li>
+            <span className="intro-icon">
+              <GameIcon name="check" />
+            </span>
+            <span>
+              <strong>Build a perfect streak.</strong> The table counts your decisions in a row that matched perfect
+              play.
+            </span>
+          </li>
+          <li>
+            <span className="intro-icon">
+              <GameIcon name="best" />
+            </span>
+            <span>
+              <strong>Stuck?</strong> <em>Best move</em> marks the best decision, and <em>Learning</em> ranks every
+              option with its expected final score.
+            </span>
+          </li>
+        </ul>
+        <p className="intro-note">
+          {yahtzee
+            ? "Perfect play averages 254.6 points; luck decides the rest. "
+            : "Perfect play averages 496.6 points; luck decides the rest. "}
+          Tap the game's name at the top to switch between Yahtzee (5 dice) and Maxi Yahtzee (6 dice, saved rolls).
+        </p>
+        <div className="replace-actions">
+          <button type="button" className="primary" ref={startRef} onClick={onClose} data-intro-start>
+            Start playing
+          </button>
+        </div>
       </div>
     </dialog>
   );

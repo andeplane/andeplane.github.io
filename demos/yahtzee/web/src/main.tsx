@@ -93,6 +93,8 @@ import {
   MistakeAlert,
   PersonalStatsPanel,
   GameChooser,
+  INTRO_KEY,
+  IntroDialog,
   ReplaceGameDialog,
   uncleanReasons,
   type IncomingGame,
@@ -240,6 +242,22 @@ function Game({
   const [rulesOpen, setRulesOpen] = useState(false);
   /** The game selection dialog (Yahtzee or Maxi Yahtzee). */
   const [chooserOpen, setChooserOpen] = useState(false);
+  /** What this is: shown on the first visit, and again from "How it works". */
+  const [introOpen, setIntroOpen] = useState(() => {
+    try {
+      return localStorage.getItem(INTRO_KEY) !== "1";
+    } catch {
+      return false;
+    }
+  });
+  const closeIntro = () => {
+    setIntroOpen(false);
+    try {
+      localStorage.setItem(INTRO_KEY, "1");
+    } catch {
+      /* Shown again next visit; harmless. */
+    }
+  };
   const solver = useRef<WorkerSolver | null>(null);
   const locked = useRef(false);
   const generation = useRef(0);
@@ -1255,6 +1273,9 @@ function Game({
           Game <strong data-seed>{session.data.seed}</strong> · Step {session.data.cursor}
         </span>
         <div className="footer-actions">
+          <button className="text-button" onClick={() => setIntroOpen(true)} aria-haspopup="dialog" data-how-it-works>
+            How it works
+          </button>
           <button className="text-button" onClick={() => setHistoryOpen(!historyOpen)} aria-expanded={historyOpen}>
             History
           </button>
@@ -1324,6 +1345,7 @@ function Game({
           onDismiss={() => setMistake(null)}
         />
       )}
+      {introOpen && !incoming && <IntroDialog variant={variant} onClose={closeIntro} />}
       {chooserOpen && (
         <GameChooser
           current={variant}

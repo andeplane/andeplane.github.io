@@ -222,6 +222,8 @@ async function review(viewport) {
     reducedMotion: "reduce",
     permissions: ["clipboard-read", "clipboard-write"],
   });
+  // The first-visit introduction is checked by hand; these reviews start past it.
+  await context.addInitScript(() => localStorage.setItem("yahtzee-intro-seen", "1"));
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -389,6 +391,7 @@ async function review(viewport) {
   if (!/#game=v1\./.test(link)) fail(`${viewport.name}: share link missing (${link})`);
   else {
     const fresh = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
+    await fresh.addInitScript(() => localStorage.setItem("yahtzee-intro-seen", "1"));
     const other = await fresh.newPage();
     await other.goto(link);
     await other.waitForSelector(".final", { timeout: 15000 }).catch(() => fail(`${viewport.name}: shared link did not load the finished game`));
@@ -438,6 +441,8 @@ async function reviewMotion(viewport) {
     hasTouch: true,
     reducedMotion: "no-preference",
   });
+  // The first-visit introduction is checked by hand; these reviews start past it.
+  await context.addInitScript(() => localStorage.setItem("yahtzee-intro-seen", "1"));
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
