@@ -42,7 +42,26 @@ const { chromium } = require('playwright');
     await page.waitForTimeout(1200);
     await page.screenshot({ path: `${out}/5-help.png` });
   } else {
-    console.log(JSON.stringify(p0));
+    // Touch layout: every control inside the viewport and at least 44 px, the stick moves the player.
+    const boxes = await page.evaluate(() => ['home-link', 'mode-walk', 'mode-fly', 'view-select', 'quality-select', 'help', 'time-play', 'touch-up', 'touch-down', 'stick'].map((id) => {
+      const r = document.getElementById(id).getBoundingClientRect();
+      return { id, x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height), ok: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && r.width >= 44 && r.height >= 44 };
+    }));
+    console.log('bad controls:', JSON.stringify(boxes.filter((b) => !b.ok)));
+    const stick = boxes.find((b) => b.id === 'stick');
+    const cx = stick.x + stick.w / 2, cy = stick.y + stick.h / 2;
+    await page.mouse.move(cx, cy);
+    await page.mouse.down();
+    await page.mouse.move(cx, cy - 40, { steps: 4 });
+    await page.waitForTimeout(1500);
+    await page.mouse.up();
+    const p1 = await page.evaluate(() => [...window.__ft.player.pos]);
+    console.log('stick forward', JSON.stringify({ from: p0.pos, to: p1 }));
+    await page.tap('#mode-fly');
+    await page.selectOption('#view-select', '1');
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: `${out}/3-legend.png` });
+    console.log('mode', await page.evaluate(() => window.__ft.player.mode));
   }
   await browser.close();
 })().catch((e) => { console.error(String(e).slice(0, 4000)); process.exit(1); });

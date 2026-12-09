@@ -59,7 +59,7 @@ test('day is bright, night is dark, lamps and exposure follow', () => {
   assert.equal(midnight.night, 1);
   assert.equal(noon.lamps, 0);
   assert.equal(midnight.lamps, 1);
-  assert.ok(noon.keyCol[1] > 100 * midnight.keyCol[1], 'sunlight dwarfs moonlight');
+  assert.ok(noon.keyCol[1] > 50 * midnight.keyCol[1], 'sunlight dwarfs moonlight');
   assert.ok(midnight.exposure > 8 * noon.exposure, 'the camera opens up at night');
   // Exposure never jumps.
   let last = skyState(0).exposure;

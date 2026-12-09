@@ -21,14 +21,14 @@ vec3 stars(vec3 rd) {
     vec3 id = floor(g);
     vec3 f = fract(g);
     float h = hash13(id + float(k) * 17.0);
-    if (h > 0.9) {
+    if (h > 0.93) {
       vec3 pos = 0.2 + 0.6 * vec3(hash13(id + 1.3), hash13(id + 7.1), hash13(id + 13.7));
-      float r = max(0.05 + 0.08 * hash13(id + 5.5), uPixel * scale * 0.9);
+      float r = max(0.045 + 0.06 * hash13(id + 5.5), uPixel * scale * 0.62);
       float b = smoothstep(r, 0.0, length(f - pos));
       float mag = pow(hash13(id + 3.3), 4.0) * 1.6 + 0.12;
       float twinkle = 0.75 + 0.25 * sin(uTime * (2.0 + 5.0 * h) + h * 90.0);
       vec3 tint = mix(vec3(1.0, 0.82, 0.62), vec3(0.7, 0.82, 1.0), hash13(id + 9.9));
-      col += tint * (b * mag * twinkle) * sq(0.05 / r + 0.3);
+      col += tint * (b * mag * twinkle) * sq(min(0.05 / r, 1.0)) * 2.6;
     }
     scale *= 1.9;
   }

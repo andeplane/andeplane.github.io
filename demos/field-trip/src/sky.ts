@@ -29,7 +29,7 @@ export interface SkyState {
 }
 
 const SUN_E = 6.0;
-const MOON_E = SUN_E * 0.0075;
+const MOON_E = SUN_E * 0.012;
 /** Highest the sun climbs, and how far its path is turned from due east-west. */
 const SUN_MAX = (52 * Math.PI) / 180;
 const SUN_TURN = (30 * Math.PI) / 180;
@@ -119,7 +119,7 @@ export function skyState(tod: number, turbidity = 1): SkyState {
   const lamps = smoothstep(0.07, -0.04, sunDir[1]);
   // Exposure opens up as the light goes, as an eye or a camera would.
   const dark = smoothstep(0.14, -0.26, sunDir[1]);
-  const exposure = Math.exp(Math.log(0.95) + (Math.log(15) - Math.log(0.95)) * dark);
+  const exposure = Math.exp(Math.log(0.95) + (Math.log(9.5) - Math.log(0.95)) * dark);
   return {
     tod,
     sunDir,

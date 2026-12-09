@@ -67,14 +67,20 @@ Surf terrainSurf(vec3 p, vec3 n, float t) {
   float band = 0.5 + 0.5 * sin(p.y * 0.21 + 7.0 * n1 + 2.0 * n2);
   band = mix(band, 0.5, saturate(footprint * 0.25));
   vec3 rock = mix(vec3(0.15, 0.135, 0.125), vec3(0.3, 0.27, 0.235), 0.3 * band + 0.7 * n2);
-  rock *= 0.85 + 0.3 * fine;
+  // Cliffs are textured in 3D so the pattern does not smear down steep faces.
+  float crag = mix(vnoise3(p * 0.45) * 0.65 + vnoise3(p * 1.9) * 0.35, 0.5, saturate(footprint * 0.7));
+  rock *= 0.62 + 0.76 * crag;
   // Grass, tawnier with height.
   vec3 grass = mix(vec3(0.085, 0.15, 0.035), vec3(0.19, 0.225, 0.055), n1) * (0.75 + 0.5 * n2);
-  grass = mix(grass, vec3(0.22, 0.185, 0.085), smoothstep(230.0, 470.0, h));
+  grass = mix(grass, vec3(0.135, 0.14, 0.06) * (0.7 + 0.6 * n2), smoothstep(200.0, 450.0, h));
+  // Up close, blades and clumps.
+  float blades = mix(vnoise(p.xz * 9.0) * 0.6 + vnoise(p.xz * 31.0) * 0.4, 0.5, saturate(footprint * 9.0));
+  grass *= 0.72 + 0.56 * blades;
   float meadow = vnoise(p.xz / 13.0) * 0.6 + vnoise(p.xz / 3.1) * 0.4;
   grass *= (0.88 + 0.24 * fine) * (0.72 + 0.56 * meadow);
   grass = mix(grass, vec3(0.2, 0.19, 0.07), 0.35 * smoothstep(0.62, 0.85, vnoise(p.xz / 57.0 + 3.0)));
-  float g = smoothstep(0.5, 0.3, steep + 0.25 * (n2 - 0.5)) * (1.0 - smoothstep(430.0, 600.0, h + 120.0 * (n1 - 0.5)));
+  float scree = smoothstep(0.55, 0.8, vnoise(p.xz / 23.0 + 5.0) + 0.3 * n2) * smoothstep(180.0, 380.0, h);
+  float g = smoothstep(0.5, 0.3, steep + 0.25 * (n2 - 0.5)) * (1.0 - smoothstep(430.0, 600.0, h + 120.0 * (n1 - 0.5))) * (1.0 - 0.8 * scree);
   Surf s = newSurf(mix(rock, grass, g));
   // Farmland on the gentle low ground, forest where the trees are.
   float use = landUse(p.xz);
@@ -220,6 +226,7 @@ Surf buildingSurf(vec3 p, vec3 n, float t) {
   vec2 f = fract(g);
   vec2 fw = vec2(footprint / bay, footprint / floorH);
   float winX, winY;
+  float recess = 1.0;
   bool shop = !house && v < 4.3 && gBh > 12.0;
   if (shop) {
     // Shop fronts at street level.
@@ -232,6 +239,10 @@ Surf buildingSurf(vec3 p, vec3 n, float t) {
     float wx = house ? 0.42 : 0.5 + 0.2 * r.x;
     winX = stripe(g.x + 0.5 * wx, wx, fw.x);
     winY = stripe(g.y - 0.3, 0.46, fw.y);
+    // A pale stone surround, and the shadow of the lintel on the recessed glass.
+    float surround = stripe(g.x + 0.5 * wx + 0.035, wx + 0.07, fw.x) * stripe(g.y - 0.27, 0.52, fw.y);
+    wall = mix(wall, wall * 1.35 + 0.03, (surround - winX * winY) * step(0.3, v) * step(v, gBh - 0.8) * saturate(1.0 - fw.y * 6.0));
+    recess = 1.0 - 0.55 * smoothstep(0.72, 0.97, fract(g.y - 0.3) / 0.46) * saturate(1.0 - fw.y * 6.0);
   }
   float win = winX * winY * step(0.3, v) * step(v, gBh - 0.8);
   if (house && fract(cellId.x * 0.37 + r.z) < 0.3) win = 0.0;
@@ -250,8 +261,8 @@ Surf buildingSurf(vec3 p, vec3 n, float t) {
   float inner = (0.3 + 0.7 * wh * wh) * mix(1.0, 0.35 + 0.65 * f.y, step(0.5, fract(wh * 7.0)));
   vec3 glass = vec3(0.028, 0.034, 0.04);
   s.albedo = mix(wall, glass, win);
-  s.emit = warm * (lit * win * inner * 0.05);
-  s.refl = win * 0.85;
+  s.emit = warm * (lit * win * inner * 0.13);
+  s.refl = win * 0.85 * recess;
   s.f0 = glassy ? 0.16 : 0.1;
   s.spec = mix(0.04, 0.6, win);
   s.gloss = mix(10.0, 180.0, win);
@@ -265,10 +276,11 @@ Surf buildingSurf(vec3 p, vec3 n, float t) {
   if (shop) {
     // A sign band over the shop.
     float band2 = step(3.55, v) * step(v, 4.15);
-    vec3 sc = mix(vec3(0.5), hash32(vec2(floor(g.x / 3.0), id * 31.0)), 0.55);
+    float sh = hash12(vec2(floor(g.x / 3.0), id * 31.0));
+    vec3 sc = sh < 0.25 ? vec3(0.42, 0.07, 0.05) : sh < 0.5 ? vec3(0.06, 0.1, 0.24) : sh < 0.7 ? vec3(0.06, 0.2, 0.11) : sh < 0.85 ? vec3(0.5, 0.45, 0.34) : vec3(0.1, 0.1, 0.11);
     float has = step(0.45, hash12(vec2(floor(g.x / 3.0), id * 17.0)));
     s.albedo = mix(s.albedo, mix(wall * 0.7, sc * 0.35, has), band2);
-    s.emit += sc * (band2 * has * uLamps * 0.02);
+    s.emit += (sc + 0.15) * (band2 * has * uLamps * 0.06);
   }
   return s;
 }
@@ -314,10 +326,10 @@ Surf carSurf(vec3 n) {
   // Lamps: white ahead, red behind.
   float lampZone = step(0.42, abs(q.z)) * step(abs(q.z), 0.8) * step(abs(q.y - (van ? 0.75 : 0.72)), 0.1);
   if (q.x > 1.9 && n.x > 0.5) {
-    s.emit = vec3(1.0, 0.93, 0.78) * lampZone * mix(0.15, 1.6, uLamps);
+    s.emit = vec3(1.0, 0.93, 0.78) * lampZone * mix(0.2, 2.6, uLamps);
     s.albedo = mix(s.albedo, vec3(0.6), lampZone);
   } else if (q.x < -1.9 && n.x < -0.5) {
-    s.emit = vec3(1.0, 0.03, 0.01) * lampZone * mix(0.06, 0.45, uLamps);
+    s.emit = vec3(1.0, 0.03, 0.01) * lampZone * mix(0.08, 0.75, uLamps);
     s.albedo = mix(s.albedo, vec3(0.25, 0.01, 0.01), lampZone);
   }
   return s;
@@ -349,7 +361,7 @@ Surf lampSurf() {
   s.gloss = 40.0;
   if (q.y > LAMP_H - 0.12 && q.x > 1.3) {
     // The glowing underside of the head.
-    s.emit = vec3(1.0, 0.74, 0.42) * uLamps * 2.2 * smoothstep(LAMP_H - 0.02, LAMP_H - 0.1, q.y);
+    s.emit = vec3(1.0, 0.74, 0.42) * uLamps * 3.5 * smoothstep(LAMP_H - 0.02, LAMP_H - 0.1, q.y);
   }
   return s;
 }
@@ -380,9 +392,9 @@ vec3 lightSurface(vec3 p, vec3 n, vec3 rd, Surf s, float sha, float occ, float c
   vec3 dif = key + (amb + bounce) * occ;
 #ifdef FEATURE_CITY
   if (city > 0.0 && uLamps > 0.0 && p.y < CITY_Y + 30.0) {
-    dif += LAMP_COL * (2.4 * uLamps * occ) * lampLight(p, n) * 0.085;
-    if (p.y < CITY_Y + 0.4 && n.y > 0.8) dif += vec3(1.0, 0.92, 0.8) * (uLamps * 0.2) * headlightPool(p);
-    dif += vec3(1.0, 0.72, 0.45) * 0.0035 * uLamps * occ;
+    dif += LAMP_COL * (uLamps * occ) * lampLight(p, n) * 0.3;
+    if (p.y < CITY_Y + 0.4 && n.y > 0.8) dif += vec3(1.0, 0.92, 0.8) * (uLamps * 0.3) * headlightPool(p);
+    dif += vec3(1.0, 0.72, 0.45) * 0.006 * uLamps * occ;
   }
 #endif
   vec3 col = s.albedo * dif;
@@ -414,8 +426,20 @@ vec3 shade(vec3 ro, vec3 rd, float t, float mat, bool lite) {
   vec3 n;
   if (mat < 1.5) {
     n = terrainNormal(p.xz, t);
-    if (city > 0.0) s = streetSurf(p, t);
-    else s = terrainSurf(p, n, t);
+    if (city > 0.0) {
+      s = streetSurf(p, t);
+    } else {
+      s = terrainSurf(p, n, t);
+      // Small roughness the height function is too coarse to carry: craggy on steep
+      // rock, soft tussocks on grass. It fades out where a pixel covers more than a bump.
+      float fadeD = saturate(1.0 - uPixel * t * 1.2);
+      if (fadeD > 0.0) {
+        float steep = saturate((1.0 - n.y) * 2.5);
+        vec3 w = vec3(vnoise3(p * 1.1 + 11.0), vnoise3(p * 1.1 + 37.0), vnoise3(p * 1.1 + 73.0)) - 0.5;
+        vec2 tuft = noised(p.xz * 2.6).yz * 0.05 + noised(p.xz * 0.55).yz * 0.1;
+        n = normalize(n + (w * 0.55 * steep + vec3(tuft.x, 0.0, tuft.y) * (1.0 - steep)) * fadeD);
+      }
+    }
   } else {
     objectsMap(p, ground, city);
     n = objectNormal(p, ground, city, t);

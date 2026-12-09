@@ -68,18 +68,18 @@ try {
 
 // ---------------------------------------------------------------- state
 
-// Start on the pavement of the main avenue, looking north at the towers and the mountains.
+// Start on the pavement by the waterfront park at golden hour: the skyline and the mountains ahead.
 const startPos = (params.get('pos') ?? '').split(',').map(Number);
 const player: Player = {
-  pos: startPos.length === 3 && startPos.every(Number.isFinite) ? [startPos[0], startPos[1], startPos[2]] : [37, CITY_LEVEL + 1.86, -300],
+  pos: startPos.length === 3 && startPos.every(Number.isFinite) ? [startPos[0], startPos[1], startPos[2]] : [-409, CITY_LEVEL + 1.86, -392],
   vel: [0, 0, 0],
-  yaw: (numberParam('yaw', 4) * Math.PI) / 180,
-  pitch: (numberParam('pitch', 6) * Math.PI) / 180,
+  yaw: (numberParam('yaw', 35) * Math.PI) / 180,
+  pitch: (numberParam('pitch', 9) * Math.PI) / 180,
   mode: params.get('mode') === 'fly' ? 'fly' : 'walk',
   onGround: false,
 };
 
-let tod = numberParam('tod', 16.9);
+let tod = numberParam('tod', 17.0);
 let clockRunning = !params.has('tod');
 let worldTime = 60;
 let inIntro = params.get('intro') !== '0';

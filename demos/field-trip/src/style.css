@@ -583,28 +583,62 @@ body.in-intro #lock-hint {
     display: none;
   }
 }
+#help .short {
+  display: none;
+}
 @media (max-width: 760px) {
+  .pick span {
+    display: none;
+  }
+  .pick select {
+    max-width: 118px;
+  }
+  #help .long {
+    display: none;
+  }
+  #help .short {
+    display: inline;
+  }
+  #help {
+    min-width: 44px;
+  }
+  #intro-card {
+    padding: 20px 18px 14px;
+  }
+}
+@media (max-width: 560px) {
   #topbar {
     flex-wrap: wrap;
   }
+  /* Two rows: Walk/Fly and help on the first, the two pickers on the second. */
   #tools {
     margin-left: 0;
     width: 100%;
     flex-wrap: wrap;
-    justify-content: space-between;
   }
-  .pick span {
-    display: none;
+  .seg {
+    flex: 1 1 60%;
+  }
+  .seg button {
+    flex: 1 1 0;
+  }
+  #help {
+    order: 1;
+  }
+  .pick {
+    order: 2;
+    flex: 1 1 calc(50% - 4px);
+    min-width: 0;
+  }
+  .pick select {
+    width: 100%;
+    max-width: none;
   }
   #legend {
-    top: auto;
-    bottom: calc(76px + var(--safe-b));
+    top: calc(178px + var(--safe-t));
     left: calc(10px + var(--safe-l));
     right: calc(10px + var(--safe-r));
     max-width: none;
-  }
-  #intro-card {
-    padding: 20px 18px 14px;
   }
 }
 @media (pointer: coarse), (max-width: 900px) {
@@ -650,5 +684,34 @@ body.in-intro #lock-hint {
   #stick {
     width: 112px;
     height: 112px;
+  }
+}
+
+/* On touch screens and small windows a message takes the place of the time bar for a
+   moment, so it never lands on the toolbar, the legend or the touch controls. */
+@media (pointer: coarse), (max-width: 760px), (max-height: 520px) {
+  #toast {
+    top: auto;
+    bottom: calc(12px + var(--safe-b));
+    z-index: 6;
+    width: min(460px, calc(100vw - 20px - var(--safe-l) - var(--safe-r)));
+    min-height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--panel-solid);
+  }
+  #toast[hidden] {
+    display: none;
+  }
+}
+/* Short landscape: the legend sits between the stick and the up and down buttons. */
+@media (max-height: 520px) {
+  #legend {
+    top: calc(64px + var(--safe-t));
+    left: calc(150px + var(--safe-l));
+    right: calc(92px + var(--safe-r));
+    max-width: none;
+    font-size: 12px;
   }
 }
