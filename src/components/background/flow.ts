@@ -221,7 +221,7 @@ void main() {
   #define T(x, y) texelFetch(S, ((p + ivec2(x, y)) % n + n) % n, 0).xy
   vec2 c = T(0, 0);
   vec2 dd = texture(dye, (vec2(p) + 0.5) / vec2(n)).xy;
-  float F = F0 * smoothstep(0.03, 0.35, dd.x + dd.y);
+  float F = F0 * smoothstep(0.01, 0.12, dd.x + dd.y);
   vec2 lap = 0.2 * (T(1, 0) + T(-1, 0) + T(0, 1) + T(0, -1))
            + 0.05 * (T(1, 1) + T(-1, 1) + T(1, -1) + T(-1, -1)) - c;
   float uvv = c.x * c.y * c.y;
