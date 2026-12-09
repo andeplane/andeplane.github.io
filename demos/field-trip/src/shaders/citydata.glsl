@@ -8,6 +8,7 @@ uniform highp sampler2D uCitySegs;   // 2 texels a segment: (ax, az, bx, bz), (l
 uniform highp sampler2D uCityBlds;   // 2 texels a building: (x, z, cos, sin), (hx, hz, h, kind)
 uniform highp sampler2D uCityLamps;  // (x, z, arm dx, arm dz)
 uniform sampler2D uCityMask;         // tree density, grass, metres to tree ground
+uniform sampler2D uCityField;        // 2 m squares: road edge, building, tallest top near, lamp (see citygen nearField)
 uniform vec4 uCityGrid;              // x0, z0, cell size, 1 / cell size
 uniform ivec2 uCityN;                // cells along x and z
 uniform vec2 uMaskScale;             // 1 / (mask texels * texel size), per axis
@@ -19,6 +20,17 @@ const float KERB = 0.16;
 // within this of the cell, every building within BLD_REACH, every lamp within 20 m.
 const float SEG_REACH = PAVEMENT + 1.5;
 const float BLD_REACH = 4.0;
+// The near field: a filtered sample is within FIELD_ERR of the true distance; values
+// are capped, and the tallest top (B) covers every building within FIELD_NEAR.
+const float FIELD_ERR = 1.42;
+const float FIELD_NEAR = 32.0;
+// A cell's lamp texel also holds the tallest top within CELL_NEAR of the cell.
+const float CELL_NEAR = 96.0;
+
+// What is near x, from one filtered texel: (road edge, building, tallest top near, lamp).
+vec4 cityNear(vec2 x) {
+  return texture(uCityField, (x - uCityGrid.xy) * uMaskScale);
+}
 
 int cityIdx(int i) {
   return int(texelFetch(uCityList, ivec2(i & 1023, i >> 10), 0).x);
@@ -155,10 +167,13 @@ void roadQuery(vec2 x) {
   gWalkClear = min(gWalkClear, beyond - 3.25);
 }
 
+// Distance to the nearest carriageway edge at the last cityKerb, from the near field.
+float gKerbEdge = 1.0e3;
+
 // Height of the city's ground above the street: a kerb up from the carriageway.
 float cityKerb(vec2 x) {
-  roadQuery(x);
-  return KERB * smoothstep(-0.06, 0.06, gRoadEdge);
+  gKerbEdge = cityNear(x).r;
+  return KERB * smoothstep(-0.06, 0.06, gKerbEdge);
 }
 
 vec4 cityMask(vec2 x) {

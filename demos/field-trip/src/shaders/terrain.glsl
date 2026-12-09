@@ -136,9 +136,9 @@ float terrainSD(vec3 p) {
       } else {
         // Below kerb height, over the roadway: straight on to the road, or to the
         // nearest kerb line, whichever comes first.
-        float kerbLine = abs(gRoadEdge) - 0.08;
+        float kerbLine = abs(gKerbEdge) - 0.08;
         float road = p.y - CITY_Y;
-        if (road > 0.02 && gRoadEdge < 0.0 && kerbLine > 0.0) dFlat = max(dFlat, min(road / down, kerbLine));
+        if (road > 0.02 && gKerbEdge < 0.0 && kerbLine > 0.0) dFlat = max(dFlat, min(road / down, kerbLine));
       }
     }
     return min(dFlat, max(gCity * 0.5, gClear * 0.45));

@@ -88,6 +88,12 @@ float walkersSD(vec3 p, bool rec) {
     if (dot(gMarchDir, gMarchDir) < 0.5) return y - WALK_TOP;
     return gMarchDir.y < -1.0e-4 ? (y - WALK_TOP) / -gMarchDir.y : 1.0e3;
   }
+  if (!rec) {
+    // Well inside a carriageway or away from the pavements, by the near field.
+    float e = cityNear(p.xz).r;
+    float clear = e + FIELD_ERR < -0.4 ? -(e + FIELD_ERR) + 0.75 : (e - FIELD_ERR > 3.65 ? e - FIELD_ERR - 3.25 : -1.0);
+    if (clear > 0.0) return length(vec2(clear, max(y - WALK_TOP, 0.0)));
+  }
   roadQuery(p.xz);
   float d = length(vec2(max(gWalkClear, 0.0), max(y - WALK_TOP, 0.0)));
   float best = 1.0e9;

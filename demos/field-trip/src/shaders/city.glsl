@@ -69,6 +69,26 @@ float buildingsSD(vec3 p, bool rec) {
   gReal = false;
   ivec2 c = cityCell(p.xz);
   if (c.x < 0) return 1.0e3;
+  // From the near field: no building closer than this on the ground, none near taller
+  // than its top. Only walk the list when one is actually close.
+  if (!rec) {
+    vec4 nf = cityNear(p.xz);
+    float g = nf.g - 0.6 - FIELD_ERR;
+    float above = p.y - CITY_Y - nf.b;
+    float bound = min(max(g, above), max(FIELD_NEAR, g));
+    vec2 tall = texelFetch(uCityCells, c + ivec2(0, uCityN.y), 0).zw;
+    float y = p.y - CITY_Y;
+    // High over town: the tallest top near this whole cell allows longer steps.
+    bound = max(bound, min(max(g, y - tall.x), max(CELL_NEAR, g)));
+    // A ray above everything on this cell's list goes on to the cell's edge, unless
+    // it comes down to their tops first.
+    if (y > tall.y && dot(gMarchDir, gMarchDir) > 0.5) {
+      float down = -gMarchDir.y;
+      float allow = down > 1.0e-4 ? (y - tall.y) / down : 1.0e5;
+      bound = max(bound, min(cellExit(p, c, gMarchDir) + BLD_REACH - 0.7, allow));
+    }
+    if (bound > 0.4) return bound;
+  }
   vec4 cell = texelFetch(uCityCells, c, 0);
   // Buildings not on this cell's list are further than this.
   float d = cellExit(p, c, gMarchDir) + BLD_REACH;
@@ -123,15 +143,20 @@ float lampsSD(vec3 p, bool rec) {
   gReal = false;
   ivec2 c = cityCell(p.xz);
   if (c.x < 0) return 1.0e3;
+  float y = p.y - CITY_Y;
+  // The head is 0.24 m thick; keep it at least a pixel and a half on screen.
+  float grow = max(0.0, 0.75 * uMarchPixel * distance(p, uCamPos) - 0.12);
+  if (rec) gLampGrow = grow;
+  if (!rec) {
+    // No post near: the near field says how far the nearest one is.
+    float lb = max(cityNear(p.xz).a - FIELD_ERR - 2.3 - grow, y - LAMP_H - 0.5 - grow);
+    if (lb > 0.4) return lb;
+  }
   vec4 cell = texelFetch(uCityCells, c + ivec2(0, uCityN.y), 0);
   // Lamps not on this cell's list stand more than 20 m away.
   float d = cellExit(p, c, gMarchDir) + 17.5;
   int n = int(cell.y);
   int start = int(cell.x);
-  float y = p.y - CITY_Y;
-  // The head is 0.24 m thick; keep it at least a pixel and a half on screen.
-  float grow = max(0.0, 0.75 * uMarchPixel * distance(p, uCamPos) - 0.12);
-  if (rec) gLampGrow = grow;
   float best = 1.0e9;
   for (int k = ZERO; k < 16; k++) {
     if (k >= n) break;

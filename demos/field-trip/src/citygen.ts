@@ -25,6 +25,16 @@ export const MASK_NX = (GRID_NX * CELL) / MASK_RES;
 export const MASK_NZ = (GRID_NZ * CELL) / MASK_RES;
 /** Width of the data textures, texels. */
 export const TEX_W = 1024;
+// The near-field texture: what is close to each 2 m square of town (see cityField below).
+export const FIELD_RES = 2;
+export const FIELD_NX = (GRID_NX * CELL) / FIELD_RES;
+export const FIELD_NZ = (GRID_NZ * CELL) / FIELD_RES;
+/** How far a filtered sample of a 1-Lipschitz field can overstate it: half a texel's diagonal. */
+export const FIELD_ERR = 1.42;
+/** Values beyond these are stored as these: the true distance is at least as far. */
+export const FIELD_CAP = { road: 16, bld: 48, lamp: 24, near: 32 };
+/** Each cell also knows the tallest building top within this of the cell. */
+export const CELL_NEAR = 96;
 
 export const MAIN_HW = 7.0; // half-width of a main road's carriageway, metres
 export const MINOR_HW = 4.6;
@@ -737,7 +747,7 @@ export function generateCity(seed = 7): CityPlan {
 // ---------------------------------------------------------------- tables for the shader
 
 export interface CityTables {
-  /** GRID_NX x (2 GRID_NZ) RGBA: rows 0..NZ-1 (segStart, segCount, bldStart, bldCount), then (lampStart, lampCount, 0, 0). */
+  /** GRID_NX x (2 GRID_NZ) RGBA: rows 0..NZ-1 (segStart, segCount, bldStart, bldCount), then (lampStart, lampCount, tallest top within CELL_NEAR, tallest top on the cell's list). */
   cells: Float32Array;
   list: Float32Array; // TEX_W wide, R
   listRows: number;
@@ -749,6 +759,8 @@ export interface CityTables {
   lampRows: number;
   /** MASK_NX x MASK_NZ RGBA8: tree density, grass, distance to tree ground (m), 0. */
   mask: Uint8Array;
+  /** FIELD_NX x FIELD_NZ RGBA half floats, see nearField. */
+  field: Uint16Array;
   stats: { segs: number; blds: number; lamps: number; maxSegs: number; maxBlds: number; maxLamps: number };
 }
 
@@ -818,6 +830,16 @@ export function cityTables(plan: CityPlan): CityTables {
     });
   });
 
+  // The tallest top near each cell, for rays passing high over town.
+  const tallNear = new Float32Array(ncell);
+  blds.forEach((b) => {
+    const top = bldTop(b);
+    const r = Math.hypot(b.hx, b.hz) + CELL_NEAR;
+    forCells(b.x - r, b.z - r, b.x + r, b.z + r, (c, cx, cz) => {
+      const ox = Math.max(Math.abs(b.x - cx) - half, 0), oz = Math.max(Math.abs(b.z - cz) - half, 0);
+      if (Math.hypot(ox, oz) < r && top > tallNear[c]) tallNear[c] = top;
+    });
+  });
   const cells = new Float32Array(GRID_NX * GRID_NZ * 2 * 4);
   const list: number[] = [];
   let maxSegs = 0, maxBlds = 0, maxLamps = 0;
@@ -832,6 +854,8 @@ export function cityTables(plan: CityPlan): CityTables {
     const c2 = (ncell + c) * 4;
     cells[c2] = list.length;
     cells[c2 + 1] = lampLists[c].length;
+    cells[c2 + 2] = tallNear[c];
+    cells[c2 + 3] = bldLists[c].reduce((m, i) => Math.max(m, bldTop(blds[i])), 0);
     list.push(...lampLists[c]);
     maxSegs = Math.max(maxSegs, segLists[c].length);
     maxBlds = Math.max(maxBlds, bldLists[c].length);
@@ -851,6 +875,7 @@ export function cityTables(plan: CityPlan): CityTables {
     blds: bldT.data, bldRows: bldT.rows,
     lamps: lampT.data, lampRows: lampT.rows,
     mask: groundMask(plan, segLists, bldLists),
+    field: toHalf(nearField(plan)),
     stats: { segs: segs.length, blds: blds.length, lamps: lamps.length, maxSegs, maxBlds, maxLamps },
   };
 }
@@ -927,6 +952,121 @@ function groundMask(plan: CityPlan, segLists: number[][], bldLists: number[][]):
     // Filtered between texels, so take off a texel's worth to stay on the safe side.
     out[k * 4 + 2] = Math.min(255, Math.max(0, Math.floor(dist[k] - MASK_RES * 1.5)));
     out[k * 4 + 3] = 255;
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------- near field
+
+/** Highest point of a building above the street (masts, crowns, roofs included). */
+export function bldTop(b: Building): number {
+  const pitched = b.kind === 4 ? b.h + 0.75 * (b.hz + 0.5) + 0.5 : 0;
+  return Math.max(b.h * 1.14 + 4, pitched);
+}
+
+/** Distance on the ground from (x, z) to a building's footprint (negative inside). */
+export function bldFootDist(b: Building, x: number, z: number): number {
+  const wx = x - b.x, wz = z - b.z;
+  const lx = Math.abs(wx * b.c + wz * b.s) - b.hx, lz = Math.abs(-wx * b.s + wz * b.c) - b.hz;
+  return Math.hypot(Math.max(lx, 0), Math.max(lz, 0)) + Math.min(Math.max(lx, lz), 0);
+}
+
+/**
+ * For every 2 m square of town, sampled at its centre, RGBA:
+ *   R  signed distance to the nearest carriageway edge (negative on the carriageway)
+ *   G  distance to the nearest building footprint
+ *   B  the tallest building top within FIELD_CAP.near + a texel diagonal
+ *   A  distance to the nearest lamp post
+ * Distances are capped (FIELD_CAP). Every distance is 1-Lipschitz, so a filtered
+ * sample is within FIELD_ERR of the truth; the B radius is wide enough that a
+ * filtered sample still covers every building within FIELD_CAP.near of the point.
+ * The shader asks this one texel instead of walking the cell lists on every step of
+ * a ray, and only walks the lists when something is actually close.
+ */
+export function nearField(plan: CityPlan): Float32Array {
+  const n = FIELD_NX * FIELD_NZ;
+  const out = new Float32Array(n * 4);
+  for (let k = 0; k < n; k++) {
+    out[k * 4] = FIELD_CAP.road;
+    out[k * 4 + 1] = FIELD_CAP.bld;
+    out[k * 4 + 2] = 0;
+    out[k * 4 + 3] = FIELD_CAP.lamp;
+  }
+  // The texels whose centres lie in a box, as index ranges.
+  const range = (lo: number, hi: number, o: number, nmax: number): [number, number] => [
+    Math.max(0, Math.floor((lo - o) / FIELD_RES - 0.5)),
+    Math.min(nmax - 1, Math.ceil((hi - o) / FIELD_RES - 0.5)),
+  ];
+  const cx = (i: number) => GRID_X0 + (i + 0.5) * FIELD_RES;
+  const cz = (j: number) => GRID_Z0 + (j + 0.5) * FIELD_RES;
+  for (const s of plan.segs) {
+    const r = s.hw + FIELD_CAP.road;
+    const [i0, i1] = range(Math.min(s.ax, s.bx) - r, Math.max(s.ax, s.bx) + r, GRID_X0, FIELD_NX);
+    const [j0, j1] = range(Math.min(s.az, s.bz) - r, Math.max(s.az, s.bz) + r, GRID_Z0, FIELD_NZ);
+    for (let j = j0; j <= j1; j++) {
+      const pz = cz(j) - s.az;
+      for (let i = i0; i <= i1; i++) {
+        const px = cx(i) - s.ax;
+        const u = px * s.dx + pz * s.dz, v = -px * s.dz + pz * s.dx;
+        const du = u < 0 ? u : u > s.len ? u - s.len : 0;
+        const e = Math.sqrt(du * du + v * v) - s.hw;
+        const k = (j * FIELD_NX + i) * 4;
+        if (e < out[k]) out[k] = e;
+      }
+    }
+  }
+  const nearR = FIELD_CAP.near + 2 * FIELD_ERR;
+  for (const b of plan.blds) {
+    const r = Math.hypot(b.hx, b.hz) + Math.max(FIELD_CAP.bld, nearR);
+    const top = bldTop(b);
+    const [i0, i1] = range(b.x - r, b.x + r, GRID_X0, FIELD_NX);
+    const [j0, j1] = range(b.z - r, b.z + r, GRID_Z0, FIELD_NZ);
+    for (let j = j0; j <= j1; j++) {
+      const wz = cz(j) - b.z;
+      for (let i = i0; i <= i1; i++) {
+        const wx = cx(i) - b.x;
+        const lx = Math.abs(wx * b.c + wz * b.s) - b.hx, lz = Math.abs(-wx * b.s + wz * b.c) - b.hz;
+        const ox = lx > 0 ? lx : 0, oz = lz > 0 ? lz : 0;
+        const d = Math.sqrt(ox * ox + oz * oz) + Math.min(Math.max(lx, lz), 0);
+        const k = (j * FIELD_NX + i) * 4;
+        if (d < out[k + 1]) out[k + 1] = d;
+        if (d < nearR && top > out[k + 2]) out[k + 2] = top;
+      }
+    }
+  }
+  for (const l of plan.lamps) {
+    const r = FIELD_CAP.lamp;
+    const [i0, i1] = range(l.x - r, l.x + r, GRID_X0, FIELD_NX);
+    const [j0, j1] = range(l.z - r, l.z + r, GRID_Z0, FIELD_NZ);
+    for (let j = j0; j <= j1; j++) {
+      const dz = cz(j) - l.z;
+      for (let i = i0; i <= i1; i++) {
+        const dx = cx(i) - l.x;
+        const d = Math.sqrt(dx * dx + dz * dz);
+        const k = (j * FIELD_NX + i) * 4 + 3;
+        if (d < out[k]) out[k] = d;
+      }
+    }
+  }
+  return out;
+}
+
+/** Float32 to IEEE half floats (round to nearest; the values here are small). */
+export function toHalf(src: Float32Array): Uint16Array {
+  const f = new Float32Array(1);
+  const u = new Uint32Array(f.buffer);
+  const out = new Uint16Array(src.length);
+  for (let i = 0; i < src.length; i++) {
+    f[0] = src[i];
+    const x = u[0];
+    const sign = (x >>> 16) & 0x8000;
+    let e = ((x >>> 23) & 0xff) - 127 + 15;
+    let m = x & 0x7fffff;
+    if (e <= 0) { out[i] = sign; continue; }
+    if (e >= 31) { out[i] = sign | 0x7bff; continue; }
+    m += 0x1000; // round
+    if (m & 0x800000) { m = 0; e++; }
+    out[i] = sign | (e << 10) | (m >>> 13);
   }
   return out;
 }

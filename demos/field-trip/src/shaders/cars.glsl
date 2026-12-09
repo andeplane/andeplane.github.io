@@ -129,6 +129,9 @@ float carsSD(vec3 p, bool rec) {
     if (dot(gMarchDir, gMarchDir) < 0.5) return y - CAR_TOP;
     return gMarchDir.y < -1.0e-4 ? (y - CAR_TOP) / -gMarchDir.y : 1.0e3;
   }
+  // Off the carriageways, by the near field: no car is nearer than this.
+  float e = cityNear(p.xz).r - FIELD_ERR;
+  if (!rec && e > 1.6) return length(vec2(e + 1.35, max(y - CAR_TOP, 0.0)));
   // Only the roads whose carriageway this point is on can have a car near it.
   roadQuery(p.xz);
   // Above the roofs: whatever the lanes hold, it is at least this far below.
