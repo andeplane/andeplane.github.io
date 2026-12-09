@@ -72,14 +72,17 @@ float treesSD(vec3 p, float ground, float city) {
   // Above the treeline the nearest tree is as far away as the ground needs to drop.
   if (fit < 0.06) return max(d, (ground - 455.0) * 0.3);
   if (city > 46.0) {
-    // Deep in town only parks have trees, and a tree never leans out of its block.
+    // In town trees only stand inside lots (parks and unbuilt blocks), and a canopy
+    // reaches at most 5 m beyond its trunk's square.
     vec2 blk = floor(p.xz / BLK + 0.5);
-    if (blockInCity(blk) && blockInfo(blk).y < 0.5) {
-      if (city < 105.0) return d;
-      // The nearest canopy is across the street, in a neighbouring block's lot.
-      vec2 qb = abs(p.xz - blk * BLK);
-      return BLK - LOT_HALF - 2.5 - max(qb.x, qb.y);
-    }
+    vec2 qb = abs(p.xz - blk * BLK);
+    bool built = blockInCity(blk) && blockInfo(blk).y < 0.5;
+    if (built && city < 140.0) return d;
+    float own = built ? 1.0e9 : sdBox2(qb, vec2(LOT_HALF - 2.5));
+    float next = BLK - max(qb.x, qb.y) - (LOT_HALF - 2.5);
+    // Well inside town every lot around is in town too, so this holds for the neighbours.
+    float clear = min(own, city > 140.0 ? next : 1.0e9) - 5.0;
+    if (clear > d) return clear;
   }
   float y = p.y - ground;
   vec2 i0 = floor(p.xz / TREE_CELL - 0.5);

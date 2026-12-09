@@ -121,6 +121,10 @@ float terrainH(vec2 p, int oct) {
   return terrainCore(p, -1.0e5, oct);
 }
 
+// The direction of the ray being marched, or zero when map() is asked about a point
+// for any other reason (normals, shadows, collisions).
+vec3 gMarchDir = vec3(0.0);
+
 // Conservative distance from p to the ground.
 float terrainSD(vec3 p) {
   float h = terrainCore(p.xz, p.y, gOct);
@@ -129,6 +133,22 @@ float terrainSD(vec3 p) {
   if (gCity > 0.0) {
     float flatD = p.y - (CITY_Y + 0.16);
     float dFlat = max(flatD, gClear * 0.6);
+    // Town is flat: nothing of the ground stands above the kerbs. A ray being marched
+    // can go straight to that height, instead of creeping along a street at eye height
+    // in steps no longer than its height above the road.
+    if (dot(gMarchDir, gMarchDir) > 0.5) {
+      float down = max(-gMarchDir.y, 1.0e-5);
+      if (flatD > 0.05) {
+        dFlat = max(dFlat, gMarchDir.y < -1.0e-4 ? flatD / down : 1.0e5);
+      } else {
+        // Below kerb height, over the roadway: straight on to the road, or to the
+        // nearest kerb line, whichever comes first.
+        vec2 q = abs(p.xz - BLK * floor(p.xz / BLK + 0.5));
+        float kerbLine = abs(max(q.x, q.y) - 38.94) - 0.08;
+        float road = p.y - CITY_Y;
+        if (road > 0.02 && kerbLine > 0.0) dFlat = max(dFlat, min(road / down, kerbLine));
+      }
+    }
     return min(dFlat, max(gCity * 0.5, gClear * 0.45));
   }
   return gClear * gSlopeK;

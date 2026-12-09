@@ -23,7 +23,8 @@ vec2 objectsMap(vec3 p, float ground, float city) {
       if (b < d) { d = b; m = gReal ? M_BUILDING : 0.0; }
       if (city > 0.0 && p.y < CITY_Y + 9.5) {
         float cam = distance(p, uCamPos);
-        if (cam < 1200.0) {
+        // Beyond this a car is a few pixels, and every one a ray passes costs steps.
+        if (cam < (uQuality > 1 ? 1200.0 : (uQuality > 0 ? 800.0 : 500.0))) {
           float c = carsSD(p);
           if (c < d) { d = c; m = gReal ? M_CAR : 0.0; }
         }
@@ -66,7 +67,7 @@ float gSteps = 0.0;
 
 // Sphere tracing: step along the ray by the distance the world says is free.
 // Returns the hit distance, or -1.
-float march(vec3 ro, vec3 rd, float tmin, float tmax, int maxSteps, out float mat) {
+float marchRay(vec3 ro, vec3 rd, float tmin, float tmax, int maxSteps, out float mat) {
   float t = tmin;
   float lastD = 1.0e9;
   float lastM = 0.0;
@@ -95,7 +96,33 @@ float march(vec3 ro, vec3 rd, float tmin, float tmax, int maxSteps, out float ma
     mat = lastM;
     return t;
   }
+  // Out of steps somewhere in the middle (along a busy street, through a forest):
+  // finish with steps of at least a pixel and a half, and a hit test as coarse. It may
+  // clip a far lamp post, but the mountain at the end of the street keeps its base.
+  for (int i = ZERO; i < 64; i++) {
+    vec3 p = ro + rd * t;
+    gOct = octMarch(t);
+    gAmpCut = 0.3 * uMarchPixel * t;
+    vec2 h = map(p);
+    gSteps += 1.0;
+    // Steps of at least 2.5 % of the distance: thin things may be stepped over, but a
+    // step that lands inside something big (a hill, a building) counts as a hit.
+    float least = 0.025 * t + 1.5 * uMarchPixel * t;
+    if (h.y > 0.5 && h.x < 1.5 * uMarchPixel * t) {
+      mat = h.y;
+      return t;
+    }
+    t += max(h.x, least);
+    if (t > tmax || (p.y > WORLD_TOP && rd.y > 0.0)) return -1.0;
+  }
   return -1.0;
+}
+
+float march(vec3 ro, vec3 rd, float tmin, float tmax, int maxSteps, out float mat) {
+  gMarchDir = rd;
+  float t = marchRay(ro, rd, tmin, tmax, maxSteps, mat);
+  gMarchDir = vec3(0.0);
+  return t;
 }
 
 // Soft shadow: how much of the light a point sees, from how closely the ray to the

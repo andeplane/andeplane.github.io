@@ -47,6 +47,10 @@ float laneCars(vec3 p, bool alongZ) {
   float y = p.y - CITY_Y;
   gCarReal = false;
   if (abs(off) > 5.6) return length(vec2(abs(off) - 3.2, max(y - CAR_TOP, 0.0)));
+  // Above the roofs: whatever the lanes hold, it is at least this far below. Without
+  // this, a ray along a street at eye height crawls past every car in 1 m steps and
+  // runs out of steps long before the end of the street.
+  float above = y - CAR_TOP;
   float sgn = off > 0.0 ? 1.0 : -1.0;
   // Keep right: the lane on each side of the centre line has its own direction.
   float dir = sgn * (alongZ ? 1.0 : -1.0);
@@ -56,9 +60,9 @@ float laneCars(vec3 p, bool alongZ) {
   float k = floor(mm / SLOT);
   // The other lane's cars keep to their side.
   float d = abs(off) + 1.1;
-  if (k > 3.5) return min(d, min(mm - 4.0 * SLOT, BLK - mm) + 1.3);
+  if (k > 3.5) return max(above, min(d, min(mm - 4.0 * SLOT, BLK - mm) + 1.3));
   float xl = mm - (k + 0.5) * SLOT;
-  d = min(d, 5.1 - abs(xl));
+  d = max(above, min(d, 5.1 - abs(xl)));
   vec2 centre;
   vec4 r = carSlot(road, alongZ, dir, n, k, centre);
   if (r.x < 0.0) return d;
