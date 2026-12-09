@@ -33,22 +33,58 @@ vec3 smoothLod(vec2 uv, float lod) {
          (textureLod(uScene, vec2(h0.x, h1.y), lod).rgb * g0.x + textureLod(uScene, vec2(h1.x, h1.y), lod).rgb * g1.x) * g1.y;
 }
 
+// Light spans a huge range: a lamp next to a night sky is thousands of times brighter.
+// Averaging such values lets the bright one win, which turns every enlarged edge into
+// hard blocks. So the enlarging is done on values squashed into 0..1 and undone after.
+vec3 squash(vec3 c) {
+  return c / (1.0 + max(c.r, max(c.g, c.b)));
+}
+vec3 unsquash(vec3 c) {
+  return c / max(1.0 - max(c.r, max(c.g, c.b)), 0.004);
+}
+
+// Catmull-Rom weights for the four samples around a position f between the middle two.
+vec4 cubic(float f) {
+  float f2 = f * f, f3 = f2 * f;
+  return vec4(-0.5 * f3 + f2 - 0.5 * f, 1.5 * f3 - 2.5 * f2 + 1.0, -1.5 * f3 + 2.0 * f2 + 0.5 * f, 0.5 * f3 - 0.5 * f2);
+}
+
+// The scene is drawn at a lower resolution than the screen: enlarge it with a smooth
+// curve through sixteen neighbours instead of straight lines between four.
+vec3 enlarge(vec2 uv, float gain) {
+  ivec2 size = textureSize(uScene, 0);
+  vec2 st = uv * vec2(size) - 0.5;
+  vec2 f = fract(st);
+  ivec2 base = ivec2(floor(st)) - 1;
+  vec4 wx = cubic(f.x), wy = cubic(f.y);
+  vec3 sum = vec3(0.0);
+  vec3 lo = vec3(1.0), hi = vec3(0.0);
+  for (int j = 0; j < 4; j++) {
+    for (int i = 0; i < 4; i++) {
+      vec3 c = squash(texelFetch(uScene, clamp(base + ivec2(i, j), ivec2(0), size - 1), 0).rgb * gain);
+      sum += c * wx[i] * wy[j];
+      if (i > 0 && i < 3 && j > 0 && j < 3) {
+        lo = min(lo, c);
+        hi = max(hi, c);
+      }
+    }
+  }
+  // Keep the curve's overshoot small, so edges get crisp but grow no halos.
+  vec3 room = (hi - lo) * 0.12;
+  return unsquash(clamp(sum, lo - room, hi + room));
+}
+
 void main() {
   vec2 uv = gl_FragCoord.xy / uOutRes;
-  vec3 col = textureLod(uScene, uv, 0.0).rgb;
-  if (uSharpen > 0.0) {
-    // The scene is drawn at a lower resolution than the screen; win back some edge.
-    vec2 px = 1.0 / vec2(textureSize(uScene, 0));
-    vec3 blur = (textureLod(uScene, uv + vec2(px.x, 0.0), 0.0).rgb + textureLod(uScene, uv - vec2(px.x, 0.0), 0.0).rgb +
-                 textureLod(uScene, uv + vec2(0.0, px.y), 0.0).rgb + textureLod(uScene, uv - vec2(0.0, px.y), 0.0).rgb) * 0.25;
-    col = max(col + (col - blur) * uSharpen, 0.0);
-  }
-#ifndef LDR
+#ifdef LDR
+  vec3 col = uSharpen > 0.0 ? enlarge(uv, 1.0) : textureLod(uScene, uv, 0.0).rgb;
+#else
+  // From here on the light is scaled by the exposure.
+  vec3 col = uSharpen > 0.0 ? enlarge(uv, uExposure) : textureLod(uScene, uv, 0.0).rgb * uExposure;
   if (uBloom > 0.0) {
     vec3 b = smoothLod(uv, 2.0) * 0.3 + smoothLod(uv, 3.0) * 0.25 + smoothLod(uv, 4.0) * 0.2 + smoothLod(uv, 5.0) * 0.15 + smoothLod(uv, 6.0) * 0.1;
-    col = mix(col, b, uBloom);
+    col = mix(col, b * uExposure, uBloom);
   }
-  col *= uExposure;
   // ACES-like filmic curve (Narkowicz's fit).
   col = (col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14);
   col = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));

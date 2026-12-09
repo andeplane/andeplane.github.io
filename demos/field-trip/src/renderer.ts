@@ -58,6 +58,7 @@ interface Program {
 export class Renderer {
   readonly gl: WebGL2RenderingContext;
   readonly hdr: boolean;
+  private syncPixel = new Uint8Array(4);
   readonly canQuery: boolean;
   private scene!: Program;
   private post!: Program;
@@ -285,6 +286,17 @@ export class Renderer {
     gl.uniform1f(pu.uSharpen, this.sceneW < this.canvas.width * 0.95 ? 0.35 : 0);
     gl.uniform1f(pu.uSeed, (this.frame * 7.13) % 97);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  /**
+   * Wait until the picture just drawn is finished, by reading one pixel of it back. The
+   * time from the start of the frame to the end of this call is the graphics card's
+   * real work for the frame, which is what the resolution control needs to know.
+   */
+  sync(): void {
+    const gl = this.gl;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, this.syncPixel);
   }
 
   /** Ask the world what is around the body. Null when the GPU cannot answer. */

@@ -90,7 +90,7 @@ let exposure = 1;
 let locked = false;
 let sliderHeld = false;
 const loadStart = performance.now();
-const resolution = new Resolution(isTouch ? 0.45 : 0.6);
+const resolution = new Resolution(isTouch ? 0.5 : 0.6);
 if (params.has('scale')) resolution.fix(numberParam('scale', 1));
 
 // ---------------------------------------------------------------- small UI helpers
@@ -147,10 +147,18 @@ function changeView(next: number, how: 'key' | 'button' | 'auto'): void {
   if (how !== 'auto') usage.viewChanged(VIEWS[view], how);
 }
 
+/** Lowest, comfortable and highest render scale for the quality level (see resolution.ts). */
+function applyResolutionRange(): void {
+  // Below about a third of the screen's CSS resolution the picture is too soft to be worth its frame rate.
+  if (quality === 0) resolution.setRange(0.35, 0.5, 0.8);
+  else if (quality === 1) resolution.setRange(0.4, 0.55, 1.25);
+  else resolution.setRange(0.5, 0.75, 2);
+}
+
 function changeQuality(next: number, how: 'button' | 'auto'): void {
   quality = next;
   qualitySelect.value = String(quality);
-  resolution.setRange(quality === 0 ? 0.25 : 0.3, quality === 0 ? 0.6 : quality === 1 ? 1 : 1.5);
+  applyResolutionRange();
   usage.qualityChanged(QUALITIES[quality], how);
 }
 
@@ -273,7 +281,7 @@ intro.hidden = !inIntro;
 canvas.tabIndex = 0;
 changeView(view, 'auto');
 qualitySelect.value = String(quality);
-resolution.setRange(quality === 0 ? 0.25 : 0.3, quality === 0 ? 0.6 : quality === 1 ? 1 : 1.5);
+applyResolutionRange();
 updateModeButtons();
 setClockRunning(clockRunning);
 
@@ -297,6 +305,7 @@ let last = performance.now();
 let lastClock = '';
 let statsTimer = 0;
 let slowSeconds = 0;
+let workMs = 0;
 
 function frame(now: number): void {
   const dtMs = now - last;
@@ -312,10 +321,11 @@ function frame(now: number): void {
   const cssH = window.innerHeight;
   const outScale = Math.min(window.devicePixelRatio || 1, 2, 2560 / cssW);
   renderer.setOutputSize(Math.round(cssW * outScale), Math.round(cssH * outScale));
-  resolution.frame(dtMs);
+  resolution.frame(dtMs, workMs);
   const scale = Math.min(resolution.scale, outScale);
   renderer.setSceneSize(cssW * scale, cssH * scale);
 
+  const workStart = performance.now();
   const f = frameParams();
   const target = skyState(tod).exposure;
   exposure += (target - exposure) * (1 - Math.exp(-dt * 2.5));
@@ -328,6 +338,8 @@ function frame(now: number): void {
     f.camera.pos = player.pos;
   }
   renderer.render(f);
+  renderer.sync();
+  workMs = performance.now() - workStart;
 
   // The clock and the slider follow the sun.
   const text = clockText(tod);
@@ -342,9 +354,10 @@ function frame(now: number): void {
   if (statsTimer > 500) {
     statsTimer = 0;
     const [w, h] = renderer.sceneSize;
-    stats.textContent = `${Math.round(resolution.fps)} fps · ${w}×${h}`;
-    // If even the smallest picture cannot keep up, drop a quality level, once per level.
-    slowSeconds = resolution.atFloor && resolution.fps < 24 ? slowSeconds + 0.5 : 0;
+    // The line break only shows on touch screens, where the readout is narrow.
+    stats.textContent = `${Math.round(resolution.fps)} fps · ${Math.round(resolution.workMs)} ms\n${w}×${h}`;
+    // If even the smallest picture cannot hold 30 frames per second, drop a quality level, once per level.
+    slowSeconds = resolution.atFloor && resolution.target === 30 ? slowSeconds + 0.5 : 0;
     if (slowSeconds >= 4 && quality > 0 && !inIntro) {
       slowSeconds = 0;
       changeQuality(quality - 1, 'auto');
