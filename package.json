@@ -5,10 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "npm run build:demos && npm run test:demo-pages && tsc -b && vite build && npm run build:seo",
+    "build": "npm run build:demos && npm run test:demo-pages && tsc -b && vite build && npm run build:ssr && npm run build:seo",
     "preview": "vite preview",
     "build:demos": "node scripts/build-demos.mjs",
     "test:neural-operators": "node --experimental-strip-types --test tests/neural-operators/*.test.ts",
+    "build:ssr": "vite build --ssr src/entry-server.tsx --outDir dist-ssr",
     "build:seo": "node --experimental-strip-types scripts/build-seo.mjs",
     "test:seo": "node --experimental-strip-types --test tests/seo/*.test.ts",
     "test:fno-sketch": "node --experimental-strip-types --test tests/fno-sketch/*.test.ts",
