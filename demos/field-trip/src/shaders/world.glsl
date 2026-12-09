@@ -12,24 +12,28 @@ bool gShadowPass = false;
 
 // Everything that stands on the ground. The second component is the material, or 0
 // when the distance is only a safe step and not a surface.
-vec2 objectsMap(vec3 p, float ground, float city) {
+// cars: whether traffic is looked at. Always a constant where it is called, so the
+// traffic code is only compiled into the places that need it.
+// rec: leave the nearest object's details in globals for shading (only there).
+vec2 objectsMap(vec3 p, float ground, float city, bool cars, bool rec) {
   float d = 1.0e5;
   float m = 0.0;
   float clearance = p.y - ground;
 #ifdef FEATURE_CITY
   if (city > -90.0) {
     if (p.y < CITY_TOP) {
-      float b = buildingsSD(p);
+      float b = buildingsSD(p, rec);
       if (b < d) { d = b; m = gReal ? M_BUILDING : 0.0; }
       if (city > 0.0 && p.y < CITY_Y + 9.5) {
         float cam = distance(p, uCamPos);
-        // Beyond this a car is a few pixels, and every one a ray passes costs steps.
-        if (cam < (uQuality > 1 ? 1200.0 : (uQuality > 0 ? 800.0 : 500.0))) {
-          float c = carsSD(p);
+        // Beyond this a car is about a pixel tall, and every car a ray passes costs
+        // steps: a ray skimming a street has to edge past each one.
+        if (cars && cam < clamp(1.3 / uMarchPixel, 120.0, uQuality > 1 ? 900.0 : 600.0)) {
+          float c = carsSD(p, rec);
           if (c < d) { d = c; m = gReal ? M_CAR : 0.0; }
         }
         if (cam < 260.0 && !gShadowPass) {
-          float l = lampsSD(p);
+          float l = lampsSD(p, rec);
           if (l < d) { d = l; m = gReal ? M_LAMP : 0.0; }
         }
       } else if (city > 0.0) {
@@ -48,7 +52,7 @@ vec2 objectsMap(vec3 p, float ground, float city) {
   if (camDist > 445.0) {
     d = min(d, camDist - 415.0);
   } else if (clearance < TREE_LAYER) {
-    float t = treesSD(p, ground, city);
+    float t = treesSD(p, ground, city, rec);
     if (t < d) { d = t; m = gReal ? M_TREE : 0.0; }
   } else {
     d = min(d, (clearance - TREE_TOP) * gSlopeK);
@@ -57,9 +61,9 @@ vec2 objectsMap(vec3 p, float ground, float city) {
   return vec2(d, m);
 }
 
-vec2 map(vec3 p) {
+vec2 map(vec3 p, bool cars) {
   float d = terrainSD(p);
-  vec2 o = objectsMap(p, gGround, gCity);
+  vec2 o = objectsMap(p, gGround, gCity, cars, false);
   return o.x < d ? o : vec2(d, M_GROUND);
 }
 
@@ -67,7 +71,7 @@ float gSteps = 0.0;
 
 // Sphere tracing: step along the ray by the distance the world says is free.
 // Returns the hit distance, or -1.
-float marchRay(vec3 ro, vec3 rd, float tmin, float tmax, int maxSteps, out float mat) {
+float marchRay(vec3 ro, vec3 rd, float tmin, float tmax, int maxSteps, bool cars, out float mat) {
   float t = tmin;
   float lastD = 1.0e9;
   float lastM = 0.0;
@@ -76,7 +80,7 @@ float marchRay(vec3 ro, vec3 rd, float tmin, float tmax, int maxSteps, out float
     vec3 p = ro + rd * t;
     gOct = octMarch(t);
     gAmpCut = 0.3 * uMarchPixel * t;
-    vec2 h = map(p);
+    vec2 h = map(p, cars);
     gSteps += 1.0;
     if (h.y > 0.5) {
       if (h.x < 0.5 * uMarchPixel * t + 0.0015) {
@@ -103,7 +107,7 @@ float marchRay(vec3 ro, vec3 rd, float tmin, float tmax, int maxSteps, out float
     vec3 p = ro + rd * t;
     gOct = octMarch(t);
     gAmpCut = 0.3 * uMarchPixel * t;
-    vec2 h = map(p);
+    vec2 h = map(p, cars);
     gSteps += 1.0;
     // Steps of at least 2.5 % of the distance: thin things may be stepped over, but a
     // step that lands inside something big (a hill, a building) counts as a hit.
@@ -118,9 +122,9 @@ float marchRay(vec3 ro, vec3 rd, float tmin, float tmax, int maxSteps, out float
   return -1.0;
 }
 
-float march(vec3 ro, vec3 rd, float tmin, float tmax, int maxSteps, out float mat) {
+float march(vec3 ro, vec3 rd, float tmin, float tmax, int maxSteps, bool cars, out float mat) {
   gMarchDir = rd;
-  float t = marchRay(ro, rd, tmin, tmax, maxSteps, mat);
+  float t = marchRay(ro, rd, tmin, tmax, maxSteps, cars, mat);
   gMarchDir = vec3(0.0);
   return t;
 }
@@ -132,10 +136,13 @@ float softShadow(vec3 ro, vec3 rd, float tmin, int maxSteps) {
   float t = tmin;
   gShadowPass = true;
   gAmpCut = 0.0;
+  // A shadow ray is a ray too: things that know their extent along it may say so.
+  gMarchDir = rd;
   for (int i = ZERO; i < maxSteps; i++) {
     vec3 p = ro + rd * t;
     gOct = min(octFor(t * 4.0 + 60.0), 7);
-    vec2 m = map(p);
+    // Cars cast no shadow: they are small, and the traffic code is costly.
+    vec2 m = map(p, false);
     float h = m.x;
     if (m.y > 0.5) res = min(res, 14.0 * h / t);
     if (res < 0.004) break;
@@ -143,6 +150,7 @@ float softShadow(vec3 ro, vec3 rd, float tmin, int maxSteps) {
     if (p.y > WORLD_TOP || t > 9000.0) break;
   }
   gShadowPass = false;
+  gMarchDir = vec3(0.0);
   res = saturate(res);
   return res * res * (3.0 - 2.0 * res);
 }
@@ -152,7 +160,17 @@ vec3 objectNormal(vec3 p, float ground, float city, float t) {
   vec3 n = vec3(0.0);
   for (int i = ZERO; i < 4; i++) {
     vec3 k = 2.0 * vec3(float(((i + 3) >> 1) & 1), float((i >> 1) & 1), float(i & 1)) - 1.0;
-    n += k * objectsMap(p + k * e, ground, city).x;
+    n += k * objectsMap(p + k * e, ground, city, false, false).x;
+  }
+  return normalize(n);
+}
+
+vec3 carNormal(vec3 p, float t) {
+  float e = max(0.004, 0.45 * uPixel * t);
+  vec3 n = vec3(0.0);
+  for (int i = ZERO; i < 4; i++) {
+    vec3 k = 2.0 * vec3(float(((i + 3) >> 1) & 1), float((i >> 1) & 1), float(i & 1)) - 1.0;
+    n += k * carsSD(p + k * e, false);
   }
   return normalize(n);
 }
@@ -163,7 +181,7 @@ float objectsAO(vec3 p, vec3 n, float ground, float city) {
   for (int i = ZERO; i < 4; i++) {
     float h = 0.12 + 0.28 * float(i) + 0.22 * float(i * i);
     vec3 q = p + n * h;
-    vec2 o = objectsMap(q, ground, city);
+    vec2 o = objectsMap(q, ground, city, false, false);
     float d = min(o.y > 0.5 ? o.x : 1.0e3, q.y - ground + 0.05);
     occ += (h - d) * sca;
     sca *= 0.72;

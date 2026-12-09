@@ -5,6 +5,7 @@
 //   query  two pixels that tell the player's body what it touches
 import commonSrc from './shaders/common.glsl?raw';
 import skySrc from './shaders/sky.glsl?raw';
+import cityDataSrc from './shaders/citydata.glsl?raw';
 import terrainSrc from './shaders/terrain.glsl?raw';
 import citySrc from './shaders/city.glsl?raw';
 import carsSrc from './shaders/cars.glsl?raw';
@@ -20,6 +21,7 @@ import vertSrc from './shaders/fullscreen.vert?raw';
 import { cameraBasis, type Camera } from './camera.ts';
 import type { SkyState, Vec3 } from './sky.ts';
 import { BLOCK } from './world.ts';
+import { CELL, GRID_NX, GRID_NZ, GRID_X0, GRID_Z0, MASK_NX, MASK_NZ, MASK_RES, TEX_W, type CityTables } from './citygen.ts';
 
 export interface FrameParams {
   camera: Camera;
@@ -106,6 +108,7 @@ export class Renderer {
   private prevCam: number[] = [1, 0, 0, 0, 1, 0, 0, 0, 1];
   private prevTanFov = 1;
   private skyKey = '';
+  private cityTex: WebGLTexture[] = [];
   readonly canvas: HTMLCanvasElement;
 
   constructor(canvas: HTMLCanvasElement) {
@@ -122,7 +125,7 @@ export class Renderer {
     const defines = ['#define FEATURE_CITY', '#define FEATURE_TREES', '#define FEATURE_REFLECT'];
     if (!this.hdr) defines.push('#define LDR');
     const head = `#version 300 es\n${defines.join('\n')}\n`;
-    const world = [commonSrc, skySrc, terrainSrc, citySrc, carsSrc, treesSrc, worldSrc].join('\n');
+    const world = [commonSrc, skySrc, cityDataSrc, terrainSrc, citySrc, carsSrc, treesSrc, worldSrc].join('\n');
     this.start('scene', vertSrc, head + world + shadeSrc + sceneSrc, (p) => (this.scene = p));
     this.start('post', vertSrc, head + postSrc, (p) => (this.post = p));
     if (this.hdr) this.start('resolve', vertSrc, head + resolveSrc, (p) => (this.resolve = p));
@@ -302,6 +305,41 @@ export class Renderer {
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.skyTex);
     gl.uniform1i(u.uSky, 0);
+    const names = ['uCityCells', 'uCityList', 'uCitySegs', 'uCityBlds', 'uCityLamps', 'uCityMask'];
+    this.cityTex.forEach((tex, i) => {
+      gl.activeTexture(gl.TEXTURE3 + i);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.uniform1i(u[names[i]], 3 + i);
+    });
+    gl.uniform4f(u.uCityGrid, GRID_X0, GRID_Z0, CELL, 1 / CELL);
+    gl.uniform2i(u.uCityN, GRID_NX, GRID_NZ);
+    gl.uniform2f(u.uMaskScale, 1 / (MASK_NX * MASK_RES), 1 / (MASK_NZ * MASK_RES));
+    gl.activeTexture(gl.TEXTURE0);
+  }
+
+  /** Hands the city plan's tables to the shaders. */
+  setCity(t: CityTables): void {
+    const gl = this.gl;
+    const make = (w: number, h: number, internal: number, format: number, type: number, data: ArrayBufferView, linear = false) => {
+      const tex = gl.createTexture()!;
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+      gl.texImage2D(gl.TEXTURE_2D, 0, internal, w, h, 0, format, type, data);
+      const filter = linear ? gl.LINEAR : gl.NEAREST;
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      return tex;
+    };
+    this.cityTex = [
+      make(GRID_NX, GRID_NZ * 2, gl.RGBA32F, gl.RGBA, gl.FLOAT, t.cells),
+      make(TEX_W, t.listRows, gl.R32F, gl.RED, gl.FLOAT, t.list),
+      make(TEX_W, t.segRows, gl.RGBA32F, gl.RGBA, gl.FLOAT, t.segs),
+      make(TEX_W, t.bldRows, gl.RGBA32F, gl.RGBA, gl.FLOAT, t.blds),
+      make(TEX_W, t.lampRows, gl.RGBA32F, gl.RGBA, gl.FLOAT, t.lamps),
+      make(MASK_NX, MASK_NZ, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, t.mask, true),
+    ];
   }
 
   render(f: FrameParams): void {

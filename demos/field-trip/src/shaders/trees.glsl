@@ -53,14 +53,8 @@ bool hedgeHere(float kind, vec2 p) {
 }
 
 float treeDensity(vec2 c, float cf, float ground) {
-  if (cf > 0.0) {
-    // In town: parks, and the green belt of unbuilt blocks around the edge.
-    vec2 cell = floor(c / BLK + 0.5);
-    vec2 q = abs(c - cell * BLK);
-    if (max(q.x, q.y) > LOT_HALF - 2.5) return 0.0;
-    if (!blockInCity(cell)) return 0.4;
-    return blockInfo(cell).y > 0.5 ? 0.62 : 0.0;
-  }
+  // In town: courtyards, gardens and parks, as the plan says.
+  if (cf > 0.0) return cityMask(c).r;
   float dens = 0.025 + 0.9 * smoothstep(0.52, 0.6, landUse(c));
   // Trees along the hedgerows between fields.
   if (dens < 0.5 && ground < 120.0 && farmCluster(c) > 0.4) {
@@ -77,7 +71,7 @@ float treeFit(float ground, float city) {
 }
 
 // One cell's tree, if it has one: its distance from the sample, kept if it is the nearest so far.
-void treeInCell(vec2 cell, vec3 p, float y, float city, float fit, inout float best) {
+void treeInCell(vec2 cell, vec3 p, float y, float city, float fit, inout float best, inout vec4 info) {
   vec4 r = hash42(cell + 0.5);
   vec2 c = (cell + 0.5 + (r.xy - 0.5) * 0.34) * TREE_CELL;
   float cf = abs(city) < 40.0 ? cityField(c) : city;
@@ -104,42 +98,37 @@ void treeInCell(vec2 cell, vec3 p, float y, float city, float fit, inout float b
   dt = min(dt, trunk);
   if (dt < best) {
     best = dt;
-    gTree = vec4(r.w, saturate(q.y / (9.0 * s)), conifer, onTrunk);
+    info = vec4(r.w, saturate(q.y / (9.0 * s)), conifer, onTrunk);
   }
 }
 
-float treesSD(vec3 p, float ground, float city) {
+float treesSD(vec3 p, float ground, float city, bool rec) {
   float fit = treeFit(ground, city) * (1.0 - smoothstep(300.0, 430.0, distance(p, uCamPos)));
   // With no tree in the cells looked at, the nearest canopy is at least this far.
   float d = 3.2;
   gReal = false;
   // Above the treeline the nearest tree is as far away as the ground needs to drop.
   if (fit < 0.06) return max(d, (ground - 455.0) * 0.3);
-  if (city > 46.0) {
-    // In town trees only stand inside lots (parks and unbuilt blocks), and a canopy
-    // reaches at most 5 m beyond its trunk's square.
-    vec2 blk = floor(p.xz / BLK + 0.5);
-    vec2 qb = abs(p.xz - blk * BLK);
-    bool built = blockInCity(blk) && blockInfo(blk).y < 0.5;
-    if (built && city < 140.0) return d;
-    float own = built ? 1.0e9 : sdBox2(qb, vec2(LOT_HALF - 2.5));
-    float next = BLK - max(qb.x, qb.y) - (LOT_HALF - 2.5);
-    // Well inside town every lot around is in town too, so this holds for the neighbours.
-    float clear = min(own, city > 140.0 ? next : 1.0e9) - 5.0;
+  if (city > 12.0) {
+    // In town trees only stand on open ground in the lots; the plan knows how far
+    // that is, and a canopy reaches at most 6 m beyond its trunk.
+    float clear = cityMask(p.xz).b * 255.0 - 6.0;
     if (clear > d) return clear;
   }
   float y = p.y - ground;
   vec2 i0 = floor(p.xz / TREE_CELL - 0.5);
   float best = 1.0e9;
+  vec4 info = vec4(0.0);
   // The four cells whose centres surround the sample.
   for (int j = ZERO; j < 2; j++)
-    for (int i = ZERO; i < 2; i++) treeInCell(i0 + vec2(float(i), float(j)), p, y, city, fit, best);
+    for (int i = ZERO; i < 2; i++) treeInCell(i0 + vec2(float(i), float(j)), p, y, city, fit, best, info);
+  if (rec) gTree = info;
   // Leafy bumps, only worth computing close to a canopy.
-  if (best < 1.6 && gTree.w < 0.5) {
+  if (best < 1.6 && info.w < 0.5) {
     float bump = vnoise3(p * 0.6) - 0.5;
-    best -= fit * (1.3 * bump * (1.0 - gTree.z * 0.6) + 0.3);
+    best -= fit * (1.3 * bump * (1.0 - info.z * 0.6) + 0.3);
     if (best < 0.5) best += fit * 0.28 * (vnoise3(p * 2.3) - 0.5);
-  } else if (best < 1.0e8 && gTree.w < 0.5) {
+  } else if (best < 1.0e8 && info.w < 0.5) {
     best -= 0.95;
   }
   gReal = best * 0.65 < d;

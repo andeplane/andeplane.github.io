@@ -20,12 +20,13 @@ vec3 render(vec3 ro, vec3 rd) {
   }
   float mat;
   int steps = uQuality > 1 ? 220 : (uQuality > 0 ? 160 : 110);
-  float t = march(ro, rd, tmin, tmax, steps, mat);
+  float t = march(ro, rd, tmin, tmax, steps, true, mat);
   gDepth = t > 0.0 ? t : (tW > 0.0 && tW < FAR ? tW : 1.0e5);
   if (uDebug == 1) {
     float s = gSteps / float(steps);
     return mix(mix(vec3(0.02, 0.03, 0.12), vec3(0.1, 0.7, 0.9), saturate(s * 3.0)), vec3(1.0, 0.85, 0.3), saturate(s * 1.5 - 0.5)) + vec3(1.0, 0.0, 0.0) * step(0.98, s);
   }
+  if (uDebug == 4) return 4.0 * vec3(step(40.0, gSteps), step(90.0, gSteps), step(150.0, gSteps));
   if (uDebug == 3) {
     float dd = t > 0.0 ? t : (tW > 0.0 ? tW : FAR);
     return vec3(1.0 - exp(-dd / 600.0)) * vec3(0.9, 0.95, 1.0);
@@ -58,5 +59,5 @@ void main() {
   col = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));
 #endif
   outColor = vec4(max(col, 0.0), gDepth);
-  outAux = vec4(gMotion * 0.5 + 0.5, 0.0, 1.0);
+  outAux = vec4(gMotion * 0.5 + 0.5, dot(gMotion, gMotion) > 0.25 ? 1.0 : 0.0, 1.0);
 }

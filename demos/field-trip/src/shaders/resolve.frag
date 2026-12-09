@@ -106,8 +106,9 @@ void main() {
   vec2 ndc = (2.0 * gl_FragCoord.xy - uOutRes) / uOutRes.y;
   vec3 rd = normalize(uCam * vec3(ndc * uTanFov, 1.0));
   // Cars are the one thing that moves by itself: step back along their lane.
-  vec2 aux = texelFetch(uAux, front, 0).rg;
-  vec2 drive = step(vec2(0.75), aux) - step(aux, vec2(0.25));
+  // A car's surface: which way it drives on the ground (b marks a car).
+  vec3 aux = texelFetch(uAux, front, 0).rgb;
+  vec2 drive = aux.b > 0.5 ? aux.rg * 2.0 - 1.0 : vec2(0.0);
   vec3 v = depth > 6.0e4 ? rd : rd * depth + (uCamPos - uPrevPos) - vec3(drive.x, 0.0, drive.y) * uCarStep;
   vec3 l = v * uPrevCam;
   vec2 prevUv = (l.xy / (max(l.z, 1.0e-5) * uPrevTanFov) * uOutRes.y + uOutRes) / (2.0 * uOutRes);

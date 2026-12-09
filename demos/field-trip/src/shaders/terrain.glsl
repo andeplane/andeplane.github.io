@@ -3,7 +3,6 @@
 // range further inland. Heights in metres, sea level at 0.
 
 const float CITY_Y = 5.0;     // street level in the city
-const float BLK = 92.0;       // city block period (street centre to street centre)
 const float TSCALE = 1700.0;  // wavelength of the largest terrain octave
 const float TOFF = 0.6;
 const float WORLD_TOP = 1500.0;
@@ -63,13 +62,6 @@ void macroAt(vec2 p, out float base, out float amp) {
   }
 }
 
-// Pavements stand a kerb above the roadway.
-float kerbAt(vec2 p, float cf) {
-  vec2 q = abs(p - BLK * floor(p / BLK + 0.5));
-  float m = max(q.x, q.y);
-  return 0.16 * (1.0 - smoothstep(38.88, 39.0, m)) * smoothstep(0.0, 6.0, cf);
-}
-
 // Ground height at p. Octaves are added from large to small; every one can only
 // raise the ground, so a sample far above it (y) can stop early and return an upper
 // bound. This is the "Elevated" recipe: each octave is damped where the slopes
@@ -84,7 +76,8 @@ float terrainCore(vec2 p, float y, int oct) {
   gExact = true;
   if (city > 0.0) {
     gSlopeK = 0.6;
-    return CITY_Y + kerbAt(p, city);
+    // Pavements and lots stand a kerb above the carriageway.
+    return CITY_Y + cityKerb(p) * smoothstep(0.0, 6.0, city);
   }
   float base, amp;
   macroAt(p, base, amp);
@@ -131,7 +124,7 @@ float terrainSD(vec3 p) {
   gGround = h;
   gClear = p.y - h;
   if (gCity > 0.0) {
-    float flatD = p.y - (CITY_Y + 0.16);
+    float flatD = p.y - (CITY_Y + KERB);
     float dFlat = max(flatD, gClear * 0.6);
     // Town is flat: nothing of the ground stands above the kerbs. A ray being marched
     // can go straight to that height, instead of creeping along a street at eye height
@@ -143,10 +136,9 @@ float terrainSD(vec3 p) {
       } else {
         // Below kerb height, over the roadway: straight on to the road, or to the
         // nearest kerb line, whichever comes first.
-        vec2 q = abs(p.xz - BLK * floor(p.xz / BLK + 0.5));
-        float kerbLine = abs(max(q.x, q.y) - 38.94) - 0.08;
+        float kerbLine = abs(gRoadEdge) - 0.08;
         float road = p.y - CITY_Y;
-        if (road > 0.02 && kerbLine > 0.0) dFlat = max(dFlat, min(road / down, kerbLine));
+        if (road > 0.02 && gRoadEdge < 0.0 && kerbLine > 0.0) dFlat = max(dFlat, min(road / down, kerbLine));
       }
     }
     return min(dFlat, max(gCity * 0.5, gClear * 0.45));

@@ -1,10 +1,8 @@
-// The city: a street grid on the flat shelf, each block split into lots, each lot
-// holding one building described entirely by a few hashed numbers. Nothing is
-// stored; the same hashes give the same city every time.
+// The city: streets, buildings and lamps from the plan in citydata.glsl. Each
+// building is a rectangle on the ground with a height, a style and a few hashed
+// numbers that pick its details.
 
-const float LOT_HALF = 35.0;             // half-width of the buildable square in a block
 const float CITY_TOP = CITY_Y + 275.0;   // nothing in the city is taller than this
-const float LAMP_OFF = 37.8;             // lamp posts stand this far from a block's centre line
 const float LAMP_H = 7.4;
 
 // Set by every object distance function: true when the distance it returned is to a
@@ -13,52 +11,25 @@ bool gReal;
 
 // The nearest building at the last city sample, for shading.
 vec2 gBc;      // centre
+vec2 gBrot;    // its x axis on the ground (cos, sin)
 vec2 gBhalf;   // half footprint
 float gBh;     // height
 float gBkind;  // 0 block, 1 stepped tower, 2 round tower, 3 slab on a podium, 4 house
 vec4 gBr;      // its random numbers
 
-bool blockInCity(vec2 cell) {
-  return cityField(cell * BLK) > 66.0;
+vec4 bldTexel(int i, int k) {
+  int t = 2 * i + k;
+  return texelFetch(uCityBlds, ivec2(t & 1023, t >> 10), 0);
 }
 
-// x: lots per side (1..3). y: 0 buildings, 1 park.
-vec2 blockInfo(vec2 cell) {
-  if (cell == vec2(0.0)) return vec2(1.0, 0.0);
-  if (cell.x == 2.0 && (cell.y == 0.0 || cell.y == 1.0)) return vec2(1.0, 1.0);
-  float h = hash12(cell + 0.37);
-  float n = h < 0.2 ? 1.0 : (h < 0.62 ? 2.0 : 3.0);
-  float park = hash12(cell * 1.7 + 4.1) < 0.09 ? 1.0 : 0.0;
-  return vec2(n, park);
+// A point in a building's own frame: x along its front, z away from the street.
+vec2 bldLocal(vec2 x, vec2 c, vec2 rot) {
+  vec2 w = x - c;
+  return vec2(dot(w, rot), dot(w, vec2(-rot.y, rot.x)));
 }
 
-void bldgAt(vec2 cell, vec2 idx, float n, out vec2 c, out vec2 ext, out float h, out float kind, out vec4 r) {
-  float lot = 2.0 * LOT_HALF / n;
-  c = cell * BLK + (idx + 0.5) * lot - LOT_HALF;
-  r = hash42(cell * 7.0 + idx + 0.5);
-  float dist = length(c);
-  float down = exp(-dist * dist / (2.0 * 270.0 * 270.0));
-  float floors = floor(2.0 + 5.0 * r.x + down * (7.0 + 52.0 * r.y * r.y));
-  if (r.z > 0.9) floors += 4.0 + 14.0 * down;
-  if (cell == vec2(0.0)) floors = 74.0;
-  h = floors * 3.3 + 1.2;
-  float inset = (n < 1.5 ? 5.0 : 1.2) + 3.0 * r.w;
-  ext = vec2(lot * 0.5 - inset);
-  if (r.z < 0.5) ext.x -= 0.2 * ext.x * r.w; else ext.y -= 0.2 * ext.y * r.w;
-  float pick = fract(r.x * 7.31 + r.y * 3.17);
-  if (h > 44.0) {
-    kind = pick < 0.4 ? 1.0 : (pick < 0.62 ? 2.0 : 3.0);
-  } else if (dist > 520.0 && h < 17.0) {
-    kind = 4.0;
-    ext = min(ext, vec2(5.5 + 4.0 * r.y, 4.5 + 2.5 * r.w));
-    h = 5.6 + 2.6 * floor(r.x * 2.0);
-  } else {
-    kind = 0.0;
-  }
-}
-
-float bldgSD(vec3 p, vec2 c, vec2 ext, float h, float kind, vec4 r) {
-  vec3 q = vec3(p.x - c.x, p.y - CITY_Y, p.z - c.y);
+// q: the sample in the building's frame, y up from the street.
+float bldgSD(vec3 q, vec2 ext, float h, float kind, vec4 r) {
   if (kind < 0.5) {
     // A plain block with a parapet and a plant room on the roof.
     float d = sdBox(q - vec3(0.0, h * 0.5, 0.0), vec3(ext.x, h * 0.5, ext.y));
@@ -94,45 +65,39 @@ float bldgSD(vec3 p, vec2 c, vec2 ext, float h, float kind, vec4 r) {
 }
 
 // Distance to the buildings near p.
-float buildingsSD(vec3 p) {
-  vec2 cell = floor(p.xz / BLK + 0.5);
-  vec2 q = p.xz - cell * BLK;
-  float edge = min(46.0 - abs(q.x), 46.0 - abs(q.y));
-  // Whatever stands in the next block is at least a street away.
-  float d = edge + 10.5;
+float buildingsSD(vec3 p, bool rec) {
   gReal = false;
-  if (!blockInCity(cell)) return d;
-  vec2 info = blockInfo(cell);
-  if (info.y > 0.5) return d;
-  float n = info.x;
-  float lot = 2.0 * LOT_HALF / n;
-  vec2 u = (q + LOT_HALF) / lot;
-  vec2 i0 = clamp(floor(u - 0.5), 0.0, max(n - 2.0, 0.0));
-  int cnt = n > 1.5 ? 2 : 1;
-  // Lots outside the 2x2 group that is examined: stay clear of their side of the block.
-  vec2 gmin = i0 * lot - LOT_HALF;
-  vec2 gmax = (i0 + float(cnt)) * lot - LOT_HALF;
-  if (gmin.x > -LOT_HALF + 0.1) d = min(d, q.x - gmin.x + 1.0);
-  if (gmin.y > -LOT_HALF + 0.1) d = min(d, q.y - gmin.y + 1.0);
-  if (gmax.x < LOT_HALF - 0.1) d = min(d, gmax.x - q.x + 1.0);
-  if (gmax.y < LOT_HALF - 0.1) d = min(d, gmax.y - q.y + 1.0);
+  ivec2 c = cityCell(p.xz);
+  if (c.x < 0) return 1.0e3;
+  vec4 cell = texelFetch(uCityCells, c, 0);
+  // Buildings not on this cell's list are further than this.
+  float d = cellExit(p, c, gMarchDir) + BLD_REACH;
+  int n = int(cell.w);
+  int start = int(cell.z);
+  float y = p.y - CITY_Y;
   float best = 1.0e9;
-  for (int j = ZERO; j < cnt; j++)
-    for (int i = ZERO; i < cnt; i++) {
-      vec2 c, ext;
-      float h, kind;
-      vec4 r;
-      bldgAt(cell, i0 + vec2(float(i), float(j)), n, c, ext, h, kind, r);
-      float db = bldgSD(p, c, ext, h, kind, r);
-      if (db < best) {
-        best = db;
-        gBc = c;
-        gBhalf = ext;
-        gBh = h;
-        gBkind = kind;
-        gBr = r;
-      }
+  for (int k = ZERO; k < 16; k++) {
+    if (k >= n) break;
+    int i = cityIdx(start + k);
+    vec4 t0 = bldTexel(i, 0);
+    vec4 t1 = bldTexel(i, 1);
+    vec2 l = bldLocal(p.xz, t0.xy, t0.zw);
+    // Nothing of it reaches out of its footprint by more than a roof's overhang.
+    float foot = max(sdBox2(l, t1.xy) - 0.6, y - t1.z * 1.14 - 4.0);
+    if (foot > best) continue;
+    vec4 r = hash42(t0.xy * 0.0173 + 0.5);
+    float db = bldgSD(vec3(l.x, y, l.y), t1.xy, t1.z, t1.w, r);
+    if (db < best) {
+      best = db;
+      if (!rec) continue;
+      gBc = t0.xy;
+      gBrot = t0.zw;
+      gBhalf = t1.xy;
+      gBh = t1.z;
+      gBkind = t1.w;
+      gBr = r;
     }
+  }
   gReal = best < d;
   return min(d, best);
 }
@@ -150,50 +115,60 @@ float lampOne(vec3 q, float grow) {
   d = min(d, sdCapsule(q, vec3(0.0, LAMP_H - 0.3, 0.0), vec3(1.5, LAMP_H, 0.0), 0.06 + 0.3 * grow));
   return min(d, sdRoundBox(q - vec3(1.75, LAMP_H, 0.0), vec3(0.38, 0.07, 0.17) + grow, 0.05 + grow));
 }
-float lampsSD(vec3 p) {
-  vec2 cell = floor(p.xz / BLK + 0.5);
-  vec2 q = p.xz - cell * BLK;
-  vec2 a = abs(q);
-  float edge = min(46.0 - a.x, 46.0 - a.y);
-  float d = edge + 5.5;
+vec4 lampTexel(int i) {
+  return texelFetch(uCityLamps, ivec2(i & 1023, i >> 10), 0);
+}
+
+float lampsSD(vec3 p, bool rec) {
   gReal = false;
-  if (cityField(cell * BLK) < 20.0) return d;
+  ivec2 c = cityCell(p.xz);
+  if (c.x < 0) return 1.0e3;
+  vec4 cell = texelFetch(uCityCells, c + ivec2(0, uCityN.y), 0);
+  // Lamps not on this cell's list stand more than 20 m away.
+  float d = cellExit(p, c, gMarchDir) + 17.5;
+  int n = int(cell.y);
+  int start = int(cell.x);
   float y = p.y - CITY_Y;
-  vec2 l = vec2(a.x < 23.0 ? 11.5 : 34.5, a.y < 23.0 ? 11.5 : 34.5);
-  // One on the side facing the z-running street (arm along +x), one facing the x-running street.
-  vec3 qa = vec3(a.x - LAMP_OFF, y, a.y - l.y);
-  vec3 qb = vec3(a.y - LAMP_OFF, y, a.x - l.x);
   // The head is 0.24 m thick; keep it at least a pixel and a half on screen.
   float grow = max(0.0, 0.75 * uMarchPixel * distance(p, uCamPos) - 0.12);
-  gLampGrow = grow;
-  float da = lampOne(qa, grow);
-  float db = lampOne(qb, grow);
-  gLampQ = da < db ? qa : qb;
-  gReal = min(da, db) < d;
-  return min(d, min(da, db));
+  if (rec) gLampGrow = grow;
+  float best = 1.0e9;
+  for (int k = ZERO; k < 16; k++) {
+    if (k >= n) break;
+    vec4 L = lampTexel(cityIdx(start + k));
+    vec2 w = p.xz - L.xy;
+    if (length(w) - 2.3 - grow > best) continue;
+    vec3 q = vec3(dot(w, L.zw), y, dot(w, vec2(-L.w, L.z)));
+    float dl = lampOne(q, grow);
+    if (dl < best) {
+      best = dl;
+      if (rec) gLampQ = q;
+    }
+  }
+  gReal = best < d;
+  return min(d, best);
 }
 
 // Light from the street lamps on a surface point (white light, unit strength).
 float lampLight(vec3 p, vec3 n) {
-  vec2 cell = floor(p.xz / BLK + 0.5);
-  if (cityField(cell * BLK) < 20.0) return 0.0;
-  vec2 q = p.xz - cell * BLK;
-  vec2 s = vec2(q.x < 0.0 ? -1.0 : 1.0, q.y < 0.0 ? -1.0 : 1.0);
-  vec2 a = abs(q);
-  vec3 nf = vec3(n.x * s.x, n.y, n.z * s.y);
-  vec3 pf = vec3(a.x, p.y - CITY_Y, a.y);
-  vec2 l = vec2(a.x < 23.0 ? 11.5 : 34.5, a.y < 23.0 ? 11.5 : 34.5);
+  ivec2 c = cityCell(p.xz);
+  if (c.x < 0) return 0.0;
+  vec4 cell = texelFetch(uCityCells, c + ivec2(0, uCityN.y), 0);
+  int cnt = int(cell.y);
+  int start = int(cell.x);
   float sum = 0.0;
-  // This block's two nearest lamps and their twins across the street.
-  for (int k = ZERO; k < 4; k++) {
-    float off = k < 2 ? LAMP_OFF + 1.75 : 92.0 - LAMP_OFF - 1.75;
-    vec3 b = (k == 0 || k == 2) ? vec3(off, LAMP_H - 0.1, l.y) : vec3(l.x, LAMP_H - 0.1, off);
-    vec3 v = b - pf;
+  for (int k = ZERO; k < 16; k++) {
+    if (k >= cnt) break;
+    vec4 L = lampTexel(cityIdx(start + k));
+    vec3 b = vec3(L.x + L.z * 1.75, CITY_Y + LAMP_H - 0.1, L.y + L.w * 1.75);
+    vec3 v = b - p;
     float d2 = dot(v, v);
+    // Every lamp within 20 m is on the list; fade out before that, or cell edges show.
+    float reach = smoothstep(400.0, 190.0, d2);
     v *= inversesqrt(d2);
     // The lamp head throws its light downwards.
     float cone = smoothstep(-0.1, 0.5, v.y);
-    sum += saturate(dot(nf, v) * 0.85 + 0.15) * cone / (1.0 + d2 * 0.04);
+    sum += saturate(dot(n, v) * 0.85 + 0.15) * cone * reach / (1.0 + d2 * 0.04);
   }
   return sum;
 }

@@ -1,0 +1,148 @@
+// The city plan, grown on the page when it loads (src/citygen.ts): road segments,
+// buildings and lamps, and a grid of 32 m cells that lists what is near each cell.
+// Everything else in the city is worked out from these tables in the shaders.
+
+uniform highp sampler2D uCityCells;  // GRID_NX x 2 GRID_NZ: (segStart, segCount, bldStart, bldCount), then (lampStart, lampCount)
+uniform highp sampler2D uCityList;   // indices, 1024 wide
+uniform highp sampler2D uCitySegs;   // 2 texels a segment: (ax, az, bx, bz), (len, hw, arc, road)
+uniform highp sampler2D uCityBlds;   // 2 texels a building: (x, z, cos, sin), (hx, hz, h, kind)
+uniform highp sampler2D uCityLamps;  // (x, z, arm dx, arm dz)
+uniform sampler2D uCityMask;         // tree density, grass, metres to tree ground
+uniform vec4 uCityGrid;              // x0, z0, cell size, 1 / cell size
+uniform ivec2 uCityN;                // cells along x and z
+uniform vec2 uMaskScale;             // 1 / (mask texels * texel size), per axis
+
+const float MAIN_HW = 7.0;
+const float PAVEMENT = 4.0;
+const float KERB = 0.16;
+// What a cell's lists are guaranteed to hold: every segment whose pavement comes
+// within this of the cell, every building within BLD_REACH, every lamp within 20 m.
+const float SEG_REACH = PAVEMENT + 1.5;
+const float BLD_REACH = 4.0;
+
+int cityIdx(int i) {
+  return int(texelFetch(uCityList, ivec2(i & 1023, i >> 10), 0).x);
+}
+
+// The cell under x, or (-1, -1) outside the grid.
+ivec2 cityCell(vec2 x) {
+  ivec2 c = ivec2(floor((x - uCityGrid.xy) * uCityGrid.w));
+  if (c.x < 0 || c.y < 0 || c.x >= uCityN.x || c.y >= uCityN.y) return ivec2(-1);
+  return c;
+}
+
+// Distance from x to the edge of its cell.
+float cellEdge(vec2 x, ivec2 c) {
+  vec2 lo = uCityGrid.xy + vec2(c) * uCityGrid.z;
+  vec2 q = min(x - lo, lo + uCityGrid.z - x);
+  return max(min(q.x, q.y), 0.0);
+}
+
+// How far a ray through p may go and stay in p's cell, when a ray is being marched.
+// Stepping exactly to the cell's edge is safe: everything inside is on its lists.
+float cellExit(vec3 p, ivec2 c, vec3 rd) {
+  float e = cellEdge(p.xz, c);
+  if (dot(rd, rd) < 0.5) return e;
+  vec2 lo = uCityGrid.xy + vec2(c) * uCityGrid.z;
+  vec2 hi = lo + uCityGrid.z;
+  vec2 v = rd.xz;
+  vec2 tx = vec2(v.x > 0.0 ? (hi.x - p.x) / v.x : (v.x < 0.0 ? (lo.x - p.x) / v.x : 1.0e5),
+                 v.y > 0.0 ? (hi.y - p.z) / v.y : (v.y < 0.0 ? (lo.y - p.z) / v.y : 1.0e5));
+  return max(e, min(tx.x, tx.y) + 0.02);
+}
+
+struct Seg {
+  vec2 a;
+  vec2 d;     // unit direction
+  float len;
+  float hw;   // half-width of the carriageway
+  float arc;  // distance along the road at a
+  float road; // which road it belongs to
+};
+
+Seg citySeg(int i) {
+  vec4 t0 = texelFetch(uCitySegs, ivec2((2 * i) & 1023, (2 * i) >> 10), 0);
+  vec4 t1 = texelFetch(uCitySegs, ivec2((2 * i + 1) & 1023, (2 * i + 1) >> 10), 0);
+  return Seg(t0.xy, (t0.zw - t0.xy) / t1.x, t1.x, t1.y, t1.z, t1.w);
+}
+
+// Along (u, unclamped) and lateral (v, + on the left) coordinates of x on s.
+vec2 segUV(Seg s, vec2 x) {
+  vec2 q = x - s.a;
+  return vec2(dot(q, s.d), dot(q, vec2(-s.d.y, s.d.x)));
+}
+
+float segDist(Seg s, vec2 uv) {
+  return length(vec2(uv.x - clamp(uv.x, 0.0, s.len), uv.y));
+}
+
+// A cell's segment entry: the segment's index, and its carriageway's half-width.
+int segOf(int code) {
+  return code >> 1;
+}
+float hwOf(int code) {
+  return (code & 1) == 1 ? MAIN_HW : 4.6;
+}
+
+// The segment's shape from its first texel alone, for questions about distance.
+Seg citySegShape(int code) {
+  int i = segOf(code);
+  vec4 t0 = texelFetch(uCitySegs, ivec2((2 * i) & 1023, (2 * i) >> 10), 0);
+  vec2 ab = t0.zw - t0.xy;
+  float len = length(ab);
+  return Seg(t0.xy, ab / len, len, hwOf(code), 0.0, 0.0);
+}
+
+// The roads around a point, from the last call of roadQuery.
+float gRoadEdge;   // distance to the nearest carriageway edge, negative on a carriageway
+ivec2 gRoadCell;   // the cell, or (-1, -1)
+// Segments whose traffic may be near: their carriageway contains the point. Cars on
+// any other segment are at least gCarClear away.
+int gCarSegs[6];
+int gCarSegN;
+float gCarClear;
+vec2 gRoadAt = vec2(1.0e9);
+
+void roadQuery(vec2 x) {
+  if (x == gRoadAt) return;
+  gRoadAt = x;
+  gRoadEdge = 1.0e3;
+  gCarSegN = 0;
+  gCarClear = 1.0e3;
+  gRoadCell = cityCell(x);
+  if (gRoadCell.x < 0) return;
+  vec4 cell = texelFetch(uCityCells, gRoadCell, 0);
+  int n = int(cell.y);
+  int start = int(cell.x);
+  for (int k = ZERO; k < 32; k++) {
+    if (k >= n) break;
+    int code = cityIdx(start + k);
+    Seg s = citySegShape(code);
+    float e = segDist(s, segUV(s, x)) - s.hw;
+    gRoadEdge = min(gRoadEdge, e);
+    // A car keeps 1.35 m inside its carriageway's edge (lane 2.1 m out, 0.9 m wide,
+    // on a carriageway at least 4.6 m wide; and 2.4 m beyond the ends, inside the
+    // rounded end). Segments a little further are listed too, so the bound left for
+    // the rest is a useful step, not a crawl past every joint between segments.
+    if (e < 1.6 && gCarSegN < 6) {
+      gCarSegs[gCarSegN] = segOf(code);
+      gCarSegN++;
+    } else {
+      gCarClear = min(gCarClear, e + 1.35);
+    }
+  }
+  // Roads not on the list are at least this far.
+  float beyond = cellEdge(x, gRoadCell) + SEG_REACH;
+  gRoadEdge = min(gRoadEdge, beyond);
+  gCarClear = min(gCarClear, beyond + 1.35);
+}
+
+// Height of the city's ground above the street: a kerb up from the carriageway.
+float cityKerb(vec2 x) {
+  roadQuery(x);
+  return KERB * smoothstep(-0.06, 0.06, gRoadEdge);
+}
+
+vec4 cityMask(vec2 x) {
+  return texture(uCityMask, (x - uCityGrid.xy) * uMaskScale);
+}

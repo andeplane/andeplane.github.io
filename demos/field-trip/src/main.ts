@@ -6,7 +6,8 @@ import { Renderer, type FrameParams } from './renderer.ts';
 import { Resolution } from './resolution.ts';
 import { clockText, skyState } from './sky.ts';
 import { usage } from './usage.ts';
-import { CEILING, CITY_LEVEL } from './world.ts';
+import { CEILING } from './world.ts';
+import { cityTables, generateCity } from './citygen.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -54,9 +55,14 @@ function fail(title: string, text: string, reason: 'no-webgl2' | 'shader' | 'con
   usage.failed(reason);
 }
 
+// The city's street plan, grown here once (a few hundred milliseconds).
+const cityPlan = generateCity();
+const cityStart = cityPlan.spawn;
+
 let renderer: Renderer;
 try {
   renderer = new Renderer(canvas);
+  renderer.setCity(cityTables(cityPlan));
 } catch {
   fail(
     'Field Trip needs WebGL 2',
@@ -71,9 +77,9 @@ try {
 // Start on the pavement by the waterfront park at golden hour: the skyline and the mountains ahead.
 const startPos = (params.get('pos') ?? '').split(',').map(Number);
 const player: Player = {
-  pos: startPos.length === 3 && startPos.every(Number.isFinite) ? [startPos[0], startPos[1], startPos[2]] : [-409, CITY_LEVEL + 1.86, -392],
+  pos: startPos.length === 3 && startPos.every(Number.isFinite) ? [startPos[0], startPos[1], startPos[2]] : cityStart.pos,
   vel: [0, 0, 0],
-  yaw: (numberParam('yaw', 35) * Math.PI) / 180,
+  yaw: (numberParam('yaw', cityStart.yaw) * Math.PI) / 180,
   pitch: (numberParam('pitch', 9) * Math.PI) / 180,
   mode: params.get('mode') === 'fly' ? 'fly' : 'walk',
   onGround: false,

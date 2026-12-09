@@ -9,18 +9,18 @@ out vec4 outColor;
 void main() {
   gOct = 11;
   if (gl_FragCoord.x < 1.0) {
-    float d = map(uBody).x;
+    float d = map(uBody, true).x;
     vec3 n = vec3(0.0);
     for (int i = ZERO; i < 4; i++) {
       vec3 k = 2.0 * vec3(float(((i + 3) >> 1) & 1), float((i >> 1) & 1), float(i & 1)) - 1.0;
-      n += k * map(uBody + k * 0.05).x;
+      n += k * map(uBody + k * 0.05, true).x;
     }
     outColor = vec4(d, normalize(n));
   } else {
     // March straight down from the head to find what the feet would stand on.
     float t = 0.0;
     for (int i = ZERO; i < 48; i++) {
-      float h = map(uHead - vec3(0.0, t, 0.0)).x;
+      float h = map(uHead - vec3(0.0, t, 0.0), true).x;
       if (h < 0.004) break;
       t += h;
       if (t > 400.0) break;

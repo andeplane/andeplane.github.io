@@ -138,68 +138,89 @@ Surf terrainSurf(vec3 p, vec3 n, float t) {
 
 Surf streetSurf(vec3 p, float t) {
   float footprint = uPixel * t / max(0.25, abs(normalize(p - uCamPos).y));
-  vec2 cell = floor(p.xz / BLK + 0.5);
-  vec2 q = p.xz - cell * BLK;
-  vec2 a = abs(q);
-  float m = max(a.x, a.y);
   float grain = vnoise(p.xz * 2.3);
   float blotch = vnoise(p.xz / 6.0);
   Surf s = newSurf(vec3(0.0));
-  if (m > 39.0) {
+  // The nearest carriageway, and how far this point is from any other road's: inside
+  // a junction that is negative, and just before one is where the crossings go.
+  float edge = 1.0e3;
+  float other = 1.0e3;
+  Seg near = Seg(vec2(0.0), vec2(1.0, 0.0), 0.0, 0.0, 0.0, -1.0);
+  vec2 nuv = vec2(0.0);
+  ivec2 c = cityCell(p.xz);
+  if (c.x >= 0) {
+    vec4 cell = texelFetch(uCityCells, c, 0);
+    int n = int(cell.y);
+    int start = int(cell.x);
+    for (int k = ZERO; k < 32; k++) {
+      if (k >= n) break;
+      Seg sg = citySeg(segOf(cityIdx(start + k)));
+      vec2 uv = segUV(sg, p.xz);
+      float e = segDist(sg, uv) - sg.hw;
+      if (e < edge) {
+        edge = e;
+        near = sg;
+        nuv = uv;
+      }
+    }
+    for (int k = ZERO; k < 32; k++) {
+      if (k >= n) break;
+      Seg sg = citySeg(segOf(cityIdx(start + k)));
+      if (sg.road == near.road) continue;
+      other = min(other, segDist(sg, segUV(sg, p.xz)) - sg.hw);
+    }
+  }
+  if (edge < 0.0) {
     // Roadway.
     vec3 col = vec3(0.06, 0.061, 0.065) * (0.8 + 0.35 * blotch + 0.15 * grain);
     s.spec = 0.35;
     s.gloss = 28.0;
-    bool junction = a.x > 39.0 && a.y > 39.0;
-    if (!junction) {
-      float lateral = 46.0 - m;                 // 0 on the centre line, 7 at the kerb
-      float along = a.x > 39.0 ? a.y : a.x;     // distance from the block's centre line
+    if (other > 0.0) {
+      float lateral = abs(nuv.y);
+      float along = near.arc + nuv.x;
       vec3 white = vec3(0.55);
-      // Double centre line.
-      float cl = lineMask(lateral - 0.2, 0.07, footprint);
-      col = mix(col, vec3(0.5, 0.36, 0.04), cl * step(along, 33.5));
-      // Dashed line beside the parking strip.
-      float dash = lineMask(lateral - 4.6, 0.06, footprint) * stripe(along / 5.0, 0.45, footprint / 5.0);
-      col = mix(col, white, dash * step(along, 32.0));
+      float clear = step(5.6, other);
+      if (near.hw > 6.0) {
+        // Double centre line, and a dashed line beside each parking strip.
+        float cl = lineMask(lateral - 0.2, 0.07, footprint);
+        col = mix(col, vec3(0.5, 0.36, 0.04), cl * clear);
+        float dash = lineMask(lateral - (near.hw - 2.4), 0.06, footprint) * stripe(along / 5.0, 0.45, footprint / 5.0);
+        col = mix(col, white, dash * clear);
+      } else {
+        float dash = lineMask(lateral, 0.06, footprint) * stripe(along / 4.0, 0.5, footprint / 4.0);
+        col = mix(col, white, dash * clear);
+      }
       // Stop line and zebra crossing before the junction.
-      float stopl = lineMask(along - 34.0, 0.2, footprint) * step(0.4, lateral);
-      float zebra = step(35.2, along) * step(along, 38.4) * stripe(lateral / 1.1 + 0.25, 0.5, footprint / 1.1);
+      float stopl = lineMask(other - 5.0, 0.2, footprint) * step(0.4, lateral);
+      float zebra = step(0.9, other) * step(other, 4.1) * stripe(lateral / 1.1 + 0.25, 0.5, footprint / 1.1);
       col = mix(col, white, max(stopl, zebra) * 0.9);
     }
     s.albedo = col;
-  } else if (m > LOT_HALF) {
+  } else if (edge < PAVEMENT) {
     // Pavement and kerb.
     vec2 slab = abs(fract(p.xz / 1.6) - 0.5) * 1.6;
     float joint = 1.0 - lineMask(min(slab.x, slab.y), 0.025, footprint);
     vec3 col = vec3(0.23, 0.225, 0.215) * (0.86 + 0.2 * blotch) * mix(0.8, 1.0, joint);
-    col = mix(col, vec3(0.33), smoothstep(38.55, 38.7, m));
+    col = mix(col, vec3(0.33), smoothstep(0.3, 0.15, edge));
     s.albedo = col;
   } else {
-    vec2 info = blockInfo(cell);
-    bool built = blockInCity(cell);
-    bool park = info.y > 0.5 || !built;
-    bool suburb = length(cell * BLK) > 520.0 && info.x > 1.5;
-    if (park || suburb) {
-      vec3 col = mix(vec3(0.075, 0.14, 0.035), vec3(0.15, 0.2, 0.05), blotch) * (0.85 + 0.3 * grain);
-      if (park) {
-        // Gravel paths: a cross and a ring.
-        float path = min(min(a.x, a.y) - 1.4, abs(length(q) - 19.0) - 1.2);
-        col = mix(vec3(0.36, 0.31, 0.24) * (0.85 + 0.3 * grain), col, smoothstep(0.0, 0.3 + footprint, path));
-      }
-      s.albedo = col;
-    } else {
-      vec2 tile = abs(fract(p.xz / 3.0) - 0.5) * 3.0;
-      float joint = 1.0 - lineMask(min(tile.x, tile.y), 0.03, footprint);
-      s.albedo = vec3(0.2, 0.19, 0.18) * (0.85 + 0.25 * blotch) * mix(0.75, 1.0, joint);
-    }
+    vec4 m = cityMask(p.xz);
+    vec3 lawn = mix(vec3(0.075, 0.14, 0.035), vec3(0.15, 0.2, 0.05), blotch) * (0.85 + 0.3 * grain);
+    vec2 tile = abs(fract(p.xz / 3.0) - 0.5) * 3.0;
+    float joint = 1.0 - lineMask(min(tile.x, tile.y), 0.03, footprint);
+    vec3 paved = vec3(0.2, 0.19, 0.18) * (0.85 + 0.25 * blotch) * mix(0.75, 1.0, joint);
+    s.albedo = mix(paved, lawn, smoothstep(0.3, 0.7, m.g));
   }
   return s;
 }
 
 // ---------------------------------------------------------------- buildings
 
-Surf buildingSurf(vec3 p, vec3 n, float t) {
-  vec3 q = vec3(p.x - gBc.x, p.y - CITY_Y, p.z - gBc.y);
+Surf buildingSurf(vec3 p, vec3 nw, float t) {
+  // Work in the building's own frame.
+  vec2 l = bldLocal(p.xz, gBc, gBrot);
+  vec3 q = vec3(l.x, p.y - CITY_Y, l.y);
+  vec3 n = vec3(dot(nw.xz, gBrot), nw.y, dot(nw.xz, vec2(-gBrot.y, gBrot.x)));
   vec4 r = gBr;
   float footprint = uPixel * t;
   float id = hash12(gBc * 0.31);
@@ -475,11 +496,18 @@ vec3 shade(vec3 ro, vec3 rd, float t, float mat, bool lite) {
       }
     }
   } else {
-    objectsMap(p, ground, city);
-    // A car is the one thing that moves: note which way, for the pass that follows
-    // each point of the picture from frame to frame.
-    if (!lite && mat > 2.5 && mat < 3.5) gMotion = gCarDir;
-    n = objectNormal(p, ground, city, t);
+    bool car = !lite && mat > 2.5 && mat < 3.5;
+    // The normal first, then the point itself, which leaves its details for shading.
+    if (car) {
+      n = carNormal(p, t);
+      carsSD(p, true);
+      // A car is the one thing that moves: note which way, for the pass that follows
+      // each point of the picture from frame to frame.
+      gMotion = gCarDir;
+    } else {
+      n = objectNormal(p, ground, city, t);
+      objectsMap(p, ground, city, false, true);
+    }
     if (mat < 2.5) s = buildingSurf(p, n, t);
     else if (mat < 3.5) s = carSurf(n);
     else if (mat < 4.5) s = treeSurf(p);
@@ -540,7 +568,7 @@ vec3 shadeWater(vec3 ro, vec3 rd, float tW, vec3 below, float through) {
   if (uQuality > 0 && rr.y < 0.4) {
     float rm;
     float steps0 = gSteps;
-    float tr2 = march(p + vec3(0.0, 0.05, 0.0), rr, 0.5, 2600.0, 48, rm);
+    float tr2 = march(p + vec3(0.0, 0.05, 0.0), rr, 0.5, 2600.0, 48, false, rm);
     gSteps = steps0;
     if (tr2 > 0.0) refl = applyFog(shade(p, rr, tr2, rm, true), p, rr, tr2);
   }
