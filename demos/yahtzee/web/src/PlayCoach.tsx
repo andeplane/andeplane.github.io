@@ -5,7 +5,7 @@
  * main.tsx decides when each is shown.
  */
 import { useEffect, useLayoutEffect, useRef } from "react";
-import { isGameOver, rulesOf, totalScore, type GameState } from "./engine.ts";
+import { isGameOver, rulesOf, totalScore, type GameState, type VariantId } from "./engine.ts";
 import { currentState, type Session } from "./session.ts";
 import {
   ALERT_LEVELS,
@@ -365,6 +365,105 @@ export function ReplaceGameDialog({
             {incoming.kind === "seed" ? "Start new game" : "Open link"}
           </button>
         </div>
+      </div>
+    </dialog>
+  );
+}
+
+const GAME_CHOICES: readonly {
+  id: VariantId;
+  name: string;
+  dice: string;
+  text: string;
+  perfect: string;
+}[] = [
+  {
+    id: "yahtzee",
+    name: "Yahtzee",
+    dice: "5 dice · 13 boxes",
+    text: "The classic. +35 at 63, +100 for every extra Yahtzee. Every hint is exact.",
+    perfect: "Perfect play averages 254.6",
+  },
+  {
+    id: "maxi",
+    name: "Maxi Yahtzee",
+    dice: "6 dice · 20 boxes",
+    text: "Pairs, Cabin, House and Tower, +100 at 84, and rerolls you do not use are saved for later turns.",
+    perfect: "Perfect play averages 496.6",
+  },
+];
+
+/**
+ * Game selection: Yahtzee or Maxi Yahtzee. Each game keeps its own saved
+ * game and statistics, so switching loses nothing. Escape, a tap outside and
+ * the close button keep the current game.
+ */
+export function GameChooser({
+  current,
+  onChoose,
+  onClose,
+}: {
+  current: VariantId;
+  onChoose: (variant: VariantId) => void;
+  onClose: () => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const currentRef = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    const dialog = ref.current!;
+    if (!dialog.open) dialog.showModal();
+    currentRef.current?.focus();
+    return () => dialog.close();
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      className="replace-dialog game-chooser"
+      aria-labelledby="chooser-title"
+      data-game-chooser
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onClick={(event) => event.target === event.currentTarget && onClose()}
+    >
+      <div className="replace-body">
+        <div className="chooser-heading">
+          <h2 id="chooser-title">Choose game</h2>
+          <button type="button" className="chooser-close" onClick={onClose} aria-label="Close">
+            ×
+          </button>
+        </div>
+        <div className="chooser-options">
+          {GAME_CHOICES.map((game) => {
+            const selected = game.id === current;
+            return (
+              <button
+                key={game.id}
+                type="button"
+                ref={selected ? currentRef : undefined}
+                className={`chooser-option ${selected ? "selected" : ""}`}
+                aria-pressed={selected}
+                data-choose={game.id}
+                onClick={() => onChoose(game.id)}
+              >
+                <span className="chooser-dice" aria-hidden="true">
+                  {Array.from({ length: game.id === "maxi" ? 6 : 5 }, (_, i) => (
+                    <i key={i} />
+                  ))}
+                </span>
+                <span className="chooser-name">
+                  {game.name}
+                  {selected && <small>Playing</small>}
+                </span>
+                <span className="chooser-meta">{game.dice}</span>
+                <span className="chooser-text">{game.text}</span>
+                <span className="chooser-perfect">{game.perfect}</span>
+              </button>
+            );
+          })}
+        </div>
+        <p className="chooser-note">Each game keeps its own saved game and stats, so switching loses nothing.</p>
       </div>
     </dialog>
   );

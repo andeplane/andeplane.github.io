@@ -92,6 +92,7 @@ import {
   GameSummary,
   MistakeAlert,
   PersonalStatsPanel,
+  GameChooser,
   ReplaceGameDialog,
   uncleanReasons,
   type IncomingGame,
@@ -195,7 +196,15 @@ const storage = () => {
  * header while the Play view is shown (null while another view is), so on
  * phones it shares the compact top area with the game's controls.
  */
-function Game({ nav, variant }: { nav: ReactNode; variant: VariantId }) {
+function Game({
+  nav,
+  variant,
+  onChooseGame,
+}: {
+  nav: ReactNode;
+  variant: VariantId;
+  onChooseGame: (variant: VariantId) => void;
+}) {
   const rules = RULES[variant];
   const [start] = useState(() => initialSession(variant));
   const [session, setSession] = useState(start.session);
@@ -229,6 +238,8 @@ function Game({ nav, variant }: { nav: ReactNode; variant: VariantId }) {
   const menuRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const [rulesOpen, setRulesOpen] = useState(false);
+  /** The game selection dialog (Yahtzee or Maxi Yahtzee). */
+  const [chooserOpen, setChooserOpen] = useState(false);
   const solver = useRef<WorkerSolver | null>(null);
   const locked = useRef(false);
   const generation = useRef(0);
@@ -904,7 +915,21 @@ function Game({ nav, variant }: { nav: ReactNode; variant: VariantId }) {
         <header className="header">
           <div className="game-title">
             <GameIcon name="dice" />
-            <h1>{rules.name}</h1>
+            <h1>
+              <button
+                type="button"
+                className="game-choice"
+                onClick={() => setChooserOpen(true)}
+                aria-haspopup="dialog"
+                title="Choose game"
+                data-choose-game
+              >
+                <span className="game-choice-name">{rules.name}</span>
+                <svg className="game-choice-caret" viewBox="0 0 12 12" aria-hidden="true">
+                  <path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+            </h1>
           </div>
           <div className="header-tools">
             <div className="mode-switch" role="group" aria-label="Play mode">
@@ -956,6 +981,18 @@ function Game({ nav, variant }: { nav: ReactNode; variant: VariantId }) {
                 >
                   <GameIcon name="share" />
                   <span>{sharing ? "Preparing link…" : "Share"}</span>
+                </button>
+                <button
+                  className="choose-game-button"
+                  onClick={() => {
+                    closeMenu();
+                    setChooserOpen(true);
+                  }}
+                  aria-haspopup="dialog"
+                  data-choose-game-menu
+                >
+                  <GameIcon name="dice" />
+                  <span>Choose game</span>
                 </button>
               </div>
               {!learning && <AlertSetting level={alertLevel} onChange={changeAlertLevel} />}
@@ -1287,6 +1324,16 @@ function Game({ nav, variant }: { nav: ReactNode; variant: VariantId }) {
           onDismiss={() => setMistake(null)}
         />
       )}
+      {chooserOpen && (
+        <GameChooser
+          current={variant}
+          onChoose={(next) => {
+            setChooserOpen(false);
+            if (next !== variant) onChooseGame(next);
+          }}
+          onClose={() => setChooserOpen(false)}
+        />
+      )}
       {incoming && (
         <ReplaceGameDialog
           incoming={incoming}
@@ -1421,40 +1468,17 @@ function App() {
     track("View Opened", { view: viewName(next) });
   };
   const home = (
-    <a className="home-link" href="/" aria-label="Anders Hafreager: home page">
-      <span className="home-long">← Anders Hafreager</span>
-      <span className="home-short" aria-hidden="true">
-        ← Home
-      </span>
+    <a className="home-link" href="/">
+      ← Anders Hafreager
     </a>
   );
-  // The two games, then (for Maxi) its statistics and theory pages.
-  const gameTabs = (
-    [
-      ["yahtzee", "Yahtzee"],
-      ["maxi", "Maxi"],
-    ] as const
-  ).map(([value, label]) => (
-    <a
-      key={value}
-      href={href("game", value)}
-      aria-current={page === "game" && variant === value ? "page" : undefined}
-      data-game-tab={value}
-      onClick={(event) => {
-        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-        event.preventDefault();
-        chooseVariant(value);
-      }}
-    >
-      {label}
-    </a>
-  ));
   const tabs = (
     <nav className="site-navigation" aria-label="Main navigation">
-      {gameTabs}
+      {/* Maxi has its statistics and theory pages; Yahtzee is one page. */}
       {variant === "maxi" &&
       (
         [
+          ["game", "Play"],
           ["stats", "Statistics", "Stats"],
           ["theory", "Theory"],
         ] as const
@@ -1493,6 +1517,7 @@ function App() {
           <Game
             key={variant}
             variant={variant}
+            onChooseGame={chooseVariant}
             nav={
               page === "game" ? (
                 <>

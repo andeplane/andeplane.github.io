@@ -243,7 +243,7 @@ async function review(viewport) {
   await page.waitForSelector("[data-roll]");
   await page.waitForSelector(".dice-tray");
   await shot("01-start");
-  if (!(await page.isVisible(".home-link"))) fail(`${viewport.name}: home link not visible`);
+  if (!(await page.isVisible("text=← Anders Hafreager"))) fail(`${viewport.name}: home link not visible`);
   // The compact header leaves the screen to the table and the score sheet.
   const room = await page.evaluate(() => {
     const bar = document.querySelector(".play-actions");
@@ -272,7 +272,8 @@ async function review(viewport) {
     if (await page.isVisible(".share-button")) fail(`${viewport.name}: Escape does not close the options`);
     if (!(await page.evaluate(() => document.activeElement?.classList.contains("menu-button")))) fail(`${viewport.name}: focus not back on ⋯`);
     await page.click(".menu-button");
-    await page.mouse.click(viewport.width / 2, viewport.height - 160);
+    // Left of the panel (it holds Choose game too, so it reaches further down in landscape).
+    await page.mouse.click(40, viewport.height - 160);
     if (await page.isVisible(".share-button")) fail(`${viewport.name}: a tap outside does not close the options`);
   } else if (!(await page.isVisible(".share-button"))) fail(`${viewport.name}: Share not visible`);
 
@@ -413,7 +414,7 @@ async function review(viewport) {
   await shot("09-theory");
   await page.evaluate(() => window.scrollTo(0, document.scrollingElement.scrollHeight));
   await page.screenshot({ path: `${out}/${viewport.name}-10-theory-end.png` });
-  await page.click("[data-game-tab=\"maxi\"]");
+  await page.click(".site-navigation >> text=Play");
   if ((await page.textContent("[data-total]")) === null) fail(`${viewport.name}: game lost when switching views`);
   if (await page.isVisible(".final")) fail(`${viewport.name}: Back position lost when switching views`);
 
