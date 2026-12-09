@@ -8,7 +8,7 @@ const GaussianArticle = lazy(() => import('@/features/gaussian-quadrature/Articl
 
 function formatDate(iso: string): string {
   if (!iso) return ''
-  return new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+  return new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })
 }
 
 export default function BlogPost() {

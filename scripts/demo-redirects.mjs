@@ -25,6 +25,14 @@ export const DEMO_REDIRECTS = {
     title: 'Language similarity — World Statistics',
     label: 'the language similarity map, now part of World Statistics',
   },
+  // Maxi Yatzy became Yahtzee, with Maxi as one of its two games, on 2026-12-09. Old
+  // links (games, seeds, statistics) are Maxi games, so they open in Maxi.
+  'maxi-yatzy': {
+    to: 'yahtzee',
+    defaults: { game: 'maxi' },
+    title: 'Yahtzee',
+    label: 'Maxi Yatzy, now the Maxi game of Yahtzee',
+  },
 }
 
 /** The path a renamed demo forwards to. */

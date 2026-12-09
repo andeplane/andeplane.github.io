@@ -68,3 +68,21 @@ test('the project that the Language Similarity Map became has a page', () => {
   assert.ok(paths.has('/projects/world-statistics'))
   assert.ok(!paths.has('/projects/language-map'))
 })
+
+// Chat apps and social sites show a link preview only for a modest JPG/PNG;
+// an SVG, a GIF or a multi-MB screenshot gives a bare link.
+test('every page has a small 1200x630 link-preview picture that exists', async () => {
+  const { statSync, readFileSync } = await import('node:fs')
+  const publicDir = new URL('../../public/', import.meta.url).pathname
+  for (const route of routes) {
+    assert.match(route.image, /^\/thumbs\/og\/.+\.jpg(\?.*)?$/, `${route.path} preview ${route.image}`)
+    const file = publicDir + route.image.slice(1).split("?")[0]
+    const size = statSync(file).size
+    assert.ok(size < 300_000, `${route.image} is ${size} bytes; keep previews under 300 KB`)
+    const jpg = readFileSync(file)
+    // Width and height from the JPEG's SOF marker.
+    let i = 2
+    while (i < jpg.length && !(jpg[i] === 0xff && jpg[i + 1] >= 0xc0 && jpg[i + 1] <= 0xc2)) i += 2 + jpg.readUInt16BE(i + 2)
+    assert.deepEqual([jpg.readUInt16BE(i + 7), jpg.readUInt16BE(i + 5)], [1200, 630], `${route.image} size`)
+  }
+})

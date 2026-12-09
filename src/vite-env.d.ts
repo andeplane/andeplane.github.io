@@ -9,3 +9,8 @@ declare module '*.md' {
   const content: string
   export default content
 }
+
+declare module 'virtual:blog-index' {
+  const posts: import('@/types').BlogPostMeta[]
+  export default posts
+}
