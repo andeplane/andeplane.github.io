@@ -172,8 +172,8 @@
 }
 [data-project="la-belle-lucie"] > a,
 [data-project="la-belle-lucie"] > div > a,
-[data-project="maxi-yatzy"] > a,
-[data-project="maxi-yatzy"] > div > a {
+[data-project="yahtzee"] > a,
+[data-project="yahtzee"] > div > a {
   min-height: 44px;
   display: inline-flex;
   align-items: center;

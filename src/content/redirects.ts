@@ -10,4 +10,6 @@ export const PROJECT_REDIRECTS: Readonly<Record<string, string>> = {
   'language-map': 'world-statistics',
   // teslacode.dev grew into Workalong (workalong.dev).
   teslacode: 'workalong',
+  // Maxi Yatzy became Yahtzee (with Maxi as a mode).
+  'maxi-yatzy': 'yahtzee',
 }
