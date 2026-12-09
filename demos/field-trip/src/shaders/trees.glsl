@@ -15,7 +15,44 @@ float landUse(vec2 p) {
   return 0.5 + 0.3 * wave(p / 230.0 + vec2(9.2, 4.4)) + 0.26 * wave(M2 * p / 610.0 + vec2(1.4, 7.7));
 }
 
-float treeDensity(vec2 c, float cf) {
+// Farmland. Fields are cells of a grid that is warped (so no border is ruler-straight)
+// and turned. Each border between two fields is a hedgerow, a farm track or just the
+// edge of the ploughing, picked by its own random number; hedgerows have gaps, and
+// trees grow along them.
+const vec2 FIELD = vec2(150.0, 95.0);
+
+vec2 fieldWarp(vec2 p) {
+  vec2 w = p + 70.0 * vec2(vnoise(p / 310.0), vnoise(p / 310.0 + 7.7)) + 5.0 * vec2(vnoise(p / 37.0 + 3.1), vnoise(p / 37.0 + 9.4));
+  return mat2(0.94, -0.34, 0.34, 0.94) * w;
+}
+
+// Distance to the nearest border (in the warped plane), with that border's random
+// number and the position along it.
+float fieldBorder(vec2 w, out float kind, out float along) {
+  vec2 f = fract(w / FIELD);
+  vec2 e = min(f, 1.0 - f) * FIELD;
+  vec2 id = floor(w / FIELD);
+  if (e.x < e.y) {
+    kind = hash12(vec2(floor(w.x / FIELD.x + 0.5), id.y) + 13.1);
+    along = w.y;
+    return e.x;
+  }
+  kind = hash12(vec2(id.x, floor(w.y / FIELD.y + 0.5)) + 71.3);
+  along = w.x;
+  return e.y;
+}
+
+// Where farms cluster (the same rule the ground colour uses), 0..1.
+float farmCluster(vec2 p) {
+  return smoothstep(0.5, 0.45, landUse(p)) * smoothstep(-0.25, 0.15, wave(p / 700.0 + vec2(2.2, 5.1)));
+}
+
+// A hedgerow runs along this border here (not a track, not a gap).
+bool hedgeHere(float kind, vec2 p) {
+  return kind < 0.55 && vnoise(p / 23.0 + 1.7) > 0.28;
+}
+
+float treeDensity(vec2 c, float cf, float ground) {
   if (cf > 0.0) {
     // In town: parks, and the green belt of unbuilt blocks around the edge.
     vec2 cell = floor(c / BLK + 0.5);
@@ -24,7 +61,14 @@ float treeDensity(vec2 c, float cf) {
     if (!blockInCity(cell)) return 0.4;
     return blockInfo(cell).y > 0.5 ? 0.62 : 0.0;
   }
-  return 0.025 + 0.9 * smoothstep(0.52, 0.6, landUse(c));
+  float dens = 0.025 + 0.9 * smoothstep(0.52, 0.6, landUse(c));
+  // Trees along the hedgerows between fields.
+  if (dens < 0.5 && ground < 120.0 && farmCluster(c) > 0.4) {
+    float kind, along;
+    float e = fieldBorder(fieldWarp(c), kind, along);
+    if (e < 3.2 && hedgeHere(kind, c)) dens = 0.62;
+  }
+  return dens;
 }
 
 // How well trees do at this ground height: none on the beach or above the treeline.
@@ -37,7 +81,7 @@ void treeInCell(vec2 cell, vec3 p, float y, float city, float fit, inout float b
   vec4 r = hash42(cell + 0.5);
   vec2 c = (cell + 0.5 + (r.xy - 0.5) * 0.34) * TREE_CELL;
   float cf = abs(city) < 40.0 ? cityField(c) : city;
-  float dens = treeDensity(c, cf);
+  float dens = treeDensity(c, cf, p.y - y);
   if (r.z > dens) return;
   float s = fit * (0.72 + 0.56 * r.w);
   vec3 q = vec3(p.x - c.x, y, p.z - c.y);

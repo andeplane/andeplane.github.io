@@ -32,14 +32,19 @@ float lineMask(float x, float hw, float w) {
   return saturate((hw - abs(x)) / max(w, 1.0e-4) + 0.5);
 }
 
+// The share of a pixel w wide, centred at x, that falls between a and b.
+float cover(float x, float a, float b, float w) {
+  return saturate((min(x + 0.5 * w, b) - max(x - 0.5 * w, a)) / w);
+}
+
 // ---------------------------------------------------------------- natural ground
 
-vec3 fieldColour(vec2 p, float footprint, out float hedge) {
-  vec2 w = p + 70.0 * vec2(vnoise(p / 310.0), vnoise(p / 310.0 + 7.7));
-  w = mat2(0.94, -0.34, 0.34, 0.94) * w;
-  vec2 size = vec2(150.0, 95.0);
-  vec2 id = floor(w / size);
-  vec2 f = fract(w / size);
+// The colour of farmland at p: crops in rows, and between the fields hedgerows, farm
+// tracks or plain ploughed edges. Every border is averaged over the pixel's footprint,
+// so far away it fades into the fields instead of staying a crisp line a pixel wide.
+vec3 fieldColour(vec2 p, float footprint) {
+  vec2 w = fieldWarp(p);
+  vec2 id = floor(w / FIELD);
   float h = hash12(id + 2.5);
   vec3 c = h < 0.28 ? vec3(0.36, 0.3, 0.13)
          : h < 0.52 ? vec3(0.12, 0.2, 0.055)
@@ -51,8 +56,22 @@ vec3 fieldColour(vec2 p, float footprint, out float hedge) {
   float row = dot(w, vec2(cos(ang), sin(ang))) / 2.4;
   float rows = stripe(row, 0.5, footprint / 2.4);
   c *= 0.93 + 0.14 * rows;
-  vec2 e = min(f, 1.0 - f) * size;
-  hedge = 1.0 - smoothstep(0.8, 1.8 + footprint, min(e.x, e.y));
+  // A headland of rougher grass round every field.
+  float kind, along;
+  float e = fieldBorder(w, kind, along);
+  vec3 headland = vec3(0.1, 0.15, 0.05) * (0.8 + 0.4 * vnoise(p / 4.0));
+  c = mix(c, headland, cover(e, -4.0, 4.0, footprint) * 0.6);
+  if (hedgeHere(kind, p)) {
+    // A hedgerow: dark, bushy, of uneven width.
+    float hw = 1.3 + 0.9 * vnoise(vec2(along / 9.0, kind * 40.0));
+    vec3 bush = vec3(0.04, 0.075, 0.026) * (0.55 + 0.9 * vnoise(p / 2.2));
+    c = mix(c, bush, cover(e, -hw, hw, footprint));
+  } else if (kind < 0.8) {
+    // A farm track: two pale wheel ruts with grass between.
+    vec3 dirt = vec3(0.3, 0.26, 0.19) * (0.85 + 0.3 * vnoise(p / 1.7));
+    c = mix(c, dirt, cover(e, -1.5, 1.5, footprint));
+    c = mix(c, headland, cover(e, -0.3, 0.3, footprint));
+  }
   return c;
 }
 
@@ -86,11 +105,9 @@ Surf terrainSurf(vec3 p, vec3 n, float t) {
   float use = landUse(p.xz);
   float lowland = smoothstep(120.0, 80.0, h) * smoothstep(2.5, 5.0, h) * smoothstep(0.14, 0.06, steep);
   // Not every valley is ploughed: farms cluster, with open meadow between.
-  float farm = smoothstep(0.5, 0.45, use) * lowland * smoothstep(-0.25, 0.15, wave(p.xz / 700.0 + vec2(2.2, 5.1)));
+  float farm = farmCluster(p.xz) * lowland;
   if (farm > 0.001) {
-    float hedge;
-    vec3 fc = fieldColour(p.xz, footprint, hedge) * (0.85 + 0.3 * n2);
-    fc = mix(fc, vec3(0.06, 0.1, 0.03), hedge);
+    vec3 fc = fieldColour(p.xz, footprint) * (0.85 + 0.3 * n2);
     s.albedo = mix(s.albedo, fc, farm);
   }
   float forest = smoothstep(0.5, 0.6, use) * treeFit(h, -1.0) * g;
@@ -286,11 +303,6 @@ Surf buildingSurf(vec3 p, vec3 n, float t) {
 }
 
 // ---------------------------------------------------------------- cars, trees, lamps
-
-// The share of a pixel w wide, centred at x, that falls between a and b.
-float cover(float x, float a, float b, float w) {
-  return saturate((min(x + 0.5 * w, b) - max(x - 0.5 * w, a)) / w);
-}
 
 // Size of a pixel on the surface being shaded, metres.
 float gFootprint = 0.0;
