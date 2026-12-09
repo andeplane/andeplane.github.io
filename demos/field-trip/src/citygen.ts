@@ -33,6 +33,10 @@ export const FIELD_NZ = (GRID_NZ * CELL) / FIELD_RES;
 export const FIELD_ERR = 1.42;
 /** Values beyond these are stored as these: the true distance is at least as far. */
 export const FIELD_CAP = { road: 16, bld: 48, lamp: 24, near: 32 };
+/** Road segments near each 4 m square, for traffic and people (see roadIds). */
+export const IDS_RES = 4;
+export const IDS_NX = (GRID_NX * CELL) / IDS_RES;
+export const IDS_NZ = (GRID_NZ * CELL) / IDS_RES;
 /** Each cell also knows the tallest building top within this of the cell. */
 export const CELL_NEAR = 96;
 
@@ -761,6 +765,8 @@ export interface CityTables {
   mask: Uint8Array;
   /** FIELD_NX x FIELD_NZ RGBA half floats, see nearField. */
   field: Uint16Array;
+  /** IDS_NX x IDS_NZ RGBA uint32, see roadIds. */
+  ids: Uint32Array;
   stats: { segs: number; blds: number; lamps: number; maxSegs: number; maxBlds: number; maxLamps: number };
 }
 
@@ -876,6 +882,7 @@ export function cityTables(plan: CityPlan): CityTables {
     lamps: lampT.data, lampRows: lampT.rows,
     mask: groundMask(plan, segLists, bldLists),
     field: toHalf(nearField(plan)),
+    ids: roadIds(plan),
     stats: { segs: segs.length, blds: blds.length, lamps: lamps.length, maxSegs, maxBlds, maxLamps },
   };
 }
@@ -1047,6 +1054,68 @@ export function nearField(plan: CityPlan): Float32Array {
         if (d < out[k]) out[k] = d;
       }
     }
+  }
+  return out;
+}
+
+/**
+ * For every 4 m square, the road segments whose traffic or people may come near any
+ * point of it, so the shader reads them straight from one texel instead of walking
+ * the cell's list. Two sets of up to four (stored as index + 1, 12 bits each):
+ *   cars:   segments whose cars a point here may be near (carriageway within 1.6 m,
+ *           and beside the segment's length, where it draws its cars)
+ *   people: segments whose pavements a point here may be near
+ * plus, for each set, how far every other segment's cars or people stay (0.1 m units,
+ * 8 bits, rounded down). A set that would hold more than four is flagged, and the
+ * shader falls back to the list.
+ *   R = car0 | car1 << 12 | carClear << 24      G = car2 | car3 << 12 | carFull << 24
+ *   B = walk0 | walk1 << 12 | walkClear << 24   A = walk2 | walk3 << 12 | walkFull << 24
+ */
+export function roadIds(plan: CityPlan): Uint32Array {
+  const n = IDS_NX * IDS_NZ;
+  const H = (IDS_RES * Math.SQRT2) / 2;
+  const car: number[][] = Array.from({ length: n }, () => []);
+  const walk: number[][] = Array.from({ length: n }, () => []);
+  const carClear = new Float32Array(n).fill(25.5);
+  const walkClear = new Float32Array(n).fill(25.5);
+  plan.segs.forEach((s, id) => {
+    const r = s.hw + 30;
+    const i0 = Math.max(0, Math.floor((Math.min(s.ax, s.bx) - r - GRID_X0) / IDS_RES));
+    const i1 = Math.min(IDS_NX - 1, Math.ceil((Math.max(s.ax, s.bx) + r - GRID_X0) / IDS_RES));
+    const j0 = Math.max(0, Math.floor((Math.min(s.az, s.bz) - r - GRID_Z0) / IDS_RES));
+    const j1 = Math.min(IDS_NZ - 1, Math.ceil((Math.max(s.az, s.bz) + r - GRID_Z0) / IDS_RES));
+    for (let j = j0; j <= j1; j++)
+      for (let i = i0; i <= i1; i++) {
+        const k = j * IDS_NX + i;
+        const px = GRID_X0 + (i + 0.5) * IDS_RES - s.ax, pz = GRID_Z0 + (j + 0.5) * IDS_RES - s.az;
+        const u = px * s.dx + pz * s.dz, v = -px * s.dz + pz * s.dx;
+        const du = u < 0 ? u : u > s.len ? u - s.len : 0;
+        const e = Math.sqrt(du * du + v * v) - s.hw;
+        // Lower and upper bounds of e over the square.
+        const lo = e - H, hi = e + H;
+        // Cars: a car keeps 1.35 m inside the carriageway edge, 2.4 m past the ends.
+        if (u > -2.4 - H && u < s.len + 2.4 + H) {
+          if (lo < 1.6) car[k].push(id);
+          else carClear[k] = Math.min(carClear[k], lo + 1.35);
+        }
+        // People walk 1.15 m and 2.85 m out from the kerb, 0.4 m wide, 0.6 m past the ends.
+        if (u > -0.6 - H && u < s.len + 0.6 + H) {
+          if (hi < -0.4) walkClear[k] = Math.min(walkClear[k], -hi + 0.75);
+          else if (lo > 3.65) walkClear[k] = Math.min(walkClear[k], lo - 3.25);
+          else walk[k].push(id);
+        }
+      }
+  });
+  if (plan.segs.length >= 4095) throw new Error('too many segments for 12-bit ids');
+  const out = new Uint32Array(n * 4);
+  const q = (v: number) => Math.max(0, Math.min(255, Math.floor(v * 10)));
+  for (let k = 0; k < n; k++) {
+    const c = car[k], w = walk[k];
+    const id = (a: number[], i: number) => (i < a.length ? a[i] + 1 : 0);
+    out[k * 4] = (id(c, 0) | (id(c, 1) << 12) | (q(carClear[k]) << 24)) >>> 0;
+    out[k * 4 + 1] = (id(c, 2) | (id(c, 3) << 12) | ((c.length > 4 ? 1 : 0) << 24)) >>> 0;
+    out[k * 4 + 2] = (id(w, 0) | (id(w, 1) << 12) | (q(walkClear[k]) << 24)) >>> 0;
+    out[k * 4 + 3] = (id(w, 2) | (id(w, 3) << 12) | ((w.length > 4 ? 1 : 0) << 24)) >>> 0;
   }
   return out;
 }

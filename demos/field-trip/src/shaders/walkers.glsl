@@ -94,7 +94,7 @@ float walkersSD(vec3 p, bool rec) {
     float clear = e + FIELD_ERR < -0.4 ? -(e + FIELD_ERR) + 0.75 : (e - FIELD_ERR > 3.65 ? e - FIELD_ERR - 3.25 : -1.0);
     if (clear > 0.0) return length(vec2(clear, max(y - WALK_TOP, 0.0)));
   }
-  roadQuery(p.xz);
+  walkQuery(p.xz);
   float d = length(vec2(max(gWalkClear, 0.0), max(y - WALK_TOP, 0.0)));
   float best = 1.0e9;
   for (int j = ZERO; j < 8; j++) {

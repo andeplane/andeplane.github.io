@@ -22,7 +22,7 @@ import vertSrc from './shaders/fullscreen.vert?raw';
 import { cameraBasis, type Camera } from './camera.ts';
 import type { SkyState, Vec3 } from './sky.ts';
 import { PLATOON } from './world.ts';
-import { CELL, FIELD_NX, FIELD_NZ, GRID_NX, GRID_NZ, GRID_X0, GRID_Z0, MASK_NX, MASK_NZ, MASK_RES, TEX_W, type CityTables } from './citygen.ts';
+import { CELL, FIELD_NX, FIELD_NZ, IDS_NX, IDS_NZ, GRID_NX, GRID_NZ, GRID_X0, GRID_Z0, MASK_NX, MASK_NZ, MASK_RES, TEX_W, type CityTables } from './citygen.ts';
 
 export interface FrameParams {
   camera: Camera;
@@ -309,7 +309,7 @@ export class Renderer {
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.skyTex);
     gl.uniform1i(u.uSky, 0);
-    const names = ['uCityCells', 'uCityList', 'uCitySegs', 'uCityBlds', 'uCityLamps', 'uCityMask', 'uCityField'];
+    const names = ['uCityCells', 'uCityList', 'uCitySegs', 'uCityBlds', 'uCityLamps', 'uCityMask', 'uCityField', 'uCityIds'];
     this.cityTex.forEach((tex, i) => {
       gl.activeTexture(gl.TEXTURE3 + i);
       gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -344,6 +344,7 @@ export class Renderer {
       make(TEX_W, t.lampRows, gl.RGBA32F, gl.RGBA, gl.FLOAT, t.lamps),
       make(MASK_NX, MASK_NZ, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, t.mask, true),
       make(FIELD_NX, FIELD_NZ, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT, t.field, true),
+      make(IDS_NX, IDS_NZ, gl.RGBA32UI, gl.RGBA_INTEGER, gl.UNSIGNED_INT, t.ids),
     ];
   }
 

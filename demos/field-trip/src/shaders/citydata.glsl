@@ -8,6 +8,7 @@ uniform highp sampler2D uCitySegs;   // 2 texels a segment: (ax, az, bx, bz), (l
 uniform highp sampler2D uCityBlds;   // 2 texels a building: (x, z, cos, sin), (hx, hz, h, kind)
 uniform highp sampler2D uCityLamps;  // (x, z, arm dx, arm dz)
 uniform sampler2D uCityMask;         // tree density, grass, metres to tree ground
+uniform highp usampler2D uCityIds;  // 4 m squares: the road segments near, for cars and people (see citygen roadIds)
 uniform sampler2D uCityField;        // 2 m squares: road edge, building, tallest top near, lamp (see citygen nearField)
 uniform vec4 uCityGrid;              // x0, z0, cell size, 1 / cell size
 uniform ivec2 uCityN;                // cells along x and z
@@ -169,6 +170,45 @@ void roadQuery(vec2 x) {
 
 // Distance to the nearest carriageway edge at the last cityKerb, from the near field.
 float gKerbEdge = 1.0e3;
+
+const float IDS_RES = 4.0;
+
+// The segments whose cars may be near x, straight from its 4 m square. Falls back to
+// the cell's list where a square has too many (at a few big junctions).
+void carQuery(vec2 x) {
+  ivec2 i = ivec2(floor((x - uCityGrid.xy) / IDS_RES));
+  uvec2 t = texelFetch(uCityIds, i, 0).rg;
+  if ((t.y >> 24u) != 0u) {
+    roadQuery(x);
+    return;
+  }
+  gCarSegN = 0;
+  uint ids[4] = uint[4](t.x & 4095u, (t.x >> 12u) & 4095u, t.y & 4095u, (t.y >> 12u) & 4095u);
+  for (int k = 0; k < 4; k++) {
+    if (ids[k] == 0u) break;
+    gCarSegs[k] = int(ids[k]) - 1;
+    gCarSegN = k + 1;
+  }
+  gCarClear = float(t.x >> 24u) * 0.1;
+}
+
+// The same for people on the pavements.
+void walkQuery(vec2 x) {
+  ivec2 i = ivec2(floor((x - uCityGrid.xy) / IDS_RES));
+  uvec2 t = texelFetch(uCityIds, i, 0).ba;
+  if ((t.y >> 24u) != 0u) {
+    roadQuery(x);
+    return;
+  }
+  gWalkSegN = 0;
+  uint ids[4] = uint[4](t.x & 4095u, (t.x >> 12u) & 4095u, t.y & 4095u, (t.y >> 12u) & 4095u);
+  for (int k = 0; k < 4; k++) {
+    if (ids[k] == 0u) break;
+    gWalkSegs[k] = int(ids[k]) - 1;
+    gWalkSegN = k + 1;
+  }
+  gWalkClear = float(t.x >> 24u) * 0.1;
+}
 
 // Height of the city's ground above the street: a kerb up from the carriageway.
 float cityKerb(vec2 x) {

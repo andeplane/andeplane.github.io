@@ -133,7 +133,7 @@ float carsSD(vec3 p, bool rec) {
   float e = cityNear(p.xz).r - FIELD_ERR;
   if (!rec && e > 1.6) return length(vec2(e + 1.35, max(y - CAR_TOP, 0.0)));
   // Only the roads whose carriageway this point is on can have a car near it.
-  roadQuery(p.xz);
+  carQuery(p.xz);
   // Above the roofs: whatever the lanes hold, it is at least this far below.
   float d = length(vec2(max(gCarClear, 0.0), max(y - CAR_TOP, 0.0)));
   float best = 1.0e9;

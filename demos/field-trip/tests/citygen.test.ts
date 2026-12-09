@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import {
   CELL, CELL_NEAR, FIELD_CAP, FIELD_ERR, FIELD_NX, FIELD_NZ, FIELD_RES, GRID_NX, GRID_NZ, GRID_X0, GRID_Z0,
   MAIN_HW, MASK_NX, MASK_NZ, MINOR_HW, PAVEMENT, TEX_W,
-  bldFootDist, bldTop, cityField, cityTables, generateCity, nearField, toHalf,
+  IDS_NX, IDS_RES, bldFootDist, bldTop, cityField, cityTables, generateCity, nearField, toHalf,
 } from '../src/citygen.ts';
 
 const plan = generateCity();
@@ -152,4 +152,35 @@ test('the shaders use the near field as built', () => {
   assert.equal(constant(data, 'FIELD_NEAR'), FIELD_CAP.near);
   assert.equal(constant(data, 'CELL_NEAR'), CELL_NEAR);
   assert.ok(FIELD_ERR >= (FIELD_RES * Math.SQRT2) / 2);
+});
+
+test('each 4 m square lists the roads whose cars and people may be near', () => {
+  const ids = tables.ids;
+  let seed = 3;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  let checked = 0;
+  for (let n = 0; n < 20000; n++) {
+    const x = -900 + rnd() * 1800, z = -380 + rnd() * 1000;
+    const k = (Math.floor((z - GRID_Z0) / IDS_RES) * IDS_NX + Math.floor((x - GRID_X0) / IDS_RES)) * 4;
+    const unpack = (a: number, b: number) => [a & 4095, (a >>> 12) & 4095, b & 4095, (b >>> 12) & 4095].filter((v) => v > 0).map((v) => v - 1);
+    const cars = unpack(ids[k], ids[k + 1]), walks = unpack(ids[k + 2], ids[k + 3]);
+    const carFull = ids[k + 1] >>> 24, walkFull = ids[k + 3] >>> 24;
+    const carClear = (ids[k] >>> 24) / 10, walkClear = (ids[k + 2] >>> 24) / 10;
+    plan.segs.forEach((s, i) => {
+      const px = x - s.ax, pz = z - s.az;
+      const u = px * s.dx + pz * s.dz, v = -px * s.dz + pz * s.dx;
+      const du = u < 0 ? u : u > s.len ? u - s.len : 0;
+      const e = Math.hypot(du, v) - s.hw;
+      if (u > -2.4 && u < s.len + 2.4 && !carFull && !cars.includes(i)) {
+        assert.ok(e >= 1.6, `cars of segment ${i} missing at ${x}, ${z}`);
+        assert.ok(carClear <= e + 1.35 + 1e-6);
+        checked++;
+      }
+      if (u > -0.6 && u < s.len + 0.6 && !walkFull && !walks.includes(i)) {
+        assert.ok(e < -0.4 || e > 3.65, `people of segment ${i} missing at ${x}, ${z}`);
+        assert.ok(walkClear <= (e < -0.4 ? -e + 0.75 : e - 3.25) + 1e-6);
+      }
+    });
+  }
+  assert.ok(checked > 1000);
 });
