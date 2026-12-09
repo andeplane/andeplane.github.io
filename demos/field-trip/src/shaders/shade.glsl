@@ -152,22 +152,36 @@ Surf streetSurf(vec3 p, float t) {
     vec4 cell = texelFetch(uCityCells, c, 0);
     int n = int(cell.y);
     int start = int(cell.x);
+    // One pass: the nearest segment, and the nearest of any other road (the two best
+    // roads, kept apart). A segment's shape is one texel; the nearest is read in full after.
+    int bestI = -1;
+    float road1 = -1.0, road2 = -2.0, e2 = 1.0e3;
     for (int k = ZERO; k < 32; k++) {
       if (k >= n) break;
-      Seg sg = citySeg(segOf(cityIdx(start + k)));
-      vec2 uv = segUV(sg, p.xz);
-      float e = segDist(sg, uv) - sg.hw;
-      if (e < edge) {
-        edge = e;
-        near = sg;
-        nuv = uv;
+      int code = cityIdx(start + k);
+      int i = segOf(code);
+      vec4 t0 = texelFetch(uCitySegs, ivec2((2 * i) & 1023, (2 * i) >> 10), 0);
+      float r = texelFetch(uCitySegs, ivec2((2 * i + 1) & 1023, (2 * i + 1) >> 10), 0).w;
+      vec2 ab = t0.zw - t0.xy;
+      float len = length(ab);
+      vec2 q = p.xz - t0.xy;
+      float u = dot(q, ab) / len;
+      float e = length(q - ab * (clamp(u, 0.0, len) / len)) - hwOf(code);
+      if (r == road1) {
+        if (e < edge) { edge = e; bestI = i; }
+      } else if (e < edge) {
+        e2 = edge; road2 = road1;
+        edge = e; road1 = r; bestI = i;
+      } else if (r == road2) {
+        e2 = min(e2, e);
+      } else if (e < e2) {
+        e2 = e; road2 = r;
       }
     }
-    for (int k = ZERO; k < 32; k++) {
-      if (k >= n) break;
-      Seg sg = citySeg(segOf(cityIdx(start + k)));
-      if (sg.road == near.road) continue;
-      other = min(other, segDist(sg, segUV(sg, p.xz)) - sg.hw);
+    other = e2;
+    if (bestI >= 0) {
+      near = citySeg(bestI);
+      nuv = segUV(near, p.xz);
     }
   }
   if (edge < 0.0) {

@@ -168,15 +168,13 @@ float carsSD(vec3 p, bool rec) {
 
 // Headlights on the road surface: light from the cars behind this point in its lane.
 float headlightPool(vec3 p) {
-  ivec2 c = cityCell(p.xz);
-  if (c.x < 0) return 0.0;
-  vec4 cell = texelFetch(uCityCells, c, 0);
-  int n = int(cell.y);
-  int start = int(cell.x);
+  if (cityCell(p.xz).x < 0) return 0.0;
+  // Only roads whose cars may be near (their carriageway within 1.6 m).
+  carQuery(p.xz);
   float sum = 0.0;
-  for (int k = ZERO; k < 32; k++) {
-    if (k >= n) break;
-    Seg s = citySeg(segOf(cityIdx(start + k)));
+  for (int k = ZERO; k < 6; k++) {
+    if (k >= gCarSegN) break;
+    Seg s = citySeg(gCarSegs[k]);
     vec2 uv = segUV(s, p.xz);
     // Each point belongs to the one segment it lies beside.
     if (abs(uv.y) > 6.5 || uv.x < 0.0 || uv.x >= s.len) continue;
