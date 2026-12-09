@@ -82,47 +82,45 @@ float marchRay(vec3 ro, vec3 rd, float tmin, float tmax, int maxSteps, bool cars
   float lastD = 1.0e9;
   float lastM = 0.0;
   mat = 0.0;
-  for (int i = ZERO; i < maxSteps; i++) {
+  // One loop, so map() is compiled into it once: the first maxSteps steps are exact,
+  // up to 64 more are coarse.
+  for (int i = ZERO; i < maxSteps + 64; i++) {
+    bool coarse = i >= maxSteps;
+    // Out of steps while skimming a surface: call it a hit rather than punch a hole.
+    if (i == maxSteps && lastD < 0.006) {
+      mat = lastM;
+      return t;
+    }
     vec3 p = ro + rd * t;
     gOct = octMarch(t);
     gAmpCut = 0.3 * uMarchPixel * t;
     vec2 h = map(p, cars);
     gSteps += 1.0;
-    if (h.y > 0.5) {
-      if (h.x < 0.5 * uMarchPixel * t + 0.0015) {
+    if (!coarse) {
+      if (h.y > 0.5) {
+        if (h.x < 0.5 * uMarchPixel * t + 0.0015) {
+          mat = h.y;
+          return t;
+        }
+        lastD = h.x / t;
+        lastM = h.y;
+      } else {
+        lastD = 1.0e9;
+      }
+      t += h.x;
+    } else {
+      // Out of steps somewhere in the middle (along a busy street, through a forest):
+      // finish with steps of at least 2.5 % of the distance and a pixel and a half, and a
+      // hit test as coarse. Thin things may be stepped over, but a step that lands
+      // inside something big (a hill, a building) counts as a hit, so the mountain at
+      // the end of the street keeps its base.
+      float least = 0.025 * t + 1.5 * uMarchPixel * t;
+      if (h.y > 0.5 && h.x < 1.5 * uMarchPixel * t) {
         mat = h.y;
         return t;
       }
-      lastD = h.x / t;
-      lastM = h.y;
-    } else {
-      lastD = 1.0e9;
+      t += max(h.x, least);
     }
-    t += h.x;
-    if (t > tmax || (p.y > WORLD_TOP && rd.y > 0.0)) return -1.0;
-  }
-  // Out of steps while skimming a surface: call it a hit rather than punch a hole.
-  if (lastD < 0.006) {
-    mat = lastM;
-    return t;
-  }
-  // Out of steps somewhere in the middle (along a busy street, through a forest):
-  // finish with steps of at least a pixel and a half, and a hit test as coarse. It may
-  // clip a far lamp post, but the mountain at the end of the street keeps its base.
-  for (int i = ZERO; i < 64; i++) {
-    vec3 p = ro + rd * t;
-    gOct = octMarch(t);
-    gAmpCut = 0.3 * uMarchPixel * t;
-    vec2 h = map(p, cars);
-    gSteps += 1.0;
-    // Steps of at least 2.5 % of the distance: thin things may be stepped over, but a
-    // step that lands inside something big (a hill, a building) counts as a hit.
-    float least = 0.025 * t + 1.5 * uMarchPixel * t;
-    if (h.y > 0.5 && h.x < 1.5 * uMarchPixel * t) {
-      mat = h.y;
-      return t;
-    }
-    t += max(h.x, least);
     if (t > tmax || (p.y > WORLD_TOP && rd.y > 0.0)) return -1.0;
   }
   return -1.0;
