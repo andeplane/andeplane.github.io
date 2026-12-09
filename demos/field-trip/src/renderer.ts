@@ -1,0 +1,307 @@
+// WebGL2 plumbing. Four small passes, each a single full-screen triangle:
+//   sky    scattered skylight into a 256x128 texture, once per frame
+//   scene  the raymarched world, at a resolution chosen to hold the frame rate
+//   post   bloom, exposure, tone curve, dither, scaled up to the screen
+//   query  two pixels that tell the player's body what it touches
+import commonSrc from './shaders/common.glsl?raw';
+import skySrc from './shaders/sky.glsl?raw';
+import terrainSrc from './shaders/terrain.glsl?raw';
+import citySrc from './shaders/city.glsl?raw';
+import carsSrc from './shaders/cars.glsl?raw';
+import treesSrc from './shaders/trees.glsl?raw';
+import worldSrc from './shaders/world.glsl?raw';
+import shadeSrc from './shaders/shade.glsl?raw';
+import sceneSrc from './shaders/scene.frag?raw';
+import querySrc from './shaders/query.frag?raw';
+import postSrc from './shaders/post.frag?raw';
+import skyLutSrc from './shaders/skylut.frag?raw';
+import vertSrc from './shaders/fullscreen.vert?raw';
+import { cameraBasis, type Camera } from './camera.ts';
+import type { SkyState, Vec3 } from './sky.ts';
+import { BLOCK } from './world.ts';
+
+export interface FrameParams {
+  camera: Camera;
+  sky: SkyState;
+  /** World clock, seconds. */
+  time: number;
+  quality: number;
+  debug: number;
+  cloudCover: number;
+  haze: number;
+  /** Split the scene pass into this many strips (for slow software GPUs). */
+  tiles?: number;
+}
+
+export interface QueryResult {
+  /** Distance from the body to the nearest surface, and the direction away from it. */
+  dist: number;
+  normal: Vec3;
+  /** Height of the first surface under the head. */
+  floor: number;
+  /** Height of the bare ground. */
+  ground: number;
+  /** > 0 inside the city. */
+  city: number;
+}
+
+/** Metres per second of traffic. */
+export const CAR_SPEED = 11;
+
+type Uniforms = Record<string, WebGLUniformLocation | null>;
+
+interface Program {
+  program: WebGLProgram;
+  uniforms: Uniforms;
+}
+
+export class Renderer {
+  readonly gl: WebGL2RenderingContext;
+  readonly hdr: boolean;
+  readonly canQuery: boolean;
+  private scene!: Program;
+  private post!: Program;
+  private skyLut!: Program;
+  private queryProg!: Program;
+  private pending: { program: WebGLProgram; vs: WebGLShader; fs: WebGLShader; name: string; assign: (p: Program) => void }[] = [];
+  private parallel: { COMPLETION_STATUS_KHR: number } | null;
+  private skyTex: WebGLTexture;
+  private skyFbo: WebGLFramebuffer;
+  private sceneTex: WebGLTexture | null = null;
+  private sceneFbo: WebGLFramebuffer;
+  private queryTex: WebGLTexture | null = null;
+  private queryFbo: WebGLFramebuffer | null = null;
+  private queryBuf = new Float32Array(8);
+  private sceneW = 0;
+  private sceneH = 0;
+  private frame = 0;
+  readonly canvas: HTMLCanvasElement;
+
+  constructor(canvas: HTMLCanvasElement) {
+    this.canvas = canvas;
+    const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' });
+    if (!gl) throw new Error('WebGL2 is not available');
+    this.gl = gl;
+    const floatBuf = gl.getExtension('EXT_color_buffer_float');
+    const halfBuf = gl.getExtension('EXT_color_buffer_half_float');
+    this.hdr = Boolean(floatBuf || halfBuf);
+    this.canQuery = Boolean(floatBuf);
+    this.parallel = gl.getExtension('KHR_parallel_shader_compile');
+
+    const defines = ['#define FEATURE_CITY', '#define FEATURE_TREES', '#define FEATURE_REFLECT'];
+    if (!this.hdr) defines.push('#define LDR');
+    const head = `#version 300 es\n${defines.join('\n')}\n`;
+    const world = [commonSrc, skySrc, terrainSrc, citySrc, carsSrc, treesSrc, worldSrc].join('\n');
+    this.start('scene', vertSrc, head + world + shadeSrc + sceneSrc, (p) => (this.scene = p));
+    this.start('post', vertSrc, head + postSrc, (p) => (this.post = p));
+    this.start('sky', vertSrc, head + skyLutSrc, (p) => (this.skyLut = p));
+    this.start('query', vertSrc, head + world + querySrc, (p) => (this.queryProg = p));
+
+    this.skyTex = gl.createTexture()!;
+    gl.bindTexture(gl.TEXTURE_2D, this.skyTex);
+    gl.texStorage2D(gl.TEXTURE_2D, 1, this.hdr ? gl.RGBA16F : gl.RGBA8, 256, 128);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    this.skyFbo = gl.createFramebuffer()!;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.skyFbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.skyTex, 0);
+    this.sceneFbo = gl.createFramebuffer()!;
+
+    if (this.canQuery) {
+      this.queryTex = gl.createTexture()!;
+      gl.bindTexture(gl.TEXTURE_2D, this.queryTex);
+      gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32F, 2, 1);
+      this.queryFbo = gl.createFramebuffer()!;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this.queryFbo);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.queryTex, 0);
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.bindVertexArray(gl.createVertexArray());
+  }
+
+  private start(name: string, vsSrc: string, fsSrc: string, assign: (p: Program) => void): void {
+    const gl = this.gl;
+    const compile = (type: number, src: string) => {
+      const sh = gl.createShader(type)!;
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      return sh;
+    };
+    const vs = compile(gl.VERTEX_SHADER, `#version 300 es\n${vsSrc}`);
+    const fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+    const program = gl.createProgram()!;
+    gl.attachShader(program, vs);
+    gl.attachShader(program, fs);
+    gl.linkProgram(program);
+    this.pending.push({ program, vs, fs, name, assign });
+  }
+
+  /** Resolves once every shader has compiled; rejects with the compiler's message. */
+  async ready(): Promise<void> {
+    const gl = this.gl;
+    for (const job of this.pending) {
+      if (this.parallel) {
+        // Let the browser compile in the background instead of freezing the page.
+        while (!gl.getProgramParameter(job.program, this.parallel.COMPLETION_STATUS_KHR)) {
+          await new Promise((resolve) => setTimeout(resolve, 30));
+        }
+      }
+      if (!gl.getProgramParameter(job.program, gl.LINK_STATUS)) {
+        const log = [gl.getShaderInfoLog(job.vs), gl.getShaderInfoLog(job.fs), gl.getProgramInfoLog(job.program)].filter(Boolean).join('\n');
+        throw new Error(`Shader "${job.name}" failed to compile:\n${log}`);
+      }
+      const uniforms: Uniforms = {};
+      const count = gl.getProgramParameter(job.program, gl.ACTIVE_UNIFORMS) as number;
+      for (let i = 0; i < count; i++) {
+        const info = gl.getActiveUniform(job.program, i)!;
+        uniforms[info.name] = gl.getUniformLocation(job.program, info.name);
+      }
+      job.assign({ program: job.program, uniforms });
+    }
+    this.pending = [];
+  }
+
+  /** Size of the drawing buffer the picture is scaled up to. */
+  setOutputSize(width: number, height: number): void {
+    if (this.canvas.width !== width || this.canvas.height !== height) {
+      this.canvas.width = width;
+      this.canvas.height = height;
+    }
+  }
+
+  /** Resolution the world is raymarched at. */
+  setSceneSize(width: number, height: number): void {
+    width = Math.max(16, Math.round(width));
+    height = Math.max(16, Math.round(height));
+    if (width === this.sceneW && height === this.sceneH) return;
+    const gl = this.gl;
+    if (this.sceneTex) gl.deleteTexture(this.sceneTex);
+    this.sceneTex = gl.createTexture()!;
+    gl.bindTexture(gl.TEXTURE_2D, this.sceneTex);
+    const levels = this.hdr ? Math.min(7, Math.floor(Math.log2(Math.max(width, height))) + 1) : 1;
+    gl.texStorage2D(gl.TEXTURE_2D, levels, this.hdr ? gl.RGBA16F : gl.RGBA8, width, height);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, levels > 1 ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.sceneFbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.sceneTex, 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    this.sceneW = width;
+    this.sceneH = height;
+  }
+
+  get sceneSize(): [number, number] {
+    return [this.sceneW, this.sceneH];
+  }
+
+  private worldUniforms(p: Program, f: FrameParams, width: number, height: number): void {
+    const gl = this.gl;
+    const u = p.uniforms;
+    const cam = f.camera;
+    const { right, up, forward } = cameraBasis(cam.yaw, cam.pitch);
+    const tanFov = Math.tan(cam.fov / 2);
+    gl.uniform2f(u.uRes, width, height);
+    gl.uniform3fv(u.uCamPos, cam.pos);
+    gl.uniformMatrix3fv(u.uCam, false, [...right, ...up, ...forward]);
+    gl.uniform1f(u.uTanFov, tanFov);
+    gl.uniform1f(u.uPixel, (2 * tanFov) / height);
+    // Wrapped so the numbers stay small and precise however long the page is open.
+    gl.uniform1f(u.uTime, f.time % 7200);
+    gl.uniform1f(u.uCarDist, (f.time * CAR_SPEED) % (BLOCK * 1024));
+    gl.uniform3fv(u.uSunDir, f.sky.sunDir);
+    gl.uniform3fv(u.uMoonDir, f.sky.moonDir);
+    gl.uniform3fv(u.uKeyDir, f.sky.keyDir);
+    gl.uniform3fv(u.uKeyCol, f.sky.keyCol);
+    gl.uniform3fv(u.uSunCol, f.sky.sunCol);
+    gl.uniform3fv(u.uMoonCol, f.sky.moonCol);
+    gl.uniform1f(u.uNight, f.sky.night);
+    gl.uniform1f(u.uLamps, f.sky.lamps);
+    gl.uniform1f(u.uLitFrac, f.sky.litFrac);
+    gl.uniform1f(u.uExposure, f.sky.exposure);
+    gl.uniform1f(u.uHaze, f.haze);
+    gl.uniform1f(u.uCloudCover, f.cloudCover);
+    gl.uniform1f(u.uSkyTurn, (f.sky.tod / 24) * 2 * Math.PI);
+    gl.uniform1i(u.uQuality, f.quality);
+    gl.uniform1i(u.uDebug, f.debug);
+    gl.uniform1i(u.uZero, 0);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, this.skyTex);
+    gl.uniform1i(u.uSky, 0);
+  }
+
+  render(f: FrameParams): void {
+    const gl = this.gl;
+    this.frame++;
+    gl.disable(gl.BLEND);
+    gl.disable(gl.DEPTH_TEST);
+    gl.disable(gl.SCISSOR_TEST);
+
+    // Sky texture.
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.skyFbo);
+    gl.viewport(0, 0, 256, 128);
+    gl.useProgram(this.skyLut.program);
+    gl.uniform3fv(this.skyLut.uniforms.uSunDir, f.sky.sunDir);
+    gl.uniform3fv(this.skyLut.uniforms.uMoonDir, f.sky.moonDir);
+    gl.uniform1f(this.skyLut.uniforms.uSunE, f.sky.sunE);
+    gl.uniform1f(this.skyLut.uniforms.uMoonE, f.sky.moonDir[1] > -0.2 ? f.sky.moonE : 0);
+    gl.uniform1f(this.skyLut.uniforms.uTurbidity, f.haze);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    // The world.
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.sceneFbo);
+    gl.viewport(0, 0, this.sceneW, this.sceneH);
+    gl.useProgram(this.scene.program);
+    this.worldUniforms(this.scene, f, this.sceneW, this.sceneH);
+    const tiles = f.tiles ?? 1;
+    if (tiles > 1) {
+      gl.enable(gl.SCISSOR_TEST);
+      for (let i = 0; i < tiles; i++) {
+        const y0 = Math.floor((i * this.sceneH) / tiles);
+        const y1 = Math.floor(((i + 1) * this.sceneH) / tiles);
+        gl.scissor(0, y0, this.sceneW, y1 - y0);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.finish();
+      }
+      gl.disable(gl.SCISSOR_TEST);
+    } else {
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+
+    // To the screen.
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+    gl.useProgram(this.post.program);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, this.sceneTex);
+    if (this.hdr) gl.generateMipmap(gl.TEXTURE_2D);
+    const pu = this.post.uniforms;
+    gl.uniform1i(pu.uScene, 0);
+    gl.uniform2f(pu.uOutRes, this.canvas.width, this.canvas.height);
+    gl.uniform1f(pu.uExposure, f.sky.exposure);
+    gl.uniform1f(pu.uBloom, f.debug === 0 ? 0.1 : 0);
+    gl.uniform1f(pu.uSharpen, this.sceneW < this.canvas.width * 0.95 ? 0.35 : 0);
+    gl.uniform1f(pu.uSeed, (this.frame * 7.13) % 97);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  /** Ask the world what is around the body. Null when the GPU cannot answer. */
+  query(f: FrameParams, body: Vec3, head: Vec3): QueryResult | null {
+    if (!this.canQuery || !this.queryFbo) return null;
+    const gl = this.gl;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.queryFbo);
+    gl.viewport(0, 0, 2, 1);
+    gl.useProgram(this.queryProg.program);
+    this.worldUniforms(this.queryProg, f, 2, 1);
+    gl.uniform3fv(this.queryProg.uniforms.uBody, body);
+    gl.uniform3fv(this.queryProg.uniforms.uHead, head);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.readPixels(0, 0, 2, 1, gl.RGBA, gl.FLOAT, this.queryBuf);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    const q = this.queryBuf;
+    if (!Number.isFinite(q[0]) || !Number.isFinite(q[4])) return null;
+    return { dist: q[0], normal: [q[1], q[2], q[3]], floor: q[4], ground: q[5], city: q[6] };
+  }
+}
