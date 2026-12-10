@@ -3,7 +3,7 @@
  * country's place in it and its neighbours, and how two values compare. DOM-free.
  */
 import type { AtlasCountries } from './countries.ts';
-import { formatValue, ordinal } from './format.ts';
+import { formatNumber, formatValue, ordinal } from './format.ts';
 import type { Direction, ValueFormat } from './types.ts';
 
 export interface RankedCountry {
@@ -74,7 +74,15 @@ export function compare(format: ValueFormat, value: number, other: number): Comp
   const shown = (n: number) => Number(n.toFixed(format.decimals));
   const difference = Number((shown(value) - shown(other)).toFixed(format.decimals));
   if (difference === 0) return { side: 'same', amount: '' };
-  return { side: difference > 0 ? 'above' : 'below', amount: formatValue(format, Math.abs(difference)) };
+  const side = difference > 0 ? 'above' : 'below';
+  const size = Math.abs(difference);
+  // The difference of two percentages is in percentage points: 74.0% is 2.8 points above
+  // 71.2%, not "2.8%" above it (that would be 2.8% of 71.2).
+  if (format.suffix === '%' && !format.unit) {
+    const points = formatNumber({ ...format, suffix: undefined }, size);
+    return { side, amount: `${points} ${Number(size.toFixed(format.decimals)) === 1 ? 'percentage point' : 'percentage points'}` };
+  }
+  return { side, amount: formatValue(format, size) };
 }
 
 /** "1.9 years above the world average", "the same as the world average". `what` names the other value. */

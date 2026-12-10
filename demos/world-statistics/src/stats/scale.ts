@@ -77,12 +77,15 @@ export function legendFor(
   format: ValueFormat,
   range: { readonly min: number; readonly max: number } | null,
 ): Legend {
-  // Boundaries are shown as written in the registry: without the decimals of the values
-  // when they are whole numbers, and with all of their own when they have more (0.05 stays
-  // 0.05 on a scale of one decimal, rather than becoming a second "0.1").
+  // Boundaries are shown as written in the registry, with their own decimals and no more:
+  // 0.05 stays 0.05 on a scale of one decimal (rather than becoming a second "0.1"), and
+  // 0.1 stays 0.1 on a scale of two (rather than "0.10"). Six ticks share about 160 px on a
+  // phone, so every character counts.
   const written = (value: number) => Math.min(4, (String(value).split('.')[1] ?? '').length);
-  const bound = (value: number) =>
-    formatNumber({ ...format, decimals: Number.isInteger(value) ? 0 : Math.max(format.decimals, written(value)) }, value);
+  const bound = (value: number) => formatNumber({ ...format, decimals: written(value) }, value);
+  // The ticks under the ramp leave out a prefix or suffix ("%", "$"): the legend's title
+  // names the unit, and "10%25%50%" would run together. The spoken labels keep it.
+  const tick = (value: number) => formatNumber({ ...format, prefix: undefined, suffix: undefined, decimals: written(value) }, value);
   // "under 1 tonne", "1 to 2 tonnes": the unit agrees with the number it follows.
   const unit = (value: number) => (format.unit ? ` ${value === 1 ? format.unit.one : format.unit.other}` : '');
   const items: LegendItem[] = [];
@@ -92,9 +95,9 @@ export function legendFor(
     if (low === undefined) {
       items.push({ index, tick: '', longLabel: `under ${bound(high!)}${unit(high!)}` });
     } else if (high === undefined) {
-      items.push({ index, tick: bound(low), longLabel: `${bound(low)}${unit(low)} or more` });
+      items.push({ index, tick: tick(low), longLabel: `${bound(low)}${unit(low)} or more` });
     } else {
-      items.push({ index, tick: bound(low), longLabel: `${bound(low)} to ${bound(high)}${unit(high)}` });
+      items.push({ index, tick: tick(low), longLabel: `${bound(low)} to ${bound(high)}${unit(high)}` });
     }
   }
   return { items, ends: range ? { low: formatNumber(format, range.min), high: formatNumber(format, range.max) } : null };

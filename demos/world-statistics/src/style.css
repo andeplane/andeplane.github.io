@@ -793,6 +793,11 @@ a {
   transform: none;
 }
 
+/* Numbers that would run into each other: write every other boundary (src/view/legend.ts). */
+.ramp.is-crowded li:nth-child(odd):not(:first-child) .tick {
+  visibility: hidden;
+}
+
 .keys {
   display: flex;
   flex-wrap: wrap;

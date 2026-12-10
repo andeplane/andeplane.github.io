@@ -33,6 +33,7 @@ export function renderLegend(elements: LegendElements, content: LegendContent): 
       ]);
     }),
   );
+  watchCrowding(elements.ramp);
   elements.ends.hidden = content.ends === null;
   elements.ends.replaceChildren(
     ...(content.ends
@@ -45,4 +46,41 @@ export function renderLegend(elements: LegendElements, content: LegendContent): 
   elements.keys.replaceChildren(
     ...content.keys.map((key) => el('li', {}, [el('span', { class: `swatch swatch-${key.kind}` }), key.label])),
   );
+}
+
+/** Space to keep between two numbers under the ramp, in CSS pixels. */
+const TICK_GAP = 3;
+
+/**
+ * Whether two neighbouring numbers under the ramp run into each other ("0.10.51"). Six
+ * ticks share about 125 px of a narrow phone, so boundaries such as 0.1 / 0.5 / 1 do.
+ * Measured on the text itself, which may be wider than its class.
+ */
+function isCrowded(ramp: HTMLElement): boolean {
+  const range = document.createRange();
+  let previousRight = -Infinity;
+  for (const tick of ramp.querySelectorAll<HTMLElement>('.tick')) {
+    if (!tick.textContent) continue;
+    range.selectNodeContents(tick);
+    const box = range.getBoundingClientRect();
+    if (box.width === 0) continue;
+    if (box.left < previousRight + TICK_GAP) return true;
+    previousRight = box.right;
+  }
+  return false;
+}
+
+const watched = new WeakSet<HTMLElement>();
+
+/**
+ * When the numbers under the ramp would collide, only every other boundary is written
+ * (`.is-crowded`); the colours stay, and every class keeps its full label for assistive
+ * technology. Checked again whenever the legend changes size (rotation, a wider panel).
+ */
+function watchCrowding(ramp: HTMLElement): void {
+  const update = () => ramp.classList.toggle('is-crowded', isCrowded(ramp));
+  requestAnimationFrame(update);
+  if (watched.has(ramp) || typeof ResizeObserver === 'undefined') return;
+  watched.add(ramp);
+  new ResizeObserver(() => requestAnimationFrame(update)).observe(ramp);
 }
