@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Karst: water carving rock, one atom at a time</title>
+    <meta
+      name="description"
+      content="Watch water carve a river network through a crystal that dissolves and regrows. Real lattice Boltzmann flow, seepage through rock, percolation and crystal growth by neighbour counting, live in your browser."
+    />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <canvas id="view" aria-label="Simulation of water flowing through dissolving rock"></canvas>
+
+    <a id="home-link" href="/">← Anders Hafreager</a>
+
+    <header id="titlecard">
+      <h1>Karst</h1>
+      <p>Water carving channels through rock, one atom at a time.</p>
+      <button id="explain" type="button">How does it work?</button>
+    </header>
+
+    <div id="tools" role="toolbar" aria-label="What your pointer does">
+      <button type="button" data-tool="dissolve" aria-pressed="true"><span class="swatch warm"></span>Dissolve rock</button>
+      <button type="button" data-tool="build" aria-pressed="false"><span class="swatch rock"></span>Build rock</button>
+      <button type="button" id="pause" aria-pressed="false">Pause</button>
+    </div>
+
+    <aside id="panel" aria-label="Measurements and controls">
+      <button id="panel-toggle" type="button" aria-expanded="true" aria-controls="panel-body">Measurements and controls</button>
+      <div id="panel-body">
+        <section aria-labelledby="readouts-title">
+          <h2 id="readouts-title">Measured now</h2>
+          <dl id="readouts">
+            <div><dt>Permeability</dt><dd><span id="r-perm">–</span> <small>cells²</small></dd></div>
+            <div class="spark-row"><canvas id="spark" width="240" height="44" aria-label="Permeability over the last two minutes"></canvas></div>
+            <div><dt>Porosity</dt><dd id="r-poro">–</dd></div>
+            <div><dt>Flow in fastest 10% of pores</dt><dd id="r-chan">–</dd></div>
+            <div><dt>Loose atoms in the water</dt><dd id="r-atoms">–</dd></div>
+            <div><dt>Attached / detached per s</dt><dd><span id="r-att">–</span> / <span id="r-det">–</span></dd></div>
+          </dl>
+        </section>
+
+        <section aria-labelledby="controls-title">
+          <h2 id="controls-title">Controls</h2>
+          <label class="slider" for="c-flow"><span>Flow rate</span><input id="c-flow" type="range" min="0.25" max="3" step="0.05" value="1" /><output id="o-flow">1.0×</output></label>
+          <label class="slider" for="c-sol"><span>Solubility</span><input id="c-sol" type="range" min="0" max="4" step="0.05" value="1" /><output id="o-sol">1.0×</output></label>
+          <label class="slider" for="c-grow"><span>Crystal growth</span><input id="c-grow" type="range" min="0" max="4" step="0.05" value="1" /><output id="o-grow">1.0×</output></label>
+          <div class="row">
+            <label class="check" for="c-wander"><input id="c-wander" type="checkbox" checked /> Flow direction wanders</label>
+          </div>
+          <label class="slider" for="c-dir"><span>Flow direction</span><input id="c-dir" type="range" min="-180" max="180" step="1" value="0" disabled /><output id="o-dir">→</output></label>
+          <div class="row speed" role="group" aria-label="Simulation speed">
+            <span>Speed</span>
+            <button type="button" data-speed="1" aria-pressed="true">1×</button>
+            <button type="button" data-speed="4" aria-pressed="false">4×</button>
+            <button type="button" data-speed="12" aria-pressed="false">12×</button>
+          </div>
+          <label class="slider" for="c-poro"><span>New rock porosity</span><input id="c-poro" type="range" min="0.45" max="0.75" step="0.01" value="0.59" /><output id="o-poro">59%</output></label>
+          <div class="row">
+            <button id="reset" type="button">New rock</button>
+            <label class="check" for="c-atoms"><input id="c-atoms" type="checkbox" checked /> Show atoms</label>
+          </div>
+        </section>
+
+        <section aria-labelledby="legend-title">
+          <h2 id="legend-title">What you see</h2>
+          <ul class="legend">
+            <li><span class="dot" style="background:#3b5bff"></span>Blue glow: moving water. Brighter is faster.</li>
+            <li><span class="dot" style="background:#5a5f78"></span>Grey grains: crystal (the rock).</li>
+            <li><span class="dot" style="background:#cfe0ff"></span>Specks: loose atoms carried by the water.</li>
+            <li><span class="dot" style="background:#2fd0a8"></span>Teal flash: an atom attached to the crystal.</li>
+            <li><span class="dot" style="background:#ff8a55"></span>Orange flash: an atom broke loose.</li>
+          </ul>
+        </section>
+
+        <footer class="credit">
+          Made by <a href="/">Anders Hafreager</a> <span aria-hidden="true">·</span>
+          <a href="/projects">See my other projects</a>
+          <p>This page records anonymous usage statistics with Mixpanel: which page was opened and which controls were used, nothing you type.</p>
+        </footer>
+      </div>
+    </aside>
+
+    <div id="intro" class="modal" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+      <div class="card">
+        <h2 id="intro-title">Water carving rock, one atom at a time</h2>
+        <p class="lead">Caves, sinkholes and underground rivers form when water slowly dissolves limestone. This is that process, simulated live in your browser.</p>
+        <ul class="points">
+          <li><b>Real fluid flow.</b> The water is a lattice Boltzmann simulation, the same method engineers use for flow through rock and filters.</li>
+          <li><b>The rock leaks a little.</b> Where water is forced through a thin wall, the wall erodes until it breaks through, and a new channel opens.</li>
+          <li><b>Atoms come and go by counting neighbours</b>, like the Game of Life: an atom with few crystal neighbours breaks loose easily, a loose atom sticks where it finds many.</li>
+        </ul>
+        <p>Nothing is scripted. Every channel you see is found by the water. Drag on the rock to dissolve it or build walls, and watch the river network reroute.</p>
+        <div class="actions">
+          <button id="start" type="button" class="primary">Start the water</button>
+          <button id="intro-more" type="button">How does it work?</button>
+        </div>
+        <p class="credit">Made by <a href="/">Anders Hafreager</a> <span aria-hidden="true">·</span> <a href="/projects">See my other projects</a></p>
+      </div>
+    </div>
+
+    <div id="guide" class="modal" role="dialog" aria-modal="true" aria-labelledby="guide-title" hidden>
+      <div class="card wide">
+        <button id="guide-close" type="button" class="close" aria-label="Close">×</button>
+        <h2 id="guide-title">How it works</h2>
+
+        <h3>The rock and percolation</h3>
+        <p>The rock starts as random crystal grains covering about 40% of the screen. Water can only cross from one side to the other along pores that happen to connect. Near this mix, a random medium sits close to its <em>percolation threshold</em>: only a few thin, winding paths connect, so a handful of channels carry most of the water. The readout <b>Flow in fastest 10% of pores</b> measures that: 10% would mean the flow is spread evenly, much higher means a few rivers carry it.</p>
+
+        <h3>The water</h3>
+        <p>The water is a D2Q9 lattice Boltzmann fluid: every cell holds nine populations of fluid moving in the nine lattice directions, which stream to their neighbours and relax towards equilibrium. In bulk this reproduces the Navier-Stokes equations. Here the flow is slow and viscous (creeping flow), like groundwater. A pump pushes the water with a body force, adjusted every step so the total flow rate stays at the value you set with <b>Flow rate</b>. The force it needs gives the rock's <b>permeability</b> through Darcy's law, k = q ν / F (flow per area q, viscosity ν, force per volume F). When channels open, the same flow needs less push and k rises.</p>
+
+        <h3>Seepage: why walls break through</h3>
+        <p>Crystal cells are not perfectly sealed. Each one reflects 99.6% of the fluid that enters it and lets the rest through (a "grey" lattice Boltzmann cell, also called partial bounce-back). A thick grain hardly leaks, but a thin wall between a high-pressure channel and an empty pore is pushed hard, so water seeps through it. Seeping crystal is washed out quickly, so a thin wall fails, the channel jumps across, and pressure moves on to the next weak spot. That is how a river network grows in this model, and it is the same feedback (faster flow, faster dissolution, faster flow) that makes wormholes in real limestone.</p>
+
+        <h3>Atoms and Game-of-Life-like rules</h3>
+        <p>Every crystal cell is one atom. Atoms are conserved: an atom that breaks loose becomes a speck in the water, and a speck that sticks becomes crystal again. Whether that happens depends on how many of the eight surrounding cells are crystal:</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Crystal neighbours</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr></thead>
+          <tbody>
+            <tr><th>Atom breaks loose (relative rate)</th><td>37</td><td>15</td><td>6</td><td>2.5</td><td>1</td><td>0.4</td><td>0.17</td></tr>
+            <tr><th>Loose atom sticks (relative rate)</th><td>0.03</td><td>0.1</td><td>0.25</td><td>0.5</td><td>1</td><td>1.6</td><td>2.5</td></tr>
+          </tbody>
+        </table></div>
+        <p>A bound atom with eight neighbours never leaves. This is a kinetic Monte Carlo crystal: like the Game of Life it only counts neighbours, but each count gives a probability instead of a fixed verdict. Sharp corners and lonely atoms dissolve, hollows and flat faces fill in, so grains round off over time. Fast water next to a crystal atom raises its chance to break loose (shear), and fast water stops loose atoms from settling, so atoms dissolve in the rivers and grow back in quiet pores. <b>Solubility</b> and <b>Crystal growth</b> scale the two rates.</p>
+
+        <h3>Loose atoms</h3>
+        <p>Loose atoms are carried along by the local water velocity and jiggle randomly (Brownian motion, an overdamped Langevin model). They cannot pass through crystal.</p>
+
+        <h3>What is not simulated</h3>
+        <p>There is no real chemistry: no acidity, no dissolved concentration field, and no carbon dioxide. Loose atoms do not push on each other or on the water. It is two-dimensional, and time is sped up enormously: real karst takes thousands of years.</p>
+
+        <h3>Your pointer</h3>
+        <p><b>Dissolve rock</b> raises the detachment rate under the pointer, as if you poured acid there. <b>Build rock</b> turns pores under the pointer into crystal, which lets you dam a river and watch the water find a way around, or through.</p>
+      </div>
+    </div>
+
+    <div id="unsupported" class="modal" hidden>
+      <div class="card">
+        <h2>WebGL2 is needed</h2>
+        <p>This simulation draws with WebGL2, which this browser does not offer. A recent Chrome, Edge, Firefox or Safari will work.</p>
+        <p class="credit">Made by <a href="/">Anders Hafreager</a> <span aria-hidden="true">·</span> <a href="/projects">See my other projects</a></p>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

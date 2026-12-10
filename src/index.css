@@ -15,8 +15,12 @@
   --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
 }
 
-html, body {
+html {
   background-color: var(--color-background);
+}
+
+/* Transparent so the fixed background simulation (z-index -1) shows through. */
+html, body {
   color: var(--color-text);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
