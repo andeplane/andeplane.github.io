@@ -171,7 +171,7 @@ test('each 4 m square lists the roads whose cars and people may be near', () => 
       const u = px * s.dx + pz * s.dz, v = -px * s.dz + pz * s.dx;
       const du = u < 0 ? u : u > s.len ? u - s.len : 0;
       const e = Math.hypot(du, v) - s.hw;
-      if (u > -2.4 && u < s.len + 2.4 && !carFull && !cars.includes(i)) {
+      if (u > -2.6 && u < s.len + 2.6 && !carFull && !cars.includes(i)) {
         assert.ok(e >= 1.6, `cars of segment ${i} missing at ${x}, ${z}`);
         assert.ok(carClear <= e + 1.35 + 1e-6);
         checked++;

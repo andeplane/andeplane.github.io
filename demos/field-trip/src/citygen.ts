@@ -1094,7 +1094,7 @@ export function roadIds(plan: CityPlan): Uint32Array {
         // Lower and upper bounds of e over the square.
         const lo = e - H, hi = e + H;
         // Cars: a car keeps 1.35 m inside the carriageway edge, 2.4 m past the ends.
-        if (u > -2.4 - H && u < s.len + 2.4 + H) {
+        if (u > -2.6 - H && u < s.len + 2.6 + H) {
           if (lo < 1.6) car[k].push(id);
           else carClear[k] = Math.min(carClear[k], lo + 1.35);
         }

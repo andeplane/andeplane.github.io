@@ -82,6 +82,14 @@ float laneCars(Seg s, vec2 uv, float y, float dir, bool rec, inout float best) {
   }
   float fc = np * PLAT + (kc + 0.5) * SLOT;
   float bound = max(max(abs(lat) - 0.95, near - 2.45), y - CAR_TOP);
+  // A car near a joint between two segments is drawn by the one its centre is on, or
+  // where the road bends both would draw it, each turned its own way: a car split in two.
+  float uc = dir * (fc + uCarDist) - s.arc;
+  if (bound < 0.4 && (uc < 0.0 || uc >= s.len)) {
+    // The neighbour draws it. This lane's next car is at least a slot further on.
+    float other = min(SLOT - near, min(mm + PLAT - 4.0 * SLOT, PLAT - mm));
+    return max(max(abs(lat) - 0.95, other - 2.45), y - CAR_TOP);
+  }
   if (bound < 0.4) {
     vec4 rc = carRand(s, dir, np, kc);
     float xl = f - fc;
@@ -145,7 +153,7 @@ float carsSD(vec3 p, bool rec) {
     // Cars belong to the road, placed by distance along it; each segment draws them
     // in its own frame along its length and a car's length beyond. Past that the
     // next segment of the road, which this point is beside, takes over.
-    if (uv.x < -2.4 || uv.x > s.len + 2.4) continue;
+    if (uv.x < -2.6 || uv.x > s.len + 2.6) continue;
     // The lane on this side of the centre line in full; the far lane only as a band
     // the cars stay in, unless the point is close to it.
     float side = uv.y < 0.0 ? 1.0 : -1.0;
