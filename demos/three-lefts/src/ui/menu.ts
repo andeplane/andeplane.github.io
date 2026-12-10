@@ -26,6 +26,12 @@ export function buildMenu(onPick: (level: LevelSpec) => void): HTMLElement {
   const root = document.createElement('div')
   root.className = 'menu'
 
+  // The way back to the rest of the site, pinned to the top corner of the menu.
+  const home = document.createElement('a')
+  home.className = 'menu__home'
+  home.href = '/'
+  home.textContent = '← Anders Hafreager'
+
   const title = document.createElement('h1')
   title.className = 'menu__title'
   title.textContent = 'Three Lefts'
@@ -81,7 +87,14 @@ export function buildMenu(onPick: (level: LevelSpec) => void): HTMLElement {
     'Nothing in these houses changes when you are not looking. ' +
     'Every strange thing is fixed, repeatable, and yours to work out.'
 
-  root.append(title, sub, cards, foot)
+  const credit = document.createElement('p')
+  credit.className = 'menu__credit'
+  credit.innerHTML =
+    '<span>Made by <a href="/">Anders Hafreager</a></span>' +
+    '<span class="menu__credit-dot" aria-hidden="true">·</span>' +
+    '<a href="/projects">See my other projects</a>'
+
+  root.append(home, title, sub, cards, foot, credit)
   return root
 }
 

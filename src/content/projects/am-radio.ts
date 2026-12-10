@@ -1,6 +1,7 @@
 import type { ProjectMeta } from "@/types";
 const project: ProjectMeta = {
   slug: "am-radio",
+  date: "2026-09-11",
   title: "In the Air — AM Radio Lab",
   description:
     "Tune five broadcasts by moving capacitor plates. Modulated Maxwell fields induce charge on a solved wire antenna, a coupled LC–diode circuit turns the port voltage into audible speaker voltage, and a WebGPU field can drive the same receiver in slow motion.",

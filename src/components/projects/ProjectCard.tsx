@@ -1,12 +1,15 @@
 import { Link } from 'react-router-dom'
 import Tag from '@/components/ui/Tag'
 import type { ProjectMeta } from '@/types'
+import { fallBackToOriginal, thumbnailFor, THUMB_HEIGHT, THUMB_WIDTH } from '@/lib/thumbnail'
 
 interface Props {
   project: ProjectMeta
+  /** Load the thumbnail right away (cards on the first screen). */
+  eager?: boolean
 }
 
-export default function ProjectCard({ project }: Props) {
+export default function ProjectCard({ project, eager = false }: Props) {
   return (
     <Link
       to={`/projects/${project.slug}`}
@@ -43,15 +46,19 @@ export default function ProjectCard({ project }: Props) {
             justifyContent: 'center',
           }}>
             <img
-              src={project.screenshot}
+              src={thumbnailFor(project.screenshot)}
+              onError={fallBackToOriginal(project.screenshot)}
               alt={`${project.title} preview`}
+              width={THUMB_WIDTH}
+              height={THUMB_HEIGHT}
+              decoding="async"
               style={{
                 width: '100%',
                 height: '100%',
                 objectFit: project.portrait ? 'contain' : 'cover',
                 padding: project.portrait ? '0.5rem' : 0,
               }}
-              loading="lazy"
+              loading={eager ? 'eager' : 'lazy'}
             />
           </div>
         )}

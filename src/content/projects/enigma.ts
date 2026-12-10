@@ -2,6 +2,7 @@ import type { ProjectMeta } from '@/types'
 
 const project: ProjectMeta = {
   slug: 'enigma',
+  date: '2026-01-23',
   title: 'Enigma Emulator',
   description: 'Python Enigma machine emulator with both arithmetic and matrix-algebra implementations.',
   tags: ['Python', 'NumPy', 'Cryptography', 'Education'],

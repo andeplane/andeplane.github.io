@@ -1,0 +1,1053 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Why Ice Is So Slippery</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400..700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap"><style>
+*{margin:0;box-sizing:border-box}
+html,body{height:100%;background:#05101a;overflow:hidden}
+body{font:32px/1.2 sans-serif}
+#stage{position:fixed;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+#stage>section{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden;display:none;isolation:isolate}
+#stage>section.on{display:flex}
+h1{font-size:96px;font-weight:600}h2{font-size:64px;font-weight:600}h3{font-size:44px;font-weight:600}
+p,li,h1,h2,h3,td,th{overflow-wrap:break-word}
+table{width:100%;border-collapse:separate;border-spacing:0;border:solid #0003;border-width:2px 0 0 2px}
+th,td{padding:.35em .6em;text-align:left;border:solid #0003;border-width:0 2px 2px 0}
+x-shape{display:block}
+x-shape[kind="arrow-right"]{clip-path:polygon(0 30%,60% 30%,60% 0,100% 50%,60% 100%,60% 70%,0 70%)}
+section.s::after{content:attr(data-page)!important;counter-increment:none}
+#bar{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:12px;
+ padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+ font:600 14px/1 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#cfdbe4;background:linear-gradient(transparent,rgba(5,16,26,.85));
+ opacity:0;transition:opacity .3s}
+body:hover #bar,#bar:focus-within,body.touch #bar{opacity:1}
+#bar a{color:#cfdbe4;text-decoration:none}
+#bar button{font:inherit;color:#cfdbe4;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:8px 12px;cursor:pointer}
+#bar button:focus-visible,#bar a:focus-visible{outline:2px solid #F29A62;outline-offset:2px}
+#bar .mid{display:flex;align-items:center;gap:8px}
+@media (max-width:700px){#bar .hint{display:none}}
+#prog{position:fixed;left:0;top:0;height:3px;background:#E46F2E;transition:width .3s}
+/* Palette: night #0B1D2B, ice white #EEF3F6, heat #E46F2E, ice blue #2C7BB6 */
+body { font-family: 'Inter', Arial, sans-serif; font-size: 30px; line-height: 1.4; color: #0B1D2B; }
+
+section { padding: 128px 128px 160px; display: flex; flex-direction: column; gap: 40px; background: #EEF3F6; color: #0B1D2B; counter-increment: page; }
+section.dark { background: #0B1D2B; color: #EEF3F6; }
+section.heat { background: #E46F2E; color: #0B1D2B; }
+
+h1, h2, h3 { font-family: 'Fraunces', Georgia, serif; }
+
+/* Header block, identical on every content slide */
+.head { display: flex; flex-direction: column; gap: 14px; }
+.eyebrow { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 24px; font-weight: 600; line-height: 1.2; letter-spacing: 3px; text-transform: uppercase; color: #B4501A; }
+.dark .eyebrow { color: #F29A62; }
+.heat .eyebrow { color: #0B1D2B; }
+.title { font-size: 64px; font-weight: 600; line-height: 1.1; letter-spacing: -0.5px; }
+
+/* Type scale: 96 / 64 / 40 / 30 / 24 */
+.lead { font-size: 40px; line-height: 1.25; }
+.body { font-size: 30px; line-height: 1.4; color: #44566A; }
+.dark .body { color: #A9BDCC; }
+.label { font-size: 24px; line-height: 1.3; color: #44566A; }
+.dark .label { color: #A9BDCC; }
+.strong { font-weight: 600; color: #0B1D2B; }
+.dark .strong { color: #EEF3F6; }
+.mono { font-family: 'JetBrains Mono', 'Courier New', monospace; }
+.eq { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 30px; line-height: 1.35; font-weight: 600; color: #0B1D2B; }
+.dark .eq { color: #EEF3F6; }
+.num { font-family: 'Fraunces', Georgia, serif; font-size: 96px; font-weight: 600; line-height: 1; letter-spacing: -1px; }
+.hero { font-family: 'Fraunces', Georgia, serif; font-size: 220px; font-weight: 600; line-height: 1; letter-spacing: -4px; }
+.hot { color: #B4501A; }
+.dark .hot { color: #F29A62; }
+.cold { color: #1F5F94; }
+.dark .cold { color: #7CC0EA; }
+
+/* Footer band */
+.foot { position: absolute; left: 128px; bottom: 64px; font-size: 24px; line-height: 1; color: #5A6B7D; }
+.dark .foot { color: #8DA2B4; }
+section.s::after { content: counter(page); position: absolute; right: 128px; bottom: 64px; font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 24px; line-height: 1; color: #5A6B7D; }
+section.dark.s::after { color: #8DA2B4; }
+
+/* Layout */
+.row { display: flex; gap: 48px; }
+.col { display: flex; flex-direction: column; gap: 24px; }
+.grow { flex: 1; }
+.spread { justify-content: space-between; }
+.tight { gap: 28px; }
+.host { position: relative; }
+.card { background: #F8FBFC; border: 1px solid #D3DEE5; border-radius: 16px; padding: 32px; display: flex; flex-direction: column; gap: 12px; }
+.dark .card { background: #13293A; border: 1px solid rgba(255,255,255,.12); }
+.fig { background: #FFFFFF; border: 1px solid #D3DEE5; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.tag { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 24px; font-weight: 600; line-height: 1.2; color: #B4501A; }
+.dark .tag { color: #F29A62; }
+.year { font-family: 'Fraunces', Georgia, serif; font-size: 40px; font-weight: 600; line-height: 1.1; }
+h3.cardtitle { font-size: 40px; font-weight: 600; line-height: 1.15; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+.grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 32px; }
+.cite { font-size: 24px; line-height: 1.3; color: #5A6B7D; }
+.dark .cite { color: #8DA2B4; }
+
+/* Cover */
+.cover { justify-content: flex-end; gap: 28px; padding: 128px; }
+.covertitle { font-size: 120px; font-weight: 600; line-height: 1.02; letter-spacing: -2px; width: 900px; }
+
+/* Statement */
+.statement { justify-content: center; gap: 28px; }
+
+/* Pills for verdicts */
+.pill { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 24px; font-weight: 600; line-height: 1.2; padding: 8px 16px; border-radius: 999px; align-self: flex-start; }
+.pill-yes { background: #2C7BB6; color: #F8FBFC; }
+.pill-main { background: #E46F2E; color: #0B1D2B; }
+.pill-no { background: #D3DEE5; color: #0B1D2B; }
+
+/* Pipeline */
+.step { background: #F8FBFC; border: 1px solid #D3DEE5; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.stepnum { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 24px; font-weight: 600; color: #F8FBFC; background: #0B1D2B; width: 48px; height: 48px; border-radius: 24px; display: flex; align-items: center; justify-content: center; }
+.arrowbox { display: flex; align-items: center; }
+
+/* Tables */
+.tbl { font-size: 26px; color: #0B1D2B; }
+.tbl-head { background: #0B1D2B; }
+
+/* Chart legend */
+.legend { display: flex; gap: 16px; align-items: center; }
+.swatch { width: 40px; height: 6px; border-radius: 3px; }
+.swatch-dash { width: 40px; height: 0; border-top: 6px dashed #1F5F94; }
+
+/* Question cards */
+.q { font-size: 30px; line-height: 1.35; font-weight: 600; color: #0B1D2B; }
+.dark .q { color: #EEF3F6; }
+.a { font-size: 26px; line-height: 1.35; color: #44566A; border-top: 1px solid #D3DEE5; padding-top: 12px; }
+.dark .a { color: #A9BDCC; border-top: 1px solid rgba(255,255,255,.16); }
+
+/* Motion: the plain rule is the finished look */
+@keyframes rise { from { opacity: 0; transform: translateY(28px); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes slide { from { opacity: 0; transform: translateX(-40px); } }
+.in { --i: 0; animation: rise .6s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i) * 120ms); }
+.fd { --i: 0; animation: fade .8s ease-out both; animation-delay: calc(var(--i) * 120ms); }
+.sl { --i: 0; animation: slide .7s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i) * 120ms); }
+
+/* Click-paced reveals */
+.fragment { opacity: 0; transform: translateY(18px); transition: opacity .5s ease-out, transform .5s ease-out; }
+.fragment.visible { opacity: 1; transform: translateY(0); }
+
+/* Count-up */
+@property --n { syntax: '<integer>'; inherits: false; initial-value: 0 }
+@keyframes count { from { --n: 0 } }
+.n { animation: count 1.2s ease-out both }
+</style></head><body><div id="prog"></div><div id="stage"><section id="cover" data-page="1" class="dark cover" data-transition="fade">
+<iframe class="embed" sandbox="allow-scripts" tabindex="-1" aria-hidden="true" title="Live simulation" style="position:absolute; left:0; top:0; width:1920px; height:1080px; border:0" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;/head&gt;&lt;body&gt;&lt;style&gt;html,body{margin:0;height:100%;overflow:hidden;background:#0B1D2B}canvas{position:fixed;left:0;top:0}&lt;/style&gt;&lt;canvas id=&quot;c&quot;&gt;&lt;/canvas&gt;&lt;script&gt;
+(function(){
+var c=document.getElementById(&#x27;c&#x27;),g=c.getContext(&#x27;2d&#x27;),W=0,H=0,last=0,t=0,seed=7,ice=[],film=[],glass=[],S=1,GY=0,FY=0,IY=0,X0=0;
+function R(){seed=seed+0x6D2B79F5|0;var q=Math.imul(seed^seed&gt;&gt;&gt;15,1|seed);q=q+Math.imul(q^q&gt;&gt;&gt;7,61|q)^q;return((q^q&gt;&gt;&gt;14)&gt;&gt;&gt;0)/4294967296}
+function init(){
+  W=c.width=innerWidth;H=c.height=innerHeight;seed=7;S=H/1080;X0=W*.58;
+  GY=H*.36;FY=H*.47;IY=H*.55;ice=[];film=[];glass=[];
+  /* ice: honeycomb rows of oxygen sites */
+  var a=34*S,h=a*Math.sqrt(3)/2,r,i,x,y;
+  for(r=0;IY+r*h*1.15&lt;H+a;r++)for(i=-1;X0+i*a&lt;W+a;i++){
+    x=X0+i*a+(r%2?a/2:0);y=IY+r*h*1.15+((i+r)%2?h*.28:0);ice.push({x:x,y:y,p:R()*6.28})
+  }
+  /* premelting film: mobile molecules between the glass and the crystal */
+  for(i=0;i&lt;Math.round((W-X0)/(a*.62));i++)film.push({x:X0+R()*(W-X0),y:FY+R()*(IY-FY-6*S),vx:0,vy:0});
+  /* amorphous glass slider */
+  for(i=0;i&lt;Math.round((W-X0)*(GY+40*S)/(900*S*S));i++)glass.push({x:R()*(W-X0+200*S),y:-40*S+R()*(GY+40*S),c:R()&lt;.35});
+}
+function dot(x,y,r,col){g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,6.2832);g.fill()}
+function step(dt){
+  t+=dt;var v=26*S,i,p,u;
+  for(i=0;i&lt;glass.length;i++){p=glass[i];p.x-=v*dt;if(p.x&lt;-20*S)p.x+=W-X0+200*S}
+  for(i=0;i&lt;film.length;i++){
+    p=film[i];u=1-(p.y-FY)/(IY-FY);
+    p.vx+=(R()-.5)*240*S*dt-p.vx*2.2*dt;p.vy+=(R()-.5)*240*S*dt-p.vy*2.2*dt;
+    p.x+=(p.vx-v*.55*u)*dt;p.y+=p.vy*dt;
+    if(p.y&lt;FY){p.y=FY;p.vy=Math.abs(p.vy)}if(p.y&gt;IY-8*S){p.y=IY-8*S;p.vy=-Math.abs(p.vy)}
+    if(p.x&lt;X0)p.x+=W-X0;if(p.x&gt;W)p.x-=W-X0;
+  }
+}
+function draw(){
+  g.fillStyle=&#x27;#0B1D2B&#x27;;g.fillRect(0,0,W,H);
+  var i,p,r=9*S,a=Math.min(1,t/1.2);
+  g.globalAlpha=a;
+  g.fillStyle=&#x27;rgba(124,192,234,.07)&#x27;;g.fillRect(X0,IY-r*2,W-X0,H);
+  for(i=0;i&lt;ice.length;i++){p=ice[i];dot(p.x+Math.sin(t*3+p.p)*1.2*S,p.y+Math.cos(t*2.6+p.p)*1.2*S,r,&#x27;#5FA6D6&#x27;)}
+  for(i=0;i&lt;film.length;i++){p=film[i];dot(p.x,p.y,r,&#x27;#BFE3F7&#x27;)}
+  g.fillStyle=&#x27;rgba(93,114,134,.25)&#x27;;g.fillRect(X0,0,W-X0,GY+12*S);
+  for(i=0;i&lt;glass.length;i++){p=glass[i];dot(X0+p.x,p.y,p.c?r*1.15:r*.9,p.c?&#x27;#8DA2B4&#x27;:&#x27;#4A6075&#x27;)}
+  var q=g.createLinearGradient(X0-40*S,0,X0+320*S,0);q.addColorStop(0,&#x27;#0B1D2B&#x27;);q.addColorStop(1,&#x27;rgba(11,29,43,0)&#x27;);
+  g.fillStyle=q;g.fillRect(X0-40*S,0,360*S,H);
+  g.globalAlpha=1;
+}
+function loop(ts){
+  if((innerWidth!==W||innerHeight!==H)&amp;&amp;innerWidth&gt;0&amp;&amp;innerHeight&gt;0)init();
+  var dt=Math.min(.033,(ts-last)/1000||.016);last=ts;
+  if(W){step(dt);draw()}
+  requestAnimationFrame(loop)
+}
+if(innerWidth&gt;0&amp;&amp;innerHeight&gt;0){init();t=2;draw()}
+requestAnimationFrame(loop)
+})();
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
+<p class="eyebrow in" style="--i:1">Physical Review Letters 137, 216201 · November 2026</p>
+<h1 class="covertitle in" style="--i:2">Why ice is so slippery</h1>
+<p class="lead in" style="--i:4; width:820px">Sigbjørn Løland Bore, B. N. J. Persson and Henrik Andersen Sveinsson</p>
+</section>
+
+<section id="slippery" data-page="2" class="s" data-transition="fade">
+<div class="head">
+<p class="eyebrow">What “slippery” means</p>
+<h2 class="title">Slipperiness is measured by the friction coefficient μ</h2>
+</div>
+<div class="row" style="gap:64px">
+<div class="host fd" style="--i:1; width:880px; height:560px">
+<svg aria-label="Two blocks of equal weight on ice. Each has a downward arrow for its weight and a sideways arrow for the push needed to slide it. On the left the push arrow is half as long as the weight arrow (mu 0.5). On the right the push arrow is a hundred times shorter, barely visible (mu 0.01)." style="position:absolute; left:0; top:0" width="880" height="560" viewBox="0 0 880 560">
+<rect x="0" y="420" width="420" height="60" fill="#9CC9E8"/>
+<rect x="460" y="420" width="420" height="60" fill="#9CC9E8"/>
+<rect x="150" y="300" width="200" height="120" rx="10" fill="#5D7286"/>
+<rect x="610" y="300" width="200" height="120" rx="10" fill="#5D7286"/>
+<g fill="#0B1D2B" stroke="#0B1D2B" stroke-width="10" stroke-linecap="round">
+<line x1="250" y1="80" x2="250" y2="262"/><path d="M228 258 L272 258 L250 292 Z" stroke-width="2"/>
+<line x1="710" y1="80" x2="710" y2="262"/><path d="M688 258 L732 258 L710 292 Z" stroke-width="2"/>
+</g>
+<g fill="#E46F2E" stroke="#E46F2E" stroke-width="10" stroke-linecap="round">
+<line x1="34" y1="360" x2="112" y2="360"><animate attributeName="x1" from="112" to="34" dur="1.2s"/></line><path d="M108 338 L108 382 L142 360 Z" stroke-width="2"/>
+<path d="M588 355 L588 365 L598 360 Z" stroke-width="2"/>
+</g>
+</svg>
+<p class="lead" style="position:absolute; left:0; top:0; width:420px; text-align:center"><b>μ = 0.5</b></p>
+<p class="lead" style="position:absolute; left:460px; top:0; width:420px; text-align:center"><b>μ = 0.01</b></p>
+<p class="label" style="position:absolute; left:262px; top:150px; width:150px">Weight</p>
+<p class="label" style="position:absolute; left:722px; top:150px; width:150px">Weight</p>
+<p class="label" style="position:absolute; left:0; top:262px; width:140px; color:#B4501A"><b>Push:</b> half the weight</p>
+<p class="label" style="position:absolute; left:460px; top:498px; width:420px; color:#B4501A"><b>Push</b>, a hundredth of the weight: barely visible</p>
+<p class="label" style="position:absolute; left:0; top:498px; width:420px">Same block, same weight</p>
+</div>
+<div class="col grow" style="gap:28px">
+<p class="body in" style="--i:2"><b class="strong">μ = push needed to slide ÷ weight pressing down.</b> No units, just a ratio.</p>
+<p class="body in" style="--i:3"><b class="strong">μ = 0.5:</b> sliding a 10 kg block takes the same force as lifting 5 kg. <b class="strong">μ = 0.01:</b> it takes the force of lifting 100 g.</p>
+<p class="body in" style="--i:4"><b class="strong">On ice, μ depends on speed.</b> In the experiments this paper compares with (read from the paper’s Fig. 1), μ is about 0.1 to 0.8 when sliding very slowly (higher in colder ice) and falls to about 0.01 at a few metres per second.</p>
+<div class="card fragment" style="border:2px solid #E46F2E">
+<p class="body"><b class="strong">The puzzle:</b> why is μ so low, and why does it fall the faster you slide?</p>
+</div>
+</div>
+</div>
+<p class="foot">Bore, Persson and Sveinsson · Phys. Rev. Lett. 137, 216201 (2026)</p>
+</section>
+
+<section id="guess" data-page="3" class="s" data-transition="fade">
+<div class="head">
+<p class="eyebrow">Before we start</p>
+<h2 class="title">Three explanations have competed since 1859</h2>
+</div>
+<div class="grid3">
+<div class="card in" style="--i:1">
+<p class="year cold">1859</p>
+<h3 class="cardtitle">Premelting</h3>
+<p class="body">Ice carries a thin liquid-like skin, even below 0 °C.</p>
+<p class="cite">Michael Faraday</p>
+<p class="a fragment"><b>If true:</b> a lubricating film is there even when nothing moves.</p>
+</div>
+<div class="card in" style="--i:2">
+<p class="year cold">1887</p>
+<h3 class="cardtitle">Pressure melting</h3>
+<p class="body">Pressing on ice lowers its melting point, so the weight on a skate melts the contact.</p>
+<p class="cite">John Joly</p>
+<p class="a fragment"><b>If true:</b> friction should change strongly with the load: how hard the skate presses down.</p>
+</div>
+<div class="card in" style="--i:3">
+<p class="year hot">1939</p>
+<h3 class="cardtitle">Frictional heating</h3>
+<p class="body">Sliding heats the contact, which makes a lubricating water film.</p>
+<p class="cite">Frank Bowden and T. Hughes</p>
+<p class="a fragment"><b>If true:</b> friction should drop as sliding gets faster.</p>
+</div>
+</div>
+<p class="body fragment" style="width:1400px">Each idea leaves a different fingerprint: a film at rest, a dependence on load, or a dependence on speed. The paper checks all three.</p>
+<p class="foot">Bore, Persson and Sveinsson · Phys. Rev. Lett. 137, 216201 (2026)</p>
+</section>
+
+<section id="debate" data-page="4" class="s" data-transition="fade">
+<div class="head">
+<p class="eyebrow">The open question</p>
+<h2 class="title">Recent studies still point in different directions</h2>
+</div>
+<table class="tbl in" style="--i:1">
+<tr class="tbl-head"><th style="width:27%; color:#EEF3F6">Study</th><th style="color:#EEF3F6">What they emphasised</th></tr>
+<tr><td style="color:#44566A">Weber et al., 2018</td><td>Water molecules on the ice surface move unusually freely</td></tr>
+<tr><td style="color:#44566A">Canale et al., 2019</td><td>The film flows up to 100× more sluggishly than ordinary water</td></tr>
+<tr><td style="color:#44566A">Liefferink et al., 2021</td><td>The slider ploughs: it digs grooves into the ice as it moves. Frictional heating matters little</td></tr>
+<tr><td style="color:#44566A">Baran et al., 2022–24</td><td>The film gets runnier the faster it is sheared (one layer slid over another), and slides at its edges instead of sticking to them; heating matters little</td></tr>
+<tr><td style="color:#44566A">Atila et al., 2025</td><td>For ice sliding on ice, the sliding itself churns up a ~10 nm (nm = a millionth of a mm) liquid-like film, with almost no heating</td></tr>
+</table>
+<p class="lead in" style="--i:4">No consensus, and several recent studies play down heating. This paper argues heating is the main cause.</p>
+<p class="foot">Bore, Persson and Sveinsson · Phys. Rev. Lett. 137, 216201 (2026)</p>
+</section>
+
+<section id="bumps" data-page="5" class="s" data-transition="fade">
+<div class="head">
+<p class="eyebrow">Where friction happens</p>
+<h2 class="title">Solids touch only at the tops of small bumps</h2>
+</div>
+<div class="row" style="gap:56px">
+<div class="host fd" style="--i:1; width:860px; height:600px">
+<svg aria-label="Side view of a flat-bottomed curling stone resting on pebbled ice. The ice surface is a row of rounded bumps. The stone touches only the flattened tops of the bumps, marked in orange; everywhere else there is a gap of air." style="position:absolute; left:0; top:0" width="860" height="600" viewBox="0 0 860 600">
+<rect x="0" y="0" width="860" height="600" fill="#F8FBFC"/>
+<path d="M60 250 L60 150 Q60 70 160 70 L700 70 Q800 70 800 150 L800 250 Z" fill="#5D7286"/>
+<path d="M0 600 L0 380 Q40 380 60 340 Q76 252 110 252 Q144 252 160 340 Q180 380 230 380 Q270 380 290 340 Q306 252 340 252 Q374 252 390 340 Q410 380 460 380 Q500 380 520 340 Q536 252 570 252 Q604 252 620 340 Q640 380 690 380 Q730 380 750 340 Q766 252 800 252 Q834 252 850 340 Q856 360 860 362 L860 600 Z" fill="#9CC9E8"/>
+<g stroke="#E46F2E" stroke-width="12" stroke-linecap="round">
+<line x1="94" y1="252" x2="126" y2="252"><animate attributeName="stroke-opacity" values="0.4;1;0.4" dur="2s" repeatCount="indefinite"/></line>
+<line x1="324" y1="252" x2="356" y2="252"><animate attributeName="stroke-opacity" values="0.4;1;0.4" dur="2s" repeatCount="indefinite"/></line>
+<line x1="554" y1="252" x2="586" y2="252"><animate attributeName="stroke-opacity" values="0.4;1;0.4" dur="2s" repeatCount="indefinite"/></line>
+<line x1="784" y1="252" x2="800" y2="252"><animate attributeName="stroke-opacity" values="0.4;1;0.4" dur="2s" repeatCount="indefinite"/></line>
+</g>
+<g stroke="#0B1D2B" stroke-width="3" fill="none"><path d="M570 252 L570 150"/><path d="M340 252 L340 150"/></g>
+</svg>
+<p class="label" style="position:absolute; left:100px; top:96px; width:420px; color:#EEF3F6"><b>Curling stone</b> (granite), flat underneath</p>
+<p class="label" style="position:absolute; left:356px; top:150px; width:200px; color:#EEF3F6; text-align:center">contacts</p>
+<p class="label" style="position:absolute; left:24px; top:470px; width:700px; color:#0B1D2B"><b>Pebbled ice:</b> frozen droplets form bumps</p>
+<p class="label" style="position:absolute; left:24px; top:520px; width:780px; color:#0B1D2B">Real contact (orange): each about 2 mm across</p>
+<p class="label" style="position:absolute; left:170px; top:300px; width:120px; color:#5A6B7D; text-align:center">air gap</p>
+</div>
+<div class="col grow" style="gap:20px">
+<p class="body in" style="--i:2"><b class="strong">Surfaces are rough.</b> Solids touch only where bumps meet, at <b class="strong">contacts</b>. Curling ice is pebbled on purpose; each bump touches the stone over about 2 mm.</p>
+<p class="body in" style="--i:3"><b class="strong">The paper assumes each bump is pressed at ice’s hardness</b>, the most pressure it can bear: about 35 MPa. One MPa is one newton per mm², so that is roughly 3.5 kg on every mm².</p>
+<div class="card fragment" style="gap:8px">
+<p class="body"><b class="strong">Friction stress σ<sub>f</sub></b>: friction force per mm² of real contact. Friction force = σ<sub>f</sub> × area; weight = 35 MPa × area.</p>
+<p class="body">Divide, and the area cancels: <b class="strong">μ = σ<sub>f</sub> ÷ 35 MPa</b>.</p>
+</div>
+</div>
+</div>
+<p class="foot">Bore, Persson and Sveinsson · Phys. Rev. Lett. 137, 216201 (2026)</p>
+</section>
+
+<section id="plan" data-page="6" class="s spread" data-transition="fade">
+<div class="head">
+<p class="eyebrow">The approach</p>
+<h2 class="title">From one tiny contact to a sliding stone</h2>
+</div>
+<div class="row" style="gap:16px; align-items:stretch">
+<div class="step in" style="--i:1">
+<p class="stepnum">1</p>
+<h3 class="cardtitle">Simulate one contact</h3>
+<p class="label">Glass sliding on ice, atom by atom, on a computer</p>
+</div>
+<div class="arrowbox in" style="--i:2"><x-shape kind="arrow-right" style="width:44px; height:22px; background:#5A6B7D"></x-shape></div>
+<div class="step in" style="--i:3">
+<p class="stepnum">2</p>
+<h3 class="cardtitle">Write a friction rule</h3>
+<p class="label">A formula for friction stress at any speed and contact temperature</p>
+</div>
+<div class="arrowbox in" style="--i:4"><x-shape kind="arrow-right" style="width:44px; height:22px; background:#5A6B7D"></x-shape></div>
+<div class="step in" style="--i:5; border:2px solid #E46F2E">
+<p class="stepnum" style="background:#E46F2E; color:#0B1D2B">3</p>
+<h3 class="cardtitle">Add heating</h3>
+<p class="label">Rubbing makes heat at each contact and warms it above the surrounding ice</p>
+</div>
+<div class="arrowbox in" style="--i:6"><x-shape kind="arrow-right" style="width:44px; height:22px; background:#5A6B7D"></x-shape></div>
+<div class="step in" style="--i:7">
+<p class="stepnum">4</p>
+<h3 class="cardtitle">Predict and test</h3>
+<p class="label">Compute μ and compare with 88 measurements from five published experiments</p>
+</div>
+</div>
+<p class="body in" style="--i:8; width:1500px">Very little is tuned to fit. Of the friction rule’s four numbers, three come from the simulation and one, the friction at very slow speed, is matched to one experiment. Bump size is set from measured curling pebbles; ice hardness and how well heat flows come from published measurements.</p>
+<p class="foot">Bore, Persson and Sveinsson · Phys. Rev. Lett. 137, 216201 (2026)</p>
+</section>
+
+<section id="nanosim" data-page="7" class="s" data-transition="fade">
+<div class="head">
+<p class="eyebrow">Step 1 · One contact, atom by atom</p>
+<h2 class="title">The simulation moves every atom by computed forces</h2>
+</div>
+<div class="row" style="gap:56px">
+<div class="host in" style="--i:1; width:520px; height:640px">
+<img src="img/md-snapshot.png" alt="Simulation snapshot from the paper: a disordered layer of glass atoms on top, a disordered water layer in the middle and an ordered ice crystal lattice at the bottom" style="width:520px; height:640px; object-fit:cover; border-radius:12px">
+<p class="label" style="position:absolute; left:16px; top:16px; background:rgba(11,29,43,.85); color:#EEF3F6; padding:6px 14px; border-radius:8px"><b>Glass</b>, sliding along</p>
+<p class="label" style="position:absolute; left:16px; top:290px; background:rgba(11,29,43,.85); color:#EEF3F6; padding:6px 14px; border-radius:8px"><b>Disordered water:</b> the film</p>
+<p class="label" style="position:absolute; left:16px; bottom:16px; background:rgba(11,29,43,.85); color:#EEF3F6; padding:6px 14px; border-radius:8px"><b>Ice:</b> a regular honeycomb</p>
+</div>
+<div class="col grow" style="gap:24px">
+<p class="body in" style="--i:2"><b class="strong">Each ball is an atom.</b> The method is called <b class="strong">molecular dynamics</b>: compute the force on every atom, move each one a tiny step in time, repeat, over and over.</p>
+<p class="body in" style="--i:3"><b class="strong">The forces come from a machine-learned model</b> trained on quantum-mechanical calculations (the exact but slow physics of electrons) for these atoms. Nothing about friction or melting is put in by hand.</p>
+<p class="body in" style="--i:4"><b class="strong">Glass stands in for rock.</b> It is silica, the main ingredient of glass and sand, and curling-stone granite is about 70% silica.</p>
+<p class="body in" style="--i:5"><b class="strong">Sliding at 0.1 to 31.6 m/s</b>, at contact temperatures from about −40 °C up to melting (paper, Fig. 1b). A whole stone is far too big to simulate this way, so the result has to be scaled up.</p>
+<p class="cite in" style="--i:6">Snapshot: paper, Fig. 1(a). The simulated ice melts at 289 K (kelvin = °C + 273, so about 16 °C), 16 degrees above real ice, so temperatures are counted from the model’s own melting point: “−10 °C” means 10 degrees below melting.</p>
+</div>
+</div>
+<p class="foot">Bore, Persson and Sveinsson · Phys. Rev. Lett. 137, 216201 (2026) · CC BY 4.0</p>
+</section>
+
+<section id="film" data-page="8" class="dark s" data-transition="fade">
+<iframe class="embed" sandbox="allow-scripts" tabindex="-1" aria-hidden="true" title="Live simulation" style="position:absolute; left:128px; top:283px; width:940px; height:600px; border:0" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;/head&gt;&lt;body&gt;&lt;style&gt;html,body{margin:0;height:100%;overflow:hidden;background:#0B1D2B}canvas{position:fixed;left:0;top:0}&lt;/style&gt;&lt;canvas id=&quot;c&quot;&gt;&lt;/canvas&gt;&lt;script&gt;
+(function(){
+var c=document.getElementById(&#x27;c&#x27;),g=c.getContext(&#x27;2d&#x27;),W=0,H=0,last=0,T=0,seed=3,ice=[],film=[],glass=[],S=1,GY=0,IY=0,IY0=0,A=0,ph=-1,melted=0;
+var F1=&#x27;600 30px system-ui,-apple-system,&quot;Segoe UI&quot;,Roboto,Arial,sans-serif&#x27;,F2=&#x27;26px system-ui,-apple-system,&quot;Segoe UI&quot;,Roboto,Arial,sans-serif&#x27;;
+var DUR=[4.5,5.5,6],TXT=[[&#x27;At rest, well below 0 °C&#x27;,&#x27;A liquid-like film already separates glass and ice&#x27;],[&#x27;Sliding&#x27;,&#x27;The film is sheared and grows thicker&#x27;],[&#x27;Preview of Step 3: a warmer contact&#x27;,&#x27;Warmer contact → thicker film&#x27;]];
+function R(){seed=seed+0x6D2B79F5|0;var q=Math.imul(seed^seed&gt;&gt;&gt;15,1|seed);q=q+Math.imul(q^q&gt;&gt;&gt;7,61|q)^q;return((q^q&gt;&gt;&gt;14)&gt;&gt;&gt;0)/4294967296}
+function init(){
+  W=c.width=innerWidth;H=c.height=innerHeight;seed=3;S=H/600;A=30*S;GY=H*.33;IY0=IY=H*.47;ice=[];film=[];glass=[];melted=0;
+  var h=A*Math.sqrt(3)/2,r,i;
+  for(r=0;IY+r*h*1.1&lt;H+A;r++)for(i=-1;i*A&lt;W+A;i++)ice.push({x:i*A+(r%2?A/2:0),y:IY+A*.5+r*h*1.1+((i+r)%2?h*.25:0),row:r,p:R()*6.3,free:0,vx:0,vy:0});
+  for(i=0;i&lt;Math.round(W/(A*.75));i++)film.push({x:R()*W,y:GY+A*.6+R()*(IY-GY-A*.6),vx:0,vy:0});
+  for(i=0;i&lt;Math.round(W*GY/(A*A*.62));i++)glass.push({x:R()*W,y:R()*(GY-A*.1),k:R()&lt;.35});
+}
+function dot(x,y,r,col){g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,6.2832);g.fill()}
+function move(p,v,top,bot,dt,kick){
+  var u=Math.max(0,Math.min(1,1-(p.y-top)/(bot-top)));
+  p.vx+=(R()-.5)*kick*dt-p.vx*2.4*dt;p.vy+=(R()-.5)*kick*dt-p.vy*2.4*dt;
+  p.x+=(p.vx-v*u)*dt;p.y+=p.vy*dt;
+  if(p.y&lt;top){p.y=top;p.vy=Math.abs(p.vy)}if(p.y&gt;bot){p.y=bot;p.vy=-Math.abs(p.vy)}
+  if(p.x&lt;0)p.x+=W;if(p.x&gt;W)p.x-=W
+}
+function step(dt){
+  T+=dt;var cyc=DUR[0]+DUR[1]+DUR[2],t=T%cyc,np=t&lt;DUR[0]?0:t&lt;DUR[0]+DUR[1]?1:2;
+  if(np!==ph){if(np===0&amp;&amp;ph===2)init();ph=np}
+  var v=ph===0?0:(ph===1?70:90)*S,kick=(ph===2?420:300)*S,i,p,h=A*Math.sqrt(3)/2;
+  if(ph===2){var tt=t-DUR[0]-DUR[1],want=Math.min(2,Math.floor(tt/1.6)+1);
+    while(melted&lt;want){for(i=0;i&lt;ice.length;i++)if(ice[i].row===melted)ice[i].free=1;melted++}
+    IY=IY0+melted*h*1.1*Math.min(1,tt/1.6/want+.3)}
+  for(i=0;i&lt;glass.length;i++){p=glass[i];p.x-=v*dt;if(p.x&lt;0)p.x+=W}
+  for(i=0;i&lt;film.length;i++)move(film[i],v*.6,GY+A*.55,IY-A*.1,dt,kick);
+  for(i=0;i&lt;ice.length;i++){p=ice[i];if(p.free)move(p,v*.6,GY+A*.55,IY-A*.1,dt,kick)}
+}
+function bracket(top,bot){
+  var x=W-26*S;g.strokeStyle=&#x27;#F29A62&#x27;;g.lineWidth=3*S;g.beginPath();g.moveTo(x-10*S,top);g.lineTo(x,top);g.lineTo(x,bot);g.lineTo(x-10*S,bot);g.stroke()
+}
+function draw(){
+  var i,p,r=A*.32,tt=T*1.0;
+  g.fillStyle=&#x27;#0B1D2B&#x27;;g.fillRect(0,0,W,H);
+  g.fillStyle=&#x27;rgba(124,192,234,.08)&#x27;;g.fillRect(0,IY,W,H-IY);
+  for(i=0;i&lt;ice.length;i++){p=ice[i];if(p.free)dot(p.x,p.y,r,&#x27;#BFE3F7&#x27;);else dot(p.x+Math.sin(tt*3+p.p)*1.3*S,p.y+Math.cos(tt*2.6+p.p)*1.3*S,r,&#x27;#5FA6D6&#x27;)}
+  for(i=0;i&lt;film.length;i++){p=film[i];dot(p.x,p.y,r,&#x27;#BFE3F7&#x27;)}
+  g.fillStyle=&#x27;rgba(93,114,134,.28)&#x27;;g.fillRect(0,0,W,GY+A*.1);
+  for(i=0;i&lt;glass.length;i++){p=glass[i];dot(p.x,p.y,p.k?r*1.12:r*.85,p.k?&#x27;#8DA2B4&#x27;:&#x27;#4A6075&#x27;)}
+  bracket(GY+A*.3,IY);
+  g.fillStyle=&#x27;rgba(11,29,43,.78)&#x27;;g.fillRect(0,0,W,96*S);
+  g.fillStyle=&#x27;#EEF3F6&#x27;;g.font=F1;g.fillText(TXT[Math.max(0,ph)][0],20,42);
+  g.fillStyle=&#x27;#A9BDCC&#x27;;g.font=F2;g.fillText(TXT[Math.max(0,ph)][1],20,80);
+  g.font=F2;var fy=(GY+A*.3+IY)/2;g.fillStyle=&#x27;rgba(11,29,43,.85)&#x27;;g.fillRect(W-232,fy-22,190,34);g.fillStyle=&#x27;#F29A62&#x27;;g.fillText(&#x27;film thickness&#x27;,W-224,fy+4);if(ph&gt;0){g.fillStyle=&#x27;rgba(11,29,43,.85)&#x27;;g.fillRect(W-230,GY-48,200,40);g.fillStyle=&#x27;#F29A62&#x27;;g.fillText(&#x27;glass moves →&#x27;,W-220,GY-18);}
+}
+function loop(ts){
+  if((innerWidth!==W||innerHeight!==H)&amp;&amp;innerWidth&gt;0&amp;&amp;innerHeight&gt;0){init();ph=-1}
+  var dt=Math.min(.033,(ts-last)/1000||.016);last=ts;
+  if(W){step(dt);draw()}
+  requestAnimationFrame(loop)
+}
+if(innerWidth&gt;0&amp;&amp;innerHeight&gt;0){init();T=1;step(0);draw()}
+requestAnimationFrame(loop)
+})();
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
+<div class="head">
+<p class="eyebrow">Step 1 · Nanoscale</p>
+<h2 class="title">A liquid-like film forms even before anything moves</h2>
+</div>
+<div class="row" style="gap:64px">
+<div style="width:940px; height:600px; flex-shrink:0"></div>
+<div class="col grow" style="gap:20px">
+<p class="body in" style="--i:2"><b class="strong">Premelting:</b> even below 0 °C, the outer layer of ice is disordered, like liquid water.</p>
+<p class="body in" style="--i:3"><b class="strong">At rest</b> it is about 0.55 nm thick (1 nm is a millionth of a millimetre), down to −89 °C.</p>
+<p class="body in" style="--i:4"><b class="strong">A tug of war</b> sets the thickness: sliding knocks molecules loose; the crystal regrows at a pace set by temperature.</p>
+<p class="body in" style="--i:5"><b class="strong">So faster sliding</b> thickens it 2.4–3.8×. In Step 3, a <b class="strong">warmer</b> contact slows the regrowth and thickens it more, without melting.</p>
+<p class="cite in" style="--i:6">Animation: an illustration, not simulation output.</p>
+</div>
+</div>
+<p class="foot">Bore, Persson and Sveinsson · Phys. Rev. Lett. 137, 216201 (2026)</p>
+</section>
+
+<section id="law" data-page="9" class="s" data-transition="fade">
+<div class="head">
+<p class="eyebrow">Step 2 · Friction law</p>
+<h2 class="title">Friction falls with warmth and rises with speed</h2>
+</div>
+<div class="row" style="gap:56px">
+<div class="host fd" style="--i:1; width:960px; height:600px">
+<svg aria-label="Line chart from the paper's friction formula: friction stress in megapascals against contact temperature from minus 40 to 0 degrees Celsius. At minus 40 degrees: 121 MPa at 10 m/s, 106 at 1 m/s, 36 at 0.1 m/s, and 18 for very slow sliding. All curves fall to zero at the melting point." style="position:absolute; left:0; top:40px" width="900" height="480" viewBox="0 0 900 480">
+<line x1="80" y1="100" x2="860" y2="100" stroke="#D3DEE5" stroke-width="2"/>
+<line x1="80" y1="170" x2="860" y2="170" stroke="#D3DEE5" stroke-width="2"/>
+<line x1="80" y1="240" x2="860" y2="240" stroke="#D3DEE5" stroke-width="2"/>
+<line x1="80" y1="310" x2="860" y2="310" stroke="#D3DEE5" stroke-width="2"/>
+<line x1="80" y1="380" x2="860" y2="380" stroke="#D3DEE5" stroke-width="2"/>
+<line x1="80" y1="30" x2="860" y2="30" stroke="#D3DEE5" stroke-width="2"/>
+<line x1="80" y1="450" x2="860" y2="450" stroke="#0B1D2B" stroke-width="2"/>
+<path d="M80.0 386.0 L99.5 387.0 L119.0 388.0 L138.5 389.0 L158.0 390.0 L177.5 391.0 L197.0 392.1 L216.5 393.1 L236.0 394.2 L255.5 395.2 L275.0 396.3 L294.5 397.4 L314.0 398.5 L333.5 399.7 L353.0 400.8 L372.5 402.0 L392.0 403.2 L411.5 404.4 L431.0 405.6 L450.5 406.8 L470.0 408.1 L489.5 409.4 L509.0 410.7 L528.5 412.0 L548.0 413.4 L567.5 414.8 L587.0 416.3 L606.5 417.8 L626.0 419.3 L645.5 420.9 L665.0 422.5 L684.5 424.2 L704.0 426.0 L723.5 427.9 L743.0 429.9 L762.5 432.0 L782.0 434.3 L801.5 436.8 L821.0 439.7 L840.5 443.3 L860.0 450.0" fill="none" stroke="#5A6B7D" stroke-width="4" stroke-dasharray="10 8" stroke-linecap="round"/>
+<path d="M80.0 324.1 L89.8 325.1 L99.5 326.1 L109.2 327.0 L119.0 328.0 L128.8 329.0 L138.5 330.0 L148.2 331.0 L158.0 332.0 L167.8 333.0 L177.5 334.0 L187.2 335.0 L197.0 336.0 L206.8 337.0 L216.5 338.1 L226.2 339.1 L236.0 340.2 L245.8 341.2 L255.5 342.3 L265.2 343.3 L275.0 344.4 L284.8 345.5 L294.5 346.6 L304.2 347.6 L314.0 348.7 L323.8 349.9 L333.5 351.0 L343.2 352.1 L353.0 353.2 L362.8 354.4 L372.5 355.5 L382.2 356.7 L392.0 357.8 L401.8 359.0 L411.5 360.2 L421.2 361.4 L431.0 362.6 L440.8 363.8 L450.5 365.0 L460.2 366.3 L470.0 367.5 L479.7 368.8 L489.5 370.1 L499.2 371.4 L509.0 372.7 L518.8 374.0 L528.5 375.3 L538.2 376.7 L548.0 378.0 L557.8 379.4 L567.5 380.8 L577.2 382.2 L587.0 383.7 L596.8 385.1 L606.5 386.6 L616.2 388.1 L626.0 389.6 L635.8 391.2 L645.5 392.7 L655.2 394.3 L665.0 396.0 L674.8 397.6 L684.5 399.3 L694.2 401.1 L704.0 402.8 L713.8 404.7 L723.5 406.5 L733.2 408.5 L743.0 410.4 L752.8 412.5 L762.5 414.6 L772.2 416.8 L782.0 419.1 L791.8 421.5 L801.5 424.1 L811.2 426.8 L821.0 429.8 L830.8 433.0 L840.5 436.7 L850.2 441.3 L860.0 450.0" fill="none" stroke="#7FB3DA" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="100" to="0" dur="1.4s"/></path>
+<path d="M80.0 80.6 L89.8 83.4 L99.5 86.3 L109.2 89.1 L119.0 92.0 L128.8 94.9 L138.5 97.8 L148.2 100.7 L158.0 103.6 L167.8 106.6 L177.5 109.5 L187.2 112.5 L197.0 115.5 L206.8 118.5 L216.5 121.5 L226.2 124.6 L236.0 127.6 L245.8 130.7 L255.5 133.8 L265.2 136.9 L275.0 140.1 L284.8 143.2 L294.5 146.4 L304.2 149.6 L314.0 152.8 L323.8 156.1 L333.5 159.4 L343.2 162.7 L353.0 166.0 L362.8 169.3 L372.5 172.7 L382.2 176.1 L392.0 179.5 L401.8 183.0 L411.5 186.4 L421.2 190.0 L431.0 193.5 L440.8 197.1 L450.5 200.7 L460.2 204.3 L470.0 208.0 L479.7 211.7 L489.5 215.4 L499.2 219.2 L509.0 223.1 L518.8 226.9 L528.5 230.8 L538.2 234.8 L548.0 238.8 L557.8 242.8 L567.5 246.9 L577.2 251.1 L587.0 255.3 L596.8 259.6 L606.5 263.9 L616.2 268.3 L626.0 272.8 L635.8 277.3 L645.5 281.9 L655.2 286.6 L665.0 291.4 L674.8 296.3 L684.5 301.3 L694.2 306.4 L704.0 311.6 L713.8 317.0 L723.5 322.4 L733.2 328.1 L743.0 333.9 L752.8 339.9 L762.5 346.1 L772.2 352.6 L782.0 359.3 L791.8 366.4 L801.5 373.9 L811.2 381.9 L821.0 390.6 L830.8 400.2 L840.5 411.1 L850.2 424.5 L860.0 450.0" fill="none" stroke="#2C7BB6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="100" to="0" dur="1.4s"/></path>
+<path d="M80.0 26.1 L89.8 29.3 L99.5 32.6 L109.2 35.8 L119.0 39.1 L128.8 42.4 L138.5 45.8 L148.2 49.1 L158.0 52.5 L167.8 55.8 L177.5 59.2 L187.2 62.6 L197.0 66.1 L206.8 69.5 L216.5 73.0 L226.2 76.5 L236.0 80.0 L245.8 83.6 L255.5 87.1 L265.2 90.7 L275.0 94.3 L284.8 97.9 L294.5 101.6 L304.2 105.3 L314.0 109.0 L323.8 112.7 L333.5 116.4 L343.2 120.2 L353.0 124.0 L362.8 127.9 L372.5 131.7 L382.2 135.6 L392.0 139.6 L401.8 143.5 L411.5 147.5 L421.2 151.6 L431.0 155.6 L440.8 159.7 L450.5 163.8 L460.2 168.0 L470.0 172.2 L479.7 176.5 L489.5 180.8 L499.2 185.1 L509.0 189.5 L518.8 194.0 L528.5 198.5 L538.2 203.0 L548.0 207.6 L557.8 212.2 L567.5 216.9 L577.2 221.7 L587.0 226.6 L596.8 231.5 L606.5 236.4 L616.2 241.5 L626.0 246.6 L635.8 251.8 L645.5 257.1 L655.2 262.5 L665.0 268.0 L674.8 273.6 L684.5 279.3 L694.2 285.2 L704.0 291.2 L713.8 297.3 L723.5 303.6 L733.2 310.1 L743.0 316.7 L752.8 323.6 L762.5 330.8 L772.2 338.2 L782.0 345.9 L791.8 354.1 L801.5 362.7 L811.2 371.9 L821.0 381.8 L830.8 392.8 L840.5 405.3 L850.2 420.7 L860.0 450.0" fill="none" stroke="#0E3F66" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="100" to="0" dur="1.4s"/></path>
+</svg>
+<p class="label" style="position:absolute; left:80px; top:0; width:780px"><b>Friction stress σ<sub>f</sub></b> (MPa), left · <b style="color:#B4501A">μ = σ<sub>f</sub> ÷ 35 MPa</b>, right</p>
+<p class="label mono" style="position:absolute; left:0; top:56px; width:66px; text-align:right">120</p>
+<p class="label mono" style="position:absolute; left:0; top:196px; width:66px; text-align:right">80</p>
+<p class="label mono" style="position:absolute; left:0; top:336px; width:66px; text-align:right">40</p>
+<p class="label mono" style="position:absolute; left:0; top:476px; width:66px; text-align:right">0</p>
+<p class="label mono" style="position:absolute; left:30px; top:502px; width:100px; text-align:center">−40</p>
+<p class="label mono" style="position:absolute; left:420px; top:502px; width:100px; text-align:center">−20</p>
+<p class="label mono" style="position:absolute; left:810px; top:502px; width:100px; text-align:center">0 °C</p>
+<p class="label" style="position:absolute; left:80px; top:544px; width:780px; text-align:center">Contact temperature, relative to melting</p>
+<p class="label mono" style="position:absolute; left:872px; top:56px; width:88px; color:#B4501A">3.4</p>
+<p class="label mono" style="position:absolute; left:872px; top:196px; width:88px; color:#B4501A">2.3</p>
+<p class="label mono" style="position:absolute; left:872px; top:336px; width:88px; color:#B4501A">1.1</p>
+<p class="label mono" style="position:absolute; left:872px; top:476px; width:88px; color:#B4501A">0</p>
+<p class="label" style="position:absolute; left:872px; top:0; width:88px; color:#B4501A"><b>μ</b></p>
+<div class="col in" style="--i:10; position:absolute; left:600px; top:70px; width:260px; gap:6px">
+<div class="legend"><div class="swatch" style="background:#0E3F66"></div><p class="label">10 m/s</p></div>
+<div class="legend"><div class="swatch" style="background:#2C7BB6"></div><p class="label">1 m/s</p></div>
+<div class="legend"><div class="swatch" style="background:#7FB3DA"></div><p class="label">0.1 m/s</p></div>
+<div class="legend"><div class="swatch" style="background:#5A6B7D"></div><p class="label">very slow limit</p></div>
+</div>
+</div>
+<div class="col grow" style="gap:20px">
+<p class="label in" style="--i:2">The paper’s formula for the simulated friction stress:</p>
+<p class="eq in" style="--i:3">σ<sub>f</sub> = (cold factor) × (speed factor)</p>
+<p class="body in" style="--i:4"><b class="strong">Cold factor</b> (1 − T/T<sub>m</sub>)<sup>0.61</sup>: T is the contact temperature, T<sub>m</sub> the melting point (in kelvin). 0.31 at −40 °C, zero at melting.</p>
+<p class="body in" style="--i:5"><b class="strong">Speed factor:</b> 59 MPa very slow (matched to one experiment), 391 MPa fast, switching near 0.5 m/s.</p>
+<div class="card fragment" style="border:2px solid #E46F2E">
+<p class="body"><b class="strong">Note:</b> faster means <i>more</i> friction, and μ exceeds 1: pushing harder than the weight. No real ice does this, a first sign something is missing.</p>
+</div>
+</div>
+</div>
+<p class="foot">Bore, Persson and Sveinsson · Phys. Rev. Lett. 137, 216201 (2026)</p>
+</section>
+
+<section id="fails" data-page="10" class="s" data-transition="fade">
+<div class="head">
+<p class="eyebrow">Why the simulation alone fails</p>
+<h2 class="title">On its own, the rule gets ice friction wrong</h2>
+</div>
+<div class="row" style="gap:48px">
+<div class="fig in" style="--i:1">
+<div class="host" style="width:720px; height:543px">
+<img src="img/fig1c.png" alt="Paper Fig. 1(c): friction coefficient against sliding velocity on log axes. Dashed model curves stay flat and then rise above 1 at high speed; measured points at the same temperatures fall from about 0.5 to about 0.01 as speed increases." style="width:720px; height:543px">
+<p class="label" style="position:absolute; left:142px; top:20px; width:220px; background:rgba(11,29,43,.88); color:#EEF3F6; padding:6px 12px; border-radius:8px"><b>Dashed:</b> the simulation’s rule</p>
+<p class="label" style="position:absolute; left:142px; top:300px; width:136px; background:rgba(11,29,43,.88); color:#EEF3F6; padding:6px 12px; border-radius:8px"><b>Symbols:</b> measured</p>
+</div>
+<p class="cite" style="width:720px">Paper, Fig. 1(c): μ from the rule with the contact held at the ice’s temperature, against experiments.</p>
+</div>
+<div class="col grow" style="gap:22px">
+<p class="tag in" style="--i:2">How to read it</p>
+<p class="label in" style="--i:2"><b>Axes:</b> μ up, sliding speed across. Both are log scales: each labelled step is 10× the one before (10⁰ = 1, 10⁻¹ = 0.1, 10⁻² = 0.01).</p>
+<p class="label in" style="--i:2"><b>Colour:</b> temperature, from −40 °C (purple) to 0 °C (red); compare a dashed line with symbols of its colour. <b>Symbol shape:</b> which experiment (named on slide 14).</p>
+<p class="body in" style="--i:3"><b class="strong">Too high.</b> At high speed the rule gives μ up to about 3. Measurements stay below 1, down to about 0.01.</p>
+<p class="body in" style="--i:4"><b class="strong">Wrong direction.</b> The dashed lines rise with speed. The measurements fall more than tenfold above about 0.01 m/s.</p>
+<div class="card fragment" style="border:2px solid #E46F2E; gap:6px">
+<p class="tag">The missing piece</p>
+<p class="body">Here each contact stays at the temperature of the ice. A real sliding contact heats up.</p>
+</div>
+</div>
+</div>
+<p class="foot">Bore, Persson and Sveinsson · Phys. Rev. Lett. 137, 216201 (2026) · CC BY 4.0</p>
+</section>
+
+<section id="pebbles" data-page="11" class="s" data-transition="fade">
+<div class="head">
+<p class="eyebrow">Step 3 · Frictional heating</p>
+<h2 class="title">Rubbing heats each tiny contact</h2>
+</div>
+<div class="row" style="gap:56px">
+<div class="host fd" style="--i:1; width:900px; height:600px">
+<svg aria-label="Side view of a flat granite stone moving over pebbled ice. The stone touches only the tops of the ice pebbles. Each contact glows orange as heat is made there, and heat flows up into the stone and down into the ice." style="position:absolute; left:0; top:0" width="900" height="600" viewBox="0 0 900 600">
+<defs>
+<radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#E46F2E" stop-opacity="0.95"/><stop offset="1" stop-color="#E46F2E" stop-opacity="0"/></radialGradient>
+<linearGradient id="iceg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9CC9E8"/><stop offset="1" stop-color="#5FA6D6"/></linearGradient>
+</defs>
+<rect x="0" y="0" width="900" height="600" fill="#F8FBFC"/>
+<g>
+<animateTransform attributeName="transform" type="translate" from="0 0" to="-120 0" dur="4s" repeatCount="indefinite"/>
+<rect x="-20" y="60" width="1080" height="200" fill="#5D7286"/>
+<g stroke="#7E93A6" stroke-width="3"><line x1="40" y1="60" x2="40" y2="260"/><line x1="160" y1="60" x2="160" y2="260"/><line x1="280" y1="60" x2="280" y2="260"/><line x1="400" y1="60" x2="400" y2="260"/><line x1="520" y1="60" x2="520" y2="260"/><line x1="640" y1="60" x2="640" y2="260"/><line x1="760" y1="60" x2="760" y2="260"/><line x1="880" y1="60" x2="880" y2="260"/><line x1="1000" y1="60" x2="1000" y2="260"/></g>
+</g>
+<path d="M0 600 L0 330 Q60 330 90 300 Q120 268 150 268 Q180 268 210 300 Q240 330 300 330 Q360 330 390 300 Q420 268 450 268 Q480 268 510 300 Q540 330 600 330 Q660 330 690 300 Q720 268 750 268 Q780 268 810 300 Q840 330 900 330 L900 600 Z" fill="url(#iceg)"/>
+<g opacity="1">
+<circle cx="150" cy="264" r="46" fill="url(#glow)"><animate attributeName="opacity" values="0.55;1;0.55" dur="2.4s" repeatCount="indefinite"/></circle>
+<circle cx="450" cy="264" r="46" fill="url(#glow)"><animate attributeName="opacity" values="0.55;1;0.55" dur="2.4s" begin="0.4s" repeatCount="indefinite"/></circle>
+<circle cx="750" cy="264" r="46" fill="url(#glow)"><animate attributeName="opacity" values="0.55;1;0.55" dur="2.4s" begin="0.8s" repeatCount="indefinite"/></circle>
+</g>
+<g stroke="#E46F2E" stroke-width="5" stroke-linecap="round" fill="none">
+<path d="M150 226 L150 152 M136 168 L150 152 L164 168"/><path d="M450 226 L450 152 M436 168 L450 152 L464 168"/><path d="M750 226 L750 152 M736 168 L750 152 L764 168"/>
+<path d="M150 300 L150 326 M142 318 L150 326 L158 318" stroke="#B4501A"/><path d="M450 300 L450 326 M442 318 L450 326 L458 318" stroke="#B4501A"/><path d="M750 300 L750 326 M742 318 L750 326 L758 318" stroke="#B4501A"/>
+</g>
+<g stroke="#0B1D2B" stroke-width="3"><line x1="420" y1="440" x2="480" y2="440"/><line x1="420" y1="428" x2="420" y2="452"/><line x1="480" y1="428" x2="480" y2="452"/></g>
+</svg>
+<p class="label" style="position:absolute; left:24px; top:16px; width:600px"><b>Flat granite stone</b>, moving left ←</p>
+<p class="label" style="position:absolute; left:24px; top:68px; width:700px; color:#EEF3F6">Most heat (60 to 100%) flows up into the stone; the rest goes into the ice</p>
+<p class="label" style="position:absolute; left:24px; top:536px; width:420px; color:#0B1D2B"><b>Ice bumps</b>, the only contacts, glowing as they heat</p>
+<p class="label" style="position:absolute; left:500px; top:410px; width:390px; color:#0B1D2B">Model radius R<sub>p</sub> = 0.5 mm. A 2 mm contact has a 1 mm radius; 0.5 mm gives its typical (mid) temperature, not its hottest point.</p>
+</div>
+<div class="col grow" style="gap:20px">
+<p class="body in" style="--i:2"><b class="strong">Heat is made where it rubs:</b> friction stress × speed, per mm² of contact. Double the speed and, at the same friction, the heat doubles.</p>
+<p class="body in" style="--i:3"><b class="strong">It escapes slowly</b>, into the stone and into the ice, so the contact warms above the ice around it. The moving stone keeps bringing in fresh, cold rock.</p>
+<p class="body in" style="--i:4"><b class="strong">It balances itself.</b> A warmer contact has less friction (the cold factor), so it makes less heat. The temperature settles where heat made equals heat lost.</p>
+<p class="cite in" style="--i:5">Paper’s Eq. 4: T = T<sub>0</sub> + σ<sub>f</sub>·v·s·R<sub>p</sub>/κ · (1 + πR<sub>p</sub>v/8D)<sup>−½</sup>. T<sub>0</sub>: ice temperature far from the contact. R<sub>p</sub>: contact radius. κ: how well granite conducts heat. D: how fast heat spreads through it. s: share of heat going into the stone, 0.6 to 1.</p>
+</div>
+</div>
+<p class="foot">Bore, Persson and Sveinsson · Phys. Rev. Lett. 137, 216201 (2026)</p>
+</section>
+
+<section id="sweep" data-page="12" class="dark s" data-transition="fade">
+<iframe class="embed" sandbox="allow-scripts" tabindex="-1" aria-hidden="true" title="Live simulation" style="position:absolute; left:128px; top:283px; width:1664px; height:400px; border:0" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;/head&gt;&lt;body&gt;&lt;style&gt;html,body{margin:0;height:100%;overflow:hidden;background:#0B1D2B}canvas{position:fixed;left:0;top:0}&lt;/style&gt;&lt;canvas id=&quot;c&quot;&gt;&lt;/canvas&gt;&lt;script&gt;
+(function(){
+var c=document.getElementById(&#x27;c&#x27;),g=c.getContext(&#x27;2d&#x27;),W=0,H=0,S=1,last=0,T=0,curH=[],curN=[];
+var sk=391e6,vk=.53,b=.61,sc=59e6,Tm=273.15,sP=35e6,Rp=5e-4,ks=3.2,Ds=3.2/(2700*800),ki=2.2,T0=-10,SW=9,HOLD=3;
+var FF=&#x27;system-ui,-apple-system,&quot;Segoe UI&quot;,Roboto,Arial,sans-serif&#x27;;
+function sf(v,t){return sk*Math.pow(Math.max(1e-9,-t/Tm),b)*(1-(1-sc/sk)*Math.exp(-v/vk))}
+function s(v){var a=ks/Rp*Math.sqrt(1+Math.PI/8*Rp*v/Ds);return a/(ki/Rp+a)}
+function Tc(v){var lo=T0,hi=-1e-9,m,f,k;for(k=0;k&lt;60;k++){m=(lo+hi)/2;f=T0+sf(v,m)*s(v)*v*Rp/ks*Math.pow(1+Math.PI/8*Rp*v/Ds,-.5)-m;if(f&gt;0)lo=m;else hi=m}return(lo+hi)/2}
+function init(){
+  W=c.width=innerWidth;H=c.height=innerHeight;S=H/500;curH=[];curN=[];
+  for(var i=0;i&lt;=120;i++){var lv=-5+6*i/120,v=Math.pow(10,lv),t=Tc(v);curH.push([lv,sf(v,t)/sP,t]);curN.push([lv,sf(v,T0)/sP])}
+}
+function mix(a,b2,u){return &#x27;rgb(&#x27;+[0,1,2].map(function(k){return Math.round(a[k]+(b2[k]-a[k])*u)}).join(&#x27;,&#x27;)+&#x27;)&#x27;}
+function fmtV(v){if(v&gt;=1)return v.toFixed(v&gt;=10?0:1);var e=Math.floor(Math.log10(v)),m=v/Math.pow(10,e);return(v&gt;=.01?v.toFixed(-e+(m&lt;1.5?0:1)):v.toFixed(-e))}
+function txt(t2,x,y,size,col,w){g.font=(w||&#x27;&#x27;)+&#x27; &#x27;+size*S+&#x27;px &#x27;+FF;g.fillStyle=col;g.fillText(t2,x,y)}
+function draw(lv){
+  var v=Math.pow(10,lv),t=Tc(v),mu=sf(v,t)/sP,mun=sf(v,T0)/sP,u=Math.min(1,(t-T0)/(-T0)),i;
+  g.fillStyle=&#x27;#0B1D2B&#x27;;g.fillRect(0,0,W,H);
+  /* scene */
+  var sx=0,sw=W*.3,cx=sx+sw/2,cy=H*.56;
+  g.fillStyle=&#x27;#5D7286&#x27;;g.fillRect(sx,H*.16,sw,cy-H*.16);
+  g.strokeStyle=&#x27;#7E93A6&#x27;;g.lineWidth=3*S;var off=(T*Math.pow(10,(lv+5)/6*1.6)*30*S)%(60*S);
+  for(i=-1;i&lt;sw/(60*S)+2;i++){var x=sx+i*60*S-off;if(x&gt;sx&amp;&amp;x&lt;sx+sw){g.beginPath();g.moveTo(x,H*.16);g.lineTo(x,cy);g.stroke()}}
+  g.fillStyle=&#x27;#5FA6D6&#x27;;g.beginPath();g.moveTo(sx,H);g.lineTo(sx,cy+70*S);g.quadraticCurveTo(cx-90*S,cy+70*S,cx-60*S,cy+20*S);g.quadraticCurveTo(cx,cy-12*S,cx+60*S,cy+20*S);g.quadraticCurveTo(cx+90*S,cy+70*S,sx+sw,cy+70*S);g.lineTo(sx+sw,H);g.closePath();g.fill();
+  var gr=g.createRadialGradient(cx,cy+4*S,0,cx,cy+4*S,90*S),col=mix([124,192,234],[228,111,46],u);
+  gr.addColorStop(0,col);gr.addColorStop(1,&#x27;rgba(11,29,43,0)&#x27;);g.fillStyle=gr;g.globalAlpha=.35+.65*u;g.fillRect(cx-90*S,cy-86*S,180*S,180*S);g.globalAlpha=1;
+  g.fillStyle=col;g.beginPath();g.ellipse(cx,cy+2*S,46*S,9*S,0,0,6.2832);g.fill();
+  txt(&#x27;Granite stone&#x27;,sx+14*S,H*.16+36*S,24,&#x27;#EEF3F6&#x27;,&#x27;600&#x27;);
+  txt(&#x27;Ice at −10 °C&#x27;,sx+14*S,H-20*S,24,&#x27;#0B1D2B&#x27;,&#x27;600&#x27;);
+  /* readouts */
+  var rx=W*.335,ry=H*.13;
+  txt(&#x27;Sliding speed&#x27;,rx,ry,24,&#x27;#A9BDCC&#x27;);txt(fmtV(v)+&#x27; m/s&#x27;,rx,ry+52*S,46,&#x27;#EEF3F6&#x27;,&#x27;600&#x27;);
+  txt(&#x27;Contact temperature&#x27;,rx,ry+128*S,24,&#x27;#A9BDCC&#x27;);txt((t&lt;-0.05?t.toFixed(1)+&#x27; °C&#x27;:&#x27;just below 0 °C&#x27;).replace(&#x27;-&#x27;,&#x27;−&#x27;),rx,ry+180*S,46,mix([124,192,234],[242,154,98],u),&#x27;600&#x27;);
+  txt(&#x27;Friction coefficient μ&#x27;,rx,ry+256*S,24,&#x27;#A9BDCC&#x27;);txt(mu.toFixed(mu&lt;.1?3:2),rx,ry+308*S,46,&#x27;#EEF3F6&#x27;,&#x27;600&#x27;);
+  txt(&#x27;without heating: &#x27;+mun.toFixed(2),rx,ry+352*S,24,&#x27;#8DA2B4&#x27;);
+  /* chart */
+  var px=W*.6,pw=W*.38,py=H*.1,ph=H*.72;
+  function X(l){return px+(l+5)/6*pw}function Y(m){return py+(0.7-Math.log10(m))/3.2*ph}
+  g.strokeStyle=&#x27;#2A4256&#x27;;g.lineWidth=1.5*S;
+  [1,.1,.01].forEach(function(m){g.beginPath();g.moveTo(px,Y(m));g.lineTo(px+pw,Y(m));g.stroke();txt(m===1?&#x27;1&#x27;:m===.1?&#x27;0.1&#x27;:&#x27;0.01&#x27;,px-12*S-(m===.01?50:m===.1?38:14)*S,Y(m)+8*S,24,&#x27;#8DA2B4&#x27;)});
+  [-5,-3,-1,1].forEach(function(l){txt(l===1?&#x27;10&#x27;:l===-1?&#x27;0.1&#x27;:&#x27;10&#x27;+(l===-3?&#x27;⁻³&#x27;:&#x27;⁻⁵&#x27;),X(l)-18*S,py+ph+34*S,24,&#x27;#8DA2B4&#x27;)});
+  txt(&#x27;speed, m/s (log scale)&#x27;,px+pw/2-120*S,py+ph+70*S,24,&#x27;#8DA2B4&#x27;);
+  function path(cv,upto,colr,dash,wid){g.strokeStyle=colr;g.lineWidth=wid*S;g.setLineDash(dash);g.beginPath();var st=0;for(var k=0;k&lt;cv.length;k++){if(cv[k][0]&gt;upto)break;var X2=X(cv[k][0]),Y2=Math.max(py-10*S,Y(cv[k][1]));if(!st){g.moveTo(X2,Y2);st=1}else g.lineTo(X2,Y2)}g.stroke();g.setLineDash([])}
+  path(curN,1,&#x27;rgba(124,192,234,.18)&#x27;,[10*S,8*S],4);path(curH,1,&#x27;rgba(242,154,98,.18)&#x27;,[],4);
+  path(curN,lv,&#x27;#7CC0EA&#x27;,[10*S,8*S],4);path(curH,lv,&#x27;#F29A62&#x27;,[],5);
+  g.fillStyle=&#x27;#F29A62&#x27;;g.beginPath();g.arc(X(lv),Y(mu),9*S,0,6.2832);g.fill();
+  g.fillStyle=&#x27;#7CC0EA&#x27;;g.beginPath();g.arc(X(lv),Math.max(py-10*S,Y(mun)),7*S,0,6.2832);g.fill();
+  txt(&#x27;with heating&#x27;,X(-2.4),Y(0.025),24,&#x27;#F29A62&#x27;,&#x27;600&#x27;);
+  txt(&#x27;no heating&#x27;,px+pw-140*S,py+16*S,24,&#x27;#7CC0EA&#x27;,&#x27;600&#x27;);txt(&#x27;μ (log scale)&#x27;,px,py-16*S,24,&#x27;#8DA2B4&#x27;);
+}
+function loop(ts){
+  if((innerWidth!==W||innerHeight!==H)&amp;&amp;innerWidth&gt;0&amp;&amp;innerHeight&gt;0)init();
+  var dt=Math.min(.033,(ts-last)/1000||.016);last=ts;T+=dt;
+  if(W){var t=T%(SW+HOLD);draw(-5+6*Math.min(1,t/SW))}
+  requestAnimationFrame(loop)
+}
+if(innerWidth&gt;0&amp;&amp;innerHeight&gt;0){init();T=SW*.72;draw(-5+6*.72)}
+requestAnimationFrame(loop)
+})();
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
+<div class="head">
+<p class="eyebrow">Step 3 · Frictional heating</p>
+<h2 class="title">Speed up, and the contact climbs to 0 °C</h2>
+</div>
+<div style="height:400px; flex-shrink:0"></div>
+<p class="body in" style="--i:2; width:1640px"><b class="strong">Why μ falls:</b> friction stress is multiplied by the cold factor, which shrinks toward zero as the contact nears 0 °C, so friction drops even though speed rises. It never reaches zero: less friction makes less heat, so the contact settles just below melting.</p>
+<p class="label in" style="--i:3; width:1640px">Ice at −10 °C, speed sweeping from 0.00001 to 10 m/s. Left: one contact, glowing as it warms. Right: μ with heating (orange) and without (blue, dashed). Computed live from the paper’s equations; <a href="explorer/" style="color:#F29A62">Ice Friction Explorer</a> is an interactive version of this model.</p>
+<p class="foot">Bore, Persson and Sveinsson · Phys. Rev. Lett. 137, 216201 (2026)</p>
+</section>
+
+<section id="flip" data-page="13" class="s" data-transition="fade">
+<div class="head">
+<p class="eyebrow">Step 3 · Frictional heating</p>
+<h2 class="title">Heating reverses the trend with speed</h2>
+</div>
+<div class="row" style="gap:56px">
+<div class="host" style="width:900px; height:600px">
+<div class="fd" style="--i:1; position:absolute; left:0; top:40px; width:900px; height:480px">
+<svg aria-label="Friction coefficient against sliding speed on log axes, ice at minus 10 degrees, computed from the paper's equations. Without heating, friction rises from 0.22 to about 1.5 at 10 m/s." width="900" height="480" viewBox="0 0 900 480">
+<line x1="80" y1="121.9" x2="860" y2="121.9" stroke="#D3DEE5" stroke-width="2"/>
+<line x1="80" y1="253.1" x2="860" y2="253.1" stroke="#D3DEE5" stroke-width="2"/>
+<line x1="80" y1="384.4" x2="860" y2="384.4" stroke="#D3DEE5" stroke-width="2"/>
+<line x1="600" y1="30" x2="600" y2="450" stroke="#E46F2E" stroke-width="2" stroke-dasharray="4 8"/>
+<line x1="80" y1="450" x2="860" y2="450" stroke="#0B1D2B" stroke-width="2"/>
+<path d="M80.0 207.1 L93.0 207.1 L106.0 207.1 L119.0 207.1 L132.0 207.1 L145.0 207.1 L158.0 207.1 L171.0 207.1 L184.0 207.1 L197.0 207.1 L210.0 207.1 L223.0 207.0 L236.0 207.0 L249.0 207.0 L262.0 207.0 L275.0 206.9 L288.0 206.9 L301.0 206.8 L314.0 206.7 L327.0 206.6 L340.0 206.5 L353.0 206.4 L366.0 206.2 L379.0 205.9 L392.0 205.6 L405.0 205.2 L418.0 204.8 L431.0 204.2 L444.0 203.4 L457.0 202.5 L470.0 201.4 L483.0 200.0 L496.0 198.4 L509.0 196.3 L522.0 193.9 L535.0 191.0 L548.0 187.6 L561.0 183.7 L574.0 179.2 L587.0 174.1 L600.0 168.5 L613.0 162.4 L626.0 155.9 L639.0 149.1 L652.0 142.2 L665.0 135.2 L678.0 128.5 L691.0 122.1 L704.0 116.3 L717.0 111.3 L730.0 107.2 L743.0 104.0 L756.0 101.8 L769.0 100.4 L782.0 99.7 L795.0 99.4 L808.0 99.3 L821.0 99.3 L834.0 99.3 L847.0 99.3 L860.0 99.3" fill="none" stroke="#1F5F94" stroke-width="5" stroke-dasharray="14 10" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+</div>
+<div class="fd" style="--i:9; position:absolute; left:0; top:40px; width:900px; height:480px">
+<svg aria-label="With frictional heating, friction instead falls from 0.22 to 0.007 at 10 m/s, dropping steeply above about 0.01 m/s." width="900" height="480" viewBox="0 0 900 480">
+<path d="M80.0 207.1 L93.0 207.1 L106.0 207.1 L119.0 207.1 L132.0 207.2 L145.0 207.2 L158.0 207.2 L171.0 207.2 L184.0 207.2 L197.0 207.3 L210.0 207.3 L223.0 207.4 L236.0 207.4 L249.0 207.5 L262.0 207.6 L275.0 207.7 L288.0 207.9 L301.0 208.1 L314.0 208.3 L327.0 208.6 L340.0 208.9 L353.0 209.4 L366.0 210.0 L379.0 210.6 L392.0 211.5 L405.0 212.5 L418.0 213.7 L431.0 215.1 L444.0 216.8 L457.0 218.8 L470.0 221.1 L483.0 223.8 L496.0 226.9 L509.0 230.5 L522.0 234.5 L535.0 238.9 L548.0 243.9 L561.0 249.3 L574.0 255.2 L587.0 261.5 L600.0 268.1 L613.0 274.9 L626.0 281.9 L639.0 289.0 L652.0 296.1 L665.0 303.2 L678.0 310.4 L691.0 317.5 L704.0 324.5 L717.0 331.5 L730.0 338.5 L743.0 345.4 L756.0 352.3 L769.0 359.2 L782.0 366.0 L795.0 372.8 L808.0 379.6 L821.0 386.4 L834.0 393.1 L847.0 399.8 L860.0 406.5" fill="none" stroke="#E46F2E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="100" to="0" dur="2.2s"/></path>
+</svg>
+</div>
+<p class="label" style="position:absolute; left:80px; top:0; width:780px"><b>Friction coefficient μ</b>, ice at −10 °C (log scales)</p>
+<p class="label mono" style="position:absolute; left:0; top:148px; width:66px; text-align:right">1</p>
+<p class="label mono" style="position:absolute; left:0; top:279px; width:66px; text-align:right">0.1</p>
+<p class="label mono" style="position:absolute; left:0; top:410px; width:66px; text-align:right">0.01</p>
+<p class="label mono" style="position:absolute; left:40px; top:502px; width:80px; text-align:center">10⁻⁵</p>
+<p class="label mono" style="position:absolute; left:300px; top:502px; width:80px; text-align:center">10⁻³</p>
+<p class="label mono" style="position:absolute; left:560px; top:502px; width:80px; text-align:center">0.1</p>
+<p class="label mono" style="position:absolute; left:820px; top:502px; width:80px; text-align:center">10</p>
+<p class="label" style="position:absolute; left:80px; top:544px; width:780px; text-align:center">Sliding speed (m/s)</p>
+<p class="cite" style="position:absolute; left:80px; top:584px; width:780px; text-align:center">Recomputed from the paper’s equations.</p>
+<p class="label fd" style="--i:4; position:absolute; left:640px; top:84px; width:240px; color:#1F5F94"><b>No heating:</b> rises</p>
+<p class="label fd" style="--i:5; position:absolute; left:330px; top:56px; width:260px; color:#B4501A; text-align:right">Contact reaches ~0 °C</p>
+<p class="label fd" style="--i:14; position:absolute; left:330px; top:336px; width:240px; color:#B4501A"><b>With heating</b><br>falls</p>
+</div>
+<div class="col grow" style="gap:20px">
+<p class="body in" style="--i:2">Same rule, same −10 °C ice; only heating differs. As the contact warms, the cold factor shrinks toward zero faster than the speed factor grows.</p>
+<table class="tbl in" style="--i:6">
+<tr class="tbl-head"><th style="color:#EEF3F6">Speed</th><th style="color:#EEF3F6; text-align:right">Contact temp.</th><th style="color:#EEF3F6; text-align:right">μ, heated</th><th style="color:#EEF3F6; text-align:right">μ, no heating</th></tr>
+<tr><td style="white-space:nowrap">0.001 m/s</td><td style="text-align:right">−9.3 °C</td><td style="text-align:right">0.22</td><td style="text-align:right">0.23</td></tr>
+<tr><td style="white-space:nowrap">0.01 m/s</td><td style="text-align:right">−5.7 °C</td><td style="text-align:right">0.18</td><td style="text-align:right">0.25</td></tr>
+<tr><td style="white-space:nowrap">0.1 m/s</td><td style="text-align:right">−0.6 °C</td><td style="text-align:right">0.08</td><td style="text-align:right">0.44</td></tr>
+<tr><td style="white-space:nowrap">1 m/s</td><td style="text-align:right; white-space:nowrap">just below 0</td><td style="text-align:right">0.02</td><td style="text-align:right">1.29</td></tr>
+<tr><td style="white-space:nowrap">10 m/s</td><td style="text-align:right; white-space:nowrap">just below 0</td><td style="text-align:right">0.007</td><td style="text-align:right">1.49</td></tr>
+</table>
+<p class="body in" style="--i:7">By 1 m/s, μ is about 60× lower than without heating. It never hits zero: less friction makes less heat, so the contact settles just below melting.</p>
+</div>
+</div>
+<p class="foot">Bore, Persson and Sveinsson · Phys. Rev. Lett. 137, 216201 (2026)</p>
+</section>
+
+<section id="experiment" data-page="14" class="s" data-transition="fade">
+<div class="head">
+<p class="eyebrow">Step 4 · Test</p>
+<h2 class="title">With heating, the prediction meets the measurements</h2>
+</div>
+<div class="row" style="gap:48px">
+<div class="fig in" style="--i:1">
+<div class="host" style="width:720px; height:542px">
+<img src="img/fig1f.png" alt="Paper Fig. 1(f): predicted friction coefficient against sliding velocity, as solid curves for background temperatures from minus 40 to 0 degrees, falling at high speed. Measured points from five experiments follow the curves." style="width:720px; height:542px">
+<p class="label" style="position:absolute; left:398px; top:40px; width:136px; background:rgba(11,29,43,.88); color:#EEF3F6; padding:6px 12px; border-radius:8px"><b>Lines:</b> prediction</p>
+</div>
+<p class="cite" style="width:720px">Paper, Fig. 1(f). Legend: the five experiments, by first author and year.</p>
+</div>
+<div class="col grow" style="gap:22px">
+<p class="tag in" style="--i:2">How to read it</p>
+<p class="label in" style="--i:2"><b>Same axes as before:</b> μ up, speed across, both log scales. <b>Lines:</b> the prediction with heating, one per ice temperature.</p>
+<p class="label in" style="--i:2"><b>Symbols:</b> 88 measurements, glass on ice and curling stones on ice. <b>Colour:</b> the figure’s “background temperature”, meaning the ice far from the contact, −40 °C (purple) to 0 °C (red).</p>
+<p class="body in" style="--i:3"><b class="strong">What to notice.</b> Each line runs through the symbols of its colour: flat when slow, then falling, across a million-fold range of speed. The only change from the failed rule is heating.</p>
+<div class="card fragment" style="gap:6px">
+<p class="tag">What counts as a prediction</p>
+<p class="body">The slowest points (Miyashita 2023, below 0.005 m/s) set the slow-speed friction, so agreement there is built in. The faster points are a true test.</p>
+</div>
+</div>
+</div>
+<p class="foot">Bore, Persson and Sveinsson · Phys. Rev. Lett. 137, 216201 (2026) · CC BY 4.0</p>
+</section>
+
+<section id="score" data-page="15" class="s" data-transition="fade">
+<div class="head">
+<p class="eyebrow">Step 4 · Test, in one number</p>
+<h2 class="title">The agreement scores R²<sub>log</sub> = 0.94 out of 1</h2>
+</div>
+<div class="row" style="gap:56px">
+<div class="host fd" style="--i:1; width:860px; height:600px">
+<p class="label" style="position:absolute; left:0; top:0; width:860px">Three made-up examples. Each dot is one measurement: <b>across</b>, the measured value; <b>up</b>, the predicted value. Dashed: perfect agreement.</p>
+<svg aria-label="Three illustrative scatter plots of predicted against measured values. Left: all dots on the diagonal, R squared 1. Middle: dots scattered closely around the diagonal, R squared about 0.9. Right: dots scattered with no relation to the diagonal, R squared about 0." style="position:absolute; left:0; top:110px" width="860" height="260" viewBox="0 0 860 260">
+<rect x="10" y="10" width="240" height="240" fill="#FFFFFF" stroke="#D3DEE5" stroke-width="2"/>
+<line x1="10" y1="250" x2="250" y2="10" stroke="#5A6B7D" stroke-width="3" stroke-dasharray="8 7"/>
+<circle cx="73" cy="187" r="7" fill="#2C7BB6"/>
+<circle cx="44" cy="216" r="7" fill="#2C7BB6"/>
+<circle cx="108" cy="152" r="7" fill="#2C7BB6"/>
+<circle cx="55" cy="205" r="7" fill="#2C7BB6"/>
+<circle cx="36" cy="224" r="7" fill="#2C7BB6"/>
+<circle cx="109" cy="151" r="7" fill="#2C7BB6"/>
+<circle cx="220" cy="40" r="7" fill="#2C7BB6"/>
+<circle cx="195" cy="65" r="7" fill="#2C7BB6"/>
+<circle cx="187" cy="73" r="7" fill="#2C7BB6"/>
+<circle cx="70" cy="190" r="7" fill="#2C7BB6"/>
+<circle cx="138" cy="122" r="7" fill="#2C7BB6"/>
+<circle cx="82" cy="178" r="7" fill="#2C7BB6"/>
+<circle cx="59" cy="201" r="7" fill="#2C7BB6"/>
+<circle cx="45" cy="215" r="7" fill="#2C7BB6"/>
+<circle cx="68" cy="192" r="7" fill="#2C7BB6"/>
+<circle cx="222" cy="38" r="7" fill="#2C7BB6"/>
+<circle cx="201" cy="59" r="7" fill="#2C7BB6"/>
+<circle cx="196" cy="64" r="7" fill="#2C7BB6"/>
+<circle cx="195" cy="65" r="7" fill="#2C7BB6"/>
+<circle cx="64" cy="196" r="7" fill="#2C7BB6"/>
+<circle cx="89" cy="171" r="7" fill="#2C7BB6"/>
+<circle cx="157" cy="103" r="7" fill="#2C7BB6"/>
+<rect x="310" y="10" width="240" height="240" fill="#FFFFFF" stroke="#D3DEE5" stroke-width="2"/>
+<line x1="310" y1="250" x2="550" y2="10" stroke="#5A6B7D" stroke-width="3" stroke-dasharray="8 7"/>
+<circle cx="373" cy="209" r="7" fill="#2C7BB6"/>
+<circle cx="344" cy="209" r="7" fill="#2C7BB6"/>
+<circle cx="408" cy="135" r="7" fill="#2C7BB6"/>
+<circle cx="355" cy="214" r="7" fill="#2C7BB6"/>
+<circle cx="336" cy="243" r="7" fill="#2C7BB6"/>
+<circle cx="409" cy="152" r="7" fill="#2C7BB6"/>
+<circle cx="520" cy="31" r="7" fill="#2C7BB6"/>
+<circle cx="495" cy="45" r="7" fill="#2C7BB6"/>
+<circle cx="487" cy="95" r="7" fill="#2C7BB6"/>
+<circle cx="370" cy="213" r="7" fill="#2C7BB6"/>
+<circle cx="438" cy="109" r="7" fill="#2C7BB6"/>
+<circle cx="382" cy="170" r="7" fill="#2C7BB6"/>
+<circle cx="359" cy="173" r="7" fill="#2C7BB6"/>
+<circle cx="345" cy="197" r="7" fill="#2C7BB6"/>
+<circle cx="368" cy="194" r="7" fill="#2C7BB6"/>
+<circle cx="522" cy="43" r="7" fill="#2C7BB6"/>
+<circle cx="501" cy="17" r="7" fill="#2C7BB6"/>
+<circle cx="496" cy="69" r="7" fill="#2C7BB6"/>
+<circle cx="495" cy="79" r="7" fill="#2C7BB6"/>
+<circle cx="364" cy="217" r="7" fill="#2C7BB6"/>
+<circle cx="389" cy="169" r="7" fill="#2C7BB6"/>
+<circle cx="457" cy="100" r="7" fill="#2C7BB6"/>
+<rect x="610" y="10" width="240" height="240" fill="#FFFFFF" stroke="#D3DEE5" stroke-width="2"/>
+<line x1="610" y1="250" x2="850" y2="10" stroke="#5A6B7D" stroke-width="3" stroke-dasharray="8 7"/>
+<circle cx="673" cy="105" r="7" fill="#B4501A"/>
+<circle cx="644" cy="174" r="7" fill="#B4501A"/>
+<circle cx="708" cy="155" r="7" fill="#B4501A"/>
+<circle cx="655" cy="80" r="7" fill="#B4501A"/>
+<circle cx="636" cy="172" r="7" fill="#B4501A"/>
+<circle cx="709" cy="117" r="7" fill="#B4501A"/>
+<circle cx="820" cy="140" r="7" fill="#B4501A"/>
+<circle cx="795" cy="171" r="7" fill="#B4501A"/>
+<circle cx="787" cy="115" r="7" fill="#B4501A"/>
+<circle cx="670" cy="185" r="7" fill="#B4501A"/>
+<circle cx="738" cy="177" r="7" fill="#B4501A"/>
+<circle cx="682" cy="144" r="7" fill="#B4501A"/>
+<circle cx="659" cy="181" r="7" fill="#B4501A"/>
+<circle cx="645" cy="183" r="7" fill="#B4501A"/>
+<circle cx="668" cy="121" r="7" fill="#B4501A"/>
+<circle cx="822" cy="101" r="7" fill="#B4501A"/>
+<circle cx="801" cy="85" r="7" fill="#B4501A"/>
+<circle cx="796" cy="174" r="7" fill="#B4501A"/>
+<circle cx="795" cy="138" r="7" fill="#B4501A"/>
+<circle cx="664" cy="152" r="7" fill="#B4501A"/>
+<circle cx="689" cy="118" r="7" fill="#B4501A"/>
+<circle cx="757" cy="131" r="7" fill="#B4501A"/>
+</svg>
+<p class="lead" style="position:absolute; left:10px; top:390px; width:240px; text-align:center"><b>R² = 1</b></p>
+<p class="lead" style="position:absolute; left:310px; top:390px; width:240px; text-align:center"><b>R² ≈ 0.9</b></p>
+<p class="lead" style="position:absolute; left:610px; top:390px; width:240px; text-align:center; color:#B4501A"><b>R² ≈ 0</b></p>
+<p class="label" style="position:absolute; left:10px; top:446px; width:240px; text-align:center">perfect</p>
+<p class="label" style="position:absolute; left:310px; top:446px; width:240px; text-align:center">close, small misses</p>
+<p class="label" style="position:absolute; left:610px; top:446px; width:240px; text-align:center">no better than guessing the average</p>
+</div>
+<div class="col grow" style="gap:24px">
+<p class="body in" style="--i:2"><b class="strong">R²</b> scores how well predictions match measurements: 1 is perfect, 0 is no better than always guessing the average.</p>
+<p class="body in" style="--i:3"><b class="strong">R²<sub>log</sub></b> compares logarithms, so a 2× miss counts the same at μ = 0.01 as at 0.5.</p>
+<div class="row in" style="--i:4; gap:28px; align-items:center">
+<div class="col" style="gap:0"><p class="label">R²<sub>log</sub></p><p class="num cold">0.94</p></div>
+<p class="body">all 88 measurements, five experiments</p>
+</div>
+<div class="row in" style="--i:5; gap:28px; align-items:center">
+<div class="col" style="gap:0"><p class="label">R²<sub>log</sub></p><p class="num cold">0.88</p></div>
+<p class="body">only the 55 faster ones, from the four experiments never used to set any number</p>
+</div>
+</div>
+</div>
+<p class="foot">Bore, Persson and Sveinsson · Phys. Rev. Lett. 137, 216201 (2026)</p>
+</section>
+
+<section id="thicker" data-page="16" class="s" data-transition="fade">
+<div class="head">
+<p class="eyebrow">Inside the contact</p>
+<h2 class="title">A warm contact makes the film thicker and runnier</h2>
+</div>
+<div class="row" style="gap:48px">
+<div class="col" style="gap:24px; width:832px">
+<div class="fig in" style="--i:1">
+<img src="img/fig2.png" alt="Paper Fig. 2: (a) premelting film thickness and (b) film viscosity against sliding velocity. Dashed nanoscale curves change less; solid macroscale curves show thickness rising to about 10 to 30 nanometres and viscosity falling by about two orders of magnitude." style="width:800px; height:392px">
+<p class="cite">Paper, Fig. 2. “Nanoscale”: the simulation alone. “Macroscale”: with heating.</p>
+</div>
+<p class="lead in" style="--i:4"><b class="hot">≈ 10× thicker</b> and <b class="hot">≈ 100× runnier</b> at 10 m/s than at 0.1 m/s, with heating.</p>
+</div>
+<div class="col grow" style="gap:16px">
+<p class="tag in" style="--i:2">How to read it</p>
+<p class="label in" style="--i:2"><b>(a)</b> Film thickness in nm. <b>(b)</b> Viscosity, how hard a liquid is to shear (to slide one layer over another), in mPa·s; water near 0 °C is about 1.8. Dotted line: bulk water, meaning ordinary water in a glass.</p>
+<p class="label in" style="--i:2"><b>Dashed:</b> simulation alone, coloured by contact temperature. <b>Solid:</b> with heating, coloured by the temperature of the ice far from the contact. Log scales.</p>
+<p class="label in" style="--i:3"><b>Speed alone</b>, at a fixed temperature, thickens the film only 2.4–3.8×. <b>Heating adds the rest:</b> at 10 m/s, warming the contact from −19 °C to −1 °C thickens it about 3× more.</p>
+<p class="label in" style="--i:3"><b>Not a contradiction with Canale et al.</b> (slide 4): they measured a much thicker film, about 100 nm: a different regime from the speed dependence of friction studied here. Their friction data still match the prediction.</p>
+</div>
+</div>
+<p class="foot">Bore, Persson and Sveinsson · Phys. Rev. Lett. 137, 216201 (2026) · CC BY 4.0</p>
+</section>
+
+<section id="why" data-page="17" class="s" data-transition="fade">
+<div class="head">
+<p class="eyebrow">Inside the contact</p>
+<h2 class="title">A thicker, runnier film is easier to shear</h2>
+</div>
+<div class="row" style="gap:56px">
+<div class="host fd" style="--i:1; width:840px; height:600px">
+<svg aria-label="Two side views of a stone sliding over a film on ice, with arrows showing the film flowing fastest at the stone and not at all at the ice. Left: a thin film of thick, honey-like liquid. Right: a film several times thicker of runny, water-like liquid." style="position:absolute; left:0; top:0" width="840" height="600" viewBox="0 0 840 600">
+<rect x="0" y="110" width="380" height="70" fill="#5D7286"/>
+<g><animateTransform attributeName="transform" type="translate" from="0 0" to="60 0" dur="1.5s" repeatCount="indefinite"/><line x1="30" y1="110" x2="30" y2="180" stroke="#7E93A6" stroke-width="3"/><line x1="90" y1="110" x2="90" y2="180" stroke="#7E93A6" stroke-width="3"/><line x1="150" y1="110" x2="150" y2="180" stroke="#7E93A6" stroke-width="3"/><line x1="210" y1="110" x2="210" y2="180" stroke="#7E93A6" stroke-width="3"/><line x1="270" y1="110" x2="270" y2="180" stroke="#7E93A6" stroke-width="3"/></g>
+<rect x="0" y="180" width="380" height="44" fill="#E0B25A"/>
+<rect x="0" y="224" width="380" height="296" fill="#5FA6D6"/>
+<line x1="40" y1="202" x2="128" y2="202" stroke="#0B1D2B" stroke-width="4"/><path d="M124 194 L140 202 L124 210 Z" fill="#0B1D2B"/>
+<path d="M338 183 L350 183 L350 221 L338 221" fill="none" stroke="#B4501A" stroke-width="4"/>
+<rect x="460" y="110" width="380" height="70" fill="#5D7286"/>
+<g><animateTransform attributeName="transform" type="translate" from="0 0" to="60 0" dur="1.5s" repeatCount="indefinite"/><line x1="490" y1="110" x2="490" y2="180" stroke="#7E93A6" stroke-width="3"/><line x1="550" y1="110" x2="550" y2="180" stroke="#7E93A6" stroke-width="3"/><line x1="610" y1="110" x2="610" y2="180" stroke="#7E93A6" stroke-width="3"/><line x1="670" y1="110" x2="670" y2="180" stroke="#7E93A6" stroke-width="3"/><line x1="730" y1="110" x2="730" y2="180" stroke="#7E93A6" stroke-width="3"/></g>
+<rect x="460" y="180" width="380" height="220" fill="#CFE8F6"/>
+<rect x="460" y="400" width="380" height="120" fill="#5FA6D6"/>
+<line x1="500" y1="202" x2="668" y2="202" stroke="#0B1D2B" stroke-width="4"/><path d="M664 194 L680 202 L664 210 Z" fill="#0B1D2B"/>
+<line x1="500" y1="246" x2="628" y2="246" stroke="#0B1D2B" stroke-width="4"/><path d="M624 238 L640 246 L624 254 Z" fill="#0B1D2B"/>
+<line x1="500" y1="290" x2="588" y2="290" stroke="#0B1D2B" stroke-width="4"/><path d="M584 282 L600 290 L584 298 Z" fill="#0B1D2B"/>
+<line x1="500" y1="334" x2="548" y2="334" stroke="#0B1D2B" stroke-width="4"/><path d="M544 326 L560 334 L544 342 Z" fill="#0B1D2B"/>
+<line x1="500" y1="378" x2="508" y2="378" stroke="#0B1D2B" stroke-width="4"/><path d="M504 370 L520 378 L504 386 Z" fill="#0B1D2B"/>
+<path d="M798 183 L810 183 L810 397 L798 397" fill="none" stroke="#B4501A" stroke-width="4"/>
+</svg>
+<p class="lead" style="position:absolute; left:0; top:0; width:380px"><b>Cold contact</b></p>
+<p class="label" style="position:absolute; left:0; top:60px; width:380px">thin film, thick-flowing like honey</p>
+<p class="lead" style="position:absolute; left:460px; top:0; width:380px"><b>Warm contact</b></p>
+<p class="label" style="position:absolute; left:460px; top:60px; width:380px">thick film, runny like water</p>
+<p class="label" style="position:absolute; left:0; top:536px; width:840px">To shear is to slide one layer over another. Stone on top, ice below. Arrows: the film flows fastest at the stone and not at all at the ice. Orange bracket: film thickness h.</p>
+</div>
+<div class="col grow" style="gap:24px">
+<p class="eq in" style="--i:2">σ<sub>f</sub> = η × v ÷ h</p>
+<p class="body in" style="--i:3"><b class="strong">Friction stress = viscosity × speed ÷ film thickness.</b> The paper uses this relation to work out the film’s viscosity η.</p>
+<p class="body in" style="--i:4">So a runnier film (smaller η) and a thicker film (larger h) both cut friction, like sliding on a deep layer of water instead of a smear of honey.</p>
+<p class="body in" style="--i:5">With heating, faster sliding makes h about 10× larger and η about 100× smaller. <b class="strong">These two effects together make ice friction fall with speed.</b></p>
+</div>
+</div>
+<p class="foot">Bore, Persson and Sveinsson · Phys. Rev. Lett. 137, 216201 (2026)</p>
+</section>
+
+<section id="robust" data-page="18" class="s" data-transition="fade" style="gap:28px">
+<div class="head">
+<p class="eyebrow">How sure is this?</p>
+<h2 class="title">Change the simulation, and the friction barely moves</h2>
+</div>
+<p class="body in" style="--i:1; width:1600px">Each check reruns the simulation with one thing changed and scores its friction stress against the original by R² (1 = identical).</p>
+<div class="grid3">
+<div class="card in" style="--i:2">
+<p class="num cold">0.96</p>
+<h3 class="cardtitle">Other forces</h3>
+<p class="body">An older, standard recipe for the forces between atoms instead of the machine-learned one.</p>
+<p class="cite">Force field: TIP4P/Ice with ClayFF.</p>
+</div>
+<div class="card in" style="--i:3">
+<p class="num cold">0.99</p>
+<h3 class="cardtitle">Other crystal faces</h3>
+<p class="body">Ice is a crystal, so its surface can be cut along different planes. Two other faces: same friction, within the simulation’s random scatter.</p>
+</div>
+<div class="card in" style="--i:4">
+<p class="num cold">0.93</p>
+<h3 class="cardtitle">Other pressures</h3>
+<p class="body">Pressing from 0.1 to 100 MPa barely matters, except when hot and pressed beyond the hardness of ice.</p>
+</div>
+</div>
+<p class="body in" style="--i:6; width:1600px"><b class="strong">Weakest link: contact size</b> (the 0.5 mm R<sub>p</sub> from the heating step). Over the range measured on real curling ice, R²<sub>log</sub> against experiment is still ≈ 0.8. Film thickness depends more on the model (force-field films ~1.6× thicker).</p>
+<p class="foot">Bore, Persson and Sveinsson · Phys. Rev. Lett. 137, 216201 (2026)</p>
+</section>
+
+<section id="verdict" data-page="19" class="s" data-transition="fade">
+<div class="head">
+<p class="eyebrow">Back to the three explanations</p>
+<h2 class="title">Premelting makes the film, heating makes it slippery</h2>
+</div>
+<div class="grid3">
+<div class="card in" style="--i:1">
+<h3 class="cardtitle">Premelting</h3>
+<p class="cite">Faraday, 1859</p>
+<p class="pill pill-yes fragment">Supplies the film</p>
+<p class="body fragment">A film about 0.55 nm thick sits between ice and glass at rest, down to −89 °C. Ice is lubricated before anything moves.</p>
+</div>
+<div class="card in" style="--i:2">
+<h3 class="cardtitle">Pressure melting</h3>
+<p class="cite">Joly, 1887</p>
+<p class="pill pill-no fragment">Not needed</p>
+<p class="body fragment">Friction barely changes from 0.1 to 100 MPa of pressure. It was already thought unlikely: ice bumps squash out of shape before the pressure gets high enough to melt them.</p>
+</div>
+<div class="card in" style="--i:3; border:2px solid #E46F2E">
+<h3 class="cardtitle">Frictional heating</h3>
+<p class="cite">Bowden and Hughes, 1939</p>
+<p class="pill pill-main fragment">The main cause</p>
+<p class="body fragment">It warms the contacts toward 0 °C and makes the film thicker and runnier, without melting the ice.</p>
+</div>
+</div>
+<p class="label in" style="--i:5; width:1560px">When ice slides on ice, the sliding itself can create the film (Atila et al., 2025). The paper sees the two pictures as complementary: once a film exists, heating governs the friction. Its tests cover ice against glass and granite, not ice on ice.</p>
+<p class="foot">Bore, Persson and Sveinsson · Phys. Rev. Lett. 137, 216201 (2026)</p>
+</section>
+
+<section id="walk" data-page="20" class="heat statement" data-transition="fade">
+<p class="eyebrow fd">What it means for walking on ice</p>
+<p class="hero in" style="--i:1">0.1 m/s</p>
+<p class="lead in" style="--i:3; width:1400px">“…slow, careful steps below 0.1 m/s retain grip, but rapid scuffing to regain grip ends in catastrophe.”</p>
+<p class="body in" style="--i:5; width:1300px; color:#0B1D2B">0.1 m/s is 10 centimetres per second. Moving about a millimetre at that speed is enough to warm the contacts and make friction drop sharply. The paper calls this qualitatively consistent with everyday experience; shoe soles were not modelled.</p>
+<p class="foot" style="color:#0B1D2B">Bore, Persson and Sveinsson · Phys. Rev. Lett. 137, 216201 (2026)</p>
+</section>
+
+<section id="chain" data-page="21" class="dark s spread" data-transition="fade">
+<div class="head">
+<p class="eyebrow">Summary</p>
+<h2 class="title">The whole argument as one chain</h2>
+</div>
+<div class="row" style="gap:14px; align-items:stretch">
+<div class="card in" style="--i:1; flex:1">
+<p class="tag">1</p>
+<p class="body"><b class="strong">A film is there at rest</b>, thanks to premelting.</p>
+</div>
+<div class="arrowbox in" style="--i:2"><x-shape kind="arrow-right" style="width:40px; height:20px; background:#8DA2B4"></x-shape></div>
+<div class="card in" style="--i:3; flex:1">
+<p class="tag">2</p>
+<p class="body"><b class="strong">Sliding makes heat</b> at a few small contacts.</p>
+</div>
+<div class="arrowbox in" style="--i:4"><x-shape kind="arrow-right" style="width:40px; height:20px; background:#8DA2B4"></x-shape></div>
+<div class="card in" style="--i:5; flex:1">
+<p class="tag">3</p>
+<p class="body"><b class="strong">The contact warms</b> to near 0 °C above about 0.1 m/s.</p>
+</div>
+<div class="arrowbox in" style="--i:6"><x-shape kind="arrow-right" style="width:40px; height:20px; background:#8DA2B4"></x-shape></div>
+<div class="card in" style="--i:7; flex:1">
+<p class="tag">4</p>
+<p class="body"><b class="strong">The film grows</b> about 10× thicker and 100× runnier.</p>
+</div>
+<div class="arrowbox in" style="--i:8"><x-shape kind="arrow-right" style="width:40px; height:20px; background:#8DA2B4"></x-shape></div>
+<div class="card in" style="--i:9; flex:1; border:2px solid #E46F2E">
+<p class="tag">5</p>
+<p class="body"><b class="strong">Friction falls</b> as speed rises, as experiments show.</p>
+</div>
+</div>
+<p class="body in" style="--i:11; width:1400px">Simulation alone misses step 3. Adding heat reproduces 88 measurements, including 55 held out of every fit.</p>
+<p class="foot">Bore, Persson and Sveinsson · Phys. Rev. Lett. 137, 216201 (2026)</p>
+</section>
+
+<section id="open" data-page="22" class="s" data-transition="fade">
+<div class="head">
+<p class="eyebrow">Still open</p>
+<h2 class="title">It holds for ice on glass-like rock, not yet beyond</h2>
+</div>
+<div class="grid2">
+<div class="card in" style="--i:1">
+<h3 class="cardtitle">Other materials</h3>
+<p class="body">Metals carry heat away far better, which would change how much the contacts warm. Ice on ice also differs.</p>
+</div>
+<div class="card in" style="--i:2">
+<h3 class="cardtitle">Surface chemistry</h3>
+<p class="body">Surfaces that attract or repel water, such as the waxes used on skis, were not studied in depth.</p>
+</div>
+<div class="card in" style="--i:3">
+<h3 class="cardtitle">Snow and debris</h3>
+<p class="body">Snow, sliders digging grooves into the ice, and loose ice grains are left out.</p>
+</div>
+<div class="card in" style="--i:4">
+<h3 class="cardtitle">Real roughness</h3>
+<p class="body">The heat model gives every contact the same size. Real surfaces have bumps of many sizes.</p>
+</div>
+</div>
+<p class="body in" style="--i:6">Paper: <a href="https://doi.org/10.1103/9wv5-ypdm" style="color:#B4501A">doi.org/10.1103/9wv5-ypdm</a> · Explore the model: <a href="explorer/" style="color:#B4501A">Ice Friction Explorer</a></p>
+<p class="foot">Bore, Persson and Sveinsson · Phys. Rev. Lett. 137, 216201 (2026)</p>
+</section>
+</div><nav id="bar" aria-label="Slide controls"><a href="/projects/why-ice-is-so-slippery/">← Project page</a><span class="mid"><button id="bprev" type="button" aria-label="Previous">←</button><span id="num"></span><button id="bnext" type="button" aria-label="Next">→</button></span><span class="hint">Arrow keys or tap · F for full screen</span></nav><script>
+(function(){
+var S=[].slice.call(document.querySelectorAll('#stage>section')),i=0,stage=document.getElementById('stage');
+function fit(){var w=document.documentElement.clientWidth,h=document.documentElement.clientHeight,k=Math.min(w/1920,h/1080);stage.style.transform='translate('+((w-1920*k)/2)+'px,'+((h-1080*k)/2)+'px) scale('+k+')'}
+function frags(s){return [].slice.call(s.querySelectorAll('.fragment'))}
+function show(n,all){n=Math.max(0,Math.min(S.length-1,n));S[i].classList.remove('on');i=n;var s=S[i];
+  frags(s).forEach(function(f){f.classList.toggle('visible',!!all)});
+  s.classList.add('on');s.querySelectorAll('svg').forEach(function(v){if(v.setCurrentTime&&v.ownerSVGElement==null){try{v.setCurrentTime(0)}catch(e){}}});
+  document.getElementById('num').textContent=(i+1)+' / '+S.length;document.getElementById('prog').style.width=((i+1)/S.length*100)+'%';
+  try{history.replaceState(null,'','#'+(i+1))}catch(e){}}
+function next(){var h=frags(S[i]).filter(function(f){return!f.classList.contains('visible')});if(h.length){h[0].classList.add('visible');return}show(i+1)}
+function prev(){var v=frags(S[i]).filter(function(f){return f.classList.contains('visible')});if(v.length){v[v.length-1].classList.remove('visible');return}show(i-1,true)}
+addEventListener('keydown',function(e){var k=e.key;if(e.target.tagName==='A'&&k==='Enter')return;if(e.target.tagName==='BUTTON'&&(k===' '||k==='Enter'))return;
+  if(k==='ArrowRight'||k==='ArrowDown'||k===' '||k==='PageDown'||k==='Enter'){e.preventDefault();next()}
+  else if(k==='ArrowLeft'||k==='ArrowUp'||k==='PageUp'||k==='Backspace'){e.preventDefault();prev()}
+  else if(k==='Home')show(0);else if(k==='End')show(S.length-1,true);
+  else if(k==='f'||k==='F'){var d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen().catch(function(){});else if(document.exitFullscreen)document.exitFullscreen().catch(function(){})}});
+document.getElementById('stage').addEventListener('click',function(e){if(e.target.closest('a'))return;(e.clientX<innerWidth*0.3?prev:next)()});
+var tx=null;addEventListener('touchstart',function(e){document.body.classList.add('touch');tx=e.touches[0].clientX},{passive:true});
+addEventListener('touchend',function(e){if(tx==null)return;var dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>40)(dx<0?next:prev)()},{passive:true});
+document.getElementById('bprev').onclick=function(){prev();this.blur()};document.getElementById('bnext').onclick=function(){next();this.blur()};
+addEventListener('resize',fit);fit();
+function hashN(){var h=parseInt((location.hash||'').slice(1),10);return isFinite(h)&&h>0?h-1:-1}
+function fromHash(){var n=hashN();if(n>=0&&n!==i)show(n,true)}
+var start=hashN();S[0].classList.add('on');show(start>=0?start:0,start>0);addEventListener('hashchange',fromHash);
+})();
+</script></body></html>

@@ -1,9 +1,9 @@
-import portrait from '@/assets/anders-hafreager.jpg'
+import ProfilePortrait from '@/components/ProfilePortrait'
 
 export default function About() {
   return (
     <div className="personal-intro personal-intro-about">
-      <img className="personal-portrait" src={portrait} alt="Anders Hafreager" width={2000} height={3000} />
+      <ProfilePortrait />
       <div className="personal-intro-copy" style={{ maxWidth: '680px' }}>
         <h1 style={{ fontSize: '2.25rem', fontWeight: 800, color: '#fff', margin: '0 0 2rem', letterSpacing: '-0.02em' }}>
           About
@@ -32,7 +32,7 @@ export default function About() {
           </p>
 
           <p>
-            Outside of simulations I build games (a curling simulator with a model of friction and curl, a tower defence game with an economic AI opponent), developer tools, and occasional experiments with LLMs. I'm particularly interested in the Claude API and what becomes possible when you combine language models with structured data and domain knowledge.
+            Lately I've been building computers out of physics: a matrix multiplier made of pipes and valves that runs a small GPT on water, and a quantum computer simulated gate by gate on your GPU that factors numbers with Shor's algorithm. Alongside them are quantum chemistry and finite elements compiled to WebAssembly. Each one is a real simulation you can open and play with, with the explanation built in.
           </p>
 
           <p>

@@ -155,9 +155,18 @@ a:hover {
 }
 
 /* Carousel track slide — distance set per-navigation via custom properties */
-@keyframes carousel-shift {
-  from { transform: translateX(var(--carousel-from, 0px)); }
-  to   { transform: translateX(var(--carousel-to, 0px)); }
+.featured-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+@media (max-width: 960px) {
+  .featured-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+  .featured-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* Scrollbar */
@@ -180,15 +189,39 @@ a:hover {
   min-width: 0;
 }
 
-.personal-portrait {
+.personal-profile {
   grid-column: 2;
   grid-row: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.personal-profile-badge {
+  display: block;
+  max-width: 100%;
+}
+
+.personal-profile-badge img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.personal-portrait {
   display: block;
   width: 100%;
   height: auto;
   aspect-ratio: 2 / 3;
   border-radius: 16px;
   border: 1px solid var(--color-border);
+}
+
+/* On the homepage the portrait is smaller, so featured projects reach the first screen. */
+.personal-intro-home {
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 230px);
 }
 
 .personal-intro-about {
@@ -201,9 +234,13 @@ a:hover {
     gap: 2rem;
   }
 
-  .personal-portrait {
+  .personal-profile {
     grid-column: 1;
     grid-row: 1;
+    max-width: 341px;
+  }
+
+  .personal-portrait {
     width: 180px;
     max-width: 100%;
   }
@@ -211,4 +248,49 @@ a:hover {
   .personal-intro-copy {
     grid-row: 2;
   }
+}
+
+@media (max-width: 760px) {
+  .personal-intro-home .personal-portrait {
+    width: 96px;
+    border-radius: 12px;
+  }
+}
+
+.button-primary,
+.button-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.5rem;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.button-primary {
+  background: var(--color-accent);
+  color: #fff;
+  border: 1px solid var(--color-accent);
+}
+
+.button-primary:hover {
+  background: var(--color-accent-hover);
+  color: #fff;
+}
+
+.button-secondary {
+  background: transparent;
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  font-weight: 500;
+}
+
+.button-secondary:hover {
+  border-color: var(--color-accent);
+  color: var(--color-text);
 }

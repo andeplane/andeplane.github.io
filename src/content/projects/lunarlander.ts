@@ -2,12 +2,27 @@ import type { ProjectMeta } from '@/types'
 
 const project: ProjectMeta = {
   slug: 'lunarlander',
+  date: '2026-01-13',
   title: 'Lunar Explorer',
   description: 'Browser-based Moon exploration with procedural terrain, LOD chunk streaming, and Three.js.',
   tags: ['TypeScript', 'Three.js', 'Procedural Generation', 'WebGL'],
   liveUrl: 'https://andeplane.github.io/LunarLander/',
   repoUrl: 'https://github.com/andeplane/LunarLander',
   screenshot: '/projects/lunarlander/preview.png',
+  screenshots: [
+    {
+      src: '/projects/lunarlander/lunar-surface.jpg',
+      alt: 'A gray procedural lunar landscape stretches under a black starry sky.',
+      caption: 'Explore the moon’s procedural terrain in free flight.',
+      width: 1280, height: 720,
+    },
+    {
+      src: '/projects/lunarlander/lander-cockpit.jpg',
+      alt: 'Lunar terrain is visible through a lander cockpit with altitude, velocity and hover-assist gauges.',
+      caption: 'Descend toward the surface from the cockpit, watching altitude, velocity and drift.',
+      width: 1280, height: 720,
+    },
+  ],
   longDescription: `
 Lunar Explorer is a browser-based Moon flyover experience built with TypeScript and Three.js. Soar over procedurally generated lunar terrain — craters, ridges, and vast flat plains — rendered at stable 60fps through a chunk-based LOD system.
 

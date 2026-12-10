@@ -1,0 +1,444 @@
+/* The sea continues beneath each interactive island. */
+[data-screen="worlds"] .captain-menu {
+  background: #8ca49a url("/assets/map/chart-water.webp") center / 1120px repeat;
+}
+[data-screen="worlds"] .menu-atmosphere {
+  display: none;
+}
+[data-screen="worlds"] .voyage-brand {
+  color: #342b20;
+  text-shadow: 0 1px 0 #e7d0a7;
+}
+[data-screen="worlds"] .voyage-brand > .icon {
+  color: #604325;
+}
+[data-screen="worlds"] #v-sound {
+  color: #382717;
+  border-color: #725836;
+  background: #e4cda6e8;
+  box-shadow:
+    0 2px 5px #30271930,
+    inset 0 0 10px #a0703540;
+}
+#world-menu {
+  inset: 0;
+  overflow: hidden;
+}
+#world-menu .menu-heading {
+  position: absolute;
+  inset: 62px 12% auto;
+  padding: 8px 0 0;
+  color: #3e2e1d;
+}
+#world-menu .eyebrow {
+  color: #4c3520;
+  font-size: 9px;
+}
+#world-menu .menu-heading h1 {
+  color: #332616;
+  font-size: clamp(32px, 4vw, 52px);
+  text-shadow: 0 1px 0 #e5d4ac;
+  margin: 4px 0;
+}
+#world-menu .menu-heading p {
+  color: #3e3829;
+  font-size: 12px;
+  margin: 3px 0;
+}
+#world-menu .world-map {
+  position: absolute;
+  inset: 155px 4% 65px;
+  width: auto;
+  max-width: 1180px;
+  height: auto;
+  min-height: 0;
+  background: none;
+}
+#world-menu .world-island {
+  width: 23%;
+  max-width: 270px;
+  padding: 0;
+  z-index: 2;
+  color: #302519;
+  touch-action: manipulation;
+}
+#world-menu .world-island:disabled {
+  cursor: default;
+  filter: none;
+  transform: none;
+  opacity: 1;
+}
+#world-menu .world-island:disabled .world-art {
+  filter: grayscale(1) contrast(.8);
+}
+#world-menu .world-island:enabled:hover {
+  filter: brightness(1.06);
+  transform: translateY(-3px);
+}
+#world-menu .world-island:focus-visible {
+  outline: 3px solid #683723;
+  outline-offset: 4px;
+  border-radius: 35%;
+}
+#world-menu .world-art {
+  width: 100%;
+  height: auto;
+  max-height: min(27vh, 260px);
+  aspect-ratio: 1;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 2px #38281428);
+  user-select: none;
+}
+#world-menu .world-0 {
+  left: 5%;
+  top: 36%;
+}
+#world-menu .world-1 {
+  left: 29%;
+  top: 2%;
+}
+#world-menu .world-2 {
+  left: 53%;
+  top: 30%;
+}
+#world-menu .world-3 {
+  left: 76%;
+  top: -4%;
+}
+#world-menu .world-label {
+  position: relative;
+  width: 100%;
+  margin: -4px auto 0;
+  padding: 6px 5px 8px;
+  gap: 2px;
+  border: 0;
+  border-radius: 0;
+  background: #ead8b1d9;
+  box-shadow: none;
+  clip-path: polygon(3% 0, 98% 2%, 96% 48%, 100% 95%, 3% 100%, 0 52%);
+}
+#world-menu .world-label small {
+  color: #655033;
+  font-size: var(--pirate-label-small-size);
+  letter-spacing: 0.18em;
+}
+#world-menu .world-label b {
+  color: #352618;
+  font-family: var(--pirate-menu-font);
+  font-size: var(--pirate-label-size);
+  font-weight: 700;
+  line-height: 1.25;
+}
+#world-menu .world-label > span {
+  color: #654626;
+  font-size: var(--pirate-label-detail-size);
+  font-weight: 700;
+}
+#world-menu .map-route {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: none;
+  opacity: 0.65;
+}
+#world-menu .route-tall {
+  display: none;
+}
+#world-menu .map-route path {
+  stroke: #6a4330;
+  stroke-width: 2;
+  stroke-dasharray: 6 7;
+}
+#world-menu .map-cave {
+  z-index: 3;
+  left: 29%;
+  bottom: 0;
+  width: clamp(125px, 16vw, 190px);
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: #3c2d1b;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0;
+  flex-direction: column;
+  box-shadow: none;
+  transform: none;
+  touch-action: manipulation;
+}
+#world-menu .cave-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  filter: drop-shadow(0 3px 2px #38281428);
+}
+#world-menu .map-cave span {
+  font: 20px "Pirata One";
+  padding: 4px 15px 6px;
+  margin-top: -8px;
+  background: #ead8b1e8;
+  clip-path: polygon(3% 0, 98% 2%, 96% 48%, 100% 95%, 3% 100%, 0 52%);
+}
+#world-menu .map-cave:hover {
+  filter: brightness(1.06);
+  transform: translateY(-3px);
+}
+#world-menu .map-cave:focus-visible {
+  outline: 3px solid #683723;
+  outline-offset: 4px;
+  border-radius: 25%;
+}
+#world-menu .map-footnote {
+  position: absolute;
+  bottom: 20px;
+  left: 150px;
+  right: 150px;
+  padding: 0;
+  margin: 0;
+  color: #3c2d1c;
+  font-size: 12px;
+  text-align: center;
+}
+/* Square chart islands also fit the selected world's existing level board. */
+#level-world-art .world-art {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+@media (max-width: 650px) {
+  #world-menu .menu-heading {
+    inset: 62px 8% auto;
+    padding: 0;
+  }
+  #world-menu .menu-heading h1 {
+    font-size: 33px;
+  }
+  #world-menu .menu-heading p {
+    font-size: 11px;
+  }
+  #world-menu .world-map {
+    inset: 152px 12px 67px;
+    max-width: none;
+    min-height: 0;
+  }
+  #world-menu .world-art {
+    max-height: min(180px, calc((100dvh - 420px) / 2));
+  }
+  #world-menu .route-wide {
+    display: none;
+  }
+  #world-menu .route-tall {
+    display: block;
+  }
+  #world-menu .world-island {
+    width: 43%;
+    max-width: 215px;
+  }
+  #world-menu .world-0 {
+    left: 3%;
+    top: 47%;
+  }
+  #world-menu .world-1 {
+    left: 54%;
+    top: 43%;
+  }
+  #world-menu .world-2 {
+    left: 3%;
+    top: 4%;
+  }
+  #world-menu .world-3 {
+    left: 54%;
+    top: 0;
+  }
+  #world-menu .world-label {
+    margin-top: -3px;
+    padding: 7px 5px 8px;
+  }
+  #world-menu .world-label b {
+    font-size: var(--pirate-label-size);
+  }
+  #world-menu .world-label small {
+    font-size: var(--pirate-label-small-size);
+  }
+  #world-menu .world-label > span {
+    font-size: var(--pirate-label-detail-size);
+  }
+  #world-menu .map-cave {
+    left: 7%;
+    bottom: 0;
+    width: clamp(105px, 28vw, 140px);
+  }
+  #world-menu .map-footnote {
+    bottom: 20px;
+    left: 133px;
+    right: 28px;
+    font-size: 10px;
+    line-height: 1.4;
+  }
+}
+@media (max-width: 650px) and (max-height: 650px) {
+  #world-menu .menu-heading {
+    top: 58px;
+  }
+  #world-menu .menu-heading h1 {
+    font-size: 29px;
+  }
+  #world-menu .menu-heading .eyebrow {
+    display: none;
+  }
+  #world-menu .world-map {
+    top: 118px;
+    bottom: 66px;
+  }
+  #world-menu .world-island {
+    width: 41%;
+  }
+  #world-menu .world-art {
+    max-height: min(108px, calc((100dvh - 352px) / 2));
+  }
+  #world-menu .world-0 {
+    top: 43%;
+  }
+  #world-menu .world-1 {
+    top: 43%;
+  }
+  #world-menu .world-2 {
+    top: 0;
+  }
+  #world-menu .world-label b {
+    font-size: var(--pirate-label-size);
+  }
+  #world-menu .map-cave {
+    width: 95px;
+    bottom: 0;
+  }
+}
+@media (min-aspect-ratio: 4/3) and (max-height: 480px) {
+  [data-screen="worlds"] .voyage-brand {
+    visibility: hidden;
+  }
+  #world-menu .menu-heading {
+    inset: 15px 20% auto;
+  }
+  #world-menu .menu-heading h1 {
+    font-size: 29px;
+  }
+  #world-menu .menu-heading .eyebrow {
+    display: none;
+  }
+  #world-menu .world-map {
+    inset: 88px 4% 50px;
+  }
+  #world-menu .world-island {
+    width: 21%;
+  }
+  #world-menu .world-art {
+    max-height: min(108px, calc(100dvh - 250px));
+  }
+  #world-menu .world-0 {
+    left: 5%;
+    top: 8%;
+  }
+  #world-menu .world-1 {
+    left: 29%;
+    top: 0;
+  }
+  #world-menu .world-2 {
+    left: 53%;
+    top: 8%;
+  }
+  #world-menu .world-3 {
+    left: 76%;
+    top: 0;
+  }
+  #world-menu .world-label b {
+    font-size: var(--pirate-label-size);
+  }
+  #world-menu .world-label {
+    padding: 4px 2px;
+  }
+  #world-menu .map-cave {
+    bottom: -8px;
+    left: 36%;
+    width: 75px;
+  }
+  #world-menu .map-cave span {
+    font-size: 16px;
+    padding: 4px 8px;
+  }
+  #world-menu .map-footnote {
+    bottom: 16px;
+    font-size: 10px;
+  }
+}
+
+/* Reserve the cave's own shoreline below the worlds on portrait phones.
+   Safari's changing toolbar height must not move it over a world's label. */
+@media (max-width: 650px) and (max-aspect-ratio: 4/3) {
+  #world-menu .world-map {
+    --cave-space: clamp(132px, calc(26vw + 48px), 164px);
+  }
+  #world-menu #world-packs {
+    bottom: var(--cave-space);
+    display: grid;
+    grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+    gap: 12px 8px;
+  }
+  #world-menu .world-island {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  #world-menu .world-0 { grid-area: 2 / 1; }
+  #world-menu .world-1 { grid-area: 2 / 2; }
+  #world-menu .world-2 { grid-area: 1 / 1; }
+  #world-menu .world-3 { grid-area: 1 / 2; }
+  #world-menu .world-art {
+    flex: 1 1 0;
+    min-height: 0;
+    height: 0;
+    max-height: none;
+    aspect-ratio: auto;
+  }
+  #world-menu .world-label {
+    flex: none;
+    margin-top: 0;
+  }
+  #world-menu .map-cave {
+    left: 3%;
+    width: clamp(92px, 26vw, 116px);
+  }
+  #world-menu .map-cave span {
+    white-space: nowrap;
+    font-size: 18px;
+    padding: 4px 10px 6px;
+  }
+}
+
+@media (max-width: 650px) and (max-height: 650px) and (max-aspect-ratio: 4/3) {
+  #world-menu .world-map { --cave-space: 74px; }
+  #world-menu .map-cave {
+    left: 0; bottom: 8px; width: 45%; min-height: 44px;
+    display: grid; place-items: center;
+  }
+  #world-menu .map-cave .cave-art { display: none; }
+  #world-menu .map-cave span { min-height: 44px; display: grid; place-items: center; }
+  #world-menu .free-chart-button {
+    position: fixed; right: 12px;
+    bottom: calc(40px + var(--pirate-safe-bottom));
+    width: calc((100vw - 32px) / 2); height: 44px; min-height: 44px;
+    padding: 4px 8px; font-size: 16px; transform: none;
+  }
+  #world-menu .free-chart-button small { display: none; }
+  #world-menu .map-footnote { display: none; }
+}

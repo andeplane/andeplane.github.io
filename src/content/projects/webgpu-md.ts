@@ -2,6 +2,7 @@ import type { ProjectMeta } from '@/types'
 
 const project: ProjectMeta = {
   slug: 'webgpu-md',
+  date: '2025-12-29',
   title: 'WebGPU Molecular Dynamics',
   description: 'Real-time simulation of 1–2 million atoms at interactive framerates, entirely in the browser via WebGPU.',
   tags: ['TypeScript', 'WebGPU', 'Simulation', 'Physics', 'WGSL'],

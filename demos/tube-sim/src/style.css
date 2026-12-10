@@ -66,6 +66,38 @@ body {
   z-index: 20;
 }
 
+/* The way back to the main site, above the lab's name. */
+.home-link {
+  position: relative;
+  display: inline-block;
+  margin: 0 0 0.4rem;
+  font-size: 0.72rem;
+  line-height: 1rem;
+  letter-spacing: 0.01em;
+  color: var(--ink-dim);
+  text-decoration: none;
+}
+
+/* A full-size touch target around a short line of text, without moving the layout. */
+.home-link::after,
+.made-by a::after {
+  content: '';
+  position: absolute;
+  inset: -14px -8px;
+}
+
+.home-link:hover,
+.made-by a:hover {
+  color: var(--brass);
+}
+
+.home-link:focus-visible,
+.made-by a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
 #titlecard h1 {
   margin: 0 0 0.35rem;
   font-size: 1.05rem;
@@ -285,6 +317,31 @@ body {
   accent-color: var(--accent);
   width: 0.95rem;
   height: 0.95rem;
+}
+
+/* Credit and the way on to the rest of the site, closing the panel. The gaps keep the
+   two links' touch targets apart, side by side or one above the other. */
+.made-by {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 1.65rem 0.35em;
+  font-size: 0.72rem;
+  line-height: 1.1rem;
+  color: var(--ink-dim);
+}
+
+.made-by a {
+  position: relative;
+  display: inline-block;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: rgba(201, 174, 119, 0.6);
+  text-underline-offset: 3px;
+}
+
+.made-by a::after {
+  inset: -13px -5px;
 }
 
 #controls-close {
@@ -591,6 +648,13 @@ body {
   }
 }
 
+/* Too narrow for the credit on one line: the links stack, so the dot between them goes. */
+@media (max-width: 345px) {
+  .made-by .sep {
+    display: none;
+  }
+}
+
 @media (max-width: 700px) {
   #titlecard {
     max-width: calc(100vw - 2rem);
@@ -623,7 +687,7 @@ body {
 
   /* A compact horizontal strip under the readout, clear of the tube itself. */
   #legend {
-    top: 9.4rem;
+    top: 11.2rem;
     bottom: auto;
     left: 0.8rem;
     transform: none;
@@ -656,7 +720,7 @@ body {
 
   #hud {
     bottom: auto;
-    top: 4rem;
+    top: 5.8rem;
     left: 0.8rem;
     right: auto;
     flex-direction: column;

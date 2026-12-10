@@ -1,0 +1,289 @@
+#voyage-ui[data-screen="play"] {
+  --live-top: calc(var(--pirate-safe-top) + 6px);
+  --live-bottom: calc(var(--pirate-safe-bottom) + 12px);
+  --live-left: calc(var(--pirate-safe-left) + 8px);
+  --live-right: calc(var(--pirate-safe-right) + 8px);
+  --live-button: 44px;
+  --live-ink: #102b35;
+  --live-wheel: 112px;
+  --live-fire: 88px;
+}
+
+#voyage-ui[data-screen="play"] .voyage-header,
+#voyage-ui[data-screen="play"]:has(#game-fullscreen:not([hidden])) .voyage-header {
+  top: var(--live-top);
+  left: auto;
+  right: var(--live-right);
+  width: max-content;
+  margin: 0;
+}
+#voyage-ui[data-screen="play"]:has(#game-fullscreen:not([hidden])) .voyage-header {
+  right: calc(var(--live-right) + var(--live-button));
+}
+
+#voyage-ui[data-screen="play"] .voyage-header .pirate-menu-header-left,
+#voyage-ui .voyage-header :is(#v-home, #v-pause, #v-camera, #v-deck) > span {
+  display: none;
+}
+#voyage-ui[data-screen="play"] .pirate-menu-header-actions {
+  display: flex;
+  gap: 0;
+}
+
+#voyage-ui[data-screen="play"] .pirate-menu-header-actions > button,
+#voyage-ui[data-screen="play"] #game-fullscreen {
+  display: grid;
+  place-items: center;
+  width: var(--live-button);
+  height: var(--live-button);
+  min-width: var(--live-button);
+  min-height: var(--live-button);
+  padding: 0;
+  border: 4px solid transparent;
+  border-radius: 50%;
+  background: var(--live-ink) padding-box;
+  color: var(--cream);
+  box-shadow: none;
+  outline-offset: 0;
+}
+#voyage-ui[data-screen="play"] :is(.pirate-menu-header-actions, #game-fullscreen) .icon {
+  width: 19px;
+  height: 19px;
+}
+#voyage-ui[data-screen="play"] #v-camera[aria-pressed="true"] {
+  background-color: #254c47;
+  color: #a2f0d8;
+}
+#voyage-ui[data-screen="play"] #game-fullscreen {
+  top: var(--live-top);
+  right: var(--live-right);
+}
+#voyage-ui:has(#v-paused:not([hidden])) > :is(.voyage-header, #game-fullscreen) {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.voyage-status {
+  position: absolute;
+  top: calc(var(--live-top) + 7px);
+  left: var(--live-left);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 30px;
+  padding: 4px 9px;
+  border-radius: 18px;
+  background: var(--live-ink);
+  font-size: 11px;
+  line-height: 14px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.voyage-status > span { display: flex; align-items: center; gap: 4px; }
+.voyage-status .icon { width: 13px; height: 13px; }
+.voyage-status .voyage-health { gap: 2px; }
+.hull-heart {
+  position: relative;
+  display: inline-grid;
+  color: #fda091;
+}
+.hull-heart-fill {
+  position: absolute;
+  inset: 0;
+  fill: currentColor;
+  clip-path: inset(0 calc(100% - var(--heart-fill, 100%)) 0 0);
+}
+.gem-count { color: #a4ebee; }
+
+/* Local text outlines keep alerts legible over waves and spray. */
+#v-tip {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--live-top) + var(--live-button) + 4px);
+  left: max(var(--live-left), calc((100% - 32ch) / 2));
+  right: max(var(--live-right), calc((100% - 32ch) / 2));
+  color: #fff1d5;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 2px #09202a;
+  text-shadow: 0 2px 4px #09202a;
+}
+#v-tip:empty { display: none; }
+
+/* Projected markers occupy the sea below the safe-area controls. */
+#v-targets {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(calc(var(--live-top) + var(--live-button)) var(--live-right) 0 var(--live-left));
+}
+
+#voyage-ui[data-screen="play"] #v-wheel {
+  left: var(--live-left);
+  bottom: var(--live-bottom);
+  width: var(--live-wheel);
+  height: var(--live-wheel);
+}
+#voyage-ui[data-screen="play"] #v-fire {
+  right: var(--live-right);
+  bottom: var(--live-bottom);
+  width: var(--live-fire);
+  height: var(--live-fire);
+  gap: 4px;
+  padding: 4px;
+  border-width: 2px;
+  box-shadow: 0 2px 8px #03151c66;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+#voyage-ui[data-screen="play"] #v-fire .icon { width: 28px; height: 28px; }
+#voyage-ui[data-screen="play"] #v-fire[data-reloading="true"] {
+  background: var(--live-ink);
+  border-color: #a28a62;
+  color: var(--cream);
+}
+#voyage-ui[data-screen="play"] #v-fire.ready-target {
+  border-color: #fff1cf;
+  box-shadow: 0 0 0 3px #ffd1849e, 0 3px 12px #09202a;
+}
+#voyage-ui[data-screen="play"] #v-anchor {
+  left: calc(var(--live-left) + var(--live-wheel) + 10px);
+  bottom: calc(var(--live-bottom) + 12px);
+  width: 44px;
+  height: 44px;
+}
+#v-compass {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--live-bottom) + 2px);
+  width: 62px;
+  height: 62px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  color: #fff1d5;
+  background: var(--live-ink);
+  pointer-events: none;
+}
+#v-compass svg { display: block; width: 100%; height: 100%; }
+.compass-ring { fill: none; stroke: #81a5a9; stroke-width: 1; }
+.compass-cardinals { fill: currentColor; font: 700 9px system-ui, sans-serif; }
+#v-compass-heading { fill: #a4ebee; }
+#v-compass-course { fill: #ffd17a; }
+#v-compass-course[hidden] { display: none; }
+
+#voyage-ui[data-screen="play"] #v-sea-chart { bottom: var(--live-bottom); }
+#voyage-ui[data-screen="play"] #v-chart-open { min-width: 44px; min-height: 44px; }
+#voyage-ui[data-screen="play"] #v-captain-help { bottom: calc(var(--live-bottom) + var(--live-wheel) + 12px); }
+#voyage-ui[data-screen="play"] #v-look-centre { min-height: 44px; }
+#voyage-ui[data-screen="play"][data-on-deck="true"] :is(#v-fire, #v-compass, #v-sea-chart) { display: none; }
+#voyage-ui[data-screen="play"] #deck-pad { left: var(--live-left); bottom: var(--live-bottom); }
+#voyage-ui[data-screen="play"] #deck-jump { left: calc(var(--live-left) + 122px); bottom: calc(var(--live-bottom) + 12px); }
+#voyage-ui[data-screen="play"] #fishing-ui { right: var(--live-right); bottom: var(--live-bottom); width: min(210px, 33%); }
+#voyage-ui[data-screen="play"] #fish-status:empty { display: none; }
+
+#v-paused {
+  isolation: isolate;
+  overflow-y: auto;
+  touch-action: pan-y;
+  backdrop-filter: none;
+  background: #110f0d;
+  padding: calc(var(--pirate-safe-top) + 12px) calc(var(--pirate-safe-right) + 16px)
+    calc(var(--pirate-safe-bottom) + 12px) calc(var(--pirate-safe-left) + 16px);
+}
+#v-paused .pause-grotto {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: auto;
+  pointer-events: none;
+}
+.pause-grotto picture, .pause-grotto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pause-grotto::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #160e08a8;
+}
+#v-paused .voyage-pause-content {
+  width: min(100%, 390px);
+  margin: auto;
+  padding: 18px clamp(16px, 5vw, 30px);
+  color: #fff0ce;
+  text-shadow: 0 2px 5px #000;
+}
+#v-paused h1 {
+  margin: 0 0 14px;
+  color: #ffe9b5;
+  font: 400 clamp(38px, 8vw, 60px)/1 "Pirata One", Georgia, serif;
+}
+.voyage-briefing { font-size: 13px; line-height: 1.4; }
+.voyage-briefing p { margin: 5px 0; }
+#v-weather { color: #f0d5a3; }
+#v-weather { display: flex; justify-content: center; align-items: center; gap: 6px; }
+#v-wind-arrow { display: inline-grid; }
+#v-wind-arrow .icon { width: 14px; height: 14px; color: var(--gold); }
+#v-paused .pause-actions { position: static; justify-items: center; margin-top: 12px; }
+#voyage-ui #v-paused .pause-actions button { margin: 0; font-size: clamp(20px, 6vw, 28px); }
+#voyage-ui #v-paused .pause-actions .lantern-play { font-size: clamp(26px, 7vw, 35px); }
+
+@media (max-width: 440px) {
+  .voyage-status {
+    top: calc(var(--live-top) + 3px);
+    gap: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 5px 7px;
+    border-radius: 12px;
+  }
+}
+@media (max-width: 650px) and (orientation: portrait) {
+  #voyage-ui[data-screen="play"] { --live-wheel: 96px; --live-fire: 76px; }
+  #voyage-ui[data-screen="play"] #v-stick { width: 59px; height: 59px; }
+  #voyage-ui[data-screen="play"] #v-stick > .icon { width: 34px; height: 34px; }
+  #voyage-ui[data-screen="play"] #v-anchor {
+    left: var(--live-left);
+    bottom: calc(var(--live-bottom) + var(--live-wheel) + 9px);
+  }
+  #voyage-ui[data-screen="play"] #v-sea-chart canvas { width: 78px; height: 78px; }
+  #voyage-ui[data-screen="play"] #v-captain-help {
+    left: auto;
+    right: var(--live-right);
+    width: auto;
+    transform: none;
+  }
+  #voyage-ui[data-screen="play"] #deck-pad { width: 96px; height: 96px; }
+  #voyage-ui[data-screen="play"] #deck-thumb { left: 26px; top: 26px; }
+  #voyage-ui[data-screen="play"] #deck-jump { left: calc(var(--live-left) + 105px); width: 44px; }
+  #voyage-ui[data-screen="play"] #deck-helm { display: none; }
+  #voyage-ui[data-screen="play"] #fishing-ui { width: calc(100% - var(--live-left) - var(--live-right) - 160px); }
+  #voyage-ui[data-screen="play"] #fishing-ui button { padding: 9px 10px; font-size: 11px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  #voyage-ui[data-screen="play"] { --live-wheel: 86px; --live-fire: 76px; }
+  #voyage-ui[data-screen="play"] #v-stick { width: 54px; height: 54px; }
+  #voyage-ui[data-screen="play"] #v-stick .icon { width: 32px; height: 32px; }
+  #voyage-ui[data-screen="play"][data-camera="captain"] #v-sea-chart { display: none; }
+  #voyage-ui[data-screen="play"] #v-sea-chart canvas { width: 72px; height: 72px; }
+  #voyage-ui[data-screen="play"] #v-captain-help {
+    left: auto;
+    right: var(--live-right);
+    width: auto;
+    transform: none;
+  }
+  #voyage-ui[data-screen="play"] #deck-pad { width: 90px; height: 90px; }
+  #voyage-ui[data-screen="play"] #deck-jump { left: calc(var(--live-left) + 102px); }
+  #voyage-ui[data-screen="play"] #deck-helm { bottom: calc(var(--live-bottom) + 105px); }
+}
+@media (max-width: 360px) and (orientation: portrait) {
+  #voyage-ui[data-screen="play"][data-camera="captain"] #v-sea-chart { display: none; }
+}

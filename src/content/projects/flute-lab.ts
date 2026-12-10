@@ -2,6 +2,7 @@ import type { ProjectMeta } from '@/types'
 
 const project: ProjectMeta = {
   slug: 'flute-lab',
+  date: '2026-09-11',
   title: 'Recorder Lab',
   description: 'Play a recorder-inspired physical model, follow its pressure waves into a room, and measure the notes with a microphone and Fourier spectrum.',
   tags: ['TypeScript', 'Physics', 'Acoustics', 'Web Audio', 'Interactive'],
@@ -20,7 +21,7 @@ The narrow bore is a 96 kHz digital waveguide with left- and right-traveling pre
 
 Outgoing acoustic flows excite a separate 48 kHz, two-dimensional pressure–velocity room solver. Bore colors show waveguide pressure; room colors show the exterior solver's pressure. This coupling is one-way: exterior reflections do not affect the bore. The labium gain, tone-hole radiation loads, and losses are reduced models; this is not a full 3D turbulent-flow calculation.
 
-This is a new experiment, separate from the unchanged [Tube Acoustics Lab](/#/projects/tube-sim).
+This is a new experiment, separate from the unchanged [Tube Acoustics Lab](/projects/tube-sim).
 
 ### Sources
 

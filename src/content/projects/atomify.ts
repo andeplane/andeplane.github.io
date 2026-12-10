@@ -2,6 +2,7 @@ import type { ProjectMeta } from '@/types'
 
 const project: ProjectMeta = {
   slug: 'atomify',
+  date: '2021-04-25',
   title: 'Atomify',
   description: 'Browser-based molecular dynamics simulator powered by LAMMPS compiled to WebAssembly.',
   tags: ['C++', 'WebAssembly', 'React', 'TypeScript', 'LAMMPS'],

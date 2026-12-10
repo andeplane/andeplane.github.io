@@ -1,0 +1,37 @@
+node_modules/
+.vite/
+dist/
+coverage/
+*.blend1
+tools/blender/out/
+.DS_Store
+artifacts/
+.private
+dist-private/
+
+# Native web bundles are generated from the same TypeScript source.
+dist-ios/
+ios/App/App/public/
+ios/App/App/capacitor.config.json
+ios/App/App/config.xml
+ios/App/CapApp-SPM/.build/
+ios/App/App.xcodeproj/xcuserdata/
+ios/App/App.xcodeproj/project.xcworkspace/xcuserdata/
+ios/DerivedData/
+ios/build/
+
+dist-calculus-ios/
+ios-calculus/App/App/public/
+ios-calculus/App/App/capacitor.config.json
+ios-calculus/App/App/config.xml
+ios-calculus/App/CapApp-SPM/.build/
+ios-calculus/App/App.xcodeproj/xcuserdata/
+ios-calculus/App/App.xcodeproj/project.xcworkspace/xcuserdata/
+ios-calculus/DerivedData/
+ios-calculus/build/
+
+# Captain Reader native output
+dist-reading-ios/
+ios-reading/App/CapApp-SPM/.build/
+ios-reading/App/App.xcodeproj/xcuserdata/
+ios-reading/App/App.xcodeproj/project.xcworkspace/xcuserdata/

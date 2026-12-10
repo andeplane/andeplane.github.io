@@ -26,14 +26,40 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Test constellation story timeline
+        run: node --experimental-strip-types --test tests/constellation/*.test.ts
+
       - name: Test content navigation
         run: node --experimental-strip-types --test tests/content/*.test.ts
 
       - name: Test neural operator numerics
         run: npm run test:neural-operators
 
+      - name: Test route/shell coverage
+        run: npm run test:seo
+
       - name: Test Gaussian quadrature numerics
         run: node --experimental-strip-types --test tests/gaussian-quadrature/*.test.ts
+
+      - name: Test pendulum writer mechanics and fitting
+        run: npm run test:pendulum-writer
+
+      - name: Test visitor analytics
+        run: npm run test:analytics
+
+      # Every demo is tracked and links back to the site (see AGENTS.md). The
+      # packaged pages themselves are checked inside `npm run build` below.
+      - name: Test demo tracking and site rules
+        run: npm run test:demos
+
+      - name: Test FNO sketch numerics
+        run: npm run test:fno-sketch
+
+      - name: Validate Kiwi CAD assets, budget, and kinematics
+        run: node --experimental-strip-types --test tests/kiwi/*.test.ts
+
+      - name: Test quantum simulator engine
+        run: npm ci --prefix packages/quantum && npm test --prefix packages/quantum
 
       # Same entry point the Pages deploy uses: builds every demo under
       # demos/ (each demo's own build script, including its test suite)

@@ -34,6 +34,10 @@ export default function Physics() {
           </div>
         </article>
       </section>
+      <section className="no-article mt-12" aria-labelledby="physics-papers">
+        <h2 id="physics-papers">Papers, explained</h2>
+        <p><Link to="/projects/why-ice-is-so-slippery">Why Ice Is So Slippery</Link> is an animated slide deck on <a href="https://doi.org/10.1103/9wv5-ypdm">Bore, Persson and Sveinsson, <i>Phys. Rev. Lett.</i> 137, 216201 (2026)</a>. A first-principles simulation of one ice–glass contact, upscaled with frictional heating, explains why ice gets slipperier the faster you slide. The <a href="/slides/why-ice-is-so-slippery/explorer/">Ice Friction Explorer</a> lets you drive the paper’s model yourself.</p>
+      </section>
       <section className="no-article mt-12">
         <h2>Other ways of making the physics visible</h2>
         <p>In <Link to="/projects/tube-sim">Tube Acoustics Lab</Link>, pressure waves travel through a two-dimensional air domain and interact with openings in its walls. In <Link to="/projects/tidal-locking">Tidal Locking</Link>, the interesting questions are how a tidal torque changes rotation and where energy is dissipated. <Link to="/blog/webgpu-md-two-million-atoms-in-a-browser-tab">Molecular dynamics in a browser</Link> brings the same curiosity down to the motion of atoms.</p>
