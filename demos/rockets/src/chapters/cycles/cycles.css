@@ -1,0 +1,292 @@
+/* Chapter 6: the plumbing diagram (experiment 6.1). Imported by main.ts. */
+
+.cy-stage {
+  padding-bottom: 0;
+}
+
+.cy-switch {
+  padding: 0.7rem 0.9rem 0.1rem;
+}
+
+.cy-switch .seg {
+  padding-bottom: 0.2rem;
+}
+
+.cy-switch .seg button {
+  padding: 0 0.75rem;
+}
+
+.cy-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'summary' 'figure' 'card';
+}
+
+.cy-summary {
+  grid-area: summary;
+  padding: 0.5rem 0.9rem 0.4rem;
+}
+
+.cy-name {
+  margin: 0 0 0.35rem;
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--stage-ink);
+}
+
+.cy-example {
+  display: block;
+  font-weight: 400;
+  font-size: var(--t-small);
+  color: var(--stage-soft);
+}
+
+.cy-facts {
+  margin: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.cy-facts dt {
+  font-size: var(--t-small);
+  color: var(--stage-soft);
+}
+
+.cy-facts dd {
+  margin: 0;
+  color: var(--stage-ink);
+}
+
+.cy-changed {
+  margin: 0.5rem 0 0;
+  color: var(--stage-soft);
+}
+
+.cy-changed strong {
+  color: var(--stage-ink);
+}
+
+.cy-figure {
+  grid-area: figure;
+  min-width: 0;
+  padding: 0.2rem 0.4rem 0;
+}
+
+.plate-stage svg.cy-svg {
+  max-width: 27rem;
+  margin: 0 auto;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cy-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0.3rem 0.5rem 0.7rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 1rem;
+  font-size: var(--t-small);
+  color: var(--stage-soft);
+}
+
+.cy-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.plate-stage svg.cy-swatch {
+  display: block;
+  flex: none;
+  width: 1.9rem;
+  height: 0.75rem;
+}
+
+.cy-card {
+  grid-area: card;
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding: 0.65rem 0.9rem 0.75rem;
+  background: var(--stage-raised);
+  border-top: 1px solid var(--stage-line);
+  box-shadow: 0 -6px 16px color-mix(in srgb, var(--stage) 70%, transparent);
+  max-height: 42vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.cy-close {
+  float: right;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -0.55rem -0.6rem 0 0.4rem;
+  background: transparent;
+  color: var(--stage-soft);
+  border: 0;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.cy-close:hover {
+  color: var(--stage-ink);
+}
+
+.cy-card p {
+  margin: 0;
+}
+
+.cy-hint {
+  color: var(--stage-soft);
+}
+
+.cy-card-title {
+  font-weight: 700;
+  color: var(--stage-ink);
+}
+
+.cy-card-text {
+  margin-top: 0.2rem !important;
+  color: var(--stage-ink);
+}
+
+.cy-card-facts {
+  margin: 0.45rem 0 0;
+  padding-left: 1.1rem;
+  color: var(--stage-soft);
+}
+
+.cy-card-facts li + li {
+  margin-top: 0.2rem;
+}
+
+.cy-card .cite a {
+  color: var(--stage-ox);
+}
+
+@media (min-width: 40rem) {
+  .cy-body {
+    grid-template-columns: minmax(0, 27rem) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: 'figure summary' 'figure card';
+    column-gap: 0.4rem;
+  }
+
+  .cy-summary {
+    padding-top: 0.9rem;
+  }
+
+  .cy-card {
+    position: sticky;
+    top: 4.5rem;
+    bottom: auto;
+    align-self: start;
+    margin: 0.4rem 0.9rem 0.9rem 0.5rem;
+    border: 1px solid var(--stage-line);
+    border-radius: var(--radius);
+    box-shadow: none;
+    max-height: none;
+  }
+}
+
+/* The drawing. Sizes are in view-box units: 12.5 units is 11 px at 320 px wide. */
+.cy-label {
+  font-family: var(--sans);
+  font-size: 12.5px;
+  fill: var(--stage-soft);
+  paint-order: stroke;
+  stroke: var(--stage);
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+}
+
+.cy-strong {
+  font-weight: 700;
+  fill: var(--stage-ink);
+}
+
+.cy-ink,
+.cy-tag {
+  fill: var(--stage-ink);
+}
+
+.cy-tag {
+  font-weight: 700;
+}
+
+.cy-casing {
+  stroke: var(--stage);
+}
+
+.cy-el {
+  transition: opacity 0.35s ease;
+}
+
+.cy-off {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cy-hit {
+  cursor: pointer;
+  outline: none;
+}
+
+.cy-hit.cy-off {
+  display: none;
+}
+
+.cy-ring {
+  fill: none;
+  stroke: var(--stage-ink);
+  stroke-width: 1.5px;
+  stroke-dasharray: 4 3;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cy-ring.cy-selected,
+.cy-ring.cy-focus {
+  opacity: 1;
+}
+
+.cy-flow {
+  stroke-dasharray: 4 10;
+  animation: cy-move 1.4s linear infinite;
+}
+
+.cy-gas {
+  animation-duration: 0.7s;
+}
+
+.cy-wire {
+  stroke-dasharray: 3 4;
+  animation-duration: 0.6s;
+}
+
+@keyframes cy-move {
+  from {
+    stroke-dashoffset: 14;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.cy-paused .cy-flow {
+  animation-play-state: paused;
+}
+
+.ctl.cy-disabled {
+  opacity: 0.45;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cy-el {
+    transition: none;
+  }
+}

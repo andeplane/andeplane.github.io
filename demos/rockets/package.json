@@ -1,0 +1,25 @@
+{
+  "name": "rockets",
+  "version": "1.0.0",
+  "private": true,
+  "description": "To Orbit: how rockets work, from first principles to orbit, in twelve interactive chapters",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && npm test && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --no-warnings --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "@fontsource/b612": "^5.3.1",
+    "@fontsource/b612-mono": "^5.3.1",
+    "@fontsource/stix-two-text": "^5.3.1",
+    "katex": "^0.17.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "typescript": "~5.9.0",
+    "vite": "^7.3.8"
+  }
+}

@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!--shell:head-->
+  </head>
+  <body>
+    <!--shell:header-->
+    <main class="chapter" id="content">
+      <!--shell:title-->
+
+      <p>Pictures from a space station show astronauts drifting, pens floating in mid-air, water hanging in balls. It is usually called zero gravity, and it is easy to conclude that space is a place high enough for gravity to have run out, and that getting there is a matter of going up.</p>
+      <p>Every chapter so far has been about making a rocket go fast. This one is about why it has to, and in which direction.</p>
+
+      <aside class="predict" data-id="gravity" data-answer="d" data-next="Locked in. The first experiment shows it.">
+        <p class="predict-kicker">Predict first</p>
+        <p class="predict-q">400 km above the ground, how strong is Earth's gravity compared with on the ground?</p>
+        <ul class="options">
+          <li><button type="button" data-opt="a">Zero. That is why astronauts float.</button></li>
+          <li><button type="button" data-opt="b">About a tenth.</button></li>
+          <li><button type="button" data-opt="c">About half.</button></li>
+          <li><button type="button" data-opt="d">About nine tenths.</button></li>
+        </ul>
+        <div class="predict-after" hidden>
+          <p>About nine tenths: <span class="num" data-calc="g400">8.69 m/s²</span>, <span class="num" data-calc="g400-percent">89%</span> of its strength on the ground. Gravity weakens with the square of the distance from Earth's centre, and 400 km is only a small step out from a centre <span class="num" data-fact="earth-radius">6,371 km</span> below the ground.<sup class="cite"><a href="#src-1">1</a></sup> Astronauts float because they and their station are falling together, all the time.</p>
+        </div>
+      </aside>
+
+      <h2>Throwing a ball very hard</h2>
+      <p>Throw a ball sideways and it falls to the ground a few metres away. Throw it harder and it lands farther off. Newton drew this as a cannon on a very high mountain: each shot faster than the last, each landing farther round the curve of the Earth, until one shot falls just as fast as the ground curves away beneath it. That shot never lands.</p>
+
+      <figure class="plate" id="cannon">
+        <div class="plate-head">
+          <h3 class="plate-title">Newton's cannonball</h3>
+          <span class="plate-fig">Experiment 12.1</span>
+        </div>
+        <div class="plate-stage" data-label="A to-scale Earth with a tower 400 km tall. A ball is thrown sideways from its top and its path is drawn: it curves down to the ground, or misses the Earth and goes all the way round."></div>
+        <div class="plate-readouts"></div>
+        <div class="plate-controls"></div>
+        <figcaption><strong>Try this.</strong> Throw faster, a kilometre per second at a time, and watch the landing point move round the planet. Find the slowest throw that never lands. Then go past the speed a circle needs: the path swings out on the far side. Keep an eye on the arrow: gravity never lets go.</figcaption>
+      </figure>
+
+      <p>The numbers are friendlier than they sound. In its first second, anything dropped falls about 4.9 metres. Over a horizontal distance of about 7.9 km, the curved surface of the Earth drops away from a straight line by the same 4.9 metres. So a ball moving sideways at 7.9 km/s falls 4.9 m in a second and finds the ground has dropped 4.9 m too. It is still falling. It is just never getting any closer.</p>
+      <p>That is what an orbit is. Below the slowest throw that misses, the ball lands. Above it, the ball misses the Earth on an ellipse, and at <span class="num" data-calc="v400">7.67 km/s</span> the ellipse becomes a circle. Faster still, the far side of the path swings out, until at <span class="num" data-calc="esc400">10.85 km/s</span> it never comes back.</p>
+
+      <h2>There is gravity up there</h2>
+      <p>The tower in the experiment is 400 km tall, and the arrow on the ball is barely shorter at the top than at the bottom: gravity there is still <span class="num" data-calc="g400-percent">89%</span> of its strength on the ground. A scale between your feet and the floor of a falling lift reads nothing, not because gravity has stopped but because you and the lift fall together. A spacecraft and everyone in it fall together around the Earth.</p>
+      <p>So orbit is about speed, not height. At 200 km a circle needs <span class="num" data-calc="v200">7.79 km/s</span> and takes <span class="num" data-calc="p200">88 minutes</span>; at 400 km, <span class="num" data-calc="v400">7.67 km/s</span> and <span class="num" data-calc="p400">92 minutes</span>. Higher orbits are slower, because gravity is weaker there and a gentler curve will do.</p>
+
+      <h2>Height is cheap, speed is expensive</h2>
+      <p>Compare the work. Lifting one kilogram from the ground to 200 km and leaving it there at rest takes <span class="num" data-calc="lift200">1.9 MJ</span>. Putting the same kilogram in a circular orbit at 200 km takes <span class="num" data-calc="orbit200">32.2 MJ</span>, about <span class="num" data-calc="ratio200">17</span> times as much.</p>
+
+      <figure class="plate" id="height">
+        <div class="plate-head">
+          <h3 class="plate-title">Lifting against going round</h3>
+          <span class="plate-fig">Experiment 12.2</span>
+        </div>
+        <div class="plate-stage" data-label="Earth with a circle at the chosen height, drawn to scale, and two bars: the energy to lift one kilogram to that height, and the energy to put it in orbit there, split into height and speed."></div>
+        <div class="plate-readouts"></div>
+        <div class="plate-controls"></div>
+        <figcaption><strong>Try this.</strong> Move the orbit from 100 km to 1,000 km. The height part grows; the speed part shrinks, because higher orbits are slower; the total barely moves. Notice how close to the ground even the highest of these orbits is on the to-scale picture.</figcaption>
+      </figure>
+
+      <p>Almost all of the work of reaching a low orbit goes into going sideways fast. The height is mostly there to get above the air, so that the speed is not dragged away again.</p>
+
+      <h2>The ascent</h2>
+      <p>That is why a launch looks the way it does. The rocket rises straight up for the first few seconds to clear the tower and gather some speed. Then it tips a few degrees east: the pitch-over. From there on it mostly lets gravity do the steering. The engines push along the direction of motion, gravity bends that direction slowly toward the horizontal, and the rocket follows. This is the gravity turn. With the nose along the flight path, the air pushes on the nose and not on the side of a long thin rocket that would break if pushed sideways. NASA's flight manual for the Saturn V describes its pitch program as aiming for a <span data-fact="saturn-turn">near zero-lift gravity-turn</span> trajectory.<sup class="cite"><a href="#src-2">2</a></sup></p>
+      <p>About a minute in comes max-Q, the moment of greatest air load (chapter 11). After <span data-fact="f9-first-stage">about three minutes</span>, often less, the first stage's engines cut off (main engine cut-off, MECO), the stages separate, and a few seconds later the second stage lights.<sup class="cite"><a href="#src-5">5</a></sup> Once the rocket is above most of the air, the fairing over the payload is dropped. The second stage then burns for six minutes or more, lowering its nose as the speed builds, until second engine cut-off (SECO).</p>
+      <p>NASA's timeline for a Falcon 9 cargo launch to the space station in July 2016 (CRS-9): max-Q at <span class="num" data-fact="crs9-maxq">1:08</span>, MECO at <span class="num" data-fact="crs9-meco">2:21</span>, separation at <span class="num" data-fact="crs9-sep">2:24</span>, second-stage ignition at <span class="num" data-fact="crs9-ses">2:32</span>, SECO at <span class="num" data-fact="crs9-seco">9:02</span>.<sup class="cite"><a href="#src-3">3</a></sup> Apollo 11's Saturn V reached its parking orbit, <span class="num" data-fact="a11-orbit">186.0 by 183.2 km</span>, <span class="num" data-fact="a11-insertion">11 minutes 49 seconds</span> after liftoff, moving at <span class="num" data-fact="a11-speed">7,793 m/s</span>.<sup class="cite"><a href="#src-4">4</a></sup></p>
+
+      <h2>Your turn</h2>
+      <p>The rocket below is the Falcon-9-class rocket of chapter 11. Its thrusts are SpaceX's;<sup class="cite"><a href="#src-5">5</a>,<a href="#src-6">6</a></sup> its masses and specific impulses are my estimates, checked only indirectly (its first stage burns for <span class="num">146 s</span>, against 145 and 147 s in the user's guide's sample timelines<sup class="cite"><a href="#src-5">5</a></sup>). Everything the experiment shows, losses included, is a result of the page's model, not a Falcon 9 figure.</p>
+
+      <figure class="plate" id="launch">
+        <div class="plate-head">
+          <h3 class="plate-title">Launch</h3>
+          <span class="plate-fig">Experiment 12.3</span>
+        </div>
+        <div class="plate-stage" data-label="A to-scale Earth seen from space with a thin band of air. The rocket's path is drawn as it flies, with a dashed line ahead of it showing the path it would follow if its engines stopped. Below, height and speed against time with the events marked."></div>
+        <div class="plate-readouts"></div>
+        <div class="plate-controls"></div>
+        <figcaption><strong>Try this.</strong> Launch with the settings as they are and watch the dashed line: red while it still meets the ground, green once the path clears the air. Then break it on purpose. Tip over at 600 m/s instead of 60. Tip over by 6° instead of 3.5°. Set 0° and go straight up. Launch west. Each failure has a name and a reason; the grey line keeps the last flight for comparison.</figcaption>
+      </figure>
+
+      <p>The good flight in this model reaches a <span class="num">290 by 200 km</span> orbit after 8 minutes 41 seconds, with about <span class="num">8 tonnes</span> of propellant to spare. On the way, gravity took <span class="num">1.76 km/s</span> of its speed, the air only <span class="num">26 m/s</span>. These settings are a reasonable program, not the best: the builder in <a href="~/staging/">chapter 11</a>, which searches for the best steering, gets the same rocket there with more to spare.</p>
+      <p>Straight up, the same rocket climbs to about <span class="num">4,600 km</span>, far higher than any low orbit, and falls back 57 minutes after launch: height without sideways speed is worth nothing. Tipping over too late leaves the rocket climbing steeply for too long; gravity takes <span class="num">3.13 km/s</span> instead of 1.76, and the second stage runs dry at <span class="num">7.05 km/s</span>, about <span class="num">0.57 km/s</span> short of what a circle needs at its height. Tipping over too hard flattens the path while the rocket is still low and slow; the second stage then pushes itself back into thick air, where drag takes everything.</p>
+
+      <h2>Straight in, or coast and finish the circle</h2>
+      <p>The default flight goes straight in: the second stage burns until the low point of its path is high enough. To reach a higher orbit without wasting speed low down, a rocket instead burns into an ellipse whose high point is at the target height, coasts up to it, and burns again there to make the orbit round. Choose "Coast up to 400 km" to fly it: the second burn, 41 minutes after launch, lasts less than a second.</p>
+
+      <h2>Why east</h2>
+      <p>The Earth turns eastward once every <span data-fact="earth-day">23.9345 hours</span>. At the equator the ground moves at <span class="num" data-fact="equator-speed">465 m/s</span>; at Cape Canaveral, at about 28.5° north, at <span class="num" data-fact="pad-speed">408 m/s</span>.<sup class="cite"><a href="#src-1">1</a></sup> A rocket launched east starts with that speed for free. One launched west must first cancel it, then build up the whole orbital speed the other way. In this model that costs the Falcon-9-class rocket its orbit.</p>
+      <p>Latitude also limits which orbits you can reach directly. An orbit's plane passes through the Earth's centre, and the launch site is on that plane at the moment of launch, so the orbit's tilt to the equator, its inclination, can be no smaller than the site's latitude. SpaceX's user's guide lists <span data-fact="f9-inclinations">28.5° to 55°</span> for low orbits from its Florida pads.<sup class="cite"><a href="#src-5">5</a></sup></p>
+
+      <section class="equation" aria-labelledby="eq-title">
+        <h2 id="eq-title">The one equation</h2>
+        <x-tex block>v_\text{circ} = \sqrt{\frac{GM}{r}}</x-tex>
+        <ul class="symbols">
+          <li><span><x-tex>v_\text{circ}</x-tex></span><span>The speed for a circular orbit, in m/s. The readout "a circle here needs" in experiment 12.1, and the dashed curve on the launch's speed graph.</span></li>
+          <li><span><x-tex>GM</x-tex></span><span>Earth's gravitational parameter, <span class="num" data-fact="earth-gm">398,600 km³/s²</span>.<sup class="cite"><a href="#src-1">1</a></sup></span></li>
+          <li><span><x-tex>r</x-tex></span><span>Distance from Earth's centre: the mean radius, <span class="num" data-fact="earth-radius">6,371 km</span>, plus the height. The height slider in experiment 12.2.</span></li>
+        </ul>
+      </section>
+
+      <details class="derivation">
+        <summary>Show the maths: circles, energy, the orbit from a moment of flight, and the gravity turn</summary>
+        <div class="derivation-body">
+          <p><strong>A circular orbit.</strong> Going round a circle of radius <x-tex>r</x-tex> at speed <x-tex>v</x-tex> needs an inward acceleration <x-tex>v^2/r</x-tex>. Gravity supplies <x-tex>GM/r^2</x-tex>. Setting them equal gives <x-tex>v = \sqrt{GM/r}</x-tex>, and the time once round is <x-tex>T = 2\pi r/v = 2\pi\sqrt{r^3/GM}</x-tex>.</p>
+          <p><strong>The cannonball.</strong> Over a horizontal distance <x-tex>x</x-tex> much shorter than the radius <x-tex>R</x-tex>, a circle drops below its tangent by <x-tex>d \approx x^2/2R</x-tex>. In one second a body falls <x-tex>\tfrac12 g</x-tex>. Equal drops need <x-tex>x^2/2R = \tfrac12 g</x-tex>, so <x-tex>x = \sqrt{gR}</x-tex> per second, and <x-tex>v = \sqrt{gR} = \sqrt{GM/R}</x-tex>, about 7.9 km/s at the surface.</p>
+          <p><strong>Gravity with height.</strong> <x-tex>g(h) = GM/(R_E + h)^2</x-tex>. At 400 km this is 88.5% of its value at the surface.</p>
+          <p><strong>Energy per kilogram.</strong> Lifting from the surface to radius <x-tex>r</x-tex> takes <x-tex>\Delta U = GM\,(1/R_E - 1/r)</x-tex>; the kinetic energy on a circular orbit there is <x-tex>K = GM/2r</x-tex>. At 200 km, <x-tex>\Delta U = 1.90</x-tex> MJ/kg and <x-tex>K = 30.3</x-tex> MJ/kg. These are the least the payload needs; the rocket also spends energy on its own propellant and on losses.</p>
+          <p><strong>The orbit from one moment of flight.</strong> Given position <x-tex>\mathbf r</x-tex> and velocity <x-tex>\mathbf v</x-tex> in the plane, with the engines off and no air, the path is fixed:</p>
+          <x-tex block>\varepsilon = \frac{v^2}{2} - \frac{GM}{r},\quad h = x v_y - y v_x,\quad a = -\frac{GM}{2\varepsilon},\quad e = \sqrt{1 + \frac{2\varepsilon h^2}{(GM)^2}}</x-tex>
+          <p>The highest and lowest points are <x-tex>a(1 + e)</x-tex> and <x-tex>a(1 - e)</x-tex> from the centre. If <x-tex>\varepsilon \ge 0</x-tex> the path never comes back; if the lowest point is inside the Earth, it lands. This is the dashed line in experiment 12.3, and its readout "path: top × bottom" (or "then down", when the lowest point is under the ground).</p>
+          <p><strong>The gravity turn.</strong> With thrust along the velocity and no lift, the angle <x-tex>\gamma</x-tex> of the path above the horizontal changes as</p>
+          <x-tex block>\dot\gamma = -\left(\frac{g}{v} - \frac{v}{r}\right)\cos\gamma</x-tex>
+          <p>so the path bends toward the horizontal fastest when the rocket is slow, and stops bending once <x-tex>v^2 = g r</x-tex>, orbital speed. The pitch-over sets the starting angle; after that gravity shapes the path. Tip a little too much while slow, and gravity bends the path all the way down.</p>
+          <p><strong>Where the speed goes.</strong> The launch model is the one from chapter 11: a point mass in two dimensions over a round, turning Earth, with the U.S. Standard Atmosphere, thrust that rises as the air thins, and a fixed-step Runge-Kutta integrator. Projecting the equation of motion on the direction of flight gives the books of chapter 11: <x-tex>\int F/m\,dt</x-tex> equals the speed gained plus the gravity, drag and steering losses.</p>
+        </div>
+      </details>
+
+      <aside class="limits">
+        <h3>What these models leave out</h3>
+        <p>The cannonball and the energy bars ignore the air and Earth's turning. The launch is flat: a two-dimensional flight due east, with Earth's rotation projected into that plane, and no inclination. The rocket is a point that turns instantly, steered by a simple program (vertical rise, kick, gravity turn, a straight-line pitch schedule for the second stage) where real rockets use closed-loop guidance. That makes this model more sensitive to the kick than a real rocket (3.5° reaches orbit, 6° crashes), though the direction of every failure is real. Drag has a constant coefficient; there is no wind, no throttling for max-Q, and no limit on loads. Earth is round, not slightly flattened. Orbits decay in reality, a low one within days; not here.</p>
+      </aside>
+
+      <section class="check">
+        <h2>Check yourself</h2>
+        <p>Three questions that need the idea, not the wording.</p>
+
+        <div class="check-q" data-id="faster" data-answer="a">
+          <p>Two satellites circle the Earth, one at 200 km and one at 400 km. Which is moving faster?</p>
+          <ul class="options">
+            <li><button type="button" data-opt="a">The one at 200 km.</button></li>
+            <li><button type="button" data-opt="b">The one at 400 km.</button></li>
+            <li><button type="button" data-opt="c">Both the same: orbital speed does not depend on height.</button></li>
+          </ul>
+          <div class="check-why" hidden><p>The lower one, 7.79 against 7.67 km/s. Gravity is stronger lower down, so a satellite there needs more speed to keep missing the ground.</p></div>
+        </div>
+
+        <div class="check-q" data-id="sideways" data-answer="b">
+          <p>Why does a rocket going to orbit spend most of its flight going sideways rather than up?</p>
+          <ul class="options">
+            <li><button type="button" data-opt="a">To avoid aircraft and populated areas.</button></li>
+            <li><button type="button" data-opt="b">Because orbit is mostly speed: the height only gets it out of the air.</button></li>
+            <li><button type="button" data-opt="c">Because the engines work better when the rocket is level.</button></li>
+          </ul>
+          <div class="check-why" hidden><p>Reaching 200 km costs 1.9 MJ per kilogram; the sideways speed of an orbit there costs 30 MJ. Straight up, the rocket in experiment 12.3 climbs above 4,000 km and still falls back.</p></div>
+        </div>
+
+        <div class="check-q" data-id="latitude" data-answer="c">
+          <p>A launch site is at 45° north. Can a rocket from there reach an orbit inclined 30° to the equator without extra manoeuvres?</p>
+          <ul class="options">
+            <li><button type="button" data-opt="a">Yes, by launching toward the south-east.</button></li>
+            <li><button type="button" data-opt="b">Yes, if it launches due east.</button></li>
+            <li><button type="button" data-opt="c">No. The orbit's plane must contain the site, so its inclination is at least 45°.</button></li>
+          </ul>
+          <div class="check-why" hidden><p>The orbit's plane passes through Earth's centre and through the launch site at the moment of launch, so the inclination can be no smaller than the site's latitude. A due-east launch gives exactly 45°. Going lower needs a change of plane later, which costs a lot of speed.</p></div>
+        </div>
+      </section>
+
+      <section class="handover">
+        <h2>What you can now explain</h2>
+        <p>Orbit is falling sideways fast enough to keep missing the ground. Gravity up there is nearly as strong as down here; it is what holds the orbit. Reaching it is mostly a matter of speed, about 7.8 km/s at 200 km, and a launch spends its first minutes climbing out of the air and its last minutes going sideways.</p>
+        <p>That was the last step of the path. A rocket moves by throwing mass backward (<a href="~/thrust/">chapter 1</a>), and the rocket equation makes every kilometre per second cost more than the last (<a href="~/rocket-equation/">2</a>). Hot, light exhaust (<a href="~/combustion/">3</a>) through a bell-shaped nozzle (<a href="~/nozzle/">4</a>) gives the exhaust speed; pumps (<a href="~/pumps/">5</a>), the cycles that drive them (<a href="~/cycles/">6</a>) and cooling (<a href="~/cooling/">7</a>) make an engine that survives it, and Merlin and Raptor (<a href="~/spacex-engines/">8</a>) are those choices made real. Solid motors (<a href="~/solid-boosters/">9</a>) and engines built for vacuum (<a href="~/space-engines/">10</a>) are other answers to the same two numbers. Staging (<a href="~/staging/">11</a>) beats the rocket equation, and the gravity turn spends the result where it counts.</p>
+        <p>What happens after orbit is still to come: how a booster flies home and lands, how a spacecraft moves between orbits and why burning at the low point pays more, how anything survives coming back through the air, and the engines, nuclear among them, that have not flown yet.</p>
+      </section>
+
+      <!--shell:pager-->
+
+      <section class="sources" aria-labelledby="sources-title">
+        <h2 id="sources-title">Sources</h2>
+        <ol>
+          <li id="src-1">NASA Goddard Space Flight Center, NSSDC, <cite>Earth Fact Sheet</cite>. Earth's GM, mean and equatorial radius, sidereal rotation period. <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html">nssdc.gsfc.nasa.gov</a></li>
+          <li id="src-2">NASA Marshall Space Flight Center, <cite>Saturn V Flight Manual SA-503</cite>, MSFC-MAN-503 (NASA TM-X-72151), 1 November 1968, Section II. The pitch program and the near zero-lift gravity turn. <a href="https://ntrs.nasa.gov/citations/19750063889">ntrs.nasa.gov</a></li>
+          <li id="src-3">NASA / SpaceX, <cite>SpaceX CRS-9 Press Kit</cite>, July 2016, p. 2. Launch timeline. <a href="https://www.nasa.gov/sites/default/files/atoms/files/spacex_crs9_press_kit.pdf">nasa.gov</a></li>
+          <li id="src-4">NASA Marshall Space Flight Center, Saturn V Flight Evaluation Working Group, <cite>Saturn V Launch Vehicle Flight Evaluation Report AS-506, Apollo 11 Mission</cite>, MPR-SAT-FE-69-9, 20 September 1969. Parking-orbit insertion time, speed and orbit (Table 4-5). Read as a scan in the Virtual AGC archive. <a href="https://ibiblio.org/apollo/Documents/lvfea-AS506-Apollo11.pdf">ibiblio.org</a></li>
+          <li id="src-5">SpaceX, <cite>Falcon User's Guide</cite>, September 2021. First-stage thrust (p. 7), mission profile (p. 64), sample timelines (p. 66), launch inclinations (Table 3-1). <a href="https://www.spacex.com/media/falcon-users-guide-2021-09.pdf">spacex.com</a></li>
+          <li id="src-6">SpaceX, <cite>Falcon 9</cite> vehicle page. Second-stage thrust. <a href="https://new.spacex.com/vehicles/falcon-9">new.spacex.com</a></li>
+        </ol>
+      </section>
+    </main>
+    <!--shell:footer-->
+    <script type="module" src="/src/chapters/to-orbit/main.ts"></script>
+  </body>
+</html>
