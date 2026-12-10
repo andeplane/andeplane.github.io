@@ -61,14 +61,18 @@ The world (`shaders/terrain.glsl`, `city.glsl`, `cars.glsl`, `trees.glsl`):
   accumulated so far are steep (the *Elevated* recipe), on top of a hand-shaped base
   (coast, city shelf, lake, mountain range). Octaves only ever raise the ground, so a
   sample far above it stops after a few octaves with a safe upper bound.
-- **City**: a street grid; each block is split into lots and each lot's building is a
-  handful of boxes or a cylinder chosen by hashing the lot's coordinates. Windows,
-  shop fronts and road markings are patterns evaluated in the shader, filtered by the
-  pixel's footprint so they do not shimmer.
-- **Traffic**: a car's position is a pure function of the clock. Cars drive in
-  platoons one block apart, and the platoons on crossing streets are half a block out
-  of phase, so they take turns at every junction without any simulation
-  (`tests/sources.test.ts` checks the arithmetic).
+- **City** (`src/citygen.ts`): streets traced through a tensor field at page load (radial
+  centre, grid districts at different angles, streets following the shore), buildings
+  along each street's frontage, houses further out. The plan reaches the shaders as
+  tables: a 32 m cell grid listing nearby segments, buildings and lamps; a 2 m near-field
+  texture (distance to road edge, building, lamp, and the tallest top nearby) so a ray
+  step needs one lookup; and 4 m squares naming the road segments whose cars or people
+  may be near. Windows, rooms behind them (interior mapping), shop fronts and road
+  markings are evaluated in the shader.
+- **Traffic and people** follow each road's arc length in platoons; a car's or walker's
+  position is a pure function of the clock. Cars do not yet wait at junctions.
+- **Speed test**: press T (or click the readout) to time the current view on the
+  visitor's GPU with each feature switched off in turn (`src/speedtest.ts`).
 - **Trees** stand on a jittered grid and use the ground height under the sample point,
   so one terrain evaluation serves the ground and everything growing on it. Beyond
   about 400 m they are painted onto the ground instead.

@@ -5,7 +5,7 @@ const project: ProjectMeta = {
   date: '2026-12-09',
   title: 'Field Trip',
   description:
-    'An open world drawn without a single triangle: a city with traffic, farmland, forest and snowy mountains, all one distance function you can walk and fly through.',
+    'An open world drawn without a single triangle: a generated city with traffic and people, farmland, forest and snowy mountains, all one distance function you can walk and fly through.',
   tags: ['WebGL', 'Raymarching', 'Signed Distance Functions', 'Procedural', 'Shaders', 'Game'],
   liveUrl: '/demos/field-trip/',
   repoUrl: 'https://github.com/andeplane/andeplane.github.io/tree/main/demos/field-trip',
@@ -21,8 +21,8 @@ const project: ProjectMeta = {
     },
     {
       src: '/projects/field-trip/street.jpg',
-      alt: 'A street junction between tall brick and glass buildings with zebra crossings, street lamps and cars.',
-      caption: 'Down in the streets: cars take turns at the junctions, and you can stand on any of them.',
+      alt: 'A street junction between tall sandstone and glass buildings with zebra crossings, street lamps, cars and people on the pavements.',
+      caption: 'Down in the streets: cars, people on the pavements, and you can stand on anything you see.',
       width: 1280, height: 720,
     },
     {
@@ -38,9 +38,9 @@ const project: ProjectMeta = {
       width: 1280, height: 720,
     },
     {
-      src: '/projects/field-trip/park.jpg',
-      alt: 'A waterfront park with round trees and firs in front of a skyline, seen from the pavement.',
-      caption: 'Where you start: the waterfront park at golden hour.',
+      src: '/projects/field-trip/rooms.jpg',
+      alt: 'A glass office building at night beside a lit street, with furnished rooms visible through its windows.',
+      caption: 'Every window shows a room behind it, traced as a box behind the glass. No extra geometry.',
       width: 1280, height: 720,
     },
   ],
@@ -72,12 +72,17 @@ never disagree with the picture.
 - **Terrain**: layers of noise, each one damped where the layers before it are already
   steep. That gives ridges, gullies and flat valley floors without simulating erosion. It is
   the recipe from the demoscene production *Elevated*.
-- **City**: a street grid whose blocks are split into lots. A lot's building (height, shape,
-  brick or glass) is chosen by hashing its coordinates, so the city is the same every time
-  without being saved anywhere.
-- **Traffic**: a car's position is a pure function of the clock. Cars drive in groups one
-  block apart, and crossing streets are half a block out of step, so the groups take turns
-  at every junction. Nothing is simulated, and nothing can collide.
+- **City**: the streets are grown when the page loads, by following a *tensor field*
+  (Chen and others, SIGGRAPH 2008): ring roads and spokes around an old centre, grid
+  districts meeting at different angles, and streets that bend along the shore. Buildings
+  line each street; houses with gardens take over further out. The plan goes to the
+  graphics card as a few small tables, and a precomputed "what is near" map lets each ray
+  step ask about the whole city with one lookup.
+- **Traffic and people**: a car's or a walker's position is a pure function of the clock and
+  its distance along the road. Nothing is simulated. Cars do not yet wait for each other at
+  junctions.
+- **Rooms**: each window shows a furnished room, found by following the ray into a box
+  behind the glass (*interior mapping*).
 - **Sky**: sunlight and moonlight scattered by air, haze and ozone on a round planet,
   integrated again every frame. The same result colours the fog, the ambient light and the
   reflections, which is why they agree at sunset.
