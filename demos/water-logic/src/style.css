@@ -43,6 +43,50 @@ button {
   padding: 4px 2px 2px;
 }
 
+/* The way back to the main site, above the exhibit's title. */
+.home-link {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ink-dim);
+  text-decoration: none;
+}
+
+/* A full-size touch target around the short line of text, without moving the layout. */
+.home-link::after,
+.foot a::after {
+  content: '';
+  position: absolute;
+  inset: -13px -8px;
+}
+
+/* On a wide screen the panel is a scroll box that clips at its edge, a few pixels
+   above and left of this link, so its target grows downwards instead. */
+.home-link::after {
+  inset: -7px -8px -19px -2px;
+}
+
+/* The two links of the credit sit side by side, or one above the other on a very
+   narrow screen: keep their targets apart (see the gaps of .made-by). */
+.foot a::after {
+  inset: -12px -5px;
+}
+
+.home-link:hover,
+.foot a:hover {
+  color: var(--brass);
+}
+
+.home-link:focus-visible,
+.foot a:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
 .eyebrow {
   margin: 0 0 6px;
   font-family: var(--mono);
@@ -481,9 +525,22 @@ h1 {
   border-top: 1px solid var(--line);
 }
 
-.foot a {
+/* Credit and the way on to the rest of the site. */
+.foot .made-by {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 24px 0.35em;
   color: var(--ink-dim);
-  text-decoration: none;
+}
+
+.foot a {
+  position: relative;
+  display: inline-block;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--brass) 55%, transparent);
+  text-underline-offset: 3px;
 }
 
 #fallback {
@@ -504,6 +561,13 @@ h1 {
   }
   .hero {
     order: -1;
+  }
+}
+
+/* Too narrow for the credit on one line: the links stack, so the dot between them goes. */
+@media (max-width: 340px) {
+  .foot .made-by .sep {
+    display: none;
   }
 }
 

@@ -14,6 +14,10 @@ import { Closing } from './essay/Closing'
 export function App() {
   return (
     <main className="essay">
+      <nav className="site-nav" aria-label="Site">
+        <a href="/">← Anders Hafreager</a>
+      </nav>
+
       <header className="masthead">
         <div className="kicker">An interactive essay · quantum search</div>
         <h1>
@@ -48,7 +52,11 @@ export function App() {
           <a href="https://github.com/andeplane/andeplane.github.io/tree/main/demos/grover">
             source
           </a>{' '}
-          · <a href="/#/blog">back to the blog</a>
+          · <a href="/blog">back to the blog</a>
+        </p>
+        <p className="made-by">
+          Made by <a href="/">Anders Hafreager</a> <span aria-hidden="true">·</span>{' '}
+          <a href="/projects">See my other projects</a>
         </p>
       </footer>
     </main>

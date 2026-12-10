@@ -1,0 +1,4 @@
+series,region,value,year,source_code,note
+income-gni-per-capita-ppp,World,24334.8174397265,2024,WLD,current international $ (PPP)
+income-gdp-per-capita-ppp,World,21393.1843594226,2024,WLD,constant 2021 international $ (PPP)
+income-gni-per-capita-atlas,World,13433.4249733078,2024,WLD,"current US$, Atlas method"

@@ -2,6 +2,9 @@
 
 const $ = ( id ) => document.getElementById( id );
 
+/** The site links (way back, credit) belong to the screens, not to the dive. */
+const siteLinks = ( visible ) => $( 'site-links' ).classList.toggle( 'hidden', ! visible );
+
 export const Screens = {
 
 	setProgress( fraction, status ) {
@@ -38,6 +41,7 @@ export const Screens = {
 
 				el.removeEventListener( 'click', go );
 				el.classList.add( 'hidden' );
+				siteLinks( false );
 				setTimeout( () => el.classList.add( 'gone' ), 900 );
 				resolve();
 
@@ -54,12 +58,14 @@ export const Screens = {
 
 		const el = $( 'start' );
 		el.classList.remove( 'gone', 'hidden' );
+		siteLinks( true );
 		return new Promise( ( resolve ) => {
 
 			const go = () => {
 
 				el.removeEventListener( 'click', go );
 				el.classList.add( 'hidden' );
+				siteLinks( false );
 				resolve();
 
 			};

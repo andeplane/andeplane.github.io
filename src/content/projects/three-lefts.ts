@@ -2,6 +2,7 @@ import type { ProjectMeta } from '@/types'
 
 const project: ProjectMeta = {
   slug: 'three-lefts',
+  date: '2026-08-04',
   title: 'Three Lefts',
   description:
     'Eight houses whose geometry is consistent, learnable, and impossible. Three left turns bring you back where you started, and nothing about it is a trick.',

@@ -1,0 +1,45 @@
+{
+  "name": "world-statistics",
+  "version": "1.0.0",
+  "private": true,
+  "description": "World Statistics: one world map, many statistics, each with its source",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && npm test && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --no-warnings --test tests/*.test.ts",
+    "fetch-data": "tsx tools/fetch-data.ts",
+    "build-data": "tsx tools/build-data.ts",
+    "build-stat": "tsx tools/build-stat.ts",
+    "build-preview": "tsx tools/build-preview.ts",
+    "build-timezones": "tsx tools/build-timezones.ts",
+    "report": "tsx tools/report.ts"
+  },
+  "dependencies": {
+    "@types/topojson-simplify": "^3.0.3",
+    "any-ascii": "^0.3.3",
+    "d3-geo": "^3.1.2",
+    "topojson-client": "^3.1.0",
+    "topojson-simplify": "^3.0.3",
+    "world-atlas": "^2.0.2"
+  },
+  "devDependencies": {
+    "@fontsource-variable/schibsted-grotesk": "^5.3.1",
+    "@fontsource/gentium-book-plus": "^5.3.1",
+    "@types/d3-geo": "^3.1.1",
+    "@types/d3-scale-chromatic": "^3.1.0",
+    "@types/geojson": "^7946.0.16",
+    "@types/node": "^24.19.4",
+    "@types/topojson-client": "^3.1.5",
+    "bz2": "^1.0.1",
+    "countries-and-timezones": "^3.11.0",
+    "d3-scale-chromatic": "^3.1.1",
+    "fflate": "^0.8.3",
+    "opencc-js": "^1.4.2",
+    "tsx": "^4.23.15",
+    "typescript": "~5.9.0",
+    "vite": "^7.3.8"
+  }
+}

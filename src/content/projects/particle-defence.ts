@@ -2,6 +2,7 @@ import type { ProjectMeta } from '@/types'
 
 const project: ProjectMeta = {
   slug: 'particle-defence',
+  date: '2026-03-04',
   title: 'Particle Defence',
   description: '2-player tower defence where particles navigate procedural mazes to attack the enemy base.',
   tags: ['TypeScript', 'Phaser 3', 'Game', 'AI'],

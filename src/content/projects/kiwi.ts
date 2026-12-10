@@ -2,6 +2,7 @@ import type { ProjectMeta } from '@/types'
 
 const project: ProjectMeta = {
   slug: 'kiwi',
+  date: '2026-10-21',
   title: 'Kiwi — Home Robot',
   description: 'A 29 cm printed robot with three omni wheels, a choice of three vision-only camera setups, and a model decision service. Explore its prototype CAD, parts, and control architecture.',
   tags: ['Hardware', 'Robotics', '3D Printing', 'Computer Vision'],

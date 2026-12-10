@@ -2,6 +2,7 @@ import type { ProjectMeta } from '@/types'
 
 const project: ProjectMeta = {
   slug: 'quantum-molecules',
+  date: '2026-10-17',
   title: 'Quantum Molecules',
   description:
     'Hartree–Fock and DFT for small molecules in a browser tab: a Rust quantum chemistry engine compiled to WebAssembly, with the electron density and orbitals ray-marched on your GPU. Drag an atom and the wavefunction follows.',

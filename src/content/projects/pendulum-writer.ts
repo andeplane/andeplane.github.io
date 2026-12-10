@@ -2,6 +2,7 @@ import type { ProjectMeta } from '@/types'
 
 const project: ProjectMeta={
   slug:'pendulum-writer',
+  date:'2026-10-31',
   title:'Pendulum Writer',
   description:'Type a name or draw a shape, watch the pendulum amplitudes adjust, and release the frame. Explore the physics and reshape the drawing by editing its oscillations.',
   tags:['Physics','Simulation','Fourier Series','Three.js','TypeScript'],

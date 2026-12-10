@@ -89,6 +89,37 @@ body {
   padding: 0.1em 0.35em;
 }
 
+/* ——— the way back to the site ——— */
+
+/* One quiet line above the masthead. It is 44px tall to be easy to tap; the negative
+   margin lets it sit inside the masthead's top padding instead of pushing the title down. */
+.site-nav {
+  height: 44px;
+  margin: 20px 0 -64px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+.site-nav a {
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  color: var(--text-dim);
+  text-decoration: none;
+}
+
+.site-nav a:hover {
+  color: var(--text);
+}
+
+.site-nav a:focus-visible,
+.colophon a:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
 /* ——— masthead ——— */
 
 .masthead {
@@ -445,6 +476,32 @@ details.code-reveal pre {
 
 .colophon a {
   color: var(--text-dim);
+}
+
+.colophon .made-by {
+  margin: 0;
+  color: var(--text-dim);
+}
+
+.colophon .made-by a {
+  display: inline-block;
+  padding: 13px 0;
+  color: var(--text);
+  text-underline-offset: 3px;
+}
+
+/* On a phone the line does not fit: put the projects link on a row of its own, without
+   the separator that would otherwise hang at the end of the first row. */
+@media (max-width: 420px) {
+  .colophon .made-by span {
+    display: none;
+  }
+
+  .colophon .made-by a[href='/projects'] {
+    display: block;
+    width: fit-content;
+    margin: 0 auto;
+  }
 }
 
 /* ——— svg shared bits ——— */

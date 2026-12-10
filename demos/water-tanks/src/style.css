@@ -50,6 +50,44 @@ body {
   box-shadow: 8px 0 30px rgba(0, 0, 0, 0.35);
 }
 
+/* The way back to the main site, above the exhibit's title. */
+.home-link {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  margin: 0 0 9px;
+  font: 500 12px/14px var(--sans);
+  letter-spacing: 0.02em;
+  color: var(--ink-dim);
+  text-decoration: none;
+}
+
+/* A full-size touch target around the short line of text, without moving the layout. */
+.home-link::after,
+.made-by a::after {
+  content: '';
+  position: absolute;
+  inset: -15px -8px;
+}
+
+/* The two links of the credit sit side by side, or one above the other on a very
+   narrow screen: keep their targets apart (see the gaps of .made-by). */
+.made-by a::after {
+  inset: -13px -5px;
+}
+
+.home-link:hover,
+.made-by a:hover {
+  color: var(--gold);
+}
+
+.home-link:focus-visible,
+.made-by a:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
 .kicker {
   margin: 0 0 4px;
   font: 600 10.5px/1.2 var(--sans);
@@ -290,6 +328,28 @@ footer {
   margin-top: auto;
   font: 12px/1.5 var(--serif);
   color: var(--ink-faint);
+}
+
+/* Credit and the way on to the rest of the site, closing the panel. */
+.made-by {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 26px 0.3em;
+  margin: 12px 0 0;
+  padding: 13px 0 8px;
+  border-top: 1px solid var(--edge);
+  font: 13.5px/1.45 var(--serif);
+  color: var(--ink-dim);
+}
+
+.made-by a {
+  position: relative;
+  display: inline-block;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--gold-dim);
+  text-underline-offset: 3px;
 }
 
 #stage {

@@ -2,6 +2,7 @@ import type { ProjectMeta } from '@/types'
 
 const project: ProjectMeta = {
   slug: 'kurvi-packing-loop',
+  date: '2026-10-16',
   title: 'Kurvi Packing Loop',
   description:
     'A 3D simulation of a grocery packing line, inspired by how Oda works: boxes circulate a conveyor loop past 26 stations, where people or robot arms pack real products, and leave for the trucks. Tune demand, layout and strategy live and watch throughput respond.',

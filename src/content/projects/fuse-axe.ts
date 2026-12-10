@@ -1,6 +1,7 @@
 import type { ProjectMeta } from '@/types'
 const project: ProjectMeta = {
   slug: 'fuse-axe', title: 'Fuse Axe',
+  date: '2026-10-13',
   description: 'A co-op pixel-art beat-em-up for one to five heroes. Cleave your way through four stages from a burning village to the Dark Keep and its final boss.',
   tags: ['TypeScript', 'Game', 'Co-op', 'Multiplayer'],
   liveUrl: 'https://andeplane.github.io/fuse-riders/fuse-axe/',

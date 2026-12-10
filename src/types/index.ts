@@ -1,6 +1,8 @@
 export interface ProjectMeta {
   slug: string
   title: string
+  /** When the project started (YYYY-MM-DD). Used by "Newest first" on /projects. */
+  date: string
   description: string
   longDescription: string
   tags: string[]

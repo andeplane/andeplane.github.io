@@ -2,6 +2,7 @@ import type { ProjectMeta } from '@/types'
 
 const project: ProjectMeta = {
   slug: 'water-gpt',
+  date: '2026-10-08',
   title: 'The Water GPT',
   description:
     'A matrix multiplier made of pipes, valves and reservoirs: a hydraulic crossbar that does a whole matrix–vector product in one step, scaled up until it runs a small trained GPT that adds two-digit numbers, with every matrix product done by water.',

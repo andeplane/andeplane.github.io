@@ -2,6 +2,7 @@ import type { ProjectMeta } from '@/types'
 
 const project: ProjectMeta = {
   slug: 'ising',
+  date: '2026-08-15',
   title: 'Ising Lab',
   description:
     'Millions of magnetic spins on your GPU, one temperature slider, and a real phase transition at T = 2.269. Quench it, paint on it, and compare your samples with exact equilibrium references.',

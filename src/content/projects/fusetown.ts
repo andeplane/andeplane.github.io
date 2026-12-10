@@ -1,6 +1,7 @@
 import type { ProjectMeta } from '@/types'
 const project: ProjectMeta = {
   slug: 'fusetown', title: 'Fusetown',
+  date: '2026-10-13',
   description: 'Live a week against the clock in a little harbour town. Work, study, shop and invest, and be the first to reach your goals for wealth, happiness, education and career. An unofficial homage inspired by Jones in the Fast Lane.',
   tags: ['TypeScript', 'Game', 'Strategy', 'Pass and play'],
   liveUrl: 'https://andeplane.github.io/fuse-riders/fuse-lane/',

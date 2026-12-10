@@ -2,6 +2,7 @@ import type { ProjectMeta } from '@/types'
 
 const project: ProjectMeta = {
   slug: 'curling-simulator',
+  date: '2026-02-25',
   title: 'Curling Simulator',
   description: 'Browser curling game with 3D ice, a phenomenological curl model, and match scoring.',
   tags: ['TypeScript', 'Three.js', 'Physics', 'Game'],

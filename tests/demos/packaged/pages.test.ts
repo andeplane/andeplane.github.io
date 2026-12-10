@@ -6,7 +6,9 @@ import { test } from 'node:test'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { TRACKER_FILE, isExcluded, trackerProblem } from '../../../scripts/demo-tracker.mjs'
+import { DEMO_REDIRECTS, demoRedirectPage, demoRedirectPath } from '../../../scripts/demo-redirects.mjs'
+import { TRACKER_FILE, isExcluded, trackerOf, trackerProblem } from '../../../scripts/demo-tracker.mjs'
+import { forwardsTo } from '../../../scripts/redirect-page.mjs'
 
 const root = fileURLToPath(new URL('../../../', import.meta.url))
 const staged = join(root, 'public', 'demos')
@@ -23,8 +25,25 @@ function htmlFiles(dir: string): string[] {
 test('every demo has been packaged', () => {
   assert.ok(existsSync(staged), 'public/demos/ is missing: run `npm run build:demos` first')
   for (const name of demos) assert.ok(existsSync(join(staged, name, 'index.html')), `demos/${name} was not packaged`)
+  // Besides the demos, only the old addresses of renamed demos are served from /demos/.
   const extra = readdirSync(staged).filter((name) => statSync(join(staged, name)).isDirectory() && !demos.includes(name))
-  assert.deepEqual(extra, [], 'packaged directories that are not demos')
+  assert.deepEqual(extra.sort(), Object.keys(DEMO_REDIRECTS).sort(), 'packaged directories that are neither demos nor forwarding addresses')
+})
+
+// A forwarding address is one generated page and nothing else. It is not a sub
+// app (nobody stays on it), so it carries no tracker; the demo it leads to does.
+test('the old address of every renamed demo forwards to the demo that replaced it', () => {
+  for (const name of Object.keys(DEMO_REDIRECTS)) {
+    const dir = join(staged, name)
+    assert.deepEqual(readdirSync(dir, { recursive: true }), ['index.html'], `public/demos/${name}/ holds more than the forwarding page`)
+    const html = readFileSync(join(dir, 'index.html'), 'utf8')
+    assert.equal(html, demoRedirectPage(name), `public/demos/${name}/index.html is not the generated forwarding page`)
+    assert.equal(forwardsTo(html), demoRedirectPath(name))
+    assert.equal(trackerOf(html), null, 'a forwarding page is not tracked')
+    const target = join(staged, DEMO_REDIRECTS[name as keyof typeof DEMO_REDIRECTS].to, 'index.html')
+    assert.ok(existsSync(target), `${name} forwards to a demo that was not packaged`)
+    assert.equal(forwardsTo(readFileSync(target, 'utf8')), null, 'the target is a real page')
+  }
 })
 
 test('every page of every packaged demo carries the tracker, except the excluded demos', () => {

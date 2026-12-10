@@ -1,0 +1,340 @@
+/* Play mode's coach (PlayCoach.tsx) and the iOS app shell (html.in-app, app.ts). */
+
+/* ------------------------------------------------------- alert setting */
+.alert-setting {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #42574b;
+}
+.alert-setting select {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 14px;
+  color: #152c23;
+  background: #fff;
+  border: 1px solid #c3cdc5;
+  border-radius: 7px;
+}
+.alert-setting select:focus-visible {
+  outline: 3px solid #d99b25;
+  outline-offset: 3px;
+}
+
+/* --------------------------------------------------------------- alert */
+.mistake-alert {
+  position: fixed;
+  z-index: 600;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: max(16px, env(safe-area-inset-bottom));
+  width: min(560px, calc(100% - 20px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  display: flex;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 10px 6px 10px 14px;
+  background: #3b1c22;
+  color: #fff;
+  border: 1px solid #ffffff30;
+  border-radius: 12px;
+  box-shadow:
+    0 10px 28px #1a0a0d55,
+    0 2px 6px #1a0a0d40;
+  animation: mistake-in 180ms ease-out;
+}
+@keyframes mistake-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+}
+.mistake-text {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.mistake-text strong {
+  font-size: 15px;
+  color: #ffd9de;
+}
+.mistake-yours {
+  font-size: 13px;
+  color: #f1d6da;
+}
+/* A rough estimate (hint data unavailable): said in words, not only by colour. */
+.mistake-note {
+  font-size: 12px;
+  font-style: italic;
+  color: #f1d6da;
+}
+.mistake-alert[data-rough] {
+  background: #3a3220;
+}
+.mistake-alert[data-rough] .mistake-text strong {
+  color: #ffe6a8;
+}
+.mistake-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.mistake-alert button {
+  min-height: 44px;
+  min-width: 44px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.mistake-undo {
+  background: #fff;
+  color: #3b1c22;
+  border-color: #fff;
+}
+.mistake-undo:hover:not(:disabled) {
+  background: #f6e4e7;
+}
+.mistake-close {
+  background: transparent;
+  border-color: transparent;
+  color: #fff;
+  padding: 0;
+  font-size: 22px;
+  line-height: 1;
+}
+.mistake-close:hover:not(:disabled) {
+  background: #ffffff1f;
+}
+/* Phones and short screens: above the fixed bottom action bar (48 px buttons, 10 px padding, 1 px border). */
+@media (max-width: 699px), (max-height: 500px) {
+  .mistake-alert {
+    bottom: calc(max(10px, env(safe-area-inset-bottom)) + 77px);
+  }
+}
+@media (max-width: 400px) {
+  .mistake-alert {
+    padding-left: 12px;
+  }
+  .mistake-text {
+    font-size: 13px;
+  }
+}
+
+/* ------------------------------------------------------------- summary */
+/* At game over nothing on the table changes: on phones it scrolls away with
+   the page, so the summary below it gets the whole screen. */
+@media (max-width: 699px), (max-height: 500px) {
+  .play-page .game.game-over {
+    position: relative;
+    top: auto;
+  }
+}
+.game-summary,
+.personal-stats {
+  display: grid;
+  gap: 10px;
+  padding: 14px 18px;
+  background: #fff;
+  border: 1px solid #d4ddd5;
+  border-radius: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.personal-stats {
+  margin-top: 18px;
+  scroll-margin-top: calc(env(safe-area-inset-top) + 12px);
+}
+.personal-stats:focus {
+  outline: none;
+}
+.game-summary h2,
+.personal-stats h2 {
+  font-size: 18px;
+  margin: 0;
+}
+.personal-stats h3 {
+  font-size: 15px;
+  margin: 6px 0 0;
+}
+.personal-stats p {
+  margin: 0;
+}
+.personal-stats-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+.summary-grid div {
+  padding: 8px 10px;
+  background: #f3f6f2;
+  border-radius: 8px;
+}
+.summary-grid dt {
+  font-size: 12px;
+  color: #42574b;
+}
+.summary-grid dd {
+  margin: 2px 0 0;
+  font-size: 22px;
+  font-weight: 600;
+  color: #152c23;
+}
+.summary-grid dd small {
+  font-size: 12px;
+  font-weight: 500;
+  color: #42574b;
+}
+.summary-biggest {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #152c23;
+}
+.summary-biggest strong {
+  color: var(--loss, #b32c35);
+}
+.summary-note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #42574b;
+}
+.summary-stats-button {
+  justify-self: start;
+  font-size: 14px;
+  font-weight: 600;
+}
+.last-games {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+  border-top: 1px solid #e6ebe6;
+}
+.last-games li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px 52px minmax(0, 0.9fr);
+  gap: 8px;
+  align-items: baseline;
+  padding: 7px 2px;
+  border-bottom: 1px solid #eef2ee;
+}
+.last-when,
+.last-tags {
+  color: #42574b;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.last-score,
+.last-lost {
+  text-align: right;
+}
+.last-lost {
+  color: var(--loss, #b32c35);
+}
+
+/* ------------------------------- before a link replaces an unfinished game */
+.replace-dialog {
+  width: min(440px, calc(100% - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  max-height: calc(100% - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: var(--ivory, #fbf6e8);
+  color: var(--ink, #1b2620);
+  font-family: var(--ui-font, sans-serif);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.55),
+    0 2px 8px rgba(0, 0, 0, 0.35);
+  overflow: auto;
+}
+.replace-dialog::backdrop {
+  background: rgba(3, 16, 11, 0.72);
+}
+.replace-body {
+  display: grid;
+  gap: 12px;
+  padding: 18px 20px 16px;
+}
+.replace-body h2 {
+  margin: 0;
+  font-family: var(--display-font, serif);
+  font-size: 21px;
+  line-height: 1.25;
+}
+.replace-body p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-soft, #46524b);
+}
+.replace-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+.replace-actions button {
+  flex: 1 1 140px;
+  min-height: 48px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  background: #fff;
+  color: var(--ink, #1b2620);
+  border: 1px solid #cdbf9d;
+}
+.replace-actions button:hover:not(:disabled) {
+  background: #f4ead2;
+}
+.replace-actions button.primary {
+  background: var(--brass, #f0c65a);
+  color: var(--brass-ink, #2a1c03);
+  border-color: #c8952e;
+}
+.replace-actions button.primary:hover:not(:disabled) {
+  background: var(--brass-hi, #f7d77d);
+}
+
+/* ------------------------------------------------- the iOS app's shell */
+html.in-app,
+html.in-app body {
+  overscroll-behavior: none;
+}
+html.in-app {
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+html.in-app :is(input, textarea) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+/* The page scrolls under the status bar: keep that strip opaque, in the deep
+   felt of the table (the status bar text is light, SceneDelegate.swift). */
+html.in-app body::before {
+  content: "";
+  position: fixed;
+  z-index: 800;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: env(safe-area-inset-top);
+  background: var(--felt-deep, #08241a);
+  pointer-events: none;
+}

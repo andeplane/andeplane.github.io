@@ -1,6 +1,7 @@
 import type { ProjectMeta } from '@/types'
 const project: ProjectMeta = {
   slug: 'fuse-choppers', title: 'Fuse Choppers',
+  date: '2026-10-13',
   description: 'Multiplayer cave chaos for two to five friends. Hold to climb, let go to fall, and stay alive while the cave scrolls and the crush zone closes in.',
   tags: ['TypeScript', 'Game', 'Party', 'Multiplayer'],
   liveUrl: 'https://andeplane.github.io/fuse-riders/fuse-choppers/',

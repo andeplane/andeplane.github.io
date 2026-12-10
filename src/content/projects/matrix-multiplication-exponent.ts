@@ -2,6 +2,7 @@ import type { ProjectMeta } from '@/types'
 
 const project: ProjectMeta = {
   slug: 'matrix-multiplication-exponent',
+  date: '2026-11-30',
   title: 'The Matrix Multiplication Exponent Is Nine Fourths',
   description:
     'An animated slide deck on a 2026 preprint proving that two n×n matrices cannot be multiplied faster than about n^2.25 operations, so the exponent of matrix multiplication is exactly 9/4.',

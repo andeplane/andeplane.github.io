@@ -2,6 +2,7 @@ import type { ProjectMeta } from '@/types'
 
 const project: ProjectMeta = {
   slug: 'water-tanks',
+  date: '2026-10-08',
   title: 'The Hydraulic Calculator',
   description:
     'An analogue computer made of water. Glass tanks add, a knife edge scales, a tank integrates, Torricelli takes square roots, and V-shaped vessels square and multiply by the quarter-square rule — with the answer read off the glass and checked against the exact value.',

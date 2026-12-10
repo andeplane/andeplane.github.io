@@ -2,6 +2,7 @@ import type { ProjectMeta } from '@/types'
 
 const project: ProjectMeta = {
   slug: 'why-ice-is-so-slippery',
+  date: '2026-11-30',
   title: 'Why Ice Is So Slippery',
   description:
     'An animated slide deck on a 2026 Physical Review Letters paper: a liquid-like film is already there at rest, and frictional heating is what makes ice slipperier the faster you slide.',

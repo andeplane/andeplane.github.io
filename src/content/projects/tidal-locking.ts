@@ -2,6 +2,7 @@ import type { ProjectMeta } from '@/types'
 
 const project: ProjectMeta = {
   slug: 'tidal-locking',
+  date: '2026-08-02',
   title: 'Tidal Locking',
   description:
     'A soft-body moon, Newtonian gravity, and a little internal friction. Nothing in the code says lock — it happens anyway.',

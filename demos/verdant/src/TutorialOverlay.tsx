@@ -1,4 +1,5 @@
 import { lessons } from './tutorial';
+import { SiteCredit } from './SiteCredit';
 export function TutorialOverlay({index,paused,message,onContinue,onSkip,onBranch,onPause,onEquipment,onBuyDrainage,equipmentOpen,vitality,carbon,time}:{index:number;paused:boolean;message:string;onContinue:()=>void;onSkip:()=>void;onBranch:()=>void;onPause:()=>void;onEquipment:()=>void;onBuyDrainage:()=>void;equipmentOpen:boolean;vitality:number;carbon:number;time:number}) {
  const lesson=lessons[index],last=index===lessons.length-1;
  return <aside className="tutorial-panel" aria-label="Guided plant tutorial" onPointerDown={e=>e.stopPropagation()}>
@@ -13,5 +14,6 @@ export function TutorialOverlay({index,paused,message,onContinue,onSkip,onBranch
    {lesson.id==='pause'&&<button className="tutorial-next" onClick={onPause}>Pause time <kbd>P</kbd></button>}
    {lesson.id==='equipment'&&<button className="tutorial-next" onClick={equipmentOpen?onBuyDrainage:onEquipment}>{equipmentOpen?'Buy drainage · €45':'Equipment'} <kbd>{equipmentOpen?'1':'E'}</kbd></button>}
   </div>
+  {(index===0||last)&&<SiteCredit className="tutorial-credit"/>}
  </aside>;
 }

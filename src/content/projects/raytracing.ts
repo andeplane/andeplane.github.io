@@ -2,6 +2,7 @@ import type { ProjectMeta } from '@/types'
 
 const project: ProjectMeta = {
   slug: 'raytracing',
+  date: '2026-05-27',
   title: 'Ray–Surface Intersection Explorer',
   description: 'Interactive learning tool for the maths at the heart of every ray tracer — derive, visualise, and live-code ray intersections with spheres, cylinders, and toruses.',
   tags: ['TypeScript', 'WebGL', 'GLSL', 'Three.js', 'Education'],

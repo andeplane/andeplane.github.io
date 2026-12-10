@@ -3,11 +3,15 @@
 // these needs a real file on disk (build-seo.mjs) or it 404s on direct load —
 // which is also why a crawler could never index the site while it used hashes.
 import { readdir, readFile } from 'node:fs/promises'
+import { ogImageFor } from '../src/lib/thumbnail.ts'
 
 export const SITE_URL = 'https://andeplane.github.io'
 const SUFFIX = 'Anders Hafreager (andeplane)'
 
 const CONTENT = new URL('../src/content/', import.meta.url)
+
+/** The site's own card (scripts/build-og-cards.py), for pages without a picture of their own. */
+export const DEFAULT_OG_IMAGE = '/thumbs/og/home.jpg'
 
 const STATIC_ROUTES = [
   {
@@ -131,14 +135,29 @@ async function blogRoutes() {
   return Promise.all(
     files.map(async (file) => {
       const slug = file.replace(/\.md$/, '')
-      const { title, description } = frontmatter(await readFile(new URL(file, dir), 'utf8'))
+      const { title, description, date } = frontmatter(await readFile(new URL(file, dir), 'utf8'))
       return {
         path: `/blog/${slug}`,
         title: title ?? slug,
         description: description ?? '',
+        image: `/thumbs/og/blog/${slug}.jpg`,
+        date,
       }
     })
   )
+}
+
+/**
+ * Addresses that moved: the old path and the path it forwards to. build-seo.mjs
+ * writes a forwarding page at each old path (GitHub Pages has no redirects), and
+ * the old paths stay out of the sitemap.
+ */
+export async function siteRedirects() {
+  const { PROJECT_REDIRECTS } = await import(new URL('redirects.ts', CONTENT).href)
+  return Object.entries(PROJECT_REDIRECTS).map(([from, to]) => ({
+    from: `/projects/${from}`,
+    to: `/projects/${to}`,
+  }))
 }
 
 async function projectRoutes() {
@@ -175,11 +194,16 @@ export async function siteRoutes() {
     ...neural,
     ...projects.sort((a, b) => a.path.localeCompare(b.path)),
     ...blog.sort((a, b) => a.path.localeCompare(b.path)),
-  ].map((r) => ({ ...r, title: r.title ? `${r.title} · ${SUFFIX}` : null }))
+  ].map((r) => ({
+    ...r,
+    title: r.title ? `${r.title} · ${SUFFIX}` : null,
+    // Chat apps and social sites want a 1200x630 JPG or PNG, not an SVG, GIF or a 5 MB screenshot.
+    image: r.image?.startsWith('/thumbs/og/') ? r.image : r.image && !r.image.endsWith('.svg') ? ogImageFor(r.image) : DEFAULT_OG_IMAGE,
+  }))
 }
 
 /** Route paths declared in the router, with `:param` segments expanded. */
 export async function routerPaths() {
-  const src = await readFile(new URL('../src/router/index.tsx', import.meta.url), 'utf8')
-  return [...src.matchAll(/path: '([^']+)'/g)].map((m) => m[1]).filter((p) => p !== '/')
+  const src = await readFile(new URL('../src/router/routes.tsx', import.meta.url), 'utf8')
+  return [...src.matchAll(/path: '([^']+)'/g)].map((m) => m[1]).filter((p) => p !== '/' && p !== '*')
 }

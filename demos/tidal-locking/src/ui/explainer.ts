@@ -1,3 +1,4 @@
+import { credit } from './panel.ts';
 import { PAPER } from './paper.ts';
 
 /**
@@ -36,6 +37,9 @@ export function createExplainer(): { open(): Promise<void> } {
     ).replace(/\$([^$\n]+?)\$/g, (_, tex: string) =>
       katex.renderToString(tex, { displayMode: false, throwOnError: false }),
     );
+
+    // The paper ends with who made this and where the rest of it lives.
+    credit(article);
 
     el.append(close, article);
     // The dialog fills the viewport, so a click landing on it rather than on the article

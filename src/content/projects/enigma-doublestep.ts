@@ -2,6 +2,7 @@ import type { ProjectMeta } from '@/types'
 
 const project: ProjectMeta = {
   slug: 'enigma-doublestep',
+  date: '2026-10-12',
   title: 'Enigma Doublestep',
   description: 'Building a physical Enigma replica, with 3D-printed rotors, mechanical stepping, and an interactive simulator.',
   tags: ['Hardware', '3D Printing', 'Cryptography'],

@@ -1,22 +1,13 @@
 import { useMemo } from 'react'
 import type { ProjectMeta } from '@/types'
+import { featuredSlugs } from '@/content/featured'
+import { sortProjects } from '@/lib/projectList'
 
 const modules = import.meta.glob<{ default: ProjectMeta }>('/src/content/projects/*.ts', { eager: true })
 
-// Shared by the Projects page and the homepage carousel.
-const featuredSlugs = ['explore-titanic', 'pendulum-writer', 'fem-lab', 'atomify', 'lunarlander', 'particle-defence', 'teslacode']
-const featuredRank = new Map(featuredSlugs.map((slug, index) => [slug, index]))
-
+/** All projects in featured order. Shared by the Projects page and the homepage Featured grid. */
 export function useProjects(): ProjectMeta[] {
-  return useMemo(() => {
-    return Object.values(modules)
-      .map((m) => m.default)
-      .sort((a, b) => {
-        const rankA = featuredRank.get(a.slug) ?? featuredSlugs.length
-        const rankB = featuredRank.get(b.slug) ?? featuredSlugs.length
-        return rankA - rankB || a.title.localeCompare(b.title)
-      })
-  }, [])
+  return useMemo(() => sortProjects(Object.values(modules).map((m) => m.default), 'featured', featuredSlugs), [])
 }
 
 export function useProject(slug: string): ProjectMeta | undefined {

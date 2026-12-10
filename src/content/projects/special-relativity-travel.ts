@@ -2,6 +2,7 @@ import type { ProjectMeta } from '@/types'
 
 const project: ProjectMeta = {
   slug: 'special-relativity-travel',
+  date: '2026-03-30',
   title: 'Relativistic Space Travel Simulator',
   description: 'Interactive 3D simulator showing time dilation, length contraction, and fuel costs for relativistic interstellar journeys.',
   tags: ['TypeScript', 'Three.js', 'Physics', 'Space', 'React'],
