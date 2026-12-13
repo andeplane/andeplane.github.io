@@ -42,13 +42,14 @@ export default function Constellation() {
     let pending = false
     let hasSound = false
     let resumeSound = false
+    let soundFailed = false
 
     async function ensureSound() {
       if (!active || document.hidden || pending || !audio.paused || audio.ended || audio.error) return
       pending = true
       const started = await startAudibleSound(audio, elapsed, !hasSound)
       pending = false
-      if (!active || document.hidden || audio.ended) return
+      if (!active || document.hidden || audio.ended || soundFailed) return
       if (started) {
         hasSound = true
         setSound('playing')
@@ -58,7 +59,13 @@ export default function Constellation() {
     function tick(now: number) {
       if (document.hidden) return
       const duration = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : MOVIE_SECONDS
-      if (!audio.paused && !audio.error) elapsed = audio.currentTime
+      // A cached failure can precede the component's media event handlers.
+      // Keep the silent clock running even if play() never settles.
+      if (audio.error && !soundFailed) {
+        soundFailed = true
+        setSound('error')
+      }
+      if (!audio.paused && !soundFailed) elapsed = audio.currentTime
       else elapsed += Math.max(0, now - previous) / 1000
       previous = now
       setFrame({ ...playbackFrame(elapsed, duration), afterEnding: Math.max(0, elapsed - duration) })
@@ -97,7 +104,7 @@ export default function Constellation() {
     data-progress={frame.progress.toFixed(3)} data-sound={sound} style={{ opacity: frame.opacity }}>
     <audio ref={music} src="/projects/constellation/music/life-goes-on-memorial.mp3"
       preload="auto" onPlaying={() => setSound('playing')} onEnded={() => setSound('finished')}
-      onError={() => setSound('error')} aria-hidden="true" />
+      aria-hidden="true" />
     <Scene people={people} {...frame} {...size} reducedMotion={reducedMotion}>
       {sound === 'blocked' && frame.progress < .85 && (
         <button className="cl-sound-prompt" type="button">

@@ -53,6 +53,19 @@ for(const mode of ['allowed','blocked-touch','blocked-mouse','blocked-keyboard']
       assert.deepEqual(errors,[])
       await context.close()
     }
+    if (mode === 'allowed') {
+      const page = await browser.newPage({ viewport: { width: 320, height: 680 } })
+      await page.route('**/life-goes-on-memorial.mp3', route => route.fulfill({ status: 404 }))
+      await page.goto(url)
+      await page.locator('.cl-audio-error').waitFor({ timeout: 8000 })
+      assert.equal(await page.locator('.cl-sound-prompt').count(), 0)
+      await page.locator('.cl-story-message').waitFor()
+      const progress = () => page.locator('.cl-app').getAttribute('data-progress').then(Number)
+      const before = await progress()
+      await page.waitForTimeout(400)
+      assert.ok(await progress() > before, 'The silent film must keep moving without a score')
+      await page.close()
+    }
   } finally {await browser.close()}
 }
 console.log(JSON.stringify({freshStarts,actualPlaybackCaptions:captions,method:'isolated headless audio and DOM checks; no screenshots'}))
