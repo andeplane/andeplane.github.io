@@ -1,6 +1,6 @@
 # The light we leave — experience and relationship plan
 
-Current specification, 26 October 2026. A generic life addressed as **You**, with
+Current specification, 13 December 2026. A fictional life addressed as **You**, with
 the exact personal dedication to Mikael at the end. The existing two-minute
 instrumental has a quiet memorial mix from seconds 39–51, deepest at Brother’s
 death at 43. The melody and timing are preserved, with no lyrics, voice or humming.
@@ -41,9 +41,10 @@ death at 43. The melody and timing are preserved, with no lyrics, voice or hummi
   defaults migrate; customized family data is preserved.
 
 At a death, the final six years of the path peel left and stop. The finished
-trail stays in the past; a separate light rises over two seconds into the sky.
-Brother has an additional 1.8-second held moment. There is no flash or expanding circle;
-a steady, small glowing cross remains, with a quieter version of its original hue.
+trail stays in the past as a separate light rises into the sky over two seconds.
+Brother holds for 1.8 seconds, then takes 3.2 seconds to arc over the family
+to his place in the sky. His label holds at forty as your age advances. Each
+remembered light becomes a small, steady star in its original hue.
 You stays on your own course until death, becoming the final remembered star.
 At birth, You alone receive one soft, 2.6-second glow and expanding ring.
 
@@ -53,20 +54,27 @@ own dots. Living paths keep their colors; remembered lives keep a restrained hin
 
 ## Text and attention budget
 
-Seven short cards, **37 words total**, followed by the requested personal dedication.
-The first frame has no caption; the opening fades in after 0.6 seconds. There are
+Seven short captions, **37 words total**, followed by the personal dedication.
+The age difference carries the story. A line of light connects your brother
+to you, then to your son, and finally to you again. At 43
+seconds, the music and the picture quiet together. At 46 seconds the age
+counter passes forty. The last line of the dedication comes in on the final
+two seconds of music. Saved families with different life events keep their
+own paths and the dedication without the scripted captions.
+The opening fades in after 0.6 seconds. There are
 no banners, sidebars, playback controls or lyric overlays. The age axis stays visible through 200 years, then fades out by 230.
 
 | Seconds | Text |
 |---|---|
-| 0.6–5 | Life is already moving. |
-| 5–12 | Then you arrive. |
-| 31–36 | Some paths become home. |
-| 36–42.5 | And your world grows. |
-| 43–51 | Sometimes people die young. |
-| 67–76 | Make time for your children, and theirs. |
-| 108–117 | Take care of the people around you. / While you still can. |
-| 118 onward | To my brother, Mikael. / I miss you every day. |
+| 0.6–5 | He’s two years old. |
+| 5.4–12 | You make him a big brother. |
+| 35.4–40.8 | Your son makes him an uncle. |
+| 43.5–46 | He stays forty. |
+| 46–53 | Now you’re older than he ever was. |
+| 74–81 | You tell your grandchildren about him. |
+| 106–113.5 | He’s still your big brother. |
+| 115 onward | To my brother, Mikael. |
+| 118 onward | I miss you every day. |
 
 ## Ending and continuing time
 
@@ -91,8 +99,8 @@ constellation remain anchored. The visible cohort count stays bounded while
 growth continues indefinitely, with the dedication.
 
 The sound prompt appears only if autoplay is blocked. A tap or click starts the
-soundtrack at the current story time and dismisses the prompt. Early captions
-hold longer; their actual rendered visibility is checked during playback.
+soundtrack at the current story time and dismisses the prompt. A short status
+message appears if the track fails to load. The animation continues in silence.
 
 Curved cubic trails replace polygonal line segments. Encounters approach over
 8–9 years and depart over seven. Passing school friends move at 90 world units

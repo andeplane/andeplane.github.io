@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { COLORS, MAX_PEOPLE, SAMPLE, YEAR_SPACING, ageAxis, attentionOpacity, birthHighlight, brotherMoment, lifeEndpoint, personAppearance, personLabelOpacity, personOpacity, progressAtAge, readPeople, restorePeople, starPosition, storyAge, trailPoints } from '../../src/features/constellation/story.ts'
+import { COLORS, MAX_PEOPLE, SAMPLE, YEAR_SPACING, ageAxis, attentionOpacity, birthHighlight, brotherMoment, followsStory, lifeEndpoint, personAppearance, personLabelOpacity, personName, personOpacity, progressAtAge, readPeople, restorePeople, starPosition, storyAge, trailPoints } from '../../src/features/constellation/story.ts'
 const person = (id: string) => SAMPLE.find(p => p.id === id)!
 const pos = (id: string, age: number) => { const p = person(id); return starPosition(p, SAMPLE.indexOf(p), SAMPLE.length, progressAtAge(age), SAMPLE) }
 
@@ -169,7 +169,8 @@ test('the brother’s loss has a quiet held moment and temporary visual focus',(
  assert.equal(brotherMoment(progressAtAge(39)),1)
  assert.equal(attentionOpacity(person('brother'),progressAtAge(39)),1)
  assert.ok(attentionOpacity(person('child'),progressAtAge(39))===.65)
- assert.equal(attentionOpacity(person('child'),progressAtAge(44)),1)
+ assert.ok(attentionOpacity(person('child'), progressAtAge(44)) > .65)
+ assert.equal(attentionOpacity(person('child'), progressAtAge(46)), 1)
  assert.ok(pos('brother',44).y<held.y)
 })
 
@@ -196,4 +197,29 @@ test('no departing friend competes with the brother farewell',()=>{
   assert.equal(personOpacity(friend,progress),0,friend.id)
   assert.deepEqual(trailPoints(friend,SAMPLE.indexOf(friend),SAMPLE.length,progress,SAMPLE),[])
  }
+})
+
+test('only a matching family timeline gets the scripted childhood and loss', () => {
+  assert.ok(followsStory(restorePeople(null, null)))
+  assert.ok(!followsStory(SAMPLE.filter(person => person.id !== 'child')))
+  assert.ok(!followsStory(SAMPLE.map(p => p.id === 'brother' ? { ...p, end: 82 } : p)))
+  assert.ok(!followsStory(SAMPLE.map(p => p.id === 'brother' ? { ...p, exit: 'fade' } : p)))
+})
+
+test('the brother’s age holds as the younger sibling turns forty-one', () => {
+  const brother = person('brother')
+  assert.equal(personName(brother, progressAtAge(37)), 'Brother')
+  for (const age of [38, 41, 60, 84]) assert.equal(personName(brother, progressAtAge(age)), 'Brother · 40')
+  assert.equal(personName(brother, 1), 'Brother')
+  assert.equal(personName({ ...brother, end: 70 }, progressAtAge(41)), 'Brother')
+})
+
+test('his light clears the other lifelines before it crosses the family', () => {
+  const at = (second: number) => pos('brother', second - 5)
+  assert.equal(at(43).y, at(44.7).y)
+  assert.ok(at(46.4).y < 320)
+  assert.ok(at(43).x < at(46.4).x && at(46.4).x < at(48).x)
+  assert.deepEqual(at(48), at(55))
+  for (const time of [39, 51]) assert.equal(brotherMoment(time / 120), 0)
+  for (const time of [43, 44, 45]) assert.equal(brotherMoment(time / 120), 1)
 })

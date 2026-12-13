@@ -17,7 +17,11 @@ export async function startAudibleSound(audio:SoundElement,storySeconds:number,a
 // pointer and legacy touch/click events so a denied first visit can recover.
 export function listenForSoundUnlock(target:EventTarget,retry:()=>void) {
   const events=['pointerdown','pointerup','touchend','click','keydown']
-  const onInteraction=()=>retry()
+  const onInteraction = (event: Event) => {
+    // Let a keyboard user focus the prompt before they choose to start sound.
+    if (event.type === 'keydown' && !['Enter', ' '].includes((event as KeyboardEvent).key)) return
+    retry()
+  }
   for(const name of events)target.addEventListener(name,onInteraction,{capture:true,passive:true})
   return ()=>{for(const name of events)target.removeEventListener(name,onInteraction,{capture:true})}
 }

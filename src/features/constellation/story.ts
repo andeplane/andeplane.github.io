@@ -1,4 +1,4 @@
-import { continuingYear, smooth, storyAge } from './clock.ts'
+import { continuingYear, MOVIE_SECONDS, smooth, storyAge } from './clock.ts'
 import { flowingPath } from './curves.ts'
 import { relationshipX } from './relationships.ts'
 import { deathPeel, memorialDestination, memorialState } from './memorial.ts'
@@ -54,6 +54,16 @@ export const SAMPLE=BEFORE_PARTNER_LABELS_SAMPLE.map(person=>{
   }
   return person.id==='child-partner'?{...person,name:'His partner'}:person
 })
+
+// A saved family can have different ages or no brother at all. Never
+// attribute the events in the film to a different set of lifelines.
+export function followsStory(people: Person[]) {
+  return ['self', 'brother', 'child', 'grandchild-1', 'grandchild-2'].every(id => {
+    const person = people.find(p => p.id === id)
+    const original = SAMPLE.find(p => p.id === id)!
+    return person?.start === original.start && person.end === original.end && person.exit !== 'fade'
+  })
+}
 
 export const presentY=(age:number)=>505-170*smooth((age-85)/7)
 export function ageAxis(progress: number, afterEnding=0) {
@@ -112,6 +122,10 @@ export function pathX(person: Person, index: number, count: number, age: number,
   return deathPeel(person,age,x) + Math.sin(age * .22 + (phaseIndex<0?index:phaseIndex) * 1.7) * 3
 }
 export function personName(person: Person, progress: number) {
+  const seconds = progress * MOVIE_SECONDS
+  if (person.id === 'brother' && person.end === 38 && person.start === -2 && seconds >= 43 && seconds < 90) {
+    return person.name + ' · 40'
+  }
   return person.nameBefore && person.renameAt !== undefined && storyAge(progress) < person.renameAt ? person.nameBefore : person.name
 }
 export function personOpacity(person: Person, progress: number) {
@@ -138,9 +152,15 @@ export function personLabelOpacity(person: Person, progress: number, people=SAMP
       opacity*=(1-smooth((memorial.since-Math.max(0,memorial.hold-.5))/.5))+smooth((memorial.landedFor)/.7)
     }
   }
-  if(person.end===null&&person.id!=='child')opacity*=1-smooth((progress*120-90)/2)
-  if(person.id==='brother'&&progress*120>90)opacity*=(1-smooth((progress*120-90)/2))+smooth((progress*120-116)/2)
-  if(person.id!=='self'&&person.id!=='brother') opacity*=1-smooth((progress*120-102)/5)
+  const seconds = progress * MOVIE_SECONDS
+  // At the camera change leave just the stars. The two names share the
+  // foreground again once the last link has settled and the tilt is over.
+  if (person.id === 'brother') {
+    opacity *= 1 - smooth((seconds - 88) / 2) + smooth((seconds - 104) / 2)
+  } else if (person.id !== 'self') {
+    if (person.end !== null && person.exit !== 'fade') opacity *= 1 - smooth((since - 6) / 3)
+    opacity *= 1 - smooth((seconds - 88) / 2)
+  }
   return opacity
 }
 function mixColor(from: string, to: string, amount: number) {
@@ -148,8 +168,8 @@ function mixColor(from: string, to: string, amount: number) {
   return '#' + [1, 3, 5].map(offset => Math.round(channel(from, offset) * (1 - amount) + channel(to, offset) * amount).toString(16).padStart(2, '0')).join('')
 }
 export function brotherMoment(progress:number) {
-  const age=storyAge(progress)
-  return smooth((age-37.6)/.4)*(1-smooth((age-40.5)/1.5))
+  const seconds = progress * MOVIE_SECONDS
+  return smooth((seconds - 39) / 4) * (1 - smooth((seconds - 46) / 5))
 }
 export const attentionOpacity=(person:Person,progress:number)=>person.id==='brother'?1:1-.35*brotherMoment(progress)
 // A single soft arrival, tied to story time so late sound activation cannot
@@ -174,7 +194,9 @@ export function starPosition(person: Person, index: number, count: number, progr
   const deathX=pathX(person,index,count,year,people)
   const destination=memorialDestination(person,deathX)
   const baseY=presentY(year)
-  const y=memorial.since>=0?baseY+(destination.y-baseY)*memorial.rise:presentY(age)
+  // His star clears the family before crossing to the other side of the sky.
+  const arch = person.id === 'brother' ? 156 * 4 * memorial.rise * (1 - memorial.rise) : 0
+  const y = memorial.since >= 0 ? baseY + (destination.y - baseY) * memorial.rise - arch : presentY(age)
   const x=memorial.since>=0?deathX+(destination.x-deathX)*memorial.rise:deathX
   const opacity=personOpacity(person,progress)*(person.end===null?1-smooth((age-person.start-90)/30):1)
   return { x,y,year,elevation:memorial.since>=0?(baseY-destination.y)*memorial.rise:0,visible:opacity>0,opacity }
@@ -188,11 +210,11 @@ export function lifeEndpoint(person:Person,index:number,count:number,progress:nu
   return {x:pathX(person,index,count,year,people),y:ended?505+(Math.min(age,85)-year)*YEAR_SPACING:presentY(age),year,elevation:0}
 }
 
-export function trailPoints(person: Person, index: number, count: number, progress: number, people?: Person[], afterEnding=0) {
+export function trailPoints(person: Person, index: number, count: number, progress: number, people?: Person[], afterEnding=0, history=110) {
   if (personOpacity(person, progress) === 0) return []
   const head = lifeEndpoint(person, index, count, progress, people,afterEnding)
   const points: StoryPoint[] = []
-  for (let year = Math.max(trailStart(person),head.year-110); year < head.year; year += .2) points.push({ x: pathX(person, index, count, year, people), y: head.y + (head.year - year) * YEAR_SPACING, year })
+  for (let year = Math.max(trailStart(person), head.year - history); year < head.year; year += .2) points.push({ x: pathX(person, index, count, year, people), y: head.y + (head.year - year) * YEAR_SPACING, year })
   points.push(head)
   return points
 }
