@@ -26,7 +26,10 @@ export function layoutLabels(items:LabelItem[],width:number,viewHeight:number) {
     const lines=!item.singleLine&&item.name.length>11&&split!==undefined?[item.name.slice(0,split),item.name.slice(split+1)]:[item.name]
     const w=Math.max(...lines.map(line=>line.length))*font*.60+8*unit,h=lines.length*font*1.08+6*unit
     const shortTiers:Record<string,number>={sister:-5,daughter:-4,grandpa:1,'kindergarten-friend':2,coworker:-3,'college-friends':-4,'grandchild-2':-5}
-    const below = ['grandpa','partner'].includes(item.id) || (item.id === 'brother' && item.foreground && short)
+    // If clamping below would put the name over its own star, use the
+    // space above it. This matters where the foreground meets the captions.
+    const fitsBelow = item.y + gap + h <= viewHeight * .74
+    const below = fitsBelow && (['grandpa','partner'].includes(item.id) || (item.id === 'brother' && item.foreground && short))
     const tier=item.memorial?(below?1:-1):((short?shortTiers[item.id]:undefined)??LABEL_TIERS[item.id]??((hash(item.id)%3)+1)*(hash(item.id)%2?1:-1))
     const bottomLimit = viewHeight * (item.singleLine ? .795 : tallRows && tier > 1 ? .77 : .74)
     const top=item.singleLine?Math.min(width>700?item.y+font*1.08+30:viewHeight*.74,bottomLimit-h):item.memorial&&short&&!item.foreground?18:clamp(tier<0?item.y-h-gap-(Math.abs(tier)-1)*step:item.y+gap+(tier-1)*step,18,bottomLimit-h)

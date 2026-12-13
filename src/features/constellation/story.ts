@@ -58,9 +58,8 @@ export const SAMPLE=BEFORE_PARTNER_LABELS_SAMPLE.map(person=>{
 // A saved family can have different ages or no brother at all. Never
 // attribute the events in the film to a different set of lifelines.
 export function followsStory(people: Person[]) {
-  return ['self', 'brother', 'child', 'grandchild-1', 'grandchild-2'].every(id => {
-    const person = people.find(p => p.id === id)
-    const original = SAMPLE.find(p => p.id === id)!
+  return SAMPLE.filter(p => p.exit !== 'fade').every(original => {
+    const person = people.find(p => p.id === original.id)
     return person?.start === original.start && person.end === original.end && person.exit !== 'fade'
   })
 }
@@ -135,6 +134,11 @@ export function personOpacity(person: Person, progress: number) {
   const entering = (from <= -2 ? 1 : smooth((age - from) / (person.id==='self'?.16:1.8)))*((ENCOUNTERS[person.id]||person.motion==='weave')&&age<person.start?.35+.65*smooth((age-person.start+3)/3):1)
   return person.exit === 'fade' && person.end !== null ? entering * (1 - smooth((age - person.end - 6) / 1.5)) : entering
 }
+// Wait until the grandchildren have crossed Grandpa’s star during the tilt.
+const REMEMBER_AT: Record<string, number> = {
+  grandma: 100.5, grandpa: 100.5, mom: 105, dad: 105, partner: 109.5, brother: 114,
+}
+
 export function personLabelOpacity(person: Person, progress: number, people=SAMPLE) {
   const age=storyAge(progress),since=age-(person.end??Infinity)
   let opacity=personOpacity(person,progress)
@@ -153,14 +157,20 @@ export function personLabelOpacity(person: Person, progress: number, people=SAMP
     }
   }
   const seconds = progress * MOVIE_SECONDS
-  // At the camera change leave just the stars. The two names share the
-  // foreground again once the last link has settled and the tilt is over.
-  if (person.id === 'brother') {
-    opacity *= 1 - smooth((seconds - 88) / 2) + smooth((seconds - 104) / 2)
-  } else if (person.id !== 'self') {
-    if (person.end !== null && person.exit !== 'fade') opacity *= 1 - smooth((since - 6) / 3)
-    opacity *= 1 - smooth((seconds - 88) / 2)
+  if (person.id === 'self') return opacity
+  // The camera first takes in the whole constellation. Then let the viewer
+  // recognise one generation at a time before the dedication appears.
+  if (since >= 0 && person.exit !== 'fade') {
+    const start = REMEMBER_AT[person.id]
+    if (start !== undefined && seconds >= start) {
+      const t = seconds - start
+      return opacity * smooth(t) * (person.id === 'brother' ? 1 : 1 - smooth((t - 3.3) / 1.2))
+    }
   }
+  if (person.id !== 'brother' && person.end !== null && person.exit !== 'fade') {
+    opacity *= 1 - smooth((since - 6) / 3)
+  }
+  opacity *= 1 - smooth((seconds - 88) / 2)
   return opacity
 }
 function mixColor(from: string, to: string, amount: number) {

@@ -40,15 +40,15 @@ export default function Sky({ people, progress, width, viewHeight, afterEnding, 
     const label = {
       id: p.id, name: personName(p, progress), x: pos.x, y: pos.y, opacity,
       singleLine: !!p.motion && p.motion !== 'weave',
-      foreground: p.id === 'self' || (p.id === 'brother' && seconds >= 104),
+      foreground: p.id === 'self' || seconds >= 99,
       memorial: ended && memorial.since > (memorial.hold || .7),
       visible: pos.visible && opacity > .002,
     }
     const a = personAppearance(p, progress)
-    const sibling = p.id === 'brother'
-    const self = p.id === 'self'
-    const recall = smooth((seconds - 97) / 8)
-    const emphasis = sibling ? Math.max(1 - smooth((seconds - 6) / 5), farewell, recall) : self ? .55 + .45 * recall : 0
+    const parent = p.id === 'mom' || p.id === 'dad'
+    const opening = parent ? Math.min(1, width / 520) * (1 - smooth((seconds - 5) / 5)) : 0
+    const recall = ended ? opacity * smooth((seconds - 98) / 2) : 0
+    const emphasis = Math.max(opening, recall, p.id === 'self' ? .55 : 0, p.id === 'brother' ? farewell : 0)
     return { p, pos, a, label, ended, focus, emphasis, memorial }
   })
   const lights = new Map(stars.map(star => [star.p.id, star.pos]))

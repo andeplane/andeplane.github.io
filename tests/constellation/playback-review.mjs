@@ -35,9 +35,9 @@ for(const mode of ['allowed','blocked-touch','blocked-mouse','blocked-keyboard']
         for(const [width,height]of [[1280,800],[390,844],[320,740],[844,390]]) {
           await page.setViewportSize({width,height})
           for(const [seconds,text]of [
-            [3,'He’s two years old.'],[8,'You make him a big brother.'],[38,'Your son makes him an uncle.'],
-            [44.4,'He stays forty.'],[49,'Now you’re older than he ever was.'],
-            [76,'You tell your grandchildren about him.'],[110,'He’s still your big brother.'],
+            [3,'Mom and Dad were children once.'],[8,'Then they held you.'],[38,'Now you hold your son.'],
+            [44.4,'Your brother stays forty.'],[49,'Now you’re older than he ever was.'],
+            [76,'Your son holds his children.'],[110,'Hold each other while you can.'],
             [119.5,'To my brother, Mikael.']]) {
             await read(`document.querySelector('audio').currentTime=${seconds};void document.querySelector('audio').play()`)
             await page.waitForTimeout(250)

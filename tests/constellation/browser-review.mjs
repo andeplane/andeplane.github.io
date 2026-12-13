@@ -65,6 +65,8 @@ try {
   // The age scale shares the narrow margin with the captions. Use the
   // browser's actual glyph bounds for three-digit years and saved names.
   for (const [width, height, seconds, large] of [
+    [320, 680, 100, true], [320, 680, 102, true], [320, 680, 106, true], [320, 680, 111, true],
+    [844, 390, 100, false], [568, 320, 102, false], [568, 320, 106, false], [568, 320, 111, false],
     [320, 680, 31, true], [320, 680, 102, false], [568, 320, 85, false],
     [844, 390, 8.5, false], [390, 844, 76, false], [844, 390, 125, false],
   ]) {
@@ -80,6 +82,17 @@ try {
           return !group || Number(group.getAttribute('opacity')) > .6
         })
       const problems = []
+      for (const element of labels) {
+        const id = element.parentElement.dataset.label
+        if (!id) continue
+        const a = element.getBoundingClientRect()
+        for (const star of document.querySelectorAll('[data-person]')) {
+          if (Number(star.getAttribute('opacity')) < .65) continue
+          const b = star.querySelector('circle:last-of-type').getBoundingClientRect()
+          if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2)
+            problems.push(`${id} covers ${star.dataset.person}’s light`)
+        }
+      }
       for (const [i, element] of labels.entries()) {
         const a = element.getBoundingClientRect()
         if (a.left < canvas.left - .5 || a.right > canvas.right + .5 || a.top < canvas.top - .5 || a.bottom > canvas.bottom + .5)
@@ -94,6 +107,19 @@ try {
     })
     assert.deepEqual(conflicts, [], `${width}×${height} at ${seconds}s`)
     states++
+  }
+  for (const reduced of [false, true]) {
+    await page.goto(`${base}/tests/constellation/review.html?safe${reduced ? '&reduced' : ''}`)
+    await page.locator('.cl-sky-svg').waitFor()
+    for (const [second, event] of [[9, 'cradle'], [39, 'cradle'], [44, null], [51, 'memory'], [78, 'cradle']]) {
+      const thread = await page.evaluate(async t => {
+        window.showSecond(t)
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+        return document.querySelector('[data-thread]')?.dataset.thread ?? null
+      }, second)
+      assert.equal(thread, reduced ? null : event, `thread at ${second}s`)
+      states++
+    }
   }
   assert.deepEqual(errors,[])
   console.log(JSON.stringify({states,pageErrors:errors,method:'isolated headless DOM geometry; no screenshots'}))

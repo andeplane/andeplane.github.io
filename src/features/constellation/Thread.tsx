@@ -6,13 +6,12 @@ interface Light {
   visible: boolean
 }
 
-// The same bowed line is drawn at the beginning of each new relationship.
-// Reversing its direction in the last scene is the narrator remembering him.
-const encounters = [
-  { start: 5, from: 'brother', to: 'self', duration: 5 },
-  { start: 35.6, from: 'child', to: 'brother', duration: 5 },
-  { start: 48, from: 'brother', to: 'self', duration: 6 },
-  { start: 74, from: 'self', to: 'brother', duration: 7 },
+// A cradle forms under the same part of each generation's life. Follow the
+// outer lights, since a child can be between the parents or beside them.
+const cradles = [
+  { start: 5.2, end: 11.8, family: ['dad', 'mom', 'self'] },
+  { start: 35.5, end: 40.8, family: ['self', 'partner', 'child'] },
+  { start: 74, end: 81, family: ['child', 'child-partner', 'grandchild-1', 'grandchild-2'] },
 ]
 
 export function Thread({ lights, seconds, id, height, unit }: {
@@ -22,26 +21,37 @@ export function Thread({ lights, seconds, id, height, unit }: {
   height: number
   unit: number
 }) {
-  const cue = encounters.find(c => c.start <= seconds && seconds < c.start + c.duration)
-  if (!cue) return null
-  const a = lights.get(cue.from), b = lights.get(cue.to)
-  if (!a?.visible || !b?.visible) return null
-  const t = (seconds - cue.start) / cue.duration
-  const draw = smooth(t / .62)
-  const fade = smooth(t / .15) * (1 - smooth((t - .63) / .37))
-  // Subdivide the quadratic at the moving tip. SVG dash fractions instead
-  // measure distance along the curve and would drift away from the light.
-  const level = a.y === b.y
-  const arch = level
-    ? Math.min(height * .51, Math.abs(a.x - b.x) * .48 + 148 * unit)
-    : Math.min(height * .28, Math.abs(a.x - b.x) * .55 + 43 * unit)
-  const midY = Math.min(a.y, b.y) - arch
-  const cx = a.x + (b.x - a.x) * draw / 2
-  const cy = a.y + (midY - a.y) * draw
-  const x = a.x + (b.x - a.x) * draw
-  const y = (1 - draw) * cy + draw * (midY + (b.y - midY) * draw)
-  const path = `M${a.x} ${a.y}Q${cx} ${cy} ${x} ${y}`
-  return <g data-thread={cue.to} opacity={fade} pointerEvents="none">
+  const cradle = cradles.find(c => seconds >= c.start && seconds < c.end)
+  const memory = seconds >= 48 && seconds < 54
+  if (!cradle && !memory) return null
+
+  let path: string
+  let t: number
+  if (cradle) {
+    const group = cradle.family.map(name => lights.get(name))
+    if (!group.every((light): light is Light => !!light?.visible)) return null
+    const left = Math.min(...group.map(light => light.x))
+    const right = Math.max(...group.map(light => light.x))
+    const y = group[0].y
+    const depth = Math.min(height * .15, 104 * unit)
+    const reach = Math.min(height * .13, 66 * unit)
+    path = `M${left} ${y} C${left - reach} ${y + depth} ${right + reach} ${y + depth} ${right} ${y}`
+    t = (seconds - cradle.start) / (cradle.end - cradle.start)
+  } else {
+    // Once he has risen, a single thread reaches down to the younger sibling.
+    const a = lights.get('brother'), b = lights.get('self')
+    if (!a?.visible || !b?.visible) return null
+    const arch = Math.min(height * .28, Math.abs(a.x - b.x) * .55 + 43 * unit)
+    path = `M${a.x} ${a.y} Q${(a.x + b.x) / 2} ${a.y - arch} ${b.x} ${b.y}`
+    t = (seconds - 48) / 6
+  }
+
+  // Normalise by path length so both arms meet in the middle at any size.
+  const draw = smooth(t / .56)
+  const opacity = smooth(t / .15) * (1 - smooth((t - .67) / .33))
+  const dash = cradle ? `${draw / 2} ${1 - draw} ${draw / 2} 1` : `${draw} 1`
+  return <g data-thread={cradle ? 'cradle' : 'memory'} opacity={opacity} pointerEvents="none"
+    fill="none" strokeLinecap="round" strokeDasharray={dash}>
     <defs>
       <linearGradient id={id} x1="0" y1="0" x2="1" y2="0">
         <stop stopColor="#a5e2ff" />
@@ -49,10 +59,7 @@ export function Thread({ lights, seconds, id, height, unit }: {
         <stop offset="1" stopColor="#ffd596" />
       </linearGradient>
     </defs>
-    <path d={path} fill="none" stroke="#d3eeff" strokeWidth={4 * unit} opacity=".085" />
-    <path d={path} fill="none"
-      stroke={`url(#${id})`} strokeWidth={unit} opacity=".65" />
-    <circle cx={x} cy={y} r={1.9 * unit} fill="#fff7e2" />
-    <circle cx={x} cy={y} r={6 * unit} fill="#fff2ce" opacity=".10" />
+    <path d={path} pathLength={1} stroke="#ffe1b0" strokeWidth={6 * unit} opacity=".09" />
+    <path d={path} pathLength={1} stroke={`url(#${id})`} strokeWidth={1.35 * unit} opacity=".86" />
   </g>
 }

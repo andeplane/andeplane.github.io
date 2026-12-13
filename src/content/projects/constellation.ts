@@ -4,11 +4,11 @@ const project: ProjectMeta = {
   slug: 'constellation',
   date: '2026-10-25',
   title: 'The light we leave',
-  description: 'A life told in two minutes of starlight. Your big brother has a two-year head start.',
+  description: 'Two minutes of starlight, from the family that raised you to the family you raise.',
   tags: ['Animation', 'SVG', 'Creative coding'],
   liveUrl: '/experiments/constellation',
   screenshot: '/projects/constellation/preview.jpg',
-  longDescription: `When you arrive, your brother is two. Watch the two lights move through childhood, friendships and a growing family. Each second takes you a year further.
+  longDescription: `Your grandparents, parents and big brother are already here when your light appears. You drift away from home, meet your partner and have a son. Years later, you watch him hold his own children.
 
 The instrumental plays once. After the last note, the family tree keeps growing.
 

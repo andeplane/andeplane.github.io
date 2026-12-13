@@ -34,16 +34,16 @@ test('seven brief cues leave room to watch the family without reading', () => {
   for (const second of [30, 42, 43, 90, 100, 114]) assert.equal(storyMessage(second / 120), null)
 })
 
-test('the younger sibling overtakes his brother only after forty', () => {
+test('three generations frame the moment the younger sibling passes forty', () => {
   const at = (age: number) => storyMessage(progressAtAge(age))?.lines[0]
-  assert.equal(at(-1), 'He’s two years old.')
-  assert.equal(at(2), 'You make him a big brother.')
-  assert.equal(at(33), 'Your son makes him an uncle.')
-  assert.equal(at(39), 'He stays forty.')
-  assert.equal(at(40.9), 'He stays forty.')
+  assert.equal(at(-1), 'Mom and Dad were children once.')
+  assert.equal(at(2), 'Then they held you.')
+  assert.equal(at(33), 'Now you hold your son.')
+  assert.equal(at(39), 'Your brother stays forty.')
+  assert.equal(at(40.9), 'Your brother stays forty.')
   assert.equal(at(41.5), 'Now you’re older than he ever was.')
-  assert.equal(at(72), 'You tell your grandchildren about him.')
-  assert.equal(storyMessage(110 / 120)!.lines[0], 'He’s still your big brother.')
+  assert.equal(at(72), 'Your son holds his children.')
+  assert.equal(storyMessage(110 / 120)!.lines[0], 'Hold each other while you can.')
 })
 
 test('the dedication arrives one line at a time, then stays after the score', () => {

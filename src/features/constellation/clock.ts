@@ -40,13 +40,13 @@ export function playbackFrame(elapsed: number, duration = MOVIE_SECONDS) {
 // Leave the first moment of loss wordless. At 46s the younger sibling turns 41.
 export const TEXT_BUDGET = { cards: 7, words: 37 } as const
 export const CAPTIONS = [
-  { from: .6, to: 5, text: 'He’s two years old.' },
-  { from: 5.4, to: 12, text: 'You make him a big brother.' },
-  { from: 35.4, to: 40.8, text: 'Your son makes him an uncle.' },
-  { from: 43.5, to: 46, text: 'He stays forty.' },
+  { from: .6, to: 5, text: 'Mom and Dad were children once.' },
+  { from: 5.4, to: 12, text: 'Then they held you.' },
+  { from: 35.4, to: 40.8, text: 'Now you hold your son.' },
+  { from: 43.3, to: 46, text: 'Your brother stays forty.' },
   { from: 46, to: 53, text: 'Now you’re older than he ever was.' },
-  { from: 74, to: 81, text: 'You tell your grandchildren about him.' },
-  { from: 106, to: 113.5, text: 'He’s still your big brother.' },
+  { from: 74, to: 81, text: 'Your son holds his children.' },
+  { from: 106, to: 113.5, text: 'Hold each other while you can.' },
 ]
 export const DEDICATION_LINES = ['To my brother, Mikael.', 'I miss you every day.']
 export const DEDICATION_TEXT = DEDICATION_LINES.join(' ')

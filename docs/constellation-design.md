@@ -55,24 +55,24 @@ own dots. Living paths keep their colors; remembered lives keep a restrained hin
 ## Text and attention budget
 
 Seven short captions, **37 words total**, followed by the personal dedication.
-The age difference carries the story. A line of light connects your brother
-to you, then to your son, and finally to you again. At 43
-seconds, the music and the picture quiet together. At 46 seconds the age
-counter passes forty. The last line of the dedication comes in on the final
-two seconds of music. Saved families with different life events keep their
-own paths and the dedication without the scripted captions.
+The same curve of light gathers around three generations. Mom and Dad hold
+you, you and your partner hold your son, then your son and his partner hold
+their children. The music and sky quiet together at 43 seconds. At 46 seconds
+you pass your brother’s age. The last line of the dedication comes in on the
+final two seconds of music. Saved families with different life events keep
+their own paths and the dedication without the scripted captions.
 The opening fades in after 0.6 seconds. There are
 no banners, sidebars, playback controls or lyric overlays. The age axis stays visible through 200 years, then fades out by 230.
 
 | Seconds | Text |
 |---|---|
-| 0.6–5 | He’s two years old. |
-| 5.4–12 | You make him a big brother. |
-| 35.4–40.8 | Your son makes him an uncle. |
-| 43.5–46 | He stays forty. |
+| 0.6–5 | Mom and Dad were children once. |
+| 5.4–12 | Then they held you. |
+| 35.4–40.8 | Now you hold your son. |
+| 43.3–46 | Your brother stays forty. |
 | 46–53 | Now you’re older than he ever was. |
-| 74–81 | You tell your grandchildren about him. |
-| 106–113.5 | He’s still your big brother. |
+| 74–81 | Your son holds his children. |
+| 106–113.5 | Hold each other while you can. |
 | 115 onward | To my brother, Mikael. |
 | 118 onward | I miss you every day. |
 
@@ -84,7 +84,9 @@ The remembered stars draw an original, asymmetric seven-star arch from 92.5 to
 Grandparents form the roof, parents the shoulders, partner and Brother the lower
 sides, and You the base. The perimeter does not cross itself. From 94 to 106 seconds
 the view lowers to 30 degrees above the time plane. The whole constellation settles
-into the foreground, where You stays labelled permanently.
+into the foreground. Your own name remains visible. From second 100.5, names
+return in turn for Grandma and Grandpa, Mom and Dad, then your partner.
+At second 114 your brother’s name returns and stays through the dedication.
 
 Immediately after your death, speed rises smoothly from one year per second to
 4.5 years per second over five seconds. By the end of the two-minute score the

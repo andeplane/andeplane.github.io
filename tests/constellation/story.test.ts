@@ -201,7 +201,10 @@ test('no departing friend competes with the brother farewell',()=>{
 
 test('only a matching family timeline gets the scripted childhood and loss', () => {
   assert.ok(followsStory(restorePeople(null, null)))
-  assert.ok(!followsStory(SAMPLE.filter(person => person.id !== 'child')))
+  for (const id of ['mom', 'dad', 'grandpa', 'partner', 'child', 'child-partner', 'grandchild-2']) {
+    assert.ok(!followsStory(SAMPLE.filter(p => p.id !== id)), id)
+  }
+  assert.ok(followsStory(SAMPLE.filter(p => p.exit !== 'fade')))
   assert.ok(!followsStory(SAMPLE.map(p => p.id === 'brother' ? { ...p, end: 82 } : p)))
   assert.ok(!followsStory(SAMPLE.map(p => p.id === 'brother' ? { ...p, exit: 'fade' } : p)))
 })
@@ -222,4 +225,15 @@ test('his light clears the other lifelines before it crosses the family', () => 
   assert.deepEqual(at(48), at(55))
   for (const time of [39, 51]) assert.equal(brotherMoment(time / 120), 0)
   for (const time of [43, 44, 45]) assert.equal(brotherMoment(time / 120), 1)
+})
+
+test('the family returns by generation, leaving the two siblings for the dedication', () => {
+  const names = (second: number) => SAMPLE.filter(p => personLabelOpacity(p, second / 120) > .9).map(p => p.id)
+  assert.deepEqual(names(98), ['self'])
+  assert.deepEqual(names(100), ['self'], 'let the grandchildren pass the star before labelling Grandpa')
+  assert.deepEqual(names(102), ['grandma', 'grandpa', 'self'])
+  assert.deepEqual(names(106), ['mom', 'dad', 'self'])
+  assert.deepEqual(names(111), ['partner', 'self'])
+  assert.deepEqual(names(116), ['self', 'brother'])
+  assert.deepEqual(names(120), ['self', 'brother'])
 })
