@@ -20,6 +20,7 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
+    "@fontsource/eb-garamond": "^5.3.1",
     "@tensorflow/tfjs": "^4.22.0",
     "@tensorflow/tfjs-backend-webgpu": "^4.22.0",
     "class-variance-authority": "^0.7.1",

@@ -1,31 +1,32 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><title>Constellation scene review</title><div id="root"></div>
+<html lang="en"><meta charset="utf-8"><title>Constellation scene review</title>
+<style>body { margin: 0; background: #040812 }</style><div id="root"></div>
 <script type="module">
 import React from 'react'
 import { createRoot } from 'react-dom/client'
-import Sky from '/src/features/constellation/Sky.tsx'
-import { SAMPLE, storyMessage, progressAtAge } from '/src/features/constellation/story.ts'
+import Scene from '/src/features/constellation/Scene.tsx'
+import { SAMPLE } from '/src/features/constellation/story.ts'
 import { frameAtYear } from '/src/features/constellation/clock.ts'
 import '/src/features/constellation/constellation.css'
-// Development-only visual fixture. Uses the production renderer and story data.
+// Development-only visual fixture. Uses the same scene, typography and clock as playback.
 const params = new URLSearchParams(location.search)
-const frame=frameAtYear(Number(params.get('age') || 20))
-const future=Number(params.get('future') || frame.afterEnding)
-const progress = params.has('progress') ? Number(params.get('progress')) : frame.progress
+const frame = frameAtYear(Number(params.get('age') || 20))
+let afterEnding = Number(params.get('future') || frame.afterEnding)
+let progress = params.has('progress') ? Number(params.get('progress')) : frame.progress
 const people = SAMPLE.map(p => ({ ...p }))
 if (params.has('large')) people.forEach((p,i) => { p.name = `Family member ${i}` })
 const root = createRoot(document.getElementById('root'))
 function render() {
-  const inset = params.has('safe') ? '44px 24px 34px' : '12px'
-  const width = innerWidth - (params.has('safe') ? 48 : 24)
-  const height = innerHeight - (params.has('safe') ? 78 : 24)
-  const message = storyMessage(progress,future)
-  root.render(React.createElement('main', { className: 'cl-app', style: { padding: inset } },
-    React.createElement('div', { className: 'cl-canvas' },
-      React.createElement(Sky, { people, progress, width, viewHeight: 800 * height / width, afterEnding: future }),
-      message && React.createElement('div', { className: `cl-story-message ${message.title ? 'cl-story-ending' : ''} ${'kind' in message ? 'cl-story-dedication' : ''}`, style: { opacity: message.opacity } },
-        message.title && React.createElement('div', { className: 'cl-story-title' }, message.title),
-        ...message.lines.map(line => React.createElement('div', { className: 'cl-story-sentence', key: line }, line))))))
+  const safe = params.has('safe')
+  const width = innerWidth - (safe ? 48 : 24)
+  const height = innerHeight - (safe ? 78 : 24)
+  root.render(React.createElement('main', { className: 'cl-app', style: { padding: safe ? '44px 24px 34px' : '12px' } },
+    React.createElement(Scene, { people, progress, width, height, afterEnding, reducedMotion: params.has('reduced') })))
+}
+window.showSecond = seconds => {
+  progress = Math.min(seconds / 120, 1)
+  afterEnding = Math.max(0, seconds - 120)
+  render()
 }
 render()
 addEventListener('resize', render)

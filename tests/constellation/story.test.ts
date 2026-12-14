@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { COLORS, MAX_PEOPLE, SAMPLE, YEAR_SPACING, ageAxis, attentionOpacity, birthHighlight, brotherMoment, lifeEndpoint, personAppearance, personLabelOpacity, personOpacity, progressAtAge, readPeople, restorePeople, starPosition, storyAge, trailPoints } from '../../src/features/constellation/story.ts'
+import { COLORS, MAX_PEOPLE, SAMPLE, YEAR_SPACING, ageAxis, attentionOpacity, birthHighlight, brotherMoment, followsStory, lifeEndpoint, personAppearance, personLabelOpacity, personName, personOpacity, progressAtAge, readPeople, restorePeople, starPosition, storyAge, trailPoints } from '../../src/features/constellation/story.ts'
 const person = (id: string) => SAMPLE.find(p => p.id === id)!
 const pos = (id: string, age: number) => { const p = person(id); return starPosition(p, SAMPLE.indexOf(p), SAMPLE.length, progressAtAge(age), SAMPLE) }
 
@@ -21,19 +21,37 @@ test('the kindergarten encounter crosses near You once and continues offscreen w
   let closeYears=0
   for(let age=1;age<7;age+=.05) {
     const current=pos(friend.id,age),next=pos(friend.id,age+.05)
-    assert.ok(next.x-current.x>4&&next.x-current.x<5,`the fly-by must keep moving at age ${age}`)
+    assert.ok(next.x-current.x>=2.5&&next.x-current.x<6,`the fly-by must keep moving at age ${age}`)
     assert.ok(Math.abs(current.year-age)<1e-7)
     assert.equal(current.y,pos('self',age).y)
     assert.equal(personAppearance(friend,progressAtAge(age)).distance,0)
     if(Math.abs(current.x-pos('self',age).x)<50)closeYears+=.05
   }
-  assert.ok(closeYears>0&&closeYears<1.3,'a passing encounter must not settle next to You')
+  assert.ok(closeYears>0&&closeYears<2,'a passing encounter must not settle next to You')
   const trail=trailPoints(friend,SAMPLE.indexOf(friend),SAMPLE.length,progressAtAge(3),SAMPLE)
   assert.ok(trail[0].year<0&&trail[0].x<104,'this person had a life before paths crossed')
   assert.equal(personLabelOpacity(friend,progressAtAge(1)),0)
   assert.equal(personLabelOpacity(friend,progressAtAge(6)),0)
   assert.equal(pos(friend.id,14).visible,false)
   assert.ok(Math.abs(pos('childhood-friend',10).x-pos('self',10).x)<50,'the lasting childhood friendship still stays close')
+})
+test('each school crossing bends toward You, while Childhood friend comes close and stays beside You', () => {
+  for (const p of SAMPLE.filter(p => p.motion === 'pass' || p.motion === 'pass-left')) {
+    const direction = p.motion === 'pass' ? 1 : -1
+    const x = (years: number) => direction * (pos(p.id, p.start + years).x - pos('self', p.start).x)
+    assert.ok(Math.abs(x(0)) < 1e-7)
+    for (const side of [-1, 1]) {
+      const near = Math.abs(x(side))
+      const far = Math.abs(x(2 * side) - x(side))
+      assert.ok(far > near + 20, `${p.id} should bend on both sides of the meeting`)
+    }
+    for (let step = -60; step < 60; step++) {
+      assert.ok(x((step + 1) / 20) > x(step / 20), `${p.id} reversed or paused`)
+    }
+  }
+  const gap = (age: number) => pos('childhood-friend', age).x - pos('self', age).x
+  assert.ok(gap(4) > gap(5) + 10 && gap(8) > gap(5) + 10)
+  for (let age = 5; age <= 12; age += .1) assert.ok(gap(age) > 22 && gap(age) < 50)
 })
 test('the prenatal opening contains family, never future acquaintances or their trails',()=>{
   const encounters=SAMPLE.filter(p=>p.exit==='fade'||p.id==='partner'||p.id==='child-partner')
@@ -169,7 +187,8 @@ test('the brother’s loss has a quiet held moment and temporary visual focus',(
  assert.equal(brotherMoment(progressAtAge(39)),1)
  assert.equal(attentionOpacity(person('brother'),progressAtAge(39)),1)
  assert.ok(attentionOpacity(person('child'),progressAtAge(39))===.65)
- assert.equal(attentionOpacity(person('child'),progressAtAge(44)),1)
+ assert.ok(attentionOpacity(person('child'), progressAtAge(44)) > .65)
+ assert.equal(attentionOpacity(person('child'), progressAtAge(46)), 1)
  assert.ok(pos('brother',44).y<held.y)
 })
 
@@ -196,4 +215,43 @@ test('no departing friend competes with the brother farewell',()=>{
   assert.equal(personOpacity(friend,progress),0,friend.id)
   assert.deepEqual(trailPoints(friend,SAMPLE.indexOf(friend),SAMPLE.length,progress,SAMPLE),[])
  }
+})
+
+test('only a matching family timeline gets the scripted childhood and loss', () => {
+  assert.ok(followsStory(restorePeople(null, null)))
+  for (const id of ['mom', 'dad', 'grandpa', 'partner', 'child', 'child-partner', 'grandchild-2']) {
+    assert.ok(!followsStory(SAMPLE.filter(p => p.id !== id)), id)
+  }
+  assert.ok(followsStory(SAMPLE.filter(p => p.exit !== 'fade')))
+  assert.ok(!followsStory(SAMPLE.map(p => p.id === 'brother' ? { ...p, end: 82 } : p)))
+  assert.ok(!followsStory(SAMPLE.map(p => p.id === 'brother' ? { ...p, exit: 'fade' } : p)))
+})
+
+test('the brother’s age holds as the younger sibling turns forty-one', () => {
+  const brother = person('brother')
+  assert.equal(personName(brother, progressAtAge(37)), 'Brother')
+  for (const age of [38, 41, 60, 84]) assert.equal(personName(brother, progressAtAge(age)), 'Brother · 40')
+  assert.equal(personName(brother, 1), 'Brother')
+  assert.equal(personName({ ...brother, end: 70 }, progressAtAge(41)), 'Brother')
+})
+
+test('his light clears the other lifelines before it crosses the family', () => {
+  const at = (second: number) => pos('brother', second - 5)
+  assert.equal(at(43).y, at(44.7).y)
+  assert.ok(at(46.4).y < 320)
+  assert.ok(at(43).x < at(46.4).x && at(46.4).x < at(48).x)
+  assert.deepEqual(at(48), at(55))
+  for (const time of [39, 51]) assert.equal(brotherMoment(time / 120), 0)
+  for (const time of [43, 44, 45]) assert.equal(brotherMoment(time / 120), 1)
+})
+
+test('the family returns by generation, leaving the two siblings for the dedication', () => {
+  const names = (second: number) => SAMPLE.filter(p => personLabelOpacity(p, second / 120) > .9).map(p => p.id)
+  assert.deepEqual(names(98), ['self'])
+  assert.deepEqual(names(100), ['self'], 'let the grandchildren pass the star before labelling Grandpa')
+  assert.deepEqual(names(102), ['grandma', 'grandpa', 'self'])
+  assert.deepEqual(names(106), ['mom', 'dad', 'self'])
+  assert.deepEqual(names(111), ['partner', 'self'])
+  assert.deepEqual(names(116), ['self', 'brother'])
+  assert.deepEqual(names(120), ['self', 'brother'])
 })

@@ -36,26 +36,41 @@ export function playbackFrame(elapsed: number, duration = MOVIE_SECONDS) {
   return { progress: clamp(elapsed / duration), opacity: smooth(elapsed / 1.2) }
 }
 
-// Seven brief beats, thirty-seven words total. The personal dedication is separate.
-export const TEXT_BUDGET = { cards: 7, words: 37 } as const
+// The music falls away at 39s. Leave the instant his path ends at 43s
+// wordless, then wait for his star to land before reflecting on your age.
+export const TEXT_BUDGET = { cards: 8, words: 43 } as const
 export const CAPTIONS = [
-  { from: .6, to: 5, title: '', lines: ['Life is already moving.'] },
-  { from: 5, to: 12, title: '', lines: ['Then you arrive.'] },
-  { from: 31, to: 36, title: '', lines: ['Some paths become home.'] },
-  { from: 36, to: 42.5, title: '', lines: ['And your world grows.'] },
-  { from: 43, to: 51, title: '', lines: ['Sometimes people die young.'] },
-  { from: 67, to: 76, title: '', lines: ['Make time for your children, and theirs.'] },
-  { from: 108, to: 117, title: 'Take care of the people around you.', lines: ['While you still can.'] },
+  { from: .6, to: 5, text: 'Mom and Dad were children once.' },
+  { from: 5.4, to: 12, text: 'Then they held you.' },
+  { from: 35.4, to: 39, text: 'Now you hold your son.' },
+  { from: 39, to: 42.8, text: 'Unfortunately, sometimes people die young.' },
+  { from: 43.5, to: 48, text: 'Your big brother is gone.' },
+  { from: 48.8, to: 55, text: 'Now you’re older than he ever was.' },
+  { from: 74, to: 81, text: 'Your son holds his children.' },
+  { from: 106, to: 113.5, text: 'Hold each other while you can.' },
 ]
-export const DEDICATION_LINES=['To my brother, Mikael.','I miss you every day.']
-export const DEDICATION_TEXT=DEDICATION_LINES.join(' ')
-export function storyMessage(progress: number, afterEnding=0) {
-  const seconds = clamp(progress) * MOVIE_SECONDS + Math.max(0,afterEnding)
-  if(seconds>=118)return {from:118,to:Infinity,title:'',lines:DEDICATION_LINES,kind:'dedication',opacity:smooth((seconds-118)/2)}
-  const message = CAPTIONS.find(item => seconds >= item.from && seconds < item.to)
-  if (!message) return null
-  const opacity = smooth((seconds - message.from) / 1.2) * (Number.isFinite(message.to) ? 1 - smooth((seconds - message.to + 1.2) / 1.2) : 1)
-  return { ...message, opacity }
+export const DEDICATION_LINES = ['To my brother, Mikael.', 'I miss you every day.']
+export const DEDICATION_TEXT = DEDICATION_LINES.join(' ')
+export const DEDICATION_SECOND = 115
+
+export function storyMessage(progress: number, afterEnding = 0) {
+  const seconds = clamp(progress) * MOVIE_SECONDS + Math.max(0, afterEnding)
+  if (seconds >= DEDICATION_SECOND) {
+    return {
+      kind: 'dedication' as const,
+      lines: DEDICATION_LINES,
+      opacity: smooth((seconds - DEDICATION_SECOND) / 2),
+      secondLineOpacity: smooth((seconds - 118) / 2),
+    }
+  }
+  const cue = CAPTIONS.find(item => seconds >= item.from && seconds < item.to)
+  if (!cue) return null
+  const fade = Math.min(1.1, (cue.to - cue.from) / 4)
+  return {
+    kind: 'caption' as const,
+    lines: [cue.text],
+    opacity: smooth((seconds - cue.from) / fade) * smooth((cue.to - seconds) / fade),
+  }
 }
 
 // Animation time keeps advancing after the instrumental, with no camera follow

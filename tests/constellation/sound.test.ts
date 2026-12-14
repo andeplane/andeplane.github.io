@@ -37,3 +37,16 @@ test('canplay retries do not continuously seek a track already aligned with the 
  await startAudibleSound(audio,23,true)
  assert.equal(seeks,1)
 })
+
+test('moving focus to the sound button does not turn the music on', () => {
+  const target = new EventTarget()
+  let attempts = 0
+  const remove = listenForSoundUnlock(target, () => attempts++)
+  const key = (key: string) => target.dispatchEvent(Object.assign(new Event('keydown'), { key }))
+  key('Tab')
+  key('Escape')
+  assert.equal(attempts, 0)
+  key('Enter')
+  assert.equal(attempts, 1)
+  remove()
+})

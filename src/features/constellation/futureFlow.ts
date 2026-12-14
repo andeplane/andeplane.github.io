@@ -10,9 +10,9 @@ const noise=(seed:number)=>{const n=Math.sin(seed*127.1+311.7)*43758.5453;return
 const canopyPoint=(level:number,index:number,height:number,seconds:number)=>{
   const depth=level/5
   return {
-    x:460+((index+.5)/2**level-.5)*level*104+(noise(level*53+index)-.5)*14*depth
+    x:400+((index+.5)/2**level-.5)*level*115+(noise(level*53+index)-.5)*24*depth
       +Math.sin(seconds*.035+index*.64+level)*5*depth,
-    y:height*(.49-level*.057+(noise(level*31+index)-.5)*.014*depth),
+    y:height*(.49-level*.057+(noise(level*31+index)-.5)*.041*depth),
   }
 }
 type Point={x:number;y:number}
@@ -32,12 +32,12 @@ export function descendantCanopy(year:number,height:number,ancestors=['self','pa
   const branches=ancestors.map((id,i)=>({
     id,from:id,to:'descendants',
     path:connect(projectMemorial({...MEMORIAL_SKY[id],year:85},tilt,height),root),
-    opacity:amount*.22,color:PALETTE[i],
+    opacity:amount*.39,color:PALETTE[i],
   }))
   for(let level=1;level<=5;level++)for(let index=0;index<2**level;index++) {
     branches.push({id:`canopy-${level}-${index}`,from:level===1?'descendants':`canopy-${level-1}-${Math.floor(index/2)}`,to:`canopy-${level}-${index}`,
       path:connect(point(level-1,Math.floor(index/2)),point(level,index)),
-      opacity:amount*smooth((year-110-level*12)/20)*.14,color:PALETTE[level%PALETTE.length]})
+      opacity:amount*smooth((year-110-level*12)/20)*.28,color:PALETTE[level%PALETTE.length]})
   }
   // The remembered trunk stays. New cohorts keep growing from its outer
   // branches, splitting and receding into the haze. Only the distant cohorts
@@ -50,12 +50,12 @@ export function descendantCanopy(year:number,height:number,ancestors=['self','pa
     const root=point(5,leaf),sign=leaf<16?-1:1
     const fork={x:root.x+sign*(8+noise(seed+1)*10),y:root.y-height*(.047+noise(seed+2)*.015)}
     const id=`generation-${cohort}-${leaf}`
-    branches.push({id,from:`canopy-5-${leaf}`,to:id,path:connect(root,fork,age/10),opacity:opacity*.15,color:PALETTE[(leaf+cohort)%PALETTE.length]})
+    branches.push({id,from:`canopy-5-${leaf}`,to:id,path:connect(root,fork,age/10),opacity:opacity*.26,color:PALETTE[(leaf+cohort)%PALETTE.length]})
     if(age<=10)continue
     for(let child=0;child<2;child++) {
       const tip={x:fork.x+(child===0?-1:1)*(7+noise(seed+child+4)*11),y:height*(.055+noise(seed+child+7)*.045)}
       const childId=`${id}-${child}`
-      branches.push({id:childId,from:id,to:childId,path:connect(fork,tip,(age-10)/13),opacity:opacity*.085,color:PALETTE[(leaf+cohort+child)%PALETTE.length]})
+      branches.push({id:childId,from:id,to:childId,path:connect(fork,tip,(age-10)/13),opacity:opacity*.16,color:PALETTE[(leaf+cohort+child)%PALETTE.length]})
     }
   }
   return branches

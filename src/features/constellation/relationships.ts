@@ -38,7 +38,7 @@ export function relationshipX(id: string, age: number): number | undefined {
     'grandchild-2':sonPartner+curve(age,[[68,24],[74,26],[82,35],[90,85],[100,100]]),
     // Childhood companionship is intimate. As college friendship grows on
     // the other side, the childhood friend gradually takes their own course.
-    'childhood-friend':me+curve(age,[[5,42],[12,44],[17,48],[19,58],[22,75],[25,78],[26,82],[28,95]]),
+    'childhood-friend':me+curve(age,[[5,29],[8,42],[12,44],[17,48],[19,58],[22,75],[25,78],[26,82],[28,95]]),
     'college-friends':me+curve(age,[[18,-85],[21,-65],[23,-38],[28,-40],[31,-45],[34,-65]]),
     // First love is across the narrator from Childhood friend, and is nearer
     // to Me than to any friend during their relationship.
