@@ -1,15 +1,15 @@
 /**
- * The "Featured" order on /projects and on the homepage (its first six are the homepage Featured grid).
+ * The homepage introduces the first three projects in the catalogue.
  *
  * Edit this list to choose which projects come first. Slugs are the file
  * names in src/content/projects/. Listed projects appear in this order;
  * every other project follows, newest first.
  */
 export const featuredSlugs = [
-  'explore-titanic',
   'atomify',
-  'world-statistics',
   'water-gpt',
+  'explore-titanic',
+  'world-statistics',
   'fem-lab',
   'quantum-molecules',
   'shor',

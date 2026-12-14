@@ -7,7 +7,7 @@ const project: ProjectMeta = {
   description:
     'A matrix multiplier made of pipes, valves and reservoirs: a hydraulic crossbar that does a whole matrix–vector product in one step, scaled up until it runs a small trained GPT that adds two-digit numbers, with every matrix product done by water.',
   tags: ['TypeScript', 'Three.js', 'WebGL', 'Physics', 'Simulation', 'Fluids', 'Analogue computing', 'Machine Learning', 'Transformers'],
-  liveUrl: '/demos/water-gpt/',
+  liveUrl: '/demos/water-gpt/#gpt',
   repoUrl: 'https://github.com/andeplane/andeplane.github.io/tree/main/demos/water-gpt',
   screenshot: '/projects/water-gpt/preview.png',
   screenshotAlt:

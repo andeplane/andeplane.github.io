@@ -1,6 +1,6 @@
 # The light we leave — experience and relationship plan
 
-Current specification, 26 October 2026. A generic life addressed as **You**, with
+Current specification, 14 December 2026. A fictional life addressed as **You**, with
 the exact personal dedication to Mikael at the end. The existing two-minute
 instrumental has a quiet memorial mix from seconds 39–51, deepest at Brother’s
 death at 43. The melody and timing are preserved, with no lyrics, voice or humming.
@@ -13,14 +13,14 @@ death at 43. The melody and timing are preserved, with no lyrics, voice or hummi
   an earlier life, but neither its dot nor its trail appears before age one.
 - Mom and Dad keep a steady paired course. You leave their cluster in adolescence,
   reach your greatest independence in your twenties, then move closer in your forties.
-- Kindergarten friend crosses left to right near You at age three, keeping a constant
-  sideways pace. The encounter never turns into a parallel companion track. Its
+- Kindergarten friend crosses left to right near You at age three. The path bends
+  gently as the two lights meet, slowing briefly before sweeping away. Its
   trail exists before meeting and continues offscreen afterward.
 - Grade school friend crosses in the opposite direction near age eight. Middle
   school friend passes at thirteen. Coworker weaves across your course from 22
   to 25.5, then leaves. These are short encounters, not permanent companion lanes.
-- Childhood friend approaches from an existing life outside the right edge. You
-  travel very close through childhood. The friendship grows more distant as college
+- Childhood friend curves in from the right, coming closest at age five before
+  settling beside You. The friendship grows more distant as college
   friendship becomes important, then continues out of view without a death marker.
 - First love approaches from the left and stays closer to You than to either friend.
   Their departure keeps moving in time; it never falls behind as a dead person's endpoint.
@@ -41,9 +41,11 @@ death at 43. The melody and timing are preserved, with no lyrics, voice or hummi
   defaults migrate; customized family data is preserved.
 
 At a death, the final six years of the path peel left and stop. The finished
-trail stays in the past; a separate light rises over two seconds into the sky.
-Brother has an additional 1.8-second held moment. There is no flash or expanding circle;
-a steady, small glowing cross remains, with a quieter version of its original hue.
+trail stays in the past as a separate light rises into the sky over two seconds.
+Brother’s light goes out as the line stops. His name hangs over the gap.
+After 1.8 seconds the light returns as a star and arcs over the family for
+3.2 seconds. His age remains beside his name as your age advances. Each
+remembered light becomes a small, steady star in its original hue.
 You stays on your own course until death, becoming the final remembered star.
 At birth, You alone receive one soft, 2.6-second glow and expanding ring.
 
@@ -53,20 +55,30 @@ own dots. Living paths keep their colors; remembered lives keep a restrained hin
 
 ## Text and attention budget
 
-Seven short cards, **37 words total**, followed by the requested personal dedication.
-The first frame has no caption; the opening fades in after 0.6 seconds. There are
+Eight short captions, **43 words total**, followed by the personal dedication.
+The same curve of light gathers around three generations. Mom and Dad hold
+you, you and your partner hold your son, then your son and his partner hold
+their children. The music and sky quiet together from 39 seconds. Your brother’s
+path ends at 43 seconds in a pause between captions. You pass his age at 46
+seconds, and the reflection follows once his star has settled. The last line of
+the dedication appears over the final two seconds of music and stays on screen.
+Saved families with different life events keep
+their own paths and the dedication without the scripted captions.
+The opening fades in after 0.6 seconds. There are
 no banners, sidebars, playback controls or lyric overlays. The age axis stays visible through 200 years, then fades out by 230.
 
 | Seconds | Text |
 |---|---|
-| 0.6–5 | Life is already moving. |
-| 5–12 | Then you arrive. |
-| 31–36 | Some paths become home. |
-| 36–42.5 | And your world grows. |
-| 43–51 | Sometimes people die young. |
-| 67–76 | Make time for your children, and theirs. |
-| 108–117 | Take care of the people around you. / While you still can. |
-| 118 onward | To my brother, Mikael. / I miss you every day. |
+| 0.6–5 | Mom and Dad were children once. |
+| 5.4–12 | Then they held you. |
+| 35.4–39 | Now you hold your son. |
+| 39–42.8 | Unfortunately, sometimes people die young. |
+| 43.5–48 | Your big brother is gone. |
+| 48.8–55 | Now you’re older than he ever was. |
+| 74–81 | Your son holds his children. |
+| 106–113.5 | Hold each other while you can. |
+| 115 onward | To my brother, Mikael. |
+| 118 onward | I miss you every day. |
 
 ## Ending and continuing time
 
@@ -76,7 +88,9 @@ The remembered stars draw an original, asymmetric seven-star arch from 92.5 to
 Grandparents form the roof, parents the shoulders, partner and Brother the lower
 sides, and You the base. The perimeter does not cross itself. From 94 to 106 seconds
 the view lowers to 30 degrees above the time plane. The whole constellation settles
-into the foreground, where You stays labelled permanently.
+into the foreground. Your own name remains visible. From second 100.5, names
+return in turn for Grandma and Grandpa, Mom and Dad, then your partner.
+At second 114 your brother’s name returns and stays through the dedication.
 
 Immediately after your death, speed rises smoothly from one year per second to
 4.5 years per second over five seconds. By the end of the two-minute score the
@@ -91,12 +105,13 @@ constellation remain anchored. The visible cohort count stays bounded while
 growth continues indefinitely, with the dedication.
 
 The sound prompt appears only if autoplay is blocked. A tap or click starts the
-soundtrack at the current story time and dismisses the prompt. Early captions
-hold longer; their actual rendered visibility is checked during playback.
+soundtrack at the current story time and dismisses the prompt. A short status
+message appears if the track fails to load. The animation continues in silence.
 
 Curved cubic trails replace polygonal line segments. Encounters approach over
-8–9 years and depart over seven. Passing school friends move at 90 world units
-per year, down from 200; the coworker makes a smaller, slower weave. The family
+8–9 years and depart over seven. Passing school friends slow to 50 world units
+per year at each crossing and return to their original track 3.5 years either
+side of the meeting. The coworker makes a smaller, slower weave. The family
 is centered around You at x=440 in childhood. Grandma and Grandpa share a
 center 160 units to the left, with 32 units between them.
 Mom and Dad stay paired on the original-family side; Brother has his own
@@ -119,13 +134,13 @@ away from the parents is made by You, not by moving the parents left.
 | 2 | Mom (25), Dad (53), Brother (93) | Steady | Steady shared travel |
 | 3 | Mom (25), Dad (52), Brother (93) | Steady | Steady shared travel |
 | 4 | Mom (25), Dad (51), Brother (92) | Steady | Steady shared travel |
-| 5 | Mom (24), Childhood friend (40), Dad (50) | Steady | Childhood friend: left 17 |
-| 6 | Mom (24), Childhood friend (40), Dad (48) | Steady | Steady shared travel |
-| 7 | Mom (23), Childhood friend (41), Dad (47) | Steady | Steady shared travel |
-| 8 | Mom (22), Childhood friend (42), Dad (46) | Steady | Steady shared travel |
-| 9 | Mom (27), Childhood friend (43), Dad (50) | Right 5 | Steady shared travel |
-| 10 | Mom (38), Childhood friend (44), Dad (61) | Right 11 | Childhood friend: right 12 |
-| 11 | Childhood friend (45), Mom (48), Dad (72) | Right 11 | Childhood friend: right 12 |
+| 5 | Mom (24), Childhood friend (27), Dad (50) | Steady | Childhood friend: left 18 |
+| 6 | Mom (24), Childhood friend (31), Dad (48) | Steady | Steady shared travel |
+| 7 | Mom (23), Childhood friend (37), Dad (47) | Steady | Steady shared travel |
+| 8 | Mom (22), Childhood friend (41), Dad (46) | Steady | Steady shared travel |
+| 9 | Mom (27), Childhood friend (42), Dad (50) | Right 5 | Steady shared travel |
+| 10 | Mom (38), Childhood friend (44), Dad (61) | Right 11 | Childhood friend: right 13 |
+| 11 | Childhood friend (45), Mom (48), Dad (72) | Right 11 | Childhood friend: right 13 |
 | 12 | Childhood friend (46), Mom (53), Dad (77) | Right 5 | Grandma: left 12 |
 | 13 | Childhood friend (47), Mom (59), Dad (84) | Right 7 | Grandma: left 28 |
 | 14 | Childhood friend (48), Mom (76), Dad (102) | Right 18 | Grandma: left 37; Childhood friend: right 19 |

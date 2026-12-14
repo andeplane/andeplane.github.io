@@ -61,10 +61,12 @@ test('the legend shows the real boundaries and the real ends of an evenly spread
   assert.deepEqual(legend.items.map((item) => item.longLabel), [
     'under 60 years', '60 to 65 years', '65 to 70 years', '70 to 75 years', '75 to 80 years', '80 years or more',
   ]);
-  // Derived boundaries with decimals keep them; units that are a suffix are attached.
+  // Derived boundaries with decimals keep them. A suffix is left off the ticks (the title
+  // names the unit; "25%37.5%" would run together) but kept in the ends and spoken labels.
   const shares = legendFor([12.5, 25, 37.5, 50, 62.5], { decimals: 1, suffix: '%', unit: null, legendUnit: 'percent' }, { min: 0.4, max: 71 });
-  assert.deepEqual(shares.items.map((item) => item.tick), ['', '12.5%', '25%', '37.5%', '50%', '62.5%']);
+  assert.deepEqual(shares.items.map((item) => item.tick), ['', '12.5', '25', '37.5', '50', '62.5']);
   assert.deepEqual(shares.ends, { low: '0.4%', high: '71.0%' });
+  assert.deepEqual(shares.items.map((item) => item.longLabel).slice(0, 2), ['under 12.5%', '12.5% to 25%']);
   assert.equal(legendFor([1, 2, 3, 4, 5], years, null).ends, null);
   // The unit agrees with the number it follows.
   const tonnes = { decimals: 1, unit: { one: 'tonne', other: 'tonnes' }, legendUnit: 'tonnes per person' };
@@ -72,6 +74,9 @@ test('the legend shows the real boundaries and the real ends of an evenly spread
   assert.equal(legendFor([1, 2, 3, 4, 5], tonnes, null).items[0]!.longLabel, 'under 1 tonne');
   // Boundaries finer than the values keep their own decimals, so no two ticks read the same.
   assert.deepEqual(legendFor([0.02, 0.05, 0.1, 0.2, 0.4], tonnes, null).items.map((item) => item.tick), ['', '0.02', '0.05', '0.1', '0.2', '0.4']);
+  // …and no more than their own: 0.1 on a scale of two decimals is "0.1", not "0.10".
+  const twoDecimals = { ...tonnes, decimals: 2 };
+  assert.deepEqual(legendFor([0.1, 0.5, 1, 2, 5], twoDecimals, null).items.map((item) => item.tick), ['', '0.1', '0.5', '1', '2', '5']);
 });
 
 const sample: Record<string, number> = { NO: 83.61, SE: 83.64, JP: 85.0, NG: 54.78, MX: 75.45, US: 79.61, FR: 83.58, ZZ: 99 };
@@ -121,6 +126,13 @@ test('comparisons use the numbers as shown and never judge', () => {
   assert.deepEqual(compare(years, 74.5, 73.5), { side: 'above', amount: '1.0 year' });
   assert.equal(comparisonPhrase(compare(years, 75.44, 73.52), 'the world average'), '1.9 years above the world average');
   assert.equal(comparisonPhrase(compare(years, 73.54, 73.52), 'the world average'), 'the same as the world average');
+});
+
+test('the difference of two percentages is in percentage points', () => {
+  const percent = { decimals: 1, suffix: '%', unit: null, legendUnit: 'percent' } as const;
+  assert.deepEqual(compare(percent, 74.04, 71.2), { side: 'above', amount: '2.8 percentage points' });
+  assert.deepEqual(compare(percent, 70.2, 71.2), { side: 'below', amount: '1.0 percentage point' });
+  assert.deepEqual(compare(percent, 71.24, 71.2), { side: 'same', amount: '' });
 });
 
 const stat = sampleStatistic({ format: years, inSentence: 'life expectancy at birth is {value}', direction: 'higher-better', scale: { kind: 'sequential', type: 'linear', domain: [40, 95], breaks: [60, 65, 70, 75, 80] }, extremes: { highest: 'Longest', lowest: 'Shortest' } });

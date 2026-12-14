@@ -352,6 +352,7 @@ export function setupIntro(): void {
   const show = (i: number) => {
     step = Math.max(0, Math.min(STEPS.length - 1, i));
     const s = STEPS[step];
+    dlg.scrollTop = 0;
     q('intro-kicker').textContent = `Step ${step + 1} of ${STEPS.length}`;
     q('intro-title').textContent = s.title;
     demo?.stop();
@@ -400,7 +401,9 @@ export function setupIntro(): void {
     close();
   });
   dlg.addEventListener('click', (e) => {
-    if (e.target === dlg) close(); // backdrop
+    if (e.target !== dlg) return;
+    const box = dlg.getBoundingClientRect();
+    if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) close();
   });
   dlg.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowRight') show(step + 1);
@@ -420,5 +423,7 @@ export function setupIntro(): void {
     /* ignore */
   }
   const params = new URLSearchParams(location.search);
-  if (params.has('intro') || !seen) open();
+  // A direct link to the calculator should land on it. The tour remains available on demand.
+  const calculator = location.hash === '#gpt';
+  if (params.has('intro') || (!seen && !calculator)) open();
 }

@@ -13,36 +13,64 @@ function withPosition(label:SkyLabel,x:number,y:number,item:LabelItem):SkyLabel 
 }
 export function layoutLabels(items:LabelItem[],width:number,viewHeight:number) {
   const unit=800/width,short=viewHeight/unit<500
-  const font=Math.min(34,16*unit),step=font*1.08+11*unit,gap=10*unit
+  const normalFont = Math.min(35, 16 * unit), gap = 10 * unit
+  const multiline = items.filter(item => item.visible && !item.singleLine && item.name.length > 11)
+  const tallRows = multiline.length > 2 && !short
+  const step = normalFont * (tallRows ? 2.16 : 1.08) + 11*unit
   const sources=new Map(items.map(item=>[item.id,item]))
   const labels:SkyLabel[]=[]
   for(const item of items) {
     if(!item.visible||item.x<104||item.x>788||item.y<15||item.y>viewHeight*.73)continue
+    // In landscape, leave a row between Dad and the caption. A moving
+    // name can cross Dad faster than horizontal collision easing can react.
+    const passingRow = short && item.singleLine
+    const font = passingRow ? Math.min(normalFont, viewHeight * .055) : normalFont
     const spaces=[...item.name.matchAll(/ /g)].map(m=>m.index)
     const split=spaces.sort((a,b)=>Math.abs(a-item.name.length/2)-Math.abs(b-item.name.length/2))[0]
     const lines=!item.singleLine&&item.name.length>11&&split!==undefined?[item.name.slice(0,split),item.name.slice(split+1)]:[item.name]
     const w=Math.max(...lines.map(line=>line.length))*font*.60+8*unit,h=lines.length*font*1.08+6*unit
     const shortTiers:Record<string,number>={sister:-5,daughter:-4,grandpa:1,'kindergarten-friend':2,coworker:-3,'college-friends':-4,'grandchild-2':-5}
-    const tier=item.memorial?(['grandpa','partner'].includes(item.id)?1:-1):((short?shortTiers[item.id]:undefined)??LABEL_TIERS[item.id]??((hash(item.id)%3)+1)*(hash(item.id)%2?1:-1))
-    const bottomLimit=viewHeight*(item.singleLine?.85:.74)
-    const top=item.singleLine?Math.min(width>700?item.y+font*1.08+30:viewHeight*.77,bottomLimit-h):item.memorial&&short&&!item.foreground?18:clamp(tier<0?item.y-h-gap-(Math.abs(tier)-1)*step:item.y+gap+(tier-1)*step,18,bottomLimit-h)
+    // If clamping below would put the name over its own star, use the
+    // space above it. This matters where the foreground meets the captions.
+    const fitsBelow = item.y + gap + h <= viewHeight * .74
+    const below = fitsBelow && (['grandpa','partner'].includes(item.id) || (item.id === 'brother' && item.foreground && short))
+    const tier=item.memorial?(below?1:-1):((short?shortTiers[item.id]:undefined)??LABEL_TIERS[item.id]??((hash(item.id)%3)+1)*(hash(item.id)%2?1:-1))
+    const bottomLimit = viewHeight * (item.singleLine ? .795 : tallRows && tier > 1 ? .77 : .74)
+    let top: number
+    if (passingRow) top = viewHeight * .74 + 4
+    else if (item.singleLine) top = Math.min(width > 700 ? item.y + font * 1.08 + 30 : viewHeight * .74, bottomLimit - h)
+    else if (item.memorial && short && !item.foreground) top = 18
+    else top = clamp(tier < 0 ? item.y - h - gap - (Math.abs(tier) - 1) * step : item.y + gap + (tier - 1) * step, 18, bottomLimit - h)
     const x=clamp(item.x,104+w/2,788-w/2),y=top+font
     labels.push({id:item.id,x,y,font,lineHeight:font*1.08,lines,box:{left:x-w/2,right:x+w/2,top,bottom:top+h},leader:{x:item.x,y:item.y<top?top:top+h}})
   }
   // Soft continuous separation within the owned tier, without choosing cells
   // or sorting nearest candidates. Separation is planned while names fade in.
-  for(let pass=0;pass<24;pass++)for(let i=0;i<labels.length;i++)for(let j=i+1;j<labels.length;j++) {
-    const a=labels[i],b=labels[j],ab=a.box,bb=b.box
-    const ox=Math.min(ab.right,bb.right)-Math.max(ab.left,bb.left)+24*unit
-    const oy=Math.min(ab.bottom,bb.bottom)-Math.max(ab.top,bb.top)+4
-    if(ox<=0||oy<=0)continue
-    const ai=sources.get(a.id)!,bi=sources.get(b.id)!
-    const strength=1
-    const direction=ai.x===bi.x?(hash(a.id)<hash(b.id)?-1:1):ai.x<bi.x?-1:1
-    const push=ox*.51*strength
-    const ax=clamp(a.x+direction*push,104+(ab.right-ab.left)/2,788-(ab.right-ab.left)/2)
-    const bx=clamp(b.x-direction*push,104+(bb.right-bb.left)/2,788-(bb.right-bb.left)/2)
-    labels[i]=withPosition(a,ax,a.y,ai);labels[j]=withPosition(b,bx,b.y,bi)
+  const memorials = items.filter(item => item.memorial)
+  for(let pass=0;pass<24;pass++)for(let i=0;i<labels.length;i++) {
+    // A remembered star still occupies space after its name has faded.
+    for (const star of memorials) {
+      const label = labels[i], { box } = label
+      const padding = 4 * unit
+      if (star.id === label.id || star.y < box.top - padding || star.y > box.bottom + padding) continue
+      if (star.x < box.left - padding || star.x > box.right + padding) continue
+      const half = (box.right - box.left) / 2
+      const left = star.x - half - padding, right = star.x + half + padding
+      const useLeft = right + half > 788 || (star.x > label.x && left - half >= 104)
+      labels[i] = withPosition(label, clamp(useLeft ? left : right, 104 + half, 788 - half), label.y, sources.get(label.id)!)
+    }
+    for(let j=i+1;j<labels.length;j++) {
+      const a=labels[i],b=labels[j],ab=a.box,bb=b.box
+      const ox=Math.min(ab.right,bb.right)-Math.max(ab.left,bb.left)+24*unit
+      const oy=Math.min(ab.bottom,bb.bottom)-Math.max(ab.top,bb.top)+4
+      if(ox<=0||oy<=0)continue
+      const ai=sources.get(a.id)!,bi=sources.get(b.id)!
+      const direction=ai.x===bi.x?(hash(a.id)<hash(b.id)?-1:1):ai.x<bi.x?-1:1
+      const push=ox*.51
+      const ax=clamp(a.x+direction*push,104+(ab.right-ab.left)/2,788-(ab.right-ab.left)/2)
+      const bx=clamp(b.x-direction*push,104+(bb.right-bb.left)/2,788-(bb.right-bb.left)/2)
+      labels[i]=withPosition(a,ax,a.y,ai);labels[j]=withPosition(b,bx,b.y,bi)
+    }
   }
   return labels
 }
@@ -52,7 +80,7 @@ export class StableLabelLayout {
   private lastPoints=new Map<string,{x:number;y:number}>()
   update(items:LabelItem[],width:number,height:number,deltaSeconds:number) {
     const viewport=`${width}:${height}`
-    if(viewport!==this.viewport){this.previous.clear();this.lastPoints.clear();this.viewport=viewport}
+    if(viewport!==this.viewport || deltaSeconds < 0 || deltaSeconds > .5){this.previous.clear();this.lastPoints.clear();this.viewport=viewport}
     const dt=clamp(deltaSeconds,0,.1),blend=1-Math.exp(-dt/.3)
     // Plan separation ahead of the moving stars, so easing begins before
     // names touch, rather than responding only after an overlap occurs.

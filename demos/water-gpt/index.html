@@ -30,7 +30,7 @@
             Everything you see is a physics simulation of that water. Every number the models use
             comes out of a simulated pipe, valve or tank.
           </p>
-          <button type="button" id="intro-open" class="intro-open">What am I looking at?</button>
+          <button type="button" id="intro-open" class="intro-open">How it works</button>
         </header>
 
         <nav id="tabs" role="tablist" aria-label="Chapter">
@@ -104,10 +104,11 @@
           <form id="prompt-form" class="prompt" autocomplete="off">
             <label for="prompt" id="prompt-label">Sum</label>
             <div class="prompt-row">
-              <input id="prompt" type="text" inputmode="numeric" spellcheck="false" maxlength="8" />
+              <input id="prompt" type="text" size="8" spellcheck="false" maxlength="8" />
               <button id="go" type="submit" class="primary">Calculate</button>
             </div>
             <div id="examples" class="examples"></div>
+            <p id="model-status" class="note" role="status" hidden></p>
             <p id="prompt-error" class="error" hidden></p>
           </form>
 
@@ -171,6 +172,10 @@
           with its own manufacturing error. The simulation is a pipe-network
           model (Hagen–Poiseuille pipes, orifices and check valves at steady state), not a
           computational fluid dynamics solve.
+          <p>
+            This page uses Mixpanel for anonymous usage statistics, including visits, time spent,
+            first interaction and link clicks. It doesn’t send the sums you enter.
+          </p>
           <p class="made-by">
             Made by <a href="/">Anders Hafreager</a> · <a href="/projects">See my other projects</a>
           </p>
@@ -184,7 +189,7 @@
           <div class="pipe-head">
             <span class="pipe-title">What the water does for one character</span>
             <span class="pipe-key"><i class="k-bar"></i> crossbar (matrix × vector) <i class="k-circ"></i> water circuit</span>
-            <div class="speed" role="radiogroup" aria-label="Speed">
+            <div class="speed" role="group" aria-label="Speed">
               <button type="button" data-speed="watch">Slow</button>
               <button type="button" data-speed="fast" aria-pressed="true">Normal</button>
               <button type="button" data-speed="instant">Skip</button>

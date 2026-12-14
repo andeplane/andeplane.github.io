@@ -4,14 +4,14 @@ const project: ProjectMeta = {
   slug: 'constellation',
   date: '2026-10-25',
   title: 'The light we leave',
-  description: 'An animated life traced against a scrolling age axis. Friends drift away, a family grows, and younger generations carry on.',
+  description: 'Two minutes of starlight, from the family that raised you to the family you raise.',
   tags: ['Animation', 'SVG', 'Creative coding'],
   liveUrl: '/experiments/constellation',
   screenshot: '/projects/constellation/preview.jpg',
-  longDescription: `A two-minute animated life about family, friendship, and the lives that continue after ours. A brother arrives two years before the narrator, and a sister is born at eight. Parents, siblings, friendships and an enduring partnership move closer and farther as life changes.
+  longDescription: `Your grandparents, parents and big brother are already here when your light appears. You drift away from home, meet your partner and have a son. Years later, you watch him hold his own children.
 
-The instrumental plays once. The narrator’s life ends at 85, leaving thirty seconds for the camera to lower toward the family’s paths and watch the future unfold. The held camera angle follows an ever-growing future: new lives appear and continue moving after the score ends. A visible age axis and only three brief caption moments guide the story.
+The instrumental plays once. After the last note, the family tree keeps growing.
 
-The sample is fictional. Inspired by the family lifeline animation shared by @creaconbruno; code and rendering are original.`,
+The life in the animation is fictional. The dedication is personal. Inspired by the family lifeline animation shared by @creaconbruno. The code and rendering are original.`,
 }
 export default project

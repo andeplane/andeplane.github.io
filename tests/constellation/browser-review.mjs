@@ -62,6 +62,75 @@ try {
       states++
     }
   }
+  // The age scale shares the narrow margin with the captions. Use the
+  // browser's actual glyph bounds for three-digit years and saved names.
+  for (const [width, height, seconds, large] of [
+    [320, 680, 100, true], [320, 680, 102, true], [320, 680, 106, true], [320, 680, 111, true],
+    [844, 390, 100, false], [568, 320, 102, false], [568, 320, 106, false], [568, 320, 111, false],
+    [320, 680, 31, true], [320, 680, 102, false], [568, 320, 85, false],
+    [844, 390, 8.5, false], [568, 320, 9, false], [390, 844, 76, false], [844, 390, 125, false],
+    [320, 680, 41, false], [568, 320, 41, false], [390, 844, 44.6, true], [320, 680, 51, false],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await page.goto(`${base}/tests/constellation/review.html?safe&progress=${Math.min(1, seconds / 120)}&future=${Math.max(0, seconds - 120)}${large ? '&large' : ''}`)
+    await page.locator('.cl-sky-svg').waitFor()
+    const conflicts = await page.evaluate(async () => {
+      await document.fonts.ready
+      const canvas = document.querySelector('.cl-canvas').getBoundingClientRect()
+      const labels = [...document.querySelectorAll('[data-label] text, .cl-age-axis text, .cl-story-message')]
+        .filter(element => {
+          const group = element.closest('[data-label], .cl-age-axis')
+          return !group || Number(group.getAttribute('opacity')) > .6
+        })
+      const problems = []
+      for (const element of labels) {
+        const id = element.parentElement.dataset.label
+        if (!id) continue
+        const a = element.getBoundingClientRect()
+        for (const star of document.querySelectorAll('[data-person]')) {
+          if (Number(star.getAttribute('opacity')) < .65) continue
+          const b = star.querySelector('circle:last-of-type').getBoundingClientRect()
+          if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2)
+            problems.push(`${id} covers ${star.dataset.person}’s light`)
+        }
+      }
+      for (const [i, element] of labels.entries()) {
+        const a = element.getBoundingClientRect()
+        if (a.left < canvas.left - .5 || a.right > canvas.right + .5 || a.top < canvas.top - .5 || a.bottom > canvas.bottom + .5)
+          problems.push(`Clipped ${element.textContent}`)
+        for (const other of labels.slice(i + 1)) {
+          const b = other.getBoundingClientRect()
+          if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2)
+            problems.push([element.textContent, other.textContent])
+        }
+      }
+      return problems
+    })
+    assert.deepEqual(conflicts, [], `${width}×${height} at ${seconds}s`)
+    states++
+  }
+  for (const reduced of [false, true]) {
+    await page.goto(`${base}/tests/constellation/review.html?safe${reduced ? '&reduced' : ''}`)
+    await page.locator('.cl-sky-svg').waitFor()
+    for (const [second, event] of [[9, 'cradle'], [38, 'cradle'], [41, null], [44, null], [46, null], [51, 'memory'], [78, 'cradle']]) {
+      const { thread, brother, trail } = await page.evaluate(async t => {
+        window.showSecond(t)
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+        return {
+          thread: document.querySelector('[data-thread]')?.dataset.thread ?? null,
+          brother: document.querySelector('[data-person="brother"]')?.getAttribute('opacity'),
+          trail: document.querySelector('[data-living-trail="brother"]')?.getAttribute('opacity'),
+        }
+      }, second)
+      assert.equal(thread, reduced ? null : event, `thread at ${second}s`)
+      if (second === 44) {
+        assert.equal(brother, '0', 'the light goes out')
+        assert.ok(Number(trail) > .9, 'the last part of his trail remains visible')
+      }
+      if (second === 41 || second === 46) assert.equal(brother, '1')
+      states++
+    }
+  }
   assert.deepEqual(errors,[])
   console.log(JSON.stringify({states,pageErrors:errors,method:'isolated headless DOM geometry; no screenshots'}))
 } finally {await browser.close()}
