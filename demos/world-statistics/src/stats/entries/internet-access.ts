@@ -38,7 +38,7 @@ export const internetAccess: ValueStatistic = {
   sources: [
     {
       publisher: 'International Telecommunication Union (ITU)',
-      shortName: 'ITU, via the World Bank',
+      shortName: 'ITU World Telecommunication/ICT Indicators',
       dataset:
         'World Telecommunication/ICT Indicators Database: individuals using the Internet, percent of the population (SDG indicator 17.8.1), as republished in the World Bank’s World Development Indicators, series IT.NET.USER.ZS, updated 11 November 2026',
       url: 'https://datahub.itu.int/',
@@ -56,14 +56,14 @@ export const internetAccess: ValueStatistic = {
       citation:
         'International Telecommunication Union (ITU), World Telecommunication/ICT Indicators Database, via World Bank, World Development Indicators (IT.NET.USER.ZS), CC BY 4.0.',
       processing:
-        'Nothing is recalculated. Each country has its figure for 2024, or its latest one from 2020 on where 2024 is missing; a country’s detail says which year. The World Bank’s regions and income groups are left out. The values are stored as the World Bank publishes them and shown with one decimal. The world figure is the World Bank’s own for 2024.',
+        'Nothing is recalculated. Each country has its figure for 2024, or its latest one from 2020 on where 2024 is missing; a country’s detail says which year. The World Bank’s regions and income groups are left out. Ten countries already have a figure for 2025; it is not used, so that nearly all countries are shown for the same year. The values are stored as the World Bank publishes them and shown with one decimal. The world figure is the World Bank’s own for 2024.',
     },
   ],
   coverage:
-    'The 188 countries and areas with a figure from 2020 or later in the World Bank’s copy: 184 of the 193 UN member states, and Hong Kong, Macao, Puerto Rico and Palestine. Nine member states have no figure that recent: North Korea, Turkmenistan, Syria, Yemen, Sudan, South Sudan, Samoa, Tuvalu and Vanuatu. Neither do Kosovo, Greenland and most other territories, and Taiwan is not in the World Bank’s data. The world figure, 71.2% for 2024, is the World Bank’s; the ITU’s own estimate for the same year is 72.3%.',
+    'A country is included when the World Bank’s copy has a figure for it from 2020 or later. The four that are not UN member states are Hong Kong, Macao, Puerto Rico and Palestine. Nine member states have no figure that recent: North Korea, Turkmenistan, Syria, Yemen, Sudan, South Sudan, Samoa, Tuvalu and Vanuatu. Neither do Kosovo, Greenland and most other territories, and Taiwan is not in the World Bank’s data. The world figure, 71.2% for 2024, is the World Bank’s; the ITU’s own estimate for the same year is 72.3%.',
   caveats: [
     'This counts people who used the internet, not people who could. It says nothing about how often they use it, how fast or reliable the connection is, or what it costs.',
-    'Many of the figures are estimates, not survey results. In the ITU’s 2025 release about 110 of some 180 country figures for 2023 were its own estimates, most of them for low- and middle-income countries. The World Bank’s copy does not say which figures are estimates.',
+    'Many of the figures are estimates, not survey results. In the ITU’s 2025 release about 110 of some 180 country figures for 2023 were its own estimates: for many low-income countries, but that year also for the United States, the United Kingdom and Japan. The World Bank’s copy does not say which figures are estimates.',
     'The surveys are not all alike. Most ask about the last three months, some about the last twelve. Many count only part of the population: the surveys of EU countries cover ages 16 to 74, others start at age 5 or 6. The ITU adjusts to the whole population where it can, but not everywhere: Germany’s 93.5% is its statistics office’s figure for ages 16 to 74.',
     'The figures are revised from one release to the next. Between the ITU’s 2025 release and this one, half of the figures for 2023 moved by less than 0.6 percentage points, but some moved a lot: Zambia’s from 33.0% to 16.5%, China’s from 77.5% to 90.6%, Uganda’s from 15.3% to 9.3%. Uganda’s 8.9% for 2024 is lower than many would expect; it is shown as published and was not checked against a Ugandan survey.',
     'The figures of 100.0% for the United Arab Emirates, Bahrain and Saudi Arabia are reported national figures from surveys of residents. Read them as “nearly everyone”, not as a count.',
