@@ -23,7 +23,7 @@ test('relationship labels fit without overlap across story years and aspect rati
 
 test('Mom, Dad and Brother labels have no frame-to-frame slot jumps', async () => {
   const {StableLabelLayout}=await import('../../src/features/constellation/labels.ts')
-  for(const [width,height] of [[1256,776],[366,820],[296,716],[820,366]]) {
+  for(const [width,height] of [[1256,776],[366,820],[296,716],[820,366],[520,242]]) {
     const layout=new StableLabelLayout(),viewHeight=800*height/width
     const previous=new Map<string,{x:number;y:number}>()
     for(let frame=0;frame<=120*20;frame++) {

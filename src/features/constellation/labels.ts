@@ -13,14 +13,18 @@ function withPosition(label:SkyLabel,x:number,y:number,item:LabelItem):SkyLabel 
 }
 export function layoutLabels(items:LabelItem[],width:number,viewHeight:number) {
   const unit=800/width,short=viewHeight/unit<500
-  const font=Math.min(35,16*unit),gap=10*unit
+  const normalFont = Math.min(35, 16 * unit), gap = 10 * unit
   const multiline = items.filter(item => item.visible && !item.singleLine && item.name.length > 11)
   const tallRows = multiline.length > 2 && !short
-  const step = font * (tallRows ? 2.16 : 1.08) + 11*unit
+  const step = normalFont * (tallRows ? 2.16 : 1.08) + 11*unit
   const sources=new Map(items.map(item=>[item.id,item]))
   const labels:SkyLabel[]=[]
   for(const item of items) {
     if(!item.visible||item.x<104||item.x>788||item.y<15||item.y>viewHeight*.73)continue
+    // In landscape, leave a row between Dad and the caption. A moving
+    // name can cross Dad faster than horizontal collision easing can react.
+    const passingRow = short && item.singleLine
+    const font = passingRow ? Math.min(normalFont, viewHeight * .055) : normalFont
     const spaces=[...item.name.matchAll(/ /g)].map(m=>m.index)
     const split=spaces.sort((a,b)=>Math.abs(a-item.name.length/2)-Math.abs(b-item.name.length/2))[0]
     const lines=!item.singleLine&&item.name.length>11&&split!==undefined?[item.name.slice(0,split),item.name.slice(split+1)]:[item.name]
@@ -32,7 +36,11 @@ export function layoutLabels(items:LabelItem[],width:number,viewHeight:number) {
     const below = fitsBelow && (['grandpa','partner'].includes(item.id) || (item.id === 'brother' && item.foreground && short))
     const tier=item.memorial?(below?1:-1):((short?shortTiers[item.id]:undefined)??LABEL_TIERS[item.id]??((hash(item.id)%3)+1)*(hash(item.id)%2?1:-1))
     const bottomLimit = viewHeight * (item.singleLine ? .795 : tallRows && tier > 1 ? .77 : .74)
-    const top=item.singleLine?Math.min(width>700?item.y+font*1.08+30:viewHeight*.74,bottomLimit-h):item.memorial&&short&&!item.foreground?18:clamp(tier<0?item.y-h-gap-(Math.abs(tier)-1)*step:item.y+gap+(tier-1)*step,18,bottomLimit-h)
+    let top: number
+    if (passingRow) top = viewHeight * .74 + 4
+    else if (item.singleLine) top = Math.min(width > 700 ? item.y + font * 1.08 + 30 : viewHeight * .74, bottomLimit - h)
+    else if (item.memorial && short && !item.foreground) top = 18
+    else top = clamp(tier < 0 ? item.y - h - gap - (Math.abs(tier) - 1) * step : item.y + gap + (tier - 1) * step, 18, bottomLimit - h)
     const x=clamp(item.x,104+w/2,788-w/2),y=top+font
     labels.push({id:item.id,x,y,font,lineHeight:font*1.08,lines,box:{left:x-w/2,right:x+w/2,top,bottom:top+h},leader:{x:item.x,y:item.y<top?top:top+h}})
   }
