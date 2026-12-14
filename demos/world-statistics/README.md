@@ -2,10 +2,14 @@
 
 One world map, many statistics. The front page is a gallery of maps; each statistic puts
 its numbers on the large map, says where the visitor's own country stands, ranks every
-country and names its source. Three statistics today:
+country and names its source. Seven statistics today:
 
 | Statistic | Kind | What it shows |
 |---|---|---|
+| **Electricity generation** (`electricity-generation`) | `value` | Electricity generated in each country in the latest year (2024 for most), by source (renewables, low-carbon, fossil fuels, wind and solar, coal, gas, oil and other fossil, nuclear, hydro, wind, solar, bioenergy) as a share of the mix (default: renewables), per person (MWh) or in total (TWh): 36 series, 193–208 countries and areas. Ember, Yearly Electricity Data; per person with UN World Population Prospects 2024 population. |
+| **Median age** (`median-age`) | `value` | The age that splits each country's population in half, on 1 July 2024, for 237 countries and areas. UN World Population Prospects 2024 (medium projection, with the January 2026 update for Togo); the UN's definition runs about a year below national statistics offices. |
+| **House price changes** (`house-prices`) | `value` | How much residential property prices changed to the fourth quarter of 2025 in 57 countries, since 2010 or over one year, after inflation (default) or nominal: changes only, as the indices cannot compare price levels. Bank for International Settlements, selected residential property prices, compiled from national sources. |
+| **Road traffic deaths** (`traffic-deaths`) | `value` | Estimated deaths in road crashes per 100,000 people in 2019 for 182 countries. WHO Global Health Estimates 2019 (SDG 3.6.1), via the World Bank's World Development Indicators. |
 | **Life expectancy** (`life-expectancy`) | `value` | Life expectancy at birth in 2025 for 236 countries and areas, with a filter for both sexes / women / men. UN World Population Prospects 2024, medium projection. |
 | **CO₂ emissions** (`co2-emissions`) | `value` | Fossil CO₂ emitted within each country in 2025, per person (default) or in total, for all sources or for coal, oil, gas, cement or gas flaring: 12 series, 130–220 countries and areas. Global Carbon Project, Global Carbon Budget 2026; per person with UN World Population Prospects 2024 population. |
 | **Language similarity** (`language-similarity`) | `language-similarity` | The former Language Similarity Map: every country coloured by how similar its language is to the one you pick. Its engine, data and method are unchanged; see [Language similarity](#language-similarity). |
@@ -126,7 +130,10 @@ public/data/
   glows, on the light theme the direction is reversed. No data is neutral grey **and**
   hatched. The classes of a value statistic come from its `scale` (given `breaks`, or
   equal steps on a linear, square-root or log scale, or quantiles). Only the top class
-  glows on a value statistic; "your country" keeps its colour and gets an outline.
+  glows on a value statistic; "your country" keeps its colour and gets an outline. The
+  legend writes each boundary as given in the registry, without a `%` or `$` (its title names
+  the unit); where the numbers would still run together, on a narrow phone, it writes every
+  other one.
 - **Ranking rows** of a value statistic show a dot on a track from the lowest to the
   highest figure, with the world average as a line: a position, not a bar, because these
   numbers do not start at zero.
@@ -840,6 +847,30 @@ For two languages, over the concepts both have a word for (at least 100, else `n
   UN *World Population Prospects 2024* population (CC BY 3.0 IGO). Retrieved via
   [Our World in Data's co2-data](https://github.com/owid/co2-data) at commit `22d9a01`;
   the staged tables and their notes are in `sources/co2-emissions/`.
+- **Electricity generation:** Ember, *Yearly Electricity Data* (December 2026 update),
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Retrieved via DataHub's
+  [electricity-mix](https://github.com/datasets/electricity-mix) (an unchanged copy of Ember's
+  file) at commit `e19aa8c`. Per person: UN *World Population Prospects 2024* population
+  (CC BY 3.0 IGO) via the wpp2024 R package at `2da7768`. Staged in `sources/electricity-generation/`.
+- **Median age:** United Nations, Department of Economic and Social Affairs, Population
+  Division (2024). *World Population Prospects 2024, Online Edition*, with the January 2026
+  interim update for Togo. [CC BY 3.0 IGO](https://creativecommons.org/licenses/by/3.0/igo/).
+  The UN's own files, retrieved via DataHub's
+  [world-population-prospects](https://github.com/datasets/world-population-prospects)
+  archive (byte-identical copies) at commit `1e906c9`. Staged in `sources/median-age/`.
+- **House price changes:** Bank for International Settlements, *Selected residential
+  property prices*, compiled from national sources (central banks and statistics offices),
+  used under the [BIS Terms of Permitted Use of Statistics](https://www.bis.org/terms_statistics.htm)
+  (free use with the BIS cited as the source). Retrieved via DataHub's
+  [house-prices-global](https://github.com/datasets/house-prices-global) at commit
+  `030955e`. Staged in `sources/house-prices/`.
+- **Road traffic deaths:** World Health Organization, *Global Health Estimates 2019*, road
+  traffic mortality rate per 100,000 population (SDG indicator 3.6.1),
+  [data.who.int](https://data.who.int/indicators/i/B9D9E6A),
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Retrieved via the World Bank's
+  World Development Indicators (SH.STA.TRAF.P5), from
+  [open-numbers' copy](https://github.com/open-numbers/ddf--world_bank--world_development_indicators)
+  at commit `4252d91`. Staged in `sources/traffic-deaths/`.
 - **Reading the R data files (build time):** [bz2](https://github.com/sheetjs/bz2) (MIT).
 - **Word frequencies:** [FrequencyWords](https://github.com/hermitdave/FrequencyWords) by
   Hermit Dave, content licensed
