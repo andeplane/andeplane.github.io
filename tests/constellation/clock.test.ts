@@ -17,7 +17,7 @@ test('the story never resets or fades to black after its ending', () => {
   assert.equal(storyAge(playbackFrame(1000).progress),211.25)
 })
 
-test('seven brief cues leave room to watch the family without reading', () => {
+test('eight brief cues leave room to watch the family without reading', () => {
   const words = CAPTIONS.map(c => c.text).join(' ').split(/\s+/)
   assert.equal(CAPTIONS.length, TEXT_BUDGET.cards)
   assert.ok(words.length <= TEXT_BUDGET.words)
@@ -31,7 +31,7 @@ test('seven brief cues leave room to watch the family without reading', () => {
     assert.equal(storyMessage((cue.from + cue.to) / 240)!.opacity, 1)
     assert.ok(cue.to - cue.from >= cue.text.split(' ').length * .65)
   }
-  for (const second of [30, 42, 43, 90, 100, 114]) assert.equal(storyMessage(second / 120), null)
+  for (const second of [30, 43, 48.4, 90, 100, 114]) assert.equal(storyMessage(second / 120), null)
 })
 
 test('three generations frame the moment the younger sibling passes forty', () => {
@@ -39,9 +39,11 @@ test('three generations frame the moment the younger sibling passes forty', () =
   assert.equal(at(-1), 'Mom and Dad were children once.')
   assert.equal(at(2), 'Then they held you.')
   assert.equal(at(33), 'Now you hold your son.')
-  assert.equal(at(39), 'Your brother stays forty.')
-  assert.equal(at(40.9), 'Your brother stays forty.')
-  assert.equal(at(41.5), 'Now you’re older than he ever was.')
+  assert.equal(at(36), 'Unfortunately, sometimes people die young.')
+  assert.equal(at(38), undefined)
+  assert.equal(at(39), 'Your big brother is gone.')
+  assert.equal(at(42), 'Your big brother is gone.')
+  assert.equal(at(45), 'Now you’re older than he ever was.')
   assert.equal(at(72), 'Your son holds his children.')
   assert.equal(storyMessage(110 / 120)!.lines[0], 'Hold each other while you can.')
 })

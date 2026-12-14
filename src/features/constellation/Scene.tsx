@@ -23,7 +23,7 @@ export default function Scene({ people, width, height, progress, afterEnding, re
 
   return <>
     <div className="cl-heavens" aria-hidden="true" style={{
-      opacity: 1 - .64 * farewell - .28 * future,
+      opacity: 1 - .83 * farewell - .28 * future,
       transform: reducedMotion ? undefined : `translateY(${-3 * progress}%) scale(${1 + .065 * future})`,
     }}>
       <NightSky width={width} height={height} />

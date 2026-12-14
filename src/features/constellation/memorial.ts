@@ -12,8 +12,13 @@ export function memorialState(person:Person,progress:number,afterEnding=0) {
   const hold = person.id === 'brother' ? 1.8 : 0
   const duration = person.id === 'brother' ? 3.2 : RISE_SECONDS
   const landedFor = since - hold - duration
+  // His line ends first. Leave an empty space for a beat, then let the
+  // light reappear in the sky as it rises, clear of the finished trail.
+  const absence = person.id === 'brother'
+    ? smooth(since / .55) * (1 - smooth((since - hold) / .8))
+    : 0
   return {
-    since, hold, rise: smooth((since - hold) / duration), landedFor,
+    since, hold, absence, rise: smooth((since - hold) / duration), landedFor,
     landed: landedFor >= 0, cross: smooth(landedFor + 1), distance: smooth(landedFor / 4),
   }
 }

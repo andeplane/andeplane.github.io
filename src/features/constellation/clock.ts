@@ -36,15 +36,16 @@ export function playbackFrame(elapsed: number, duration = MOVIE_SECONDS) {
   return { progress: clamp(elapsed / duration), opacity: smooth(elapsed / 1.2) }
 }
 
-// The arrangement pulls back at 39s, holds at 43–45s, then returns by 51s.
-// Leave the first moment of loss wordless. At 46s the younger sibling turns 41.
-export const TEXT_BUDGET = { cards: 7, words: 37 } as const
+// The music falls away at 39s. Leave the instant his path ends at 43s
+// wordless, then wait for his star to land before reflecting on your age.
+export const TEXT_BUDGET = { cards: 8, words: 43 } as const
 export const CAPTIONS = [
   { from: .6, to: 5, text: 'Mom and Dad were children once.' },
   { from: 5.4, to: 12, text: 'Then they held you.' },
-  { from: 35.4, to: 40.8, text: 'Now you hold your son.' },
-  { from: 43.3, to: 46, text: 'Your brother stays forty.' },
-  { from: 46, to: 53, text: 'Now you’re older than he ever was.' },
+  { from: 35.4, to: 39, text: 'Now you hold your son.' },
+  { from: 39, to: 42.8, text: 'Unfortunately, sometimes people die young.' },
+  { from: 43.5, to: 48, text: 'Your big brother is gone.' },
+  { from: 48.8, to: 55, text: 'Now you’re older than he ever was.' },
   { from: 74, to: 81, text: 'Your son holds his children.' },
   { from: 106, to: 113.5, text: 'Hold each other while you can.' },
 ]

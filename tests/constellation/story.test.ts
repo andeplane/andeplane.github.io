@@ -21,19 +21,37 @@ test('the kindergarten encounter crosses near You once and continues offscreen w
   let closeYears=0
   for(let age=1;age<7;age+=.05) {
     const current=pos(friend.id,age),next=pos(friend.id,age+.05)
-    assert.ok(next.x-current.x>4&&next.x-current.x<5,`the fly-by must keep moving at age ${age}`)
+    assert.ok(next.x-current.x>=2.5&&next.x-current.x<6,`the fly-by must keep moving at age ${age}`)
     assert.ok(Math.abs(current.year-age)<1e-7)
     assert.equal(current.y,pos('self',age).y)
     assert.equal(personAppearance(friend,progressAtAge(age)).distance,0)
     if(Math.abs(current.x-pos('self',age).x)<50)closeYears+=.05
   }
-  assert.ok(closeYears>0&&closeYears<1.3,'a passing encounter must not settle next to You')
+  assert.ok(closeYears>0&&closeYears<2,'a passing encounter must not settle next to You')
   const trail=trailPoints(friend,SAMPLE.indexOf(friend),SAMPLE.length,progressAtAge(3),SAMPLE)
   assert.ok(trail[0].year<0&&trail[0].x<104,'this person had a life before paths crossed')
   assert.equal(personLabelOpacity(friend,progressAtAge(1)),0)
   assert.equal(personLabelOpacity(friend,progressAtAge(6)),0)
   assert.equal(pos(friend.id,14).visible,false)
   assert.ok(Math.abs(pos('childhood-friend',10).x-pos('self',10).x)<50,'the lasting childhood friendship still stays close')
+})
+test('each school crossing bends toward You, while Childhood friend comes close and stays beside You', () => {
+  for (const p of SAMPLE.filter(p => p.motion === 'pass' || p.motion === 'pass-left')) {
+    const direction = p.motion === 'pass' ? 1 : -1
+    const x = (years: number) => direction * (pos(p.id, p.start + years).x - pos('self', p.start).x)
+    assert.ok(Math.abs(x(0)) < 1e-7)
+    for (const side of [-1, 1]) {
+      const near = Math.abs(x(side))
+      const far = Math.abs(x(2 * side) - x(side))
+      assert.ok(far > near + 20, `${p.id} should bend on both sides of the meeting`)
+    }
+    for (let step = -60; step < 60; step++) {
+      assert.ok(x((step + 1) / 20) > x(step / 20), `${p.id} reversed or paused`)
+    }
+  }
+  const gap = (age: number) => pos('childhood-friend', age).x - pos('self', age).x
+  assert.ok(gap(4) > gap(5) + 10 && gap(8) > gap(5) + 10)
+  for (let age = 5; age <= 12; age += .1) assert.ok(gap(age) > 22 && gap(age) < 50)
 })
 test('the prenatal opening contains family, never future acquaintances or their trails',()=>{
   const encounters=SAMPLE.filter(p=>p.exit==='fade'||p.id==='partner'||p.id==='child-partner')

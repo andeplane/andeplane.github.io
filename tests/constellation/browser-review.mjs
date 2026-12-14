@@ -69,6 +69,7 @@ try {
     [844, 390, 100, false], [568, 320, 102, false], [568, 320, 106, false], [568, 320, 111, false],
     [320, 680, 31, true], [320, 680, 102, false], [568, 320, 85, false],
     [844, 390, 8.5, false], [390, 844, 76, false], [844, 390, 125, false],
+    [320, 680, 41, false], [568, 320, 41, false], [390, 844, 44.6, true], [320, 680, 51, false],
   ]) {
     await page.setViewportSize({ width, height })
     await page.goto(`${base}/tests/constellation/review.html?safe&progress=${Math.min(1, seconds / 120)}&future=${Math.max(0, seconds - 120)}${large ? '&large' : ''}`)
@@ -111,13 +112,22 @@ try {
   for (const reduced of [false, true]) {
     await page.goto(`${base}/tests/constellation/review.html?safe${reduced ? '&reduced' : ''}`)
     await page.locator('.cl-sky-svg').waitFor()
-    for (const [second, event] of [[9, 'cradle'], [39, 'cradle'], [44, null], [51, 'memory'], [78, 'cradle']]) {
-      const thread = await page.evaluate(async t => {
+    for (const [second, event] of [[9, 'cradle'], [38, 'cradle'], [41, null], [44, null], [46, null], [51, 'memory'], [78, 'cradle']]) {
+      const { thread, brother, trail } = await page.evaluate(async t => {
         window.showSecond(t)
         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
-        return document.querySelector('[data-thread]')?.dataset.thread ?? null
+        return {
+          thread: document.querySelector('[data-thread]')?.dataset.thread ?? null,
+          brother: document.querySelector('[data-person="brother"]')?.getAttribute('opacity'),
+          trail: document.querySelector('[data-living-trail="brother"]')?.getAttribute('opacity'),
+        }
       }, second)
       assert.equal(thread, reduced ? null : event, `thread at ${second}s`)
+      if (second === 44) {
+        assert.equal(brother, '0', 'the light goes out')
+        assert.ok(Number(trail) > .9, 'the last part of his trail remains visible')
+      }
+      if (second === 41 || second === 46) assert.equal(brother, '1')
       states++
     }
   }

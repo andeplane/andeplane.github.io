@@ -10,7 +10,7 @@ interface Light {
 // outer lights, since a child can be between the parents or beside them.
 const cradles = [
   { start: 5.2, end: 11.8, family: ['dad', 'mom', 'self'] },
-  { start: 35.5, end: 40.8, family: ['self', 'partner', 'child'] },
+  { start: 35.5, end: 39, family: ['self', 'partner', 'child'] },
   { start: 74, end: 81, family: ['child', 'child-partner', 'grandchild-1', 'grandchild-2'] },
 ]
 
@@ -41,8 +41,10 @@ export function Thread({ lights, seconds, id, height, unit }: {
     // Once he has risen, a single thread reaches down to the younger sibling.
     const a = lights.get('brother'), b = lights.get('self')
     if (!a?.visible || !b?.visible) return null
-    const arch = Math.min(height * .28, Math.abs(a.x - b.x) * .55 + 43 * unit)
-    path = `M${a.x} ${a.y} Q${(a.x + b.x) / 2} ${a.y - arch} ${b.x} ${b.y}`
+    // Leave his star sideways, clear of his name. Only lift the curve
+    // on short screens where it would otherwise run through Son.
+    const lift = Math.max(0, 112 * unit - (b.y - a.y))
+    path = `M${a.x} ${a.y} Q${b.x} ${a.y - lift} ${b.x} ${b.y}`
     t = (seconds - 48) / 6
   }
 

@@ -36,6 +36,10 @@ export default function Sky({ people, progress, width, viewHeight, afterEnding, 
     const memorial = memorialState(p, progress, afterEnding)
     const ended = memorial.since >= 0
     const focus = scripted ? attentionOpacity(p, progress) : 1
+    // Fade the moving light at the edge, leaving its trail to pass through.
+    const light = p.motion
+      ? smooth(Math.min(pos.x - 104, 794 - pos.x) / (24 * unit))
+      : scripted ? 1 - memorial.absence : 1
     const opacity = personLabelOpacity(p, progress, people)
     const label = {
       id: p.id, name: personName(p, progress), x: pos.x, y: pos.y, opacity,
@@ -49,7 +53,7 @@ export default function Sky({ people, progress, width, viewHeight, afterEnding, 
     const opening = parent ? Math.min(1, width / 520) * (1 - smooth((seconds - 5) / 5)) : 0
     const recall = ended ? opacity * smooth((seconds - 98) / 2) : 0
     const emphasis = Math.max(opening, recall, p.id === 'self' ? .55 : 0, p.id === 'brother' ? farewell : 0)
-    return { p, pos, a, label, ended, focus, emphasis, memorial }
+    return { p, pos, a, label, ended, focus, emphasis, memorial, light }
   })
   const lights = new Map(stars.map(star => [star.p.id, star.pos]))
   const stable = useRef(new StableLabelLayout())
@@ -157,13 +161,13 @@ export default function Sky({ people, progress, width, viewHeight, afterEnding, 
       })}
     </g>
     <g clipPath="url(#cl-bounds)">
-      {stars.map(({ p, pos, a, focus, emphasis, ended, memorial }) => {
+      {stars.map(({ p, pos, a, focus, emphasis, ended, memorial, light }) => {
         if (!pos.visible || (!ended && abstraction === 1)) return null
         const birth = birthHighlight(p, progress)
         const size = Math.max(.25, Math.min(1.2, pos.scale)) * unit
         const radius = Math.min(a.radius, 3.3) * (1 + emphasis * .32) * size
         const ray = (8 + 7 * emphasis) * size
-        const opacity = pos.opacity * focus * (ended ? 1 : 1 - abstraction)
+        const opacity = pos.opacity * focus * light * (ended ? 1 : 1 - abstraction)
         const shine = Math.max(memorial.cross, emphasis * .85)
         return <g key={p.id} data-person={p.id} opacity={opacity}>
           <circle cx={pos.x} cy={pos.y} r={(a.glowRadius * 1.45 + emphasis * 24) * size} fill={`url(#cl-glow-${p.id})`} />
@@ -176,10 +180,10 @@ export default function Sky({ people, progress, width, viewHeight, afterEnding, 
       })}
     </g>
     {labels.map(label => {
-      const { pos, a, label: item, focus } = stars.find(s => s.p.id === label.id)!
+      const { pos, a, label: item, focus, light } = stars.find(s => s.p.id === label.id)!
       return <g key={label.id} data-label={label.id} opacity={item.opacity * focus}>
         <path d={`M${pos.x} ${pos.y}L${label.leader.x} ${label.leader.y}`}
-          fill="none" stroke={a.label} strokeWidth={.7 * unit} opacity=".42" />
+          fill="none" stroke={a.label} strokeWidth={.7 * unit} opacity={.42 * light} />
         <text className="cl-star-label" x={label.x} y={label.y} fill={a.label} textAnchor="middle"
           strokeWidth={3 * unit} fontSize={label.font}>
           {label.lines.map((line, n) => <tspan key={n} x={label.x} dy={n ? label.lineHeight : 0}>{line}</tspan>)}

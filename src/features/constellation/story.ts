@@ -98,7 +98,11 @@ export function pathX(person: Person, index: number, count: number, age: number,
       if(age>end)return x+28+(-80-x-28)*smooth((age-end)/7)
       return x+28*Math.cos((age-person.start)/(end-person.start)*Math.PI*2)
     }
-    return at(person.start)+(age-person.start)*(person.motion==='pass-left'?-90:90)
+    // Ease the slope on both sides of the crossing. The trail and its
+    // moving light share this bend, and still meet You exactly on time.
+    const years = age - person.start
+    const offset = years * (50 + 40 * smooth(Math.abs(years) / 3.5))
+    return at(person.start) + (person.motion === 'pass-left' ? -offset : offset)
   }
 
   const known = people?.some(p => p.id === 'self') && SAMPLE.some(p => p.id === person.id)
@@ -146,7 +150,7 @@ export function personLabelOpacity(person: Person, progress: number, people=SAMP
     // Let the name leave with the dot instead of pinning it to the screen edge.
     const x=pathX(person,people.indexOf(person),people.length,age,people)
     opacity*=smooth((x-104)/160)*smooth((788-x)/160)
-    if(person.motion!=='weave')opacity*=smooth((160-Math.abs(age-person.start)*90)/70)
+    if (person.motion !== 'weave') opacity *= 1 - smooth((Math.abs(age - person.start) - 1) / .8)
   }
   if(ENCOUNTERS[person.id]||person.motion==='weave')opacity*=smooth((age-person.start+.4)/1.2)
   if(person.end!==null&&since>=0) {
