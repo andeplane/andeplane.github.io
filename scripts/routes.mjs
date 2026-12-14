@@ -53,7 +53,7 @@ const STATIC_ROUTES = [
     path: '/projects',
     title: 'Projects',
     description:
-      'Browser-native simulations and tools: finite elements, molecular dynamics, ray tracing, acoustics and games, each running entirely in a tab.',
+      'Browse simulations, games, tools and hardware by Anders Hafreager. Try the interactive projects and read how they work.',
   },
   {
     path: '/blog',

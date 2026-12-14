@@ -170,11 +170,25 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
-[data-project="la-belle-lucie"] > a,
-[data-project="la-belle-lucie"] > div > a,
-[data-project="yahtzee"] > a,
-[data-project="yahtzee"] > div > a {
+[data-project] > a,
+[data-project] > div > a {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
+}
+
+[data-project] { overflow-wrap: anywhere; }
+
+.screenshot-lightbox {
+  padding-top: max(12px, var(--safe-top));
+  padding-bottom: max(12px, var(--safe-bottom));
+  padding-left: max(12px, var(--safe-left));
+  padding-right: max(12px, var(--safe-right));
+}
+
+@media (max-height: 440px) {
+  .screenshot-lightbox-help { display: none; }
+  .screenshot-lightbox-stage img {
+    max-height: calc(100dvh - 160px - var(--safe-top) - var(--safe-bottom));
+  }
 }

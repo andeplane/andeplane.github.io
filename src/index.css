@@ -1,15 +1,25 @@
 @import "tailwindcss";
 
+/* Inter variable, Latin subset from Fontsource. License in public/fonts/inter/. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/inter/inter-latin.woff2') format('woff2');
+}
+
 @theme {
   --color-background: #0a0a0a;
   --color-surface: #111111;
   --color-surface-2: #1a1a1a;
   --color-border: #2a2a2a;
   --color-text: #e8e8e8;
-  --color-text-muted: #888888;
-  --color-accent: #6366f1;
-  --color-accent-light: #818cf8;
-  --color-accent-hover: #4f46e5;
+  --color-text-muted: #a1a1aa;
+  --color-caption: #bdbdc7;
+  --color-accent: #4f46e5;
+  --color-accent-light: #a5adff;
+  --color-accent-hover: #4338ca;
 
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
@@ -154,115 +164,90 @@ a:hover {
   margin-top: 0.5em;
 }
 
-/* Carousel track slide — distance set per-navigation via custom properties */
-.featured-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.25rem;
-}
-
-@media (max-width: 960px) {
-  .featured-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
-@media (max-width: 640px) {
-  .featured-grid { grid-template-columns: minmax(0, 1fr); }
-}
-
 /* Scrollbar */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: #3a3a3a; }
 
-/* Shared portrait layout for the home and About introductions. */
-.personal-intro {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(220px, 300px);
-  align-items: center;
-  gap: clamp(2rem, 5vw, 4rem);
+/* The same inset values keep the reading column, navigation and footer aligned. */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --gutter: clamp(1rem, 4vw, 1.5rem);
+  scroll-padding-top: calc(var(--safe-top) + 5rem);
+  scroll-padding-bottom: calc(var(--safe-bottom) + 0.75rem);
 }
 
-.personal-intro-copy {
-  grid-column: 1;
-  grid-row: 1;
-  min-width: 0;
-}
-
-.personal-profile {
-  grid-column: 2;
-  grid-row: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.75rem;
-}
-
-.personal-profile-badge {
-  display: block;
-  max-width: 100%;
-}
-
-.personal-profile-badge img {
-  display: block;
-  max-width: 100%;
-  height: auto;
-}
-
-.personal-portrait {
-  display: block;
+.site-content,
+.site-footer {
   width: 100%;
-  height: auto;
-  aspect-ratio: 2 / 3;
-  border-radius: 16px;
-  border: 1px solid var(--color-border);
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-left: max(var(--gutter), var(--safe-left));
+  padding-right: max(var(--gutter), var(--safe-right));
 }
 
-/* On the homepage the portrait is smaller, so featured projects reach the first screen. */
-.personal-intro-home {
-  grid-template-columns: minmax(0, 1fr) minmax(180px, 230px);
+.site-content {
+  flex: 1;
+  padding-block: clamp(1.5rem, 4vw, 3rem) clamp(2.5rem, 6vw, 5rem);
 }
 
-.personal-intro-about {
-  align-items: start;
+.site-footer {
+  padding-bottom: calc(1.5rem + var(--safe-bottom));
 }
 
-@media (max-width: 760px) {
-  .personal-intro {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2rem;
-  }
-
-  .personal-profile {
-    grid-column: 1;
-    grid-row: 1;
-    max-width: 341px;
-  }
-
-  .personal-portrait {
-    width: 180px;
-    max-width: 100%;
-  }
-
-  .personal-intro-copy {
-    grid-row: 2;
-  }
+.site-footer > :first-child {
+  border-top: 1px solid var(--color-border);
+  padding-top: 1.5rem;
 }
 
-@media (max-width: 760px) {
-  .personal-intro-home .personal-portrait {
-    width: 96px;
-    border-radius: 12px;
-  }
+.site-footer .contact {
+  padding-top: 2.5rem;
+  color: var(--color-caption);
 }
+
+.footer-links {
+  display: flex;
+  gap: 0 1.25rem;
+  flex-wrap: wrap;
+  align-items: center;
+  color: var(--color-text-muted);
+  font-size: 0.925rem;
+}
+
+.contact + .footer-links { margin-top: 0.625rem; }
+.footer-links span { margin-left: auto; }
+.footer-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.footer-links svg { width: 1rem; height: 1rem; }
+
+@media (max-width: 40rem) {
+  .footer-links span { width: 100%; margin-top: 1rem; }
+}
+
+:is(.site-header, .site-content, .site-footer) :focus-visible {
+  outline: 2px solid var(--color-accent-light);
+  outline-offset: 3px;
+}
+
+::selection { background: #393598; color: white; }
 
 .button-primary,
 .button-secondary {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.65rem 1.5rem;
+  min-height: 46px;
+  padding: 0.65rem 1.2rem;
   border-radius: 8px;
   font: inherit;
   font-weight: 600;

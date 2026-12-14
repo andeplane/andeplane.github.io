@@ -6,10 +6,12 @@ const project: ProjectMeta = {
   title: 'Atomify',
   description: 'Browser-based molecular dynamics simulator powered by LAMMPS compiled to WebAssembly.',
   tags: ['C++', 'WebAssembly', 'React', 'TypeScript', 'LAMMPS'],
-  liveUrl: 'https://andeplane.github.io/atomify',
+  liveUrl: 'https://andeplane.github.io/atomify/',
   repoUrl: 'https://github.com/andeplane/atomify',
   screenshot: '/projects/atomify/preview.gif',
   longDescription: `
+I started Atomify during my master's because I wanted to see my simulations as they ran. [Read the story of how I built it](/blog/atomify-molecular-dynamics-for-the-rest-of-us).
+
 Atomify brings the gold-standard molecular dynamics engine [LAMMPS](https://www.lammps.org/) directly into the browser — no installation, no backend, no GPU cluster required.
 
 The entire LAMMPS simulation engine is compiled to WebAssembly via Emscripten, running at near-native speed inside a Web Worker so the UI stays responsive. A React + TypeScript front-end wraps a JupyterLite notebook environment, letting users write LAMMPS input scripts, run simulations interactively, and visualise atoms in real time using [omovi](https://github.com/andeplane/omovi).

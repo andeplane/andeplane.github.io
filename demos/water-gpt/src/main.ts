@@ -331,8 +331,14 @@ async function selectMode(m: ModelMode): Promise<void> {
   ready = false;
   gen = null;
   setBusy('Loading the model…');
-  await mode.load();
-  specs = mode.weights();
+  try {
+    await m.load();
+  } catch {
+    if (m === mode) setBusy('Couldn’t load the model. Reload the page to try again.');
+    return;
+  }
+  if (m !== mode) return;
+  specs = m.weights();
   exact = new ExactBackend(specs);
   const facts = $('facts');
   facts.innerHTML = mode
@@ -347,6 +353,10 @@ function setBusy(msg: string | null): void {
   busyEl.hidden = msg === null || chapter !== 2;
   busyEl.textContent = msg ?? '';
   goBtn.disabled = msg !== null;
+  const status = $('model-status');
+  status.hidden = msg === null;
+  status.textContent = msg ?? '';
+  for (const example of $('examples').querySelectorAll('button')) example.disabled = !ready;
 }
 
 async function commission(): Promise<void> {
@@ -444,6 +454,7 @@ let speed: Speed = 'fast';
 for (const b of document.querySelectorAll<HTMLButtonElement>('.speed button')) {
   b.addEventListener('click', () => {
     speed = b.dataset.speed as Speed;
+    if (speed === 'instant' && current) finishCalculation([current, ...queue]);
     for (const o of document.querySelectorAll<HTMLButtonElement>('.speed button')) o.setAttribute('aria-pressed', String(o === b));
   });
 }
@@ -609,14 +620,18 @@ function run2(): void {
     steps.push(...st);
   });
   if (speed === 'instant') {
-    for (const s of steps) s.after?.();
-    const last = [...steps].reverse().find((s) => s.build);
-    if (last && exhibit) showStep(last, 0.6);
-    highlight(null);
+    finishCalculation(steps);
     return;
   }
   queue = steps;
   nextStep();
+}
+
+function finishCalculation(steps: PlayStep[]): void {
+  stopPlayer();
+  for (const s of steps) s.after?.();
+  const last = [...steps].reverse().find((s) => s.build);
+  if (last && exhibit) showStep(last, 0.6);
 }
 
 function showStep(s: PlayStep, dur: number): void {
@@ -895,7 +910,7 @@ const toUp = (e: { clientX: number; clientY: number }) => {
 stageEl.addEventListener(
   'wheel',
   (e) => {
-    if (!exhibit) return;
+    if (!exhibit || (e.target instanceof Element && e.target.closest('#pipe-bar, #circuit-card'))) return;
     const p = toUp(e);
     if (!exhibit.cellAt(p.x, p.y) && !exhibit.zoomed) return;
     e.preventDefault();
@@ -904,7 +919,8 @@ stageEl.addEventListener(
   { passive: false },
 );
 stageEl.addEventListener('pointerdown', (e) => {
-  if (!exhibit) return;
+  // Capturing a control's pointer here redirects its click to the stage.
+  if (!exhibit || (e.target instanceof Element && e.target.closest('#pipe-bar, #circuit-card'))) return;
   const p = toUp(e);
   if (exhibit.minimapClick(p.x, p.y)) return;
   const cell = exhibit.cellAt(p.x, p.y);
@@ -955,14 +971,16 @@ function drawStrip(): void {
     if (t !== mode.stopToken) chars.push(mode.vocab[t]);
     else chars.push('⏎');
   }
-  const bw = 26;
-  const x0 = 26;
+  const count = Math.max(chars.length, stripPos + 2);
+  const narrow = stageEl.clientWidth < 440;
+  const x0 = narrow ? 9 : 26;
+  const bw = Math.min(26, (stageEl.clientWidth - 2 * x0 - 64) / count - 4);
   const y0 = 14 + barH;
   ctx.save();
   ctx.font = `600 10px ui-sans-serif, system-ui, sans-serif`;
   ctx.fillStyle = 'rgba(228, 196, 135, 0.85)';
   ctx.fillText('CONTEXT', x0, y0 + 10);
-  for (let i = 0; i < Math.max(chars.length, stripPos + 2); i++) {
+  for (let i = 0; i < count; i++) {
     const x = x0 + 64 + i * (bw + 4);
     const active = i === stripPos;
     const next = i === stripPos + 1;
