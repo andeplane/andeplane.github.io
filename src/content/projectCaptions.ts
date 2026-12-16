@@ -49,7 +49,7 @@ const cards: Record<string, Card> = {
   'tidal-locking': ['Give a moon a spin and see why it ends up showing the same face to its planet.', 'physics'],
   'tube-sim': ['Strike a tube and watch a pressure wave split as it passes a hole in the side.', 'physics'],
   verdant: ['Guide roots around stones to find water and keep a tomato, cactus or Venus flytrap alive.', 'games'],
-  'water-gpt': ['Ask a tiny GPT to add 23 + 45. Watch simulated water flow through the calculation.', 'physics', 'ai-tools'],
+  'water-gpt': ['I implemented a GPT as a water simulation. Water flowing through valves computes every matrix product.', 'physics', 'ai-tools'],
   'water-logic': ['Add two binary numbers and follow the carry as water jets collide from one bit to the next.', 'physics'],
   'water-tanks': ['See how water levels in glass tanks can add two numbers or take a square root.', 'physics'],
   'webgpu-md': ['How many atoms can your device simulate at once? Try it and measure the speed.', 'physics'],
