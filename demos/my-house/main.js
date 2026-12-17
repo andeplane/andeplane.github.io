@@ -20,7 +20,7 @@ let player = { ...start }, yaw = start.yaw, pitch = -.12
 let freeMouse = false, walking = false, ready = false, dirty = true, touch = false, reachedUpper = false
 let composer, renderer, look, thumb, previous = 0, frame = 0
 const axis = new THREE.Vector2()
-const layers = { ...defaults }
+const layers = { ...defaults, details: true }
 const objects = []
 const fridgeHinge = new THREE.Group()
 const cabinetLight = new THREE.PointLight(0xffbd75, 0.68, 1.3)
@@ -42,11 +42,14 @@ function updateLayers(swinging = false) {
   for (const object of objects) {
     const { layer, action } = object.userData
     object.visible = (layer !== 'permanent' || layers.permanent)
+      && (!object.userData.detail || layers.details)
       && (layer !== 'christmas' || layers.christmas)
       && (!object.userData.needsFurniture || layers.permanent)
       && (action !== 'laundry' || !layers.laundryOpen)
       && (action !== 'vitrineLights' || layers.vitrineOn)
   }
+  byId('details').disabled = !layers.permanent
+  byId('details').checked = layers.permanent && layers.details
   cabinetLight.visible = layers.permanent && layers.vitrineOn
   for (const { button, labels, key } of interactions) {
     button.querySelector('span').textContent = labels[Number(layers[key])]
@@ -284,7 +287,7 @@ byId('resume').addEventListener('click', event => {
   menu.close()
   begin(event)
 })
-for (const layer of ['permanent', 'christmas']) {
+for (const layer of ['permanent', 'details', 'christmas']) {
   const input = byId(layer)
   input.checked = layers[layer]
   input.addEventListener('change', () => {
