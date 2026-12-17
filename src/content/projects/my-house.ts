@@ -4,7 +4,7 @@ const project: ProjectMeta = {
   slug: 'my-house',
   date: '2026-12-17',
   title: 'My house',
-  description: 'I filmed a walk around each floor of my house. Now you can walk up the stairs between them in your browser.',
+  description: 'Walk through two floors and out into the garden, then switch on Christmas to see the house in December.',
   tags: ['Three.js', 'Blender', '3D', 'WebGL'],
   liveUrl: '/demos/my-house/',
   repoUrl: 'https://github.com/andeplane/andeplane.github.io/tree/main/demos/my-house',
@@ -13,7 +13,7 @@ const project: ProjectMeta = {
   longDescription: `
 I wanted to turn my living room into a cave on Apple Vision Pro. Before I could test where a passage might fit, I needed a copy of the room I could walk around on my Mac. Then I filmed the upstairs too.
 
-## Where the two videos meet
+## Joining the floors
 
 I gave Codex a phone walkthrough of each floor and the floor plans. The plans gave us the shape of the rooms. The videos showed where the furniture went, which way the stairs rose and what you could see through each doorway. We built the walls, furniture and fittings with Python scripts in Blender.
 
@@ -27,7 +27,9 @@ One detail I wanted to get right was the pirate scene in the bunk room. We pause
 
 The browser loads a single 3D model in Three.js. Click inside to look around with the mouse and use **WASD** to walk. On a phone, drag to look and use the thumb control to move.
 
-The kitchen, some furniture and a few walls hidden from the camera are estimates. I left the internal doors open, tidied away loose things and left the downstairs bathroom closed because the videos didn't show its interior. The result is a reconstruction for exploring, with plenty of small differences from the house itself.
+A second walk with the camera took me into the downstairs bathroom and out into the garden. I also spotted a tall cabinet we had invented in the kitchen corner. That corner now has a worktop and a dishwasher. Open the fridge, look behind the sliding doors in the bathroom or try the light in the glass cabinet.
+
+Use **Rooms & layers** to move between rooms or switch off everyday objects. Christmas has its own switch. You can visit the garden in either season. The garden boundary, furniture sizes and parts of the house hidden from the camera are still estimates.
 `,
 }
 

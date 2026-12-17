@@ -29,7 +29,7 @@ const cards: Record<string, Card> = {
   fyrlysar: ['Point your phone at the Norwegian coast to identify lighthouses in the camera view.', 'other'],
   grover: ['See how two reflections make the right answer stand out in a quantum search.', 'physics', 'computer-science'],
   'hook-havok': ['Swing from ledge to ledge with friends in a ruined cathedral lit by lanterns.', 'games'],
-  'my-house': ['Walk through two floors of my house, rebuilt from a pair of phone videos and floor plans.', 'other'],
+  'my-house': ['Walk through two floors and the garden, rebuilt from phone videos and floor plans.', 'other'],
   'interval-trainer': ['Listen for the next note, name the interval and watch the sound waves overlap.', 'games'],
   ising: ['Turn down the temperature and watch millions of tiny magnets start to line up.', 'physics'],
   kiwi: ['Explore a three-wheeled home robot in 3D and compare three ways to give it sight.', 'hardware'],
