@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!--shell:head-->
+  </head>
+  <body>
+    <!--shell:header-->
+    <main class="chapter" id="content">
+      <!--shell:title-->
+
+      <p>Every engine so far has had plumbing: tanks, pumps, turbines, valves, an injector. A solid rocket motor has none of it. It is a tube packed with a rubbery solid that already contains both the fuel and the oxygen it needs, with a nozzle at one end. Light the inside and it burns until it is gone.</p>
+      <p>The Space Shuttle's boosters show what that solid is. By mass, <span class="num" data-fact="ap-share"></span> was ammonium perchlorate, a salt that gives off oxygen as it decomposes. <span class="num" data-fact="al-share"></span> was fine aluminium powder, the main fuel. <span class="num" data-fact="fe-share"></span> was iron oxide, which speeds up the burning, and the remaining <span class="num" data-fact="binder-share"></span> was a synthetic rubber and the epoxy that cured it.<sup class="cite"><a href="#src-5">5</a></sup> The rubber burns too, but its main job is to hold the powder together, the way the rubber in an eraser holds it in one piece.</p>
+      <p>With no valves there seems to be nothing to control, yet a booster's thrust follows a planned curve for two minutes. The plan is cast into the propellant itself. Start with the simplest motor there is.</p>
+
+      <aside class="predict" data-id="bore" data-answer="c" data-next="Locked in. Light the round bore in the first experiment and watch the thrust.">
+        <p class="predict-kicker">Predict first</p>
+        <p class="predict-q">A motor has a plain round hole down the middle of its propellant. As it burns, its thrust will…</p>
+        <ul class="options">
+          <li><button type="button" data-opt="a">fall steadily, because the propellant is being used up.</button></li>
+          <li><button type="button" data-opt="b">stay the same.</button></li>
+          <li><button type="button" data-opt="c">rise, because the burning surface grows.</button></li>
+          <li><button type="button" data-opt="d">rise and then fall in a hump.</button></li>
+        </ul>
+        <div class="predict-after" hidden>
+          <p>It rises, all the way to the end. The hole widens as it burns, so the burning surface around it grows, and the motor makes more gas every second. How much propellant is left does not matter; how much surface is burning does. Running low on fuel means less only when the fuel is what you are throttling.</p>
+        </div>
+      </aside>
+
+      <h2>It burns only where it can see the flame</h2>
+      <p>The propellant does not burn all at once. It burns only on its exposed surface, and that surface moves into the solid at a steady pace, always square to itself, like ice melting from the outside of a block. For the Shuttle propellant the surface moved at <span class="num" data-fact="burn-rate"></span> when the pressure in the chamber was <span class="num" data-fact="burn-rate-pressure"></span>:<sup class="cite"><a href="#src-3">3</a>,<a href="#src-4">4</a></sup> about a centimetre a second.</p>
+      <p>So the gas the motor makes every second is simple to write down: the area of the burning surface, times how fast it recedes, times the density of the solid, <span class="num" data-fact="density"></span>.<sup class="cite"><a href="#src-5">5</a></sup> That is the whole control system. There is no throttle valve. The only throttle is the area of the burning surface, and it is fixed on the day the propellant is cast.<sup class="cite"><a href="#src-8">8</a></sup></p>
+
+      <figure class="plate" id="grain">
+        <div class="plate-head">
+          <h3 class="plate-title">Burn a grain</h3>
+          <span class="plate-fig">Experiment 9.1</span>
+        </div>
+        <div class="plate-stage" data-label="The cross-section of a solid rocket motor: a round case full of grey propellant with a hole down the middle. When lit, the hole grows outward and the burning surface glows. Beside it, thrust is plotted against time as the motor burns."></div>
+        <div class="plate-readouts"></div>
+        <div class="plate-controls"></div>
+        <figcaption><strong>Try this.</strong> Light the round bore and watch the thrust climb as the hole widens. Then switch to the star: its curve stays almost flat, and the previous one stays on the graph as a dashed line to compare. Give the star more points, then fewer, and look at the corners left against the case when the points meet it: those slivers burn out slowly and make the weak tail at the end. The motor is 0.6 m across and 2 m long; for each shape the throat is sized for an average chamber pressure close to the Shuttle booster's.</figcaption>
+      </figure>
+
+      <h2>The shape of the hole is the throttle program</h2>
+      <p>The surface moves outward the same distance everywhere, so everything depends on the shape it starts from.</p>
+      <ul>
+        <li><strong>Round bore.</strong> The circle grows and its perimeter with it. Thrust rises all the way: a <em>progressive</em> motor. In the experiment the pressure nearly triples.</li>
+        <li><strong>Star.</strong> A star-shaped hole starts with a lot of edge around a small hole. As it burns, the points round off and lose length while the whole shape grows. The two effects nearly cancel: a <em>neutral</em> motor.</li>
+        <li><strong>Slots.</strong> Slots cut into the grain add surface early, then burn away, putting a burst of thrust at the start.</li>
+        <li><strong>End burner.</strong> No hole at all. Only the back face burns, like a cigarette. The area never changes, so the thrust is constant, but small, for a long time.</li>
+      </ul>
+      <p>The Shuttle booster used this on purpose. Its forward segment had an <span data-fact="star-points"></span> cut into it; the segments behind it had plain tapered bores.<sup class="cite"><a href="#src-2">2</a></sup> The star gave a lot of burning surface at liftoff, when the vehicle was heaviest. It burned out <span data-fact="star-burnout"></span> into the flight,<sup class="cite"><a href="#src-2">2</a></sup> and the thrust eased off while the vehicle climbed through the thick, fast-moving air where the loads on it are largest. A throttle program, cast in rubber long before launch day.</p>
+
+      <h2>The pressure sets itself</h2>
+      <p>How fast the surface recedes depends on the pressure in the chamber: higher pressure pushes the flame closer to the surface and heats it faster. Measured burn rates follow a power law, the rate rising as the pressure to the power <x-tex>n</x-tex>, and for a propellant like the Shuttle's <x-tex>n</x-tex> is <span data-fact="exponent"></span>.<sup class="cite"><a href="#src-6">6</a></sup></p>
+      <p>That makes a loop. More pressure makes the solid burn faster, which makes more gas, which raises the pressure. What stops it is the nozzle. Its throat is choked, as in <a href="~/nozzle/">chapter 4</a>, so the gas it lets out grows in direct proportion to the pressure. The gas made grows only as the pressure to the one-third. The two curves cross at one pressure, and the chamber settles there within a fraction of a second.</p>
+
+      <figure class="plate" id="balance">
+        <div class="plate-head">
+          <h3 class="plate-title">Why it cannot be too eager</h3>
+          <span class="plate-fig">Experiment 9.2</span>
+        </div>
+        <div class="plate-stage" data-label="Left: two curves against chamber pressure, the gas made by the burning surface and the gas leaving through the throat, crossing at the running pressure; arrows show which way the pressure is pushed. Right: the chamber pressure against time after the burning area changes."></div>
+        <div class="plate-readouts"></div>
+        <div class="plate-controls"></div>
+        <figcaption><strong>Try this.</strong> A motor runs at 5 MPa, and its burning area suddenly grows by 10%, as it might if the grain cracked. With <x-tex>n</x-tex> at a third the pressure rises a little and settles. Raise <x-tex>n</x-tex> toward 1 and run it again: the curves cross further and further out, and the case gives way. Past 1, look at the arrows: they point away from the crossing, and even a small cut in area puts the flame out. The case here is built for 10 MPa, a figure chosen for the experiment.</figcaption>
+      </figure>
+
+      <p>This is why <x-tex>n</x-tex> must stay well below 1. With <x-tex>n</x-tex> about a third, 10% more burning area gives <span class="num" data-model="rise-034"></span> more pressure. With <x-tex>n = 0.9</x-tex>, the same 10% gives <span class="num" data-model="rise-09"></span> more. Above 1 there is no steady pressure at all: a small rise feeds itself until the case bursts. Propellant chemists work hard to keep <x-tex>n</x-tex> low.</p>
+
+      <h2>What it buys, and what it costs</h2>
+      <p>Solids are dense, keep for years, and need nothing at launch but a spark. They give enormous thrust from a compact package. Each Shuttle booster carried <span class="num" data-fact="propellant-mass"></span> of propellant<sup class="cite"><a href="#src-4">4</a></sup> and pushed with up to <span class="num" data-fact="max-thrust"></span> at sea level,<sup class="cite"><a href="#src-3">3</a>,<a href="#src-4">4</a></sup> reaching full thrust <span class="num" data-fact="rise-time"></span> after ignition.<sup class="cite"><a href="#src-2">2</a></sup> The two boosters gave <span data-fact="thrust-share"></span> of the thrust at liftoff.<sup class="cite"><a href="#src-1">1</a></sup> The boosters of NASA's Space Launch System are of the same kind, with <span data-fact="sls-segments"></span> segments instead of four and <span class="num" data-fact="sls-more"></span> more propellant: each pushes with <span class="num" data-fact="sls-thrust"></span>, burns <span data-fact="sls-flow"></span> of propellant a second, and runs for <span class="num" data-fact="sls-burn"></span>.<sup class="cite"><a href="#src-7">7</a></sup></p>
+      <p>The price comes in three parts. The exhaust is slower: the Shuttle booster's specific impulse in vacuum was <span class="num" data-fact="isp-vac"></span>,<sup class="cite"><a href="#src-3">3</a>,<a href="#src-4">4</a></sup> while the Shuttle's own hydrogen main engines reach <span class="num" data-fact="rs25-isp"></span>.<sup class="cite"><a href="#src-10">10</a></sup> Once lit, a solid cannot be shut down, and it cannot be throttled except by the shape already cast into it. And steering needs the whole nozzle to tilt: the Shuttle's sat on a flexible bearing and swivelled by up to <span class="num" data-fact="swivel"></span>.<sup class="cite"><a href="#src-1">1</a>,<a href="#src-2">2</a></sup></p>
+      <p>Then there is the case. In a solid motor the case is the combustion chamber, so every part of it holds chamber pressure for the whole burn: on average <span class="num" data-fact="web-pressure"></span> in the Shuttle booster, peaking near <span class="num" data-fact="max-pressure"></span> just after ignition.<sup class="cite"><a href="#src-3">3</a>,<a href="#src-4">4</a></sup> Each Shuttle booster's case was built in <span data-fact="segments"></span> segments,<sup class="cite"><a href="#src-2">2</a></sup> and every joint between them had to seal against hot gas at that pressure for two minutes.</p>
+      <p data-needs="challenger" hidden>On 28 January 1986, on a cold morning, a seal in a joint between two segments of Challenger's right booster failed, and hot gas escaped through it. The vehicle broke up 73 seconds after launch and seven people died.<sup class="cite"><a href="#src-11">11</a></sup></p>
+      <p>Simple to describe is not the same as easy to build.</p>
+      <p>Between solids and liquids sits the hybrid: a solid fuel, often a rubber, with a liquid or gas oxidizer flowed down its port. One valve throttles it and shuts it off, but the fuel burns only as fast as its vapour mixes with the oxidizer flowing past, which is slow and hard to scale up, so hybrids have stayed small.</p>
+
+      <section class="equation" aria-labelledby="eq-title">
+        <h2 id="eq-title">The one equation</h2>
+        <x-tex block>P_c = \left(a\,\rho_p\,c^{*}\,\frac{A_b}{A_t}\right)^{\frac{1}{1-n}}</x-tex>
+        <x-tex block>F = C_F\,P_c\,A_t</x-tex>
+        <ul class="symbols">
+          <li><span><x-tex>P_c</x-tex></span><span>Chamber pressure, where gas made equals gas leaving. The pressure readout in both experiments.</span></li>
+          <li><span><x-tex>A_b</x-tex></span><span>Burning area: the perimeter of the hole times the length of the grain. Set by the shape in experiment 9.1, and changing as it burns.</span></li>
+          <li><span><x-tex>n</x-tex></span><span>The pressure exponent in the burn rate <x-tex>r = a P_c^{\,n}</x-tex>, where <x-tex>a</x-tex> is fixed by the propellant. The first slider in experiment 9.2.</span></li>
+          <li><span><x-tex>A_t</x-tex></span><span>Throat area of the nozzle. A bigger throat lets gas out more easily and lowers the pressure.</span></li>
+          <li><span><x-tex>\rho_p</x-tex></span><span>Density of the propellant.</span></li>
+          <li><span><x-tex>c^{*}</x-tex></span><span>Characteristic velocity, fixed by the propellant: how much pressure its hot gas gives for each kilogram per second through each square metre of throat.</span></li>
+          <li><span><x-tex>C_F</x-tex></span><span>Thrust coefficient of the nozzle, about 1.7 in vacuum for one like the Shuttle booster's. Thrust follows pressure.</span></li>
+        </ul>
+      </section>
+
+      <details class="derivation">
+        <summary>Show the maths: the steady pressure, why n must be below 1, and how the surface moves</summary>
+        <div class="derivation-body">
+          <p>The burning surface recedes at <x-tex>r = aP_c^{\,n}</x-tex>, sweeping a volume <x-tex>A_b r</x-tex> of solid every second, so the gas made is<sup class="cite"><a href="#src-9">9</a></sup></p>
+          <x-tex block>\dot m_{\text{gen}} = \rho_p A_b\, a P_c^{\,n}.</x-tex>
+          <p>The gas leaving through a choked throat is proportional to the chamber pressure. Writing the constant as a characteristic velocity <x-tex>c^*</x-tex>,<sup class="cite"><a href="#src-8">8</a></sup></p>
+          <x-tex block>\dot m_{\text{out}} = \frac{P_c A_t}{c^*}, \qquad c^* = \frac{\sqrt{R T_c}}{\Gamma}, \quad \Gamma = \sqrt{\gamma}\left(\frac{2}{\gamma+1}\right)^{\frac{\gamma+1}{2(\gamma-1)}}.</x-tex>
+          <p>In a steady chamber the two are equal (the gas that fills the space left by the burned solid is a few tenths of a percent and is dropped):</p>
+          <x-tex block>\rho_p A_b a P_c^{\,n} = \frac{P_c A_t}{c^*} \;\Longrightarrow\; P_c = \left(a\rho_p c^*\frac{A_b}{A_t}\right)^{1/(1-n)}.</x-tex>
+          <p><strong>Stability.</strong> Raise the pressure by a small fraction <x-tex>\epsilon</x-tex>. The gas made grows by <x-tex>n\epsilon</x-tex>, the gas leaving by <x-tex>\epsilon</x-tex>, so the net gas into the chamber changes by <x-tex>(n-1)\epsilon</x-tex>. That pulls the pressure back only if <x-tex>n &lt; 1</x-tex>. With the gas stored in a chamber of volume <x-tex>V</x-tex>,</p>
+          <x-tex block>\frac{V}{RT_c}\frac{dP_c}{dt} = \rho_p A_b a P_c^{\,n} - \frac{P_c A_t}{c^*},</x-tex>
+          <p>and a small disturbance dies away with time constant <x-tex>\tau = V / \left(A_t c^* \Gamma^2 (1-n)\right)</x-tex>, which is positive only for <x-tex>n &lt; 1</x-tex> and grows without limit as <x-tex>n</x-tex> approaches 1. Experiment 9.2 integrates this equation.</p>
+          <p><strong>Sensitivity.</strong> Differentiating the steady pressure, <x-tex>dP_c/P_c = \frac{1}{1-n}\,dA_b/A_b</x-tex>. With <x-tex>n = 0.34</x-tex> an area change is amplified 1.5 times; with <x-tex>n = 0.9</x-tex>, ten times.</p>
+          <p><strong>Thrust.</strong> Dividing the thrust equation <x-tex>F = \dot m v_e + (p_e - p_a)A_e</x-tex> by <x-tex>P_c A_t</x-tex> defines the thrust coefficient, so <x-tex>F = C_F P_c A_t</x-tex> with <x-tex>C_F = C_{F,\text{vac}} - \varepsilon\, p_a/P_c</x-tex>, where <x-tex>\varepsilon = A_e/A_t</x-tex>. Specific impulse is <x-tex>C_F c^*/g_0</x-tex>. The experiment uses <x-tex>c^* = 1540</x-tex> m/s and <x-tex>C_{F,\text{vac}} = 1.71</x-tex>, which give the Shuttle booster's <x-tex>268</x-tex> s in vacuum.</p>
+          <p><strong>Burnback.</strong> The surface moves the same distance <x-tex>w</x-tex> everywhere, square to itself (Huygens' principle). So after a web <x-tex>w</x-tex> has burned, the port is every point within <x-tex>w</x-tex> of the original port. The experiment lays the cross-section on a 2.5 mm grid, works out once for each shape how far each cell is from the original port, and counts cells: the burned area <x-tex>A(w)</x-tex> is the area of cells nearer than <x-tex>w</x-tex>, and the perimeter is its rate of change, <x-tex>dA/dw</x-tex>. Then it marches in time with <x-tex>dw/dt = aP_c^{\,n}</x-tex>. For a round bore the march can be checked by hand: <x-tex>A_b = 2\pi\rho L</x-tex> gives <x-tex>d\rho/dt = C\rho^m</x-tex> with <x-tex>m = n/(1-n)</x-tex>, which integrates to a closed form for the burn time.</p>
+        </div>
+      </details>
+
+      <aside class="limits">
+        <h3>What these models leave out</h3>
+        <p>The pressure is taken as the same everywhere in the chamber and always in balance; in a long, narrow port the gas rushing past the surface makes it burn faster near the nozzle end, and the head end runs at higher pressure. The real Shuttle motor took <span data-fact="rise-time"></span> to reach full thrust; here it is instant. The throat is taken as fixed, though in a real motor it erodes and widens during the burn. The burn rate here does not depend on the propellant's temperature, though a warm motor burns faster. <x-tex>C_F</x-tex> and <x-tex>c^*</x-tex> are constant, so the weak tails at the end, below about 1 MPa, are only roughly right, and the burn is stopped at 0.3 MPa. A real grain is three-dimensional, tapered and segmented; here it is one cross-section repeated along its length. In experiment 9.2 the chamber's refilling time is a chosen round figure.</p>
+      </aside>
+
+      <section class="check">
+        <h2>Check yourself</h2>
+        <p>Three questions that need the idea, not the wording.</p>
+
+        <div class="check-q" data-id="throat" data-answer="b">
+          <p>You fit a nozzle with a throat twice as large to the same motor. What happens?</p>
+          <ul class="options">
+            <li><button type="button" data-opt="a">The pressure halves, the thrust stays the same, and it burns for as long as before.</button></li>
+            <li><button type="button" data-opt="b">The pressure falls to about a third, the thrust to about 70%, and it burns longer.</button></li>
+            <li><button type="button" data-opt="c">More gas gets out, so the thrust rises and it burns out sooner.</button></li>
+          </ul>
+          <div class="check-why" hidden><p>Pressure goes as <x-tex>(A_b/A_t)^{1/(1-n)}</x-tex>, so doubling the throat with <x-tex>n = 0.34</x-tex> divides it by <x-tex>2^{1.52}</x-tex>: 35% of what it was. Thrust is <x-tex>C_F P_c A_t</x-tex>: 0.35 × 2 = 0.70. At lower pressure the surface recedes more slowly, so the burn lasts about 1.4 times as long.</p></div>
+        </div>
+
+        <div class="check-q" data-id="exponent" data-answer="c">
+          <p>A chemist offers a propellant whose burn rate rises as the pressure to the power 1.2. Why would no one build a motor with it?</p>
+          <ul class="options">
+            <li><button type="button" data-opt="a">It burns too slowly to be useful.</button></li>
+            <li><button type="button" data-opt="b">It would need a larger nozzle.</button></li>
+            <li><button type="button" data-opt="c">It has no steady pressure: any small rise makes gas faster than the throat lets it out.</button></li>
+          </ul>
+          <div class="check-why" hidden><p>With <x-tex>n &gt; 1</x-tex>, gas made grows faster with pressure than gas leaving. A small rise in pressure makes more gas than the nozzle can pass, which raises the pressure further, until the case bursts; a small fall does the opposite and the flame goes out. Stable burning needs <x-tex>n &lt; 1</x-tex>.</p></div>
+        </div>
+
+        <div class="check-q" data-id="star" data-answer="a">
+          <p>The star in the Shuttle booster's forward segment burned out <span data-fact="star-burnout"></span> after liftoff. Why was that a feature and not a flaw?</p>
+          <ul class="options">
+            <li><button type="button" data-opt="a">It cut thrust while the vehicle was going through the thickest, fastest air, where the loads on it were largest.</button></li>
+            <li><button type="button" data-opt="b">It saved propellant for the end of the burn.</button></li>
+            <li><button type="button" data-opt="c">It let the crew shut the boosters down early if needed.</button></li>
+          </ul>
+          <div class="check-why" hidden><p>The star gave maximum burning area, and thrust, at liftoff when the vehicle was heaviest. When it was gone, the thrust eased off just as the air loads peaked, and the tapered bores carried on. Nobody can shut a solid down; the throttle program was cast into the grain.</p></div>
+        </div>
+      </section>
+
+      <section class="handover">
+        <h2>What you can now explain</h2>
+        <p>A solid motor needs no valves because the propellant's shape and its burn-rate law do the valves' job. The chamber pressure settles where gas made equals gas leaving, which works only because the burn rate rises more slowly than the pressure. The burning area then writes the thrust curve, and the shape of the hole is the throttle program, set at the factory.</p>
+        <p>Solids and big liquid engines both spend their lives pushing through air for a few minutes. Most rocket engines that fire in space never meet air at all, and some must light dozens of times over years. That changes almost everything about what a good engine is.</p>
+      </section>
+
+      <!--shell:pager-->
+
+      <section class="sources" aria-labelledby="sources-title">
+        <h2 id="sources-title">Sources</h2>
+        <ol>
+          <li id="src-1">NASA Marshall Space Flight Center, “Space Shuttle Propulsion Systems” fact sheet, 2005. Booster propellant and weights, nozzle swivel, share of liftoff thrust. <a href="https://www.nasa.gov/wp-content/uploads/2016/08/174533main_shuttle_propulsion.pdf">nasa.gov</a></li>
+          <li id="src-2">National Park Service and NASA, Historic American Engineering Record HAER No. TX-116, Space Transportation System, Part V, “Solid Rocket Booster and Reusable Solid Rocket Motor”. Segments (p. 364), grain shapes (p. 365), nozzle and flexible bearing (p. 366), rise to full thrust and burnout of the forward segment (p. 382). <a href="https://www.nasa.gov/sites/default/files/files/5.pdf">nasa.gov</a></li>
+          <li id="src-3">Thiokol Corporation, “RSRM-II (360W011) Final Report: Ballistics Mass Properties (STS-35)”, TWR-17550-10, 1991. Burn rate, chamber pressures, thrust and specific impulse. <a href="https://ntrs.nasa.gov/citations/19910010890">ntrs.nasa.gov</a></li>
+          <li id="src-4">A. S. Drendel and M. C. Richards (Thiokol), “RSRM-9 (360L009) Final Report: Ballistics Mass Properties”, TWR-17548-10, 1990. Burn and action times, pressures, thrust, specific impulse, propellant weights. <a href="https://ntrs.nasa.gov/citations/19900016748">ntrs.nasa.gov</a></li>
+          <li id="src-5">F. A. Anderson and W. R. West (JPL), “Alternate Propellant Program, Phase I Final Report”, JPL Publication 79-29 (NASA-CR-158815), 1979. Composition, density, flame temperature and characteristic velocity of the Shuttle booster propellant (Tables 2-1 and 3-1). <a href="https://ntrs.nasa.gov/api/citations/19790020174/downloads/19790020174.pdf">ntrs.nasa.gov</a></li>
+          <li id="src-6">M. Byington (Atlantic Research Corporation), “Final Report for the NASA Reload Program”, NAS8-38668, 1993. Burn-rate laws for PBAN propellants with 86% solids (pressure exponent 0.34). <a href="https://ntrs.nasa.gov/api/citations/19940032938/downloads/19940032938.pdf">ntrs.nasa.gov</a></li>
+          <li id="src-7">NASA, “Space Launch System Solid Rocket Booster”. <a href="https://www.nasa.gov/reference/space-launch-system-solid-rocket-booster/">nasa.gov</a></li>
+          <li id="src-8">NASA Glenn Research Center, “Solid Rocket Engine” and “Rocket Thrust Summary”. Gas production proportional to the burning area; choked flow; thrust. <a href="https://www.grc.nasa.gov/www/k-12/airplane/srockth.html">grc.nasa.gov</a>, <a href="https://www.grc.nasa.gov/www/k-12/airplane/rktthsum.html">grc.nasa.gov</a></li>
+          <li id="src-9">K. Niemeyer (Oregon State University), <cite>Rocket Propulsion</cite> course notes, “Solid rockets”. The equilibrium pressure and the condition n &lt; 1. <a href="https://kyleniemeyer.github.io/rocket-propulsion/chemical-rockets/solid-rockets">kyleniemeyer.github.io</a></li>
+          <li id="src-10">L3Harris (Aerojet Rocketdyne), “RS-25 Propulsion System” specification sheet, July 2024. Vacuum specific impulse 452.3 s. <a href="https://www.l3harris.com/sites/default/files/2024-07/l3harris-ar-rs-25-spec-sheet.pdf">l3harris.com</a></li>
+          <li id="src-11" data-needs="challenger" hidden>Presidential Commission on the Space Shuttle Challenger Accident, <cite>Report</cite>, Vol. 1, Chapter IV, “The Cause of the Accident”, 1986. <a href="https://www.nasa.gov/history/rogersrep/v1ch4.htm">nasa.gov</a></li>
+        </ol>
+      </section>
+    </main>
+    <!--shell:footer-->
+    <script type="module" src="/src/chapters/solid-boosters/main.ts"></script>
+  </body>
+</html>

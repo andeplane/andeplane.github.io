@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!--shell:head-->
+  </head>
+  <body>
+    <!--shell:header-->
+    <main class="chapter" id="content">
+      <!--shell:title-->
+
+      <p>Hold a paper cup of water over a candle and the paper does not burn, as long as there is water in it. The water takes heat away as fast as the flame delivers it, and the paper never gets hot enough to catch fire.</p>
+      <p>A rocket chamber is that cup at a scale that is hard to believe. The propellants in the Space Shuttle main engine burned at more than <span class="num">3,315 °C</span>, over <span class="num">6,000 °F</span>.<sup class="cite"><a href="#src-1">1</a></sup> GRCop-84, a copper alloy NASA developed for chamber linings, is usable up to about <span class="num">700 °C</span>.<sup class="cite"><a href="#src-2">2</a></sup> No metal could simply sit in that gas. The wall survives only because it is cooled faster than it is heated.</p>
+      <p>How that works holds a surprise about what makes a good wall. First, a guess.</p>
+
+      <aside class="predict" data-id="thick" data-answer="c" data-next="Locked in. The thickness slider in the first experiment settles it.">
+        <p class="predict-kicker">Predict first</p>
+        <p class="predict-q">An engineer doubles the thickness of a cooled chamber wall, to be safe. Same flame, same coolant. What happens to the temperature of the face that touches the flame?</p>
+        <ul class="options">
+          <li><button type="button" data-opt="a">It falls: more metal shields it.</button></li>
+          <li><button type="button" data-opt="b">It stays the same: only the flame and the coolant matter.</button></li>
+          <li><button type="button" data-opt="c">It rises.</button></li>
+        </ul>
+        <div class="predict-after" hidden>
+          <p>It rises. The coolant holds the far face cool, and the heat has to cross the metal to get there. A thicker wall is a bigger resistance, so a bigger share of the temperature drop sits inside the metal, and the face toward the flame climbs. The heat flux falls a little, but not nearly enough to make up for it.</p>
+        </div>
+      </aside>
+
+      <h2>A wall between a fire and a river</h2>
+      <p>Picture a slice through the chamber wall. A thin layer of gas clings to the metal, slowed by friction. Heat has to cross that layer, then the metal, then a thin layer of coolant, before the flowing coolant carries it away.</p>
+      <p>Each of the three resists the flow of heat, like three resistors in a row. The same heat passes through all of them, so the temperature drops across each in proportion to its resistance. The gas layer has by far the largest, which is lucky: most of the drop from flame to coolant happens in the gas, before the heat reaches the metal. What decides whether the wall survives is the temperature left at its hot face.<sup class="cite"><a href="#src-4">4</a></sup></p>
+
+      <figure class="plate" id="wall">
+        <div class="plate-head">
+          <h3 class="plate-title">A slice of chamber wall at the throat</h3>
+          <span class="plate-fig">Experiment 7.1</span>
+        </div>
+        <div class="plate-stage" data-label="A cut through a chamber wall: hot gas on the left, a gas film, the metal wall, a coolant film and the coolant on the right. A line shows the temperature falling across them, with a dashed line at the wall material's limit. A bar below shows how the total temperature drop is shared between the gas film, the wall and the coolant film."></div>
+        <div class="plate-readouts"></div>
+        <div class="plate-controls"></div>
+        <figcaption><strong>Try this.</strong> Make the wall thicker and watch its hot face climb toward the dashed limit. Then switch to the 1960s tube alloy: it conducts a tenth as well, and its hot face shoots past its limit at any thickness. Find a way to save it with coolant flow and film cooling. The films and the wall are drawn wider than to scale; the wall's width grows with its thickness.</figcaption>
+      </figure>
+
+      <p>A thicker wall sounds safer. But the metal is one of the resistances: the more of it there is, the more of the temperature drop sits inside it, and the hot face rises above the coolant-held cold face by that drop. In the experiment, going from <span class="num">0.7 mm</span> to <span class="num">2 mm</span> of GRCop-84 lifts the hot face from <span class="num" data-fact="thin-hot">860 K</span> to <span class="num" data-fact="thick-hot">1,100 K</span>, past the alloy's limit. Chamber liners are thin on purpose.</p>
+
+      <h2>Why copper</h2>
+      <p>The same reasoning picks the material. A wall needs to pass heat on quickly more than it needs to withstand heat. GRCop-84 conducts <span class="num">305</span> to <span class="num">320</span> watts per metre per kelvin, 75 to 84 percent of pure copper's <span class="num">397</span>.<sup class="cite"><a href="#src-2">2</a></sup><sup class="cite"><a href="#src-3">3</a></sup> The tubes of the hydrogen example engine in NASA's 1967 design handbook had walls whose conductivity, worked out from the handbook's own temperatures, was <span class="num">28.8</span>, about a tenth as much.<sup class="cite"><a href="#src-4">4</a></sup> The handbook's engine got away with it because its gas delivered about <span data-fact="a2-share">half</span> the heat transfer of the experiment's starting setting, and its tube walls were a fifth of a millimetre thick.</p>
+      <p>The Shuttle main engine's chamber liner was NARloy-Z, with cooling channels milled into it.<sup class="cite"><a href="#src-5">5</a></sup> NASA Glenn developed GRCop-84 for liners; in a typical hydrogen-fuelled engine its hot face runs at 400 to 600&nbsp;°C.<sup class="cite"><a href="#src-2">2</a></sup> Its successor, GRCop-42, conducts 5 to 8 percent better and has been run with its hot wall at <span class="num">727 °C</span> in chambers made by 3D printing.<sup class="cite"><a href="#src-6">6</a></sup></p>
+
+      <h2>The throat is the hardest place</h2>
+      <p>Heat does not arrive evenly. How much the gas hands to the wall depends mostly on how much gas sweeps past each square metre every second. At the throat the gas is squeezed through the smallest area, so that is where it is greatest; NASA's handbook says plainly that the critical cooling region is near the throat. It also gives the scaling: the gas-side heat transfer grows as the chamber pressure to the power 0.8, and falls with the local diameter to about the power 1.8.<sup class="cite"><a href="#src-4">4</a></sup></p>
+      <p>The handbook's worked examples put the heat flux at the throat at <span class="num" data-fact="a1-q">4.9 MW/m²</span> for a kerosene engine and <span class="num" data-fact="a2-q">31 MW/m²</span> for a hydrogen one, and its typical range runs from under 1 to about <span class="num" data-fact="range-top">82 MW/m²</span>.<sup class="cite"><a href="#src-4">4</a></sup> The Shuttle main engine, at 20 MPa, ran at 100 Btu per square inch per second at its throat, <span class="num" data-fact="ssme-q">163.5 MW/m²</span>,<sup class="cite"><a href="#src-7">7</a></sup> <span data-fact="ssme-times">twice</span> the top of the 1967 range. That is the price of the high chamber pressure that <a href="~/pumps/">chapter 5</a> asked for.</p>
+
+      <figure class="plate" id="along">
+        <div class="plate-head">
+          <h3 class="plate-title">Where the heat arrives</h3>
+          <span class="plate-fig">Experiment 7.2</span>
+        </div>
+        <div class="plate-stage" data-label="An engine in cross-section, glowing where heat flows into its wall. Below it, two graphs share its length: the heat flux into the wall, peaking at the throat, and the temperature of the wall's hot face, with a dashed line at the material's limit."></div>
+        <div class="plate-readouts"></div>
+        <div class="plate-controls"></div>
+        <figcaption><strong>Try this.</strong> Drag along the engine, or use the position slider, and read the heat flux at the chamber, the throat and the nozzle. Then raise the chamber pressure: the throat crosses the limit first while the rest of the wall is still comfortable. More coolant pulls it back. The wall is 0.7 mm of GRCop-84; the engine's shape is illustrative, and the heat flux follows the handbook's scaling with area.</figcaption>
+      </figure>
+
+      <h2>Regenerative cooling: the fuel takes the heat back</h2>
+      <p>The coolant is the propellant itself. In most large engines one propellant flows through the wall on its way to the injector, and the heat it picks up comes back into the chamber with it. This is regenerative cooling.</p>
+      <p>The F-1's thrust chamber was built of Inconel X-750 tubes, 178 primary and 356 secondary,. About 30 percent of the kerosene went straight to the injector; the rest ran down 89 tubes and back up 89 others.<sup class="cite"><a href="#src-8">8</a></sup> It was cooled this way out to where the nozzle had widened to ten times the throat area; beyond that, a nozzle extension was cooled by the exhaust of the gas generator that drove the turbopump.<sup class="cite"><a href="#src-9">9</a></sup> The Shuttle main engine had 390 channels in its liner and a nozzle of 1,080 tubes, all cooled by hydrogen.<sup class="cite"><a href="#src-10">10</a></sup></p>
+      <p>Hydrogen is a superb coolant: it boils at <span class="num">20.37 K</span>, twenty degrees above absolute zero,<sup class="cite"><a href="#src-11">11</a></sup> so it arrives very cold. Kerosene is poorer, and it coats the gas side of the wall with soot. The soot insulates: in the handbook's kerosene example it cuts the gas-side heat transfer at the throat by a factor of <span data-fact="soot">four</span>.<sup class="cite"><a href="#src-4">4</a></sup></p>
+
+      <h2>Other ways to stay alive</h2>
+      <p>Regenerative cooling is nearly always helped by film cooling: a little extra fuel sent along the wall near the injector, so the wall is bathed in a cooler, fuel-rich layer instead of the full-temperature gas. A liquid film closes 30 to 70 percent of the gap between the gas temperature and its own.<sup class="cite"><a href="#src-4">4</a></sup> In experiment 7.1 that is the film slider, the strongest knob there. It is paid for in performance: fuel spent cooling the wall does not do its full share of the work.</p>
+      <p>Where the heat load is low, simpler answers work. An ablative wall is a resin-filled composite that chars and slowly wears away, carrying heat off in the gas it gives off; the handbook puts it at chamber pressures up to about 300 psi, 2 MPa. A radiation-cooled wall is a thin sheet of refractory metal or carbon composite that glows hot and sheds its heat as light. It is used only on nozzle extensions,<sup class="cite"><a href="#src-4">4</a></sup> far down the bell, where experiment 7.2 shows the heat flux is small.</p>
+
+      <h2>Injectors, ignition and instability</h2>
+      <p>Three more things decide whether a chamber survives. The injector sets how the propellants meet. The Shuttle main engine had 600 elements, each a stream of oxygen inside a sleeve of hydrogen.<sup class="cite"><a href="#src-10">10</a></sup> The F-1 used jets of fuel and oxygen that crossed and smashed into each other, from about 3,700 fuel holes and 2,600 oxygen holes, in a face divided by copper baffles into 13 compartments.<sup class="cite"><a href="#src-8">8</a></sup><sup class="cite"><a href="#src-9">9</a></sup></p>
+      <p>Ignition has to happen once, at the right instant. The F-1 was lit by a slug of TEA-TEB, a liquid that bursts into flame on contact with oxygen.<sup class="cite"><a href="#src-9">9</a></sup> The Shuttle main engine had three igniters with two spark igniters in each.<sup class="cite"><a href="#src-10">10</a></sup></p>
+      <p>Combustion instability is the worst failure. If the burning locks onto the sound waves of the chamber, the pressure swings grow in milliseconds, the heat into the wall shoots up, and the wall burns through. The F-1 suffered badly; the first engine was lost to it on 28 June 1962. Engineers set off small bombs inside running engines to provoke instability on purpose, and changed the injector and its baffles until the engine settled after a disturbance in under a tenth of a second, where it had taken more than 1.6 seconds before. NASA approved the flight injector in January 1965.<sup class="cite"><a href="#src-8">8</a></sup> Sixty-five F-1 engines then flew on thirteen Saturn Vs, from 1967 to 1973, without an instability.<sup class="cite"><a href="#src-12">12</a></sup></p>
+
+      <section class="equation" aria-labelledby="eq-title">
+        <h2 id="eq-title">The one equation</h2>
+        <x-tex block>q = \frac{T_{aw} - T_{co}}{\dfrac{1}{h_g} + \dfrac{t}{k} + \dfrac{1}{h_c}}, \qquad T_{wg} = T_{aw} - \frac{q}{h_g}</x-tex>
+        <ul class="symbols">
+          <li><span><x-tex>q</x-tex></span><span>Heat flux through the wall, in watts per square metre. The first readout.</span></li>
+          <li><span><x-tex>T_{aw}</x-tex></span><span>Temperature of the gas at the wall. Film cooling lowers it.</span></li>
+          <li><span><x-tex>T_{co}</x-tex></span><span>Temperature of the coolant, held at 150 K in the experiments.</span></li>
+          <li><span><x-tex>h_g</x-tex></span><span>How readily the gas hands heat to the wall. The gas slider; highest at the throat, rising with chamber pressure.</span></li>
+          <li><span><x-tex>t,\ k</x-tex></span><span>Wall thickness and the material's thermal conductivity. The thickness slider and the material buttons.</span></li>
+          <li><span><x-tex>h_c</x-tex></span><span>How readily the wall hands heat to the coolant. Grows with coolant flow.</span></li>
+          <li><span><x-tex>T_{wg}</x-tex></span><span>The hot face: the number that has to stay under the material's limit.</span></li>
+        </ul>
+      </section>
+
+      <details class="derivation">
+        <summary>Show the maths: three resistances, the throat, film and flow</summary>
+        <div class="derivation-body">
+          <p><strong>Three resistances.</strong> In steady state, with the wall thin compared with the chamber so it can be treated as flat, the same heat flux crosses the gas film, the metal and the coolant film:</p>
+          <x-tex block>q = h_g\,(T_{aw} - T_{wg}) = \frac{k}{t}\,(T_{wg} - T_{wc}) = h_c\,(T_{wc} - T_{co})</x-tex>
+          <p>Solve each for its temperature difference and add them:</p>
+          <x-tex block>T_{aw} - T_{co} = q\,\left(\frac{1}{h_g} + \frac{t}{k} + \frac{1}{h_c}\right)</x-tex>
+          <p>This is the handbook's method.<sup class="cite"><a href="#src-4">4</a></sup> With its hydrogen example engine at the throat, gas at <span class="num">5,270 °R</span>, a gas-side coefficient of <span class="num">0.0052 Btu/(in²·s·°F)</span> and a wall <span class="num">0.008 in</span> thick, the model reproduces the handbook's heat flux and both wall temperatures; this chapter's tests check it.</p>
+          <p>The drop across the metal is <x-tex>q\,t/k</x-tex>. Thickness raises it in proportion; conductivity lowers it. Because <x-tex>q</x-tex> falls only a little when <x-tex>t</x-tex> grows (the gas film dominates the total), the hot face <x-tex>T_{wg} = T_{wc} + q\,t/k</x-tex> rises.</p>
+          <p><strong>Why the throat.</strong> The gas-side coefficient grows with mass flux to the 0.8 power, <x-tex>h_g \propto (\rho V)^{0.8}</x-tex>.<sup class="cite"><a href="#src-4">4</a></sup> The mass flux is the mass flow over the local area, and the area goes as the diameter squared, which gives <x-tex>D^{-1.6}</x-tex>; the length scale in the Reynolds number adds <x-tex>D^{-0.2}</x-tex>, for <x-tex>D^{-1.8}</x-tex> in all. Experiment 7.2 uses</p>
+          <x-tex block>h_g(x) = h_{g,t}\left(\frac{p_c}{p_{c,0}}\right)^{0.8}\left(\frac{A_t}{A(x)}\right)^{0.9}</x-tex>
+          <p><strong>Film cooling</strong> is taken as a cooler gas at the wall,</p>
+          <x-tex block>T_{aw,f} = T_{aw} - \eta_f\,(T_{aw} - T_f)</x-tex>
+          <p>with the film effectiveness <x-tex>\eta_f</x-tex> from the slider and the film at the coolant's temperature. <strong>Coolant flow</strong> enters through <x-tex>h_c \propto \dot m_c^{0.8}</x-tex>, the usual rule for turbulent flow in a channel, so halving the flow multiplies <x-tex>h_c</x-tex> by <x-tex>0.5^{0.8} = 0.57</x-tex>.</p>
+        </div>
+      </details>
+
+      <aside class="limits">
+        <h3>What these models leave out</h3>
+        <p>Both experiments look at a flat slab with fixed coolant temperature. In a real chamber the coolant warms as it flows along the channels, the channels have ribs that carry heat sideways, and the gas at the wall in the nozzle is cooler than in the chamber; designers march along the engine station by station. The experiments' starting values (gas at 3,500 K, coolant at 150 K, the two heat transfer coefficients) are illustrative round numbers, not a particular engine. Soot appears only through the gas slider. Heat radiated by the gas is left out, and so is the way some coolants near their critical point suddenly carry heat much less well. Repeated heating and cooling fatigues a wall; the model has a temperature limit, not a life. And it is steady: it cannot show an instability burning through in a fraction of a second.</p>
+      </aside>
+
+      <section class="check">
+        <h2>Check yourself</h2>
+        <p>Three questions that need the idea, not the wording.</p>
+
+        <div class="check-q" data-id="throat" data-answer="b">
+          <p>Why is the throat, not the chamber, the hardest place to cool?</p>
+          <ul class="options">
+            <li><button type="button" data-opt="a">The gas is hottest there.</button></li>
+            <li><button type="button" data-opt="b">The gas is squeezed through the smallest area, so the most gas sweeps past each square metre of wall.</button></li>
+            <li><button type="button" data-opt="c">The coolant has already warmed up by the time it gets there.</button></li>
+          </ul>
+          <div class="check-why" hidden><p>The gas is no hotter at the throat than in the chamber; it is actually starting to cool as it speeds up. What peaks is the mass flux, and the gas-side heat transfer grows with it.</p></div>
+        </div>
+
+        <div class="check-q" data-id="flow" data-answer="c">
+          <p>The coolant flow through a chamber wall is cut in half. Which face of the wall gets hotter?</p>
+          <ul class="options">
+            <li><button type="button" data-opt="a">Only the coolant side; the flame side does not notice.</button></li>
+            <li><button type="button" data-opt="b">Only the flame side, because the flame is hotter.</button></li>
+            <li><button type="button" data-opt="c">Both, by roughly the same amount.</button></li>
+          </ul>
+          <div class="check-why" hidden><p>The coolant film becomes a bigger resistance, so the whole temperature profile through the metal shifts up. In experiment 7.1, from the starting settings, both faces rise by about 280 to 300 K. The flame side is the one that matters, because it starts closer to its limit.</p></div>
+        </div>
+
+        <div class="check-q" data-id="ignite" data-answer="a">
+          <p>Why does an engine that must restart many times care which kind of igniter it has?</p>
+          <ul class="options">
+            <li><button type="button" data-opt="a">A charge of TEA-TEB is used up when it fires; a spark igniter can fire again as long as it has power.</button></li>
+            <li><button type="button" data-opt="b">Spark igniters run hotter, so they light the engine faster.</button></li>
+            <li><button type="button" data-opt="c">It does not matter once the engine is lit.</button></li>
+          </ul>
+          <div class="check-why" hidden><p>A chemical igniter is a consumable: the engine can start only as many times as it has charges. A spark needs only electricity and propellant that are already on board.</p></div>
+        </div>
+      </section>
+
+      <section class="handover">
+        <h2>What you can now explain</h2>
+        <p>A chamber wall survives a gas thousands of degrees hotter than its limit because heat crosses it in series: the gas film, the metal, the coolant film. Most of the drop is in the gas. The wall is made thin and of copper so that little of the rest sits in the metal, the fuel carries the heat back into the chamber, and the throat, where the gas is squeezed hardest, decides the design.</p>
+        <p>That finishes the parts of an engine: a nozzle, pumps, a cycle to drive them, and a wall that can take the fire. The next chapter puts them together in two real engines, Merlin and Raptor, and asks why the same company made such different choices.</p>
+      </section>
+
+      <!--shell:pager-->
+
+      <section class="sources" aria-labelledby="sources-title">
+        <h2 id="sources-title">Sources</h2>
+        <ol>
+          <li id="src-1">NASA, “Space Shuttle Main Engine (SSME) Enhancements” fact sheet. The propellants burn at temperatures exceeding 6,000 °F (3,315 °C). <a href="https://www.nasa.gov/wp-content/uploads/2016/08/174534main_ssme.pdf">nasa.gov</a></li>
+          <li id="src-2">D. L. Ellis, “GRCop-84: A High-Temperature Copper Alloy for High-Heat-Flux Applications”, NASA/TM-2005-213566. Thermal conductivity, the use limit of about 700 °C, and hot-wall temperatures in a typical hydrogen-fuelled engine. <a href="https://ntrs.nasa.gov/api/citations/20050123582/downloads/20050123582.pdf">ntrs.nasa.gov</a></li>
+          <li id="src-3">D. L. Ellis and D. J. Keller, “Thermophysical Properties of GRCop-84”, NASA/CR-2000-210055. Thermal conductivity of pure copper. <a href="https://ntrs.nasa.gov/api/citations/20000064095/downloads/20000064095.pdf">ntrs.nasa.gov</a></li>
+          <li id="src-4">D. K. Huzel and D. H. Huang (Rocketdyne), <cite>Design of Liquid Propellant Rocket Engines</cite>, 2nd ed., NASA SP-125, 1967, §4.4 (pp. 98–121). Heat transfer through the wall, the throat as the critical region and its scaling, the kerosene and hydrogen example engines, soot, film, ablative and radiation cooling, metal wall limits. <a href="https://ntrs.nasa.gov/citations/19710019929">ntrs.nasa.gov</a></li>
+          <li id="src-5">NASA Technical Paper, “Conventionally Cast and Forged Copper Alloy for High-Heat-Flux Thrust Chambers”. NARloy-Z as the liner of the SSME main combustion chamber, a milled-channel design. <a href="https://ntrs.nasa.gov/api/citations/19870007469/downloads/19870007469.pdf">ntrs.nasa.gov</a></li>
+          <li id="src-6">P. R. Gradl et al., “GRCop-42 Development and Hot-fire Testing Using Additive Manufacturing Powder Bed Fusion for Channel-Cooled Combustion Chambers”, 2019. Conductivity relative to GRCop-84 and sustained peak wall temperatures of 1,340 °F (727 °C). <a href="https://ntrs.nasa.gov/api/citations/20190030433/downloads/20190030433.pdf">ntrs.nasa.gov</a></li>
+          <li id="src-7">NASA Technical Paper 3431, “Structurally Compliant Rocket Engine Combustion Chamber”, 1994. Heat flux of 100 Btu/in²·s at the throat of SSME-class chambers, with gas at 3,315 °C and 20 MPa. <a href="https://ntrs.nasa.gov/api/citations/19940029886/downloads/19940029886.pdf">ntrs.nasa.gov</a></li>
+          <li id="src-8">R. E. Bilstein, <cite>Stages to Saturn: A Technological History of the Apollo/Saturn Launch Vehicles</cite>, NASA SP-4206, 1980, chapter 4. F-1 chamber tubes and coolant routing, injector, and the combustion instability programme. <a href="https://www.nasa.gov/wp-content/uploads/static/history/SP-4206/ch4.htm">nasa.gov</a></li>
+          <li id="src-9">NASA Marshall Space Flight Center, “Waking a Giant: Bringing the Saturn F-1 Engine Back to Life”, 2014. F-1 TEA-TEB ignition, injector compartments, regenerative cooling to an area ratio of 10 and the film-cooled nozzle extension. <a href="https://ntrs.nasa.gov/api/citations/20140011656/downloads/20140011656.pdf">ntrs.nasa.gov</a></li>
+          <li id="src-10">NASA, <cite>Space Shuttle News Reference</cite>, 1981, pp. 2-8 to 2-10. SSME cooling channels, nozzle tubes, injector elements and igniters. <a href="https://ntrs.nasa.gov/api/citations/19810022734/downloads/19810022734_Update.pdf">ntrs.nasa.gov</a></li>
+          <li id="src-11">NIST Technical Note 2126, “Heats of Combustion and Related Properties of Pure Substances”, 2020. Normal boiling point of hydrogen. <a href="https://nvlpubs.nist.gov/nistpubs/TechnicalNotes/NIST.TN.2126.pdf">nvlpubs.nist.gov</a></li>
+          <li id="src-12">J. A. Harbaugh, “Solving Combustion Instability and Saving America's First Trips to the Moon”, NASA, 12 July 2019. Sixty-five F-1 engines on thirteen launches without instability. <a href="https://www.nasa.gov/history/solving-combustion-instability-and-saving-americas-first-trips-to-the-moon">nasa.gov</a></li>
+        </ol>
+      </section>
+    </main>
+    <!--shell:footer-->
+    <script type="module" src="/src/chapters/cooling/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!--shell:head-->
+  </head>
+  <body>
+    <!--shell:header-->
+    <main class="chapter" id="content">
+      <!--shell:title-->
+
+      <p>Look at a rocket engine and most of what you see is the nozzle: a bell, wide open at the back. The obvious guess is that it is a funnel. Squeeze a flow and it speeds up, like water from a garden hose when you put your thumb over the end.</p>
+      <p>But the nozzle does not narrow toward the exit. It narrows to a tight waist, the <strong>throat</strong>, and then flares out wide again. The flared part is the bell. If squeezing speeds the gas up, why open it out?</p>
+      <p><a href="~/combustion/">Chapter 3</a> left us with a chamber of hot gas whose molecules are fast but fly every which way. The nozzle's job is to turn that random motion into motion in one direction, and how it does that explains the bell.</p>
+
+      <aside class="predict" data-id="widen" data-answer="b" data-next="Locked in. The first experiment shows the answer as soon as you touch it.">
+        <p class="predict-kicker">Predict first</p>
+        <p class="predict-q">The gas has squeezed through the throat of a nozzle. After the throat, to make it go faster still, the passage should get…</p>
+        <ul class="options">
+          <li><button type="button" data-opt="a">Narrower, like a thumb over a hose.</button></li>
+          <li><button type="button" data-opt="b">Wider.</button></li>
+          <li><button type="button" data-opt="c">Neither: keep it the same width.</button></li>
+          <li><button type="button" data-opt="d">Nothing can speed it up after the throat.</button></li>
+        </ul>
+        <div class="predict-after" hidden>
+          <p>Wider. Narrowing speeds the gas up only until it reaches the speed of sound, and it reaches it exactly at the throat. Beyond that the rule turns around: supersonic gas speeds up in a widening passage. That is what the bell is for.</p>
+        </div>
+      </aside>
+
+      <h2>Squeezing works, up to a point</h2>
+      <p>The gas leaves the chamber slowly, at a few percent of the speed of sound, but hot and at high pressure. In the narrowing part of the nozzle it behaves like water in a narrowing pipe: the same mass every second has to get through a smaller hole, so it moves faster. As it speeds up, its pressure and temperature drop. That is the random motion of chapter 3 being turned into motion along the nozzle.</p>
+      <p>At the narrowest point the gas reaches exactly the speed of sound, Mach 1. When the chamber pressure is high enough compared with the outside, and in a rocket it always is, the flow has to be sonic there. The throat is then <strong>choked</strong>: lowering the pressure downstream cannot pull any more gas through, because news of the lower pressure travels at the speed of sound and cannot get upstream past gas that is already moving that fast. The throat's size and the chamber alone fix how much flows.<sup class="cite"><a href="#src-1">1</a></sup></p>
+
+      <figure class="plate" id="shape">
+        <div class="plate-head">
+          <h3 class="plate-title">Squeeze, then widen</h3>
+          <span class="plate-fig">Experiment 4.1</span>
+        </div>
+        <div class="plate-stage" data-label="A nozzle in cross-section with glowing gas flowing from left to right, white-hot in the chamber and redder toward the exit. Underneath, three graphs share its length: Mach number, pressure and temperature. A marker can be dragged along the nozzle to read the gas at any point."></div>
+        <div class="plate-readouts"></div>
+        <div class="plate-controls"></div>
+        <figcaption><strong>Try this.</strong> Drag the marker to the throat: Mach 1. Now close the exit all the way down to 1, a plain funnel with no bell, and the gas never gets past Mach 1. Then open it wide and watch Mach climb while pressure and temperature fall. Whatever the exit, the throat stays at Mach 1.</figcaption>
+      </figure>
+
+      <h2>Past the speed of sound, wider is faster</h2>
+      <p>Past the throat the gas is supersonic, and supersonic gas behaves the other way around. In a widening passage it speeds up further, because its density now falls faster than its speed rises: the gas fills the larger area by thinning out, and the energy for the extra speed comes from the heat it still has. Pressure and temperature keep falling, speed keeps rising.</p>
+      <p>In the experiment's engine, a bell that opens to sixteen times the throat area sends the gas out at Mach <span class="num" data-fact="exit16-mach">3.6</span>, <span class="num" data-fact="exit16-speed">2 995 m/s</span>. On the way it has cooled from <span class="num">3 500 K</span> to <span class="num" data-fact="exit16-temperature">1 522 K</span>, and its pressure has fallen from <span class="num">100 bar</span> to <span class="num" data-fact="exit16-pressure">0.68 bar</span>. The heat did not vanish. It became speed. The bell is not a funnel: it is the part of the nozzle that keeps turning heat into speed after the gas has passed the speed of sound.</p>
+
+      <h2>How wide should it open?</h2>
+      <p>Each extra bit of widening lowers the exit pressure and raises the exhaust speed. In vacuum you would go on for ever, but the gains shrink while the bell grows huge and heavy. In air there is a better answer.</p>
+      <p>Recall the air term from <a href="~/thrust/">chapter 1</a>: the thrust includes the exit pressure minus the outside pressure, times the exit area.<sup class="cite"><a href="#src-2">2</a></sup> If the gas leaves above the outside pressure, the nozzle is <strong>under-expanded</strong>: a longer bell could have turned more of that pressure into speed, and the jet balloons out after it leaves. If it leaves below, the nozzle is <strong>over-expanded</strong>: the end of the bell holds gas at less than the air's pressure, and the air wins, taking thrust away. The most thrust comes when the exit pressure matches the outside pressure.</p>
+      <p>Over-expansion has a limit. If the bell is far too wide for the air, the outside pressure pushes into the nozzle and the flow tears away from the wall partway down the bell, with air curling back in between jet and wall. Early design practice assumed it happens once the exit pressure falls to 0.4 of the outside pressure;<sup class="cite"><a href="#src-3">3</a></sup> tests put it anywhere between 20 and 50 percent, and 0.4 is a conservative value.<sup class="cite"><a href="#src-4">4</a></sup> The experiments here use 0.4. Worse than the lost thrust, the flow can leave the wall unevenly and unsteadily, throwing large sideways loads on the bell.</p>
+      <p>Behind a rocket low in the atmosphere you often see a chain of bright diamonds in the plume. An exhaust that leaves at the wrong pressure over-corrects: squeezed by the air through slanting shock waves, it overshoots, expands, and is squeezed again. Where it is compressed it is heated, and it glows.</p>
+
+      <figure class="plate" id="plume">
+        <div class="plate-head">
+          <h3 class="plate-title">From sea level to vacuum</h3>
+          <span class="plate-fig">Experiment 4.2</span>
+        </div>
+        <div class="plate-stage" data-label="A nozzle firing into air whose thickness is shown as a blue haze. The plume changes with the outside pressure: pinched with shock diamonds, straight, or fanning out; with a wide bell at low altitude the flow leaves the wall inside the bell. A graph shows thrust against the size of the exit at this altitude, with the best size marked."></div>
+        <div class="plate-readouts"></div>
+        <div class="plate-controls"></div>
+        <figcaption><strong>Try this.</strong> At sea level, open the exit to 100 and beyond: the flow tears off the wall and the thrust stops rising. Bring it back to 16 and climb: the pinched plume straightens, then fans out. Watch the best size on the graph move right as the air thins.</figcaption>
+      </figure>
+
+      <p>For this engine the best bell at sea level opens to <span class="num" data-fact="best-sea">12:1</span>. At 10 km it is <span class="num" data-fact="best-10km">33:1</span>. In vacuum there is no best: wider always gives a little more. So there is no single right nozzle, and a first stage starts in the thickest air there is.</p>
+
+      <h2 id="real">Why sea-level and vacuum engines look different</h2>
+      <p>An engine that has to start on the ground needs a bell short enough that the flow stays on the wall at sea level. The F-1 under the Saturn V had a thrust chamber that was itself a bell opening to <span class="num" data-real="f1.inner">10:1</span>, and a detachable nozzle extension took that to <span class="num" data-real="f1.ratio">16:1</span>.<sup class="cite"><a href="#src-5">5</a></sup> An engine that only ever fires in near-vacuum can afford an enormous bell. Merlin Vacuum, the engine of the Falcon 9 second stage, has a nozzle whose exit is <span class="num" data-real="mvac.ratio">165:1</span>.<sup class="cite"><a href="#src-8">8</a></sup> Falcon 9 shows both answers on one rocket: nine Merlins at the bottom, and one Merlin Vacuum with its vast bell on top.<sup class="cite"><a href="#src-8">8</a></sup></p>
+      <p>The RS-25, which starts on the ground under the Space Shuttle and the SLS, has a <span class="num" data-real="rs25.ratio">69:1</span> nozzle. Its chamber pressure is <span class="num" data-real="rs25.pressure">20.6 MPa</span>, about <span class="num" data-fact="pressure-multiple">3</span> times the F-1's <span class="num" data-real="f1.pressure">6.77 MPa</span>.<sup class="cite"><a href="#src-6">6</a>, <a href="#src-7">7</a></sup> For a given bell the exit pressure is a fixed fraction of the chamber pressure, so a higher-pressure engine can open its bell wider before its exhaust falls below the air's.</p>
+
+      <div class="table-wrap">
+        <table class="data">
+          <caption>Three real bells. Ratio: exit area over throat area. Pressure: in the chamber.</caption>
+          <thead>
+            <tr><th scope="col">Engine</th><th scope="col">Stage</th><th scope="col" class="n">Ratio</th><th scope="col" class="n">Pressure</th></tr>
+          </thead>
+          <tbody id="real-nozzles"></tbody>
+        </table>
+      </div>
+
+      <figure class="plate" id="bells">
+        <div class="plate-head">
+          <h3 class="plate-title">Small bell against big bell</h3>
+          <span class="plate-fig">Experiment 4.3</span>
+        </div>
+        <div class="plate-stage" data-label="Two engines drawn to the same scale, pointing down: one with a small bell and one with a big bell. A graph of thrust against altitude for both, with the altitude where the big bell overtakes the small one circled."></div>
+        <div class="plate-readouts"></div>
+        <div class="plate-controls"></div>
+        <figcaption><strong>Try this.</strong> At sea level the big bell's flow has torn off the wall and the small bell pushes harder. Climb until the big bell takes the lead, and keep climbing to see how far ahead it gets. Then shrink the big bell toward the small one and watch the crossover move down.</figcaption>
+      </figure>
+
+      <p>The two bells share one chamber and one throat, so the same mass flows through both. On the ground the small one gives <span class="num" data-fact="sea-16">163.5 kN</span> and the big one, with its flow torn away, about <span class="num" data-fact="sea-165">159.7 kN</span>. In vacuum the small one gives <span class="num" data-fact="vac-16">179.7 kN</span> and the big one <span class="num" data-fact="vac-165">198.3 kN</span>. They cross at about <span class="num" data-fact="cross-16-165">11 km</span>. A first-stage engine has to work at the left of that graph; an upper-stage engine lives at the right.</p>
+
+      <section class="equation" aria-labelledby="eq-title">
+        <h2 id="eq-title">The one equation</h2>
+        <x-tex block>\frac{dA}{A} = \left(M^2 - 1\right)\frac{du}{u}</x-tex>
+        <ul class="symbols">
+          <li><span><x-tex>A</x-tex></span><span>The area of the passage at some point; <x-tex>dA</x-tex> is how much it changes a little further along. The exit area slider sets how far it opens.</span></li>
+          <li><span><x-tex>u</x-tex></span><span>The gas speed there; <x-tex>du</x-tex> is how much it changes. The gas speed readout.</span></li>
+          <li><span><x-tex>M</x-tex></span><span>The Mach number: gas speed over the local speed of sound. The top graph.</span></li>
+        </ul>
+        <p>Below the speed of sound, <x-tex>M^2 - 1</x-tex> is negative, so speeding up needs a passage that narrows. Above it, the sign flips, and speeding up needs a passage that widens. At exactly Mach 1 the area cannot be changing at all, so the gas can only cross the speed of sound at the narrowest point. That one line is the reason for the bell.</p>
+      </section>
+
+      <details class="derivation">
+        <summary>Show the maths: from the energy of the gas to the best bell</summary>
+        <div class="derivation-body">
+          <p>Assume steady flow, the same across each cross-section, with no friction and no heat lost to the wall, of a perfect gas with a constant ratio of specific heats <x-tex>\gamma</x-tex> and molar mass <x-tex>\mathcal M</x-tex>. The chamber gas is at rest at pressure <x-tex>p_c</x-tex> and temperature <x-tex>T_c</x-tex>. These are the standard one-dimensional results.<sup class="cite"><a href="#src-1">1</a></sup></p>
+          <p><strong>Energy.</strong> What the gas loses in heat it gains in speed: <x-tex>c_pT + u^2/2 = c_pT_c</x-tex>. With <x-tex>c_p = \gamma R/(\gamma-1)</x-tex>, <x-tex>R = R_u/\mathcal M</x-tex> and the speed of sound <x-tex>a = \sqrt{\gamma R T}</x-tex>:</p>
+          <x-tex block>\frac{T_c}{T} = 1 + \frac{\gamma-1}{2}M^2, \qquad \frac{p}{p_c} = \left(\frac{T}{T_c}\right)^{\frac{\gamma}{\gamma-1}}</x-tex>
+          <p><strong>The area rule.</strong> The same mass passes every section, so <x-tex>\rho u A</x-tex> is constant and <x-tex>d\rho/\rho + du/u + dA/A = 0</x-tex>. Pushing the gas faster takes a pressure drop, <x-tex>dp = -\rho u\,du</x-tex>, and in this flow <x-tex>dp = a^2 d\rho</x-tex>. So <x-tex>d\rho/\rho = -M^2\,du/u</x-tex>: below Mach 1 the density falls more slowly than the speed rises, above it faster. Put that into the mass balance and you get the equation above.</p>
+          <p><strong>The area at each Mach number.</strong> Comparing any section with the throat, where <x-tex>M = 1</x-tex>:</p>
+          <x-tex block>\frac{A}{A_t} = \frac{1}{M}\left[\frac{2}{\gamma+1}\left(1+\frac{\gamma-1}{2}M^2\right)\right]^{\frac{\gamma+1}{2(\gamma-1)}}</x-tex>
+          <p>Every area ratio has two Mach numbers, one below 1 (before the throat) and one above (after it). Experiment 4.1 solves this at each point along the nozzle.</p>
+          <p><strong>The choked throat.</strong> The mass flow through a sonic throat depends only on the chamber and the throat area:</p>
+          <x-tex block>\dot m = \frac{p_c A_t}{c^*}, \qquad c^* = \frac{\sqrt{R T_c}}{\Gamma}, \qquad \Gamma = \sqrt{\gamma}\left(\frac{2}{\gamma+1}\right)^{\frac{\gamma+1}{2(\gamma-1)}}</x-tex>
+          <p><strong>Thrust.</strong> With the exit speed <x-tex>u_e</x-tex> and pressure <x-tex>p_e</x-tex> from the relations above, <x-tex>F = \dot m u_e + (p_e - p_a)A_e</x-tex>. Divided by <x-tex>p_cA_t</x-tex> this is the thrust coefficient: the chamber sets <x-tex>c^*</x-tex>, the nozzle sets <x-tex>C_F</x-tex>, and the specific impulse is <x-tex>c^* C_F / g_0</x-tex>.</p>
+          <x-tex block>C_F = \sqrt{\frac{2\gamma^2}{\gamma-1}\left(\frac{2}{\gamma+1}\right)^{\frac{\gamma+1}{\gamma-1}}\left[1-\left(\frac{p_e}{p_c}\right)^{\frac{\gamma-1}{\gamma}}\right]} + \left(\frac{p_e}{p_c}-\frac{p_a}{p_c}\right)\frac{A_e}{A_t}</x-tex>
+          <p><strong>The best bell.</strong> Widen the exit a little, by <x-tex>dA_e</x-tex>. Across that last slice the gas gains momentum <x-tex>\dot m\,du_e = -A_e\,dp_e</x-tex>, which exactly cancels the change <x-tex>A_e\,dp_e</x-tex> in the pressure term, leaving</p>
+          <x-tex block>dF = (p_e - p_a)\,dA_e</x-tex>
+          <p>Widening adds thrust while the exit pressure is above the air's and takes it away once it is below. The most thrust is at <x-tex>p_e = p_a</x-tex>. In vacuum, <x-tex>p_a = 0</x-tex> and widening always helps.</p>
+          <p><strong>Separation.</strong> When the flow leaves the wall where its pressure has fallen to 0.4 of the outside pressure, the page estimates the thrust by treating the nozzle as if it ended there, with the part beyond adding nothing.<sup class="cite"><a href="#src-3">3</a></sup></p>
+        </div>
+      </details>
+
+      <aside class="limits">
+        <h3>What these models leave out</h3>
+        <p>The engine is a generic hot exhaust at 100 bar and 3 500 K with one fixed <x-tex>\gamma</x-tex>, not any real engine. Real exhaust recombines a little as it cools, adding a few percent of exhaust speed. A real bell's exit flow is not perfectly straight and the slow gas along the wall carries less momentum, costing a percent or two. Separation uses one simple rule and a first estimate of the thrust; real separation is unsteady, can reattach, and throws the bell sideways. The plumes are drawn from the pressure mismatch, not computed, and the flow depends only on the area at each point, not on the bell's exact curve.</p>
+      </aside>
+
+      <section class="check">
+        <h2>Check yourself</h2>
+        <p>Three questions that need the idea, not the wording.</p>
+
+        <div class="check-q" data-id="funnel" data-answer="b">
+          <p>Someone proposes a faster exhaust: make the nozzle narrow steadily all the way to a very small exit. What happens?</p>
+          <ul class="options">
+            <li><button type="button" data-opt="a">It works: the smaller the hole, the faster the gas.</button></li>
+            <li><button type="button" data-opt="b">The gas reaches the speed of sound at the exit and no faster.</button></li>
+            <li><button type="button" data-opt="c">The gas stops: it cannot get through.</button></li>
+          </ul>
+          <div class="check-why" hidden><p>A narrowing passage can only bring the gas up to Mach 1, at its narrowest point, which is now the exit. Squeezing harder just chokes the flow there, and less gas gets through. To go supersonic the passage must widen after the throat. Experiment 4.1 shows it with the exit closed down to 1.</p></div>
+        </div>
+
+        <div class="check-q" data-id="exit-pressure" data-answer="c">
+          <p>An engine's exhaust leaves its nozzle at 0.3 of an atmosphere. What should you do to fire it at sea level?</p>
+          <ul class="options">
+            <li><button type="button" data-opt="a">Nothing: it is well suited to sea level.</button></li>
+            <li><button type="button" data-opt="b">Make the bell wider, to expand the gas further.</button></li>
+            <li><button type="button" data-opt="c">Make the bell shorter and narrower, or raise the chamber pressure.</button></li>
+          </ul>
+          <div class="check-why" hidden><p>At sea level 0.3 of an atmosphere is below the 0.4 at which the flow is likely to tear off the wall. The engine was built for thin air. A narrower bell, or a higher chamber pressure, raises the exit pressure toward the air's.</p></div>
+        </div>
+
+        <div class="check-q" data-id="vacuum-bell" data-answer="a">
+          <p>Merlin Vacuum's bell opens to 165 times its throat area; the F-1's opened to 16. Why the difference?</p>
+          <ul class="options">
+            <li><button type="button" data-opt="a">Merlin Vacuum only fires in near-vacuum, where a wider bell always adds thrust.</button></li>
+            <li><button type="button" data-opt="b">The F-1 was older, and wide bells were not yet possible.</button></li>
+            <li><button type="button" data-opt="c">An upper stage needs less thrust, so its gas must leave more slowly.</button></li>
+          </ul>
+          <div class="check-why" hidden><p>With no air outside, the exit pressure is always above the outside pressure and widening always helps; the limit is the bell's size and weight. The F-1 had to work at sea level, where a bell that wide would have had its flow torn off the wall.</p></div>
+        </div>
+      </section>
+
+      <section class="handover">
+        <h2>What you can now explain</h2>
+        <p>The throat chokes at the speed of sound, and the bell then keeps speeding up the supersonic gas by letting it expand, turning its heat into speed. Thrust is best when the exit pressure matches the air, so engines that start on the ground have short bells and vacuum engines have enormous ones.</p>
+        <p>That completes Part I: what thrust is, why exhaust speed is precious, where it comes from, and how a nozzle collects it. All of it started from a chamber at a hundred atmospheres or more, and the higher that pressure, the better the nozzle could do. We simply assumed the propellant was in there. Getting it in, against that pressure, at tonnes per second, is a problem of its own.</p>
+      </section>
+
+      <!--shell:pager-->
+
+      <section class="sources" aria-labelledby="sources-title">
+        <h2 id="sources-title">Sources</h2>
+        <ol>
+          <li id="src-1">NASA Glenn Research Center, Beginner's Guide to Aeronautics, “Thrust Equations Summary”. Choked mass flow, the area-Mach relation, exit temperature, pressure and speed, and thrust. <a href="https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/thrust-equations-summary/">grc.nasa.gov</a></li>
+          <li id="src-2">NASA Glenn Research Center, Beginner's Guide to Rockets, “Rocket Thrust Equation”. The pressure term of the thrust. <a href="https://www.grc.nasa.gov/www/k-12/airplane/rockth.html">grc.nasa.gov</a></li>
+          <li id="src-3">NASA, <cite>Liquid Rocket Engine Nozzles</cite>, NASA SP-8120 (Space Vehicle Design Criteria), 1976. Early practice assumed separation at an exit-to-ambient pressure ratio of 0.4. <a href="https://ntrs.nasa.gov/api/citations/19770009165/downloads/19770009165.pdf">ntrs.nasa.gov</a></li>
+          <li id="src-4">Schmucker, R. H., <cite>Flow Processes in Overexpanded Chemical Rocket Nozzles. Part 1: Flow Separation</cite>, NASA TM-77396 (translation). Separation at 20 to 50 percent of the surrounding pressure; 40 percent, the Summerfield criterion, a conservative design value. <a href="https://ntrs.nasa.gov/api/citations/19840011402/downloads/19840011402.pdf">ntrs.nasa.gov</a></li>
+          <li id="src-5">NASA Marshall Space Flight Center, <cite>Saturn V Flight Manual SA-503</cite> (MSFC-MAN-503), 1968, p. 4-4. F-1 thrust chamber expansion 10:1, and 16:1 with the nozzle extension. <a href="https://www.nasa.gov/wp-content/uploads/static/history/afj/ap08fj/pdf/sa503-flightmanual.pdf">nasa.gov</a></li>
+          <li id="src-6">NASA Marshall Space Flight Center, “Waking a Giant: Bringing the Saturn F-1 Engine Back to Life”, 2014. F-1 chamber pressure, 982 psia. <a href="https://ntrs.nasa.gov/api/citations/20140011656/downloads/20140011656.pdf">ntrs.nasa.gov</a></li>
+          <li id="src-7">L3Harris (Aerojet Rocketdyne), “RS-25 Propulsion System” specification sheet, July 2024. Area ratio 69:1, chamber pressure 2,994 psia. <a href="https://www.l3harris.com/sites/default/files/2024-07/l3harris-ar-rs-25-spec-sheet.pdf">l3harris.com</a></li>
+          <li id="src-8">SpaceX, <cite>Falcon User's Guide</cite>, September 2021. Merlin Vacuum's 165:1 nozzle (p. 8), and the engines of Falcon 9's two stages. <a href="https://www.spacex.com/media/falcon-users-guide-2021-09.pdf">spacex.com</a></li>
+        </ol>
+      </section>
+    </main>
+    <!--shell:footer-->
+    <script type="module" src="/src/chapters/nozzle/main.ts"></script>
+  </body>
+</html>

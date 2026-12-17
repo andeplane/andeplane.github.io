@@ -5,7 +5,7 @@ const project: ProjectMeta = {
   date: '2026-03-30',
   title: 'Relativistic Space Travel Simulator',
   description: 'Interactive 3D simulator showing time dilation, length contraction, and fuel costs for relativistic interstellar journeys.',
-  tags: ['TypeScript', 'Three.js', 'Physics', 'React'],
+  tags: ['TypeScript', 'Three.js', 'Physics', 'Space', 'React'],
   liveUrl: 'https://andeplane.github.io/special-relativity-travel/',
   repoUrl: 'https://github.com/andeplane/special-relativity-travel',
   screenshot: '/projects/special-relativity-travel/preview.png',

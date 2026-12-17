@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!--shell:head-->
+  </head>
+  <body>
+    <!--shell:header-->
+    <main class="chapter" id="content">
+      <!--shell:title-->
+
+      <p>Turn on a garden tap and the water comes out because the water main pushes it. The pressure behind it is a few times the pressure of the air around you, and for a garden that is plenty.</p>
+      <p>The combustion chamber of the Space Shuttle main engine, the RS-25, runs at <span class="num">2,994 psi</span>, which is <span class="num" data-fact="rs25-pc">20.6 MPa</span>, about <span class="num" data-fact="rs25-atm">200</span> times the pressure of the air.<sup class="cite"><a href="#src-1">1</a></sup> Into that chamber go <span class="num">440 kg</span> of liquid oxygen and <span class="num">73 kg</span> of liquid hydrogen every second.<sup class="cite"><a href="#src-2">2</a></sup> Whatever forces them in has to push harder than the fire pushes back.</p>
+      <p>There are two ways to do it: press on the whole tank, or put a machine between the tank and the engine. The first sounds simpler. Before the experiment, a guess about what it costs.</p>
+
+      <aside class="predict" data-id="tank" data-answer="b" data-next="Locked in. The first experiment has a button that does exactly this.">
+        <p class="predict-kicker">Predict first</p>
+        <p class="predict-q">You double the pressure inside a propellant tank, keeping the same volume. What happens to the mass of the tank wall needed to hold it?</p>
+        <ul class="options">
+          <li><button type="button" data-opt="a">About the same. The wall just has to be a bit stronger.</button></li>
+          <li><button type="button" data-opt="b">It roughly doubles.</button></li>
+          <li><button type="button" data-opt="c">It roughly quadruples.</button></li>
+          <li><button type="button" data-opt="d">It depends on the size of the tank, so you cannot say.</button></li>
+        </ul>
+        <div class="predict-after" hidden>
+          <p>It doubles, exactly. The wall thickness grows in proportion to the pressure, and nothing else changes. The surprise is the other part: the tank's mass depends only on pressure times volume, so a big tank and a small one are the same fraction of what they hold.</p>
+        </div>
+      </aside>
+
+      <h2>Pressure makes an engine small</h2>
+      <p>Why run a chamber at such a pressure at all? <a href="~/nozzle/">Chapter 4</a> gives two reasons. For a given thrust the throat area goes as one over the chamber pressure: double the pressure and the throat needs half the area. A smaller engine is a lighter engine.</p>
+      <p>And at sea level the gas can only be expanded down to about the pressure of the air outside. A chamber at 10 bar can let its gas expand tenfold; a chamber at 300 bar can let it expand three hundredfold, and more expansion turns more of the heat into exhaust speed. In a simple model of an oxygen-burning engine that makes one meganewton at sea level, going from 10 to 300 bar shrinks the throat from <span class="num" data-fact="throat-10">1.00 m</span> across to <span class="num" data-fact="throat-300">16 cm</span>, and raises the exhaust speed by <span class="num" data-fact="speed-gain">39%</span>.</p>
+
+      <h2>Why not just pressurise the tanks?</h2>
+      <p>The plainest way is to fill the space above the liquid with high-pressure gas, usually helium, and let it shove the liquid through the injector. This is a pressure-fed engine. Apart from its valves it has no moving parts.</p>
+      <p>The catch is the tank. The propellant has to be at a higher pressure than the chamber, so the tank has to hold that pressure. Imagine a pressurised sphere cut in half. The pressure pushes the halves apart with a force equal to pressure times the area of the cut, and only the thin ring of wall along the cut holds them together. Double the pressure and the wall must be twice as thick. Work it through and the mass of the sphere comes out proportional to pressure times volume, and to nothing else.<sup class="cite"><a href="#src-3">3</a></sup></p>
+
+      <figure class="plate" id="feed">
+        <div class="plate-head">
+          <h3 class="plate-title">Two ways to feed the same engine</h3>
+          <span class="plate-fig">Experiment 5.1</span>
+        </div>
+        <div class="plate-stage" data-label="Two propellant systems side by side, each with an oxygen tank and a fuel tank feeding the same engine. On the left the tanks hold the full chamber pressure and their walls thicken as it rises. On the right thin tanks at 3 bar feed pumps. Below each, a bar shows the tank mass as a share of the propellant mass. The engines shrink as chamber pressure rises."></div>
+        <div class="plate-readouts"></div>
+        <div class="plate-controls"></div>
+        <figcaption><strong>Try this.</strong> Press <em>Double the pressure</em> and compare the new bar on the left with the mark the old one left behind. Then take the chamber up to 200 bar, near where the RS-25 runs: the engine shrinks to a fraction of its size, and the pressure-fed tanks grow until they weigh a large part of what they hold. Swap aluminium for steel and see how little it helps. The pump-fed tanks never change; their bill arrives as pump power.</figcaption>
+      </figure>
+
+      <p>With the design strength NASA's handbook gives for an aluminium alloy, a sphere holding 10 cubic metres at 3 bar needs a wall <span class="num" data-fact="t3">0.69 mm</span> thick and weighs <span class="num" data-fact="m3">43 kg</span>. At 70 bar the wall is <span class="num" data-fact="t70">16 mm</span> and the tank weighs <span class="num" data-fact="m70">994 kg</span>, about a tonne. At 300 bar the tanks of an oxygen and kerosene engine would weigh <span class="num" data-fact="f300">42%</span> of the propellant inside them,<sup class="cite"><a href="#src-4">4</a></sup><sup class="cite"><a href="#src-5">5</a></sup> and the helium that fills them as they empty adds another <span class="num" data-fact="he300">5%</span>. Stainless steel is about three times stronger and nearly three times heavier, so it buys almost nothing. What counts is strength per kilogram.</p>
+      <p>So pressure-fed engines live at low chamber pressure. NASA's design handbook puts the tanks of pressure-fed upper stages at 100 to 400 psi, <span class="num" data-fact="pf-range">7 to 28 bar</span>.<sup class="cite"><a href="#src-3">3</a></sup> They are used where simplicity matters more than mass: small thrusters, and engines in space that must light every time, which return in <a href="~/space-engines/">chapter 10</a>. Booster engines go the other way. Their tanks are big and thin and held at 30 to 100 psi, <span class="num" data-fact="booster-range">2 to 7 bar</span>,<sup class="cite"><a href="#src-3">3</a></sup> and a machine in the engine raises the pressure the rest of the way: the turbopump.</p>
+
+      <h2>What a pump does</h2>
+      <p>A rocket pump is a centrifugal pump, the same kind as the one in a dishwasher. A spinning wheel with curved vanes, the impeller, flings the liquid outward. It leaves the rim fast, and a spiral casing slows it down again, turning that speed into pressure.</p>
+      <p>The power it needs follows from one idea. Pushing a volume of liquid into a place where the pressure is higher takes work equal to the pressure rise times the volume. So a pump's power is the volume it moves each second times the pressure it adds. Friction and leakage take a share: high-pressure rocket pumps turn 60 to 85 percent of their shaft power into pressure.<sup class="cite"><a href="#src-3">3</a></sup></p>
+      <p>The surprise is in the word <em>volume</em>. For the same kilograms through the same pressure rise, a light liquid is more volume, so it takes more power. Liquid hydrogen is <span class="num" data-fact="density-ratio">16</span> times less dense than liquid oxygen,<sup class="cite"><a href="#src-5">5</a></sup> and every kilogram of it costs <span class="num" data-fact="density-ratio-2">16</span> times as much to pump.</p>
+
+      <figure class="plate" id="power">
+        <div class="plate-head">
+          <h3 class="plate-title">The power to pump a liquid</h3>
+          <span class="plate-fig">Experiment 5.2</span>
+        </div>
+        <div class="plate-stage" data-label="The shaft power a pump needs, drawn as a grid of squares that each stand for a number of car engines. Below or beside it, four bars compare the work needed to pump one kilogram of oxygen, kerosene, methane and hydrogen through the same pressure rise."></div>
+        <div class="plate-readouts"></div>
+        <div class="plate-controls"></div>
+        <figcaption><strong>Try this.</strong> The J-2's oxygen pump is loaded. Switch the liquid to hydrogen and change nothing else: the same kilograms through the same pressure rise now need sixteen times the power. Then load the J-2's real hydrogen pump. It moves less than a fifth of the mass and still needs more than three times the power. For each real pump, set the efficiency to the one NASA's figure implies and the model lands on NASA's number. One car engine is taken as 100 kW, a round figure.</figcaption>
+      </figure>
+
+      <h2>The numbers are enormous</h2>
+      <p>NASA's 1981 description of the Space Shuttle main engine gives its high-pressure hydrogen pump <span class="num" data-fact="rs25-h2-power">46.4 MW</span> at <span class="num">35,000</span> revolutions per minute, raising <span class="num">67 kg</span> of hydrogen every second from <span class="num" data-fact="rs25-in">12 bar</span> to <span class="num" data-fact="rs25-out">428 bar</span>. The oxygen pump beside it took <span class="num" data-fact="rs25-o2-power">15.6 MW</span> to move <span class="num">484 kg</span> a second.<sup class="cite"><a href="#src-7">7</a></sup> The hydrogen pump moved a seventh of the mass and needed three times the power. A family car's engine makes something like 100 kW, so the hydrogen pump alone was worth <span class="num" data-fact="rs25-cars">464</span> of them.</p>
+      <p>The builder's specification sheet for today's RS-25 gives the hydrogen turbopump <span class="num">71,140</span> horsepower, <span class="num" data-fact="rs25-h2-2024">53.0 MW</span>, and the oxygen turbopump <span class="num">23,260</span> horsepower, <span class="num" data-fact="rs25-o2-2024">17.3 MW</span>.<sup class="cite"><a href="#src-1">1</a></sup> The F-1 under the Saturn V had a single turbopump whose turbine was rated at <span class="num">55,000</span> brake horsepower, <span class="num" data-fact="f1-power">41.0 MW</span>, and it moved about a tonne of kerosene and two tonnes of oxygen every second.<sup class="cite"><a href="#src-8">8</a></sup></p>
+      <p>These figures can be checked with nothing more than the rule above. For the J-2 hydrogen pump NASA lists the flow, the pressure rise and the power in one table.<sup class="cite"><a href="#src-6">6</a></sup> At 75 percent efficiency the rule gives <span class="num" data-fact="j2-model">6.0 MW</span> against NASA's <span class="num" data-fact="j2-nasa">5.95 MW</span>. For the two RS-25 pumps, the efficiencies that make the rule match NASA's figures are <span class="num" data-fact="rs25-eta-h2">86%</span> and <span class="num" data-fact="rs25-eta-o2">80%</span>.</p>
+
+      <h2>Why the tanks are still pressurised</h2>
+      <p>Why are booster tanks still held at a few bar, then? Because a pump can push a liquid but cannot pull it. At the inlet of a fast impeller the pressure dips. If it dips below the pressure at which the liquid boils, the liquid boils right there, and the bubbles collapse violently further in. This is cavitation. The pump loses its pressure rise and can be damaged. Liquid oxygen and liquid hydrogen are kept close to their boiling points, so they are always near the edge.</p>
+      <p>The margin a pump needs above boiling at its inlet is called the net positive suction head. The tank pressure and the weight of liquid above the pump provide it. In front of the main impeller sits an inducer, a small screw-like stage that raises the pressure gently, by about 5 to 20 percent of the total,<sup class="cite"><a href="#src-3">3</a></sup> so the impeller sees liquid that will not boil. The RS-25 went further and put a whole low-pressure pump ahead of each main one.<sup class="cite"><a href="#src-7">7</a></sup></p>
+      <p>So the work is shared: a few bar from the tank, a little more from the inducer or boost pump, and hundreds of bar from the main pump.</p>
+
+      <section class="equation" aria-labelledby="eq-title">
+        <h2 id="eq-title">The one equation</h2>
+        <x-tex block>P = \frac{\dot m \, \Delta p}{\rho \, \eta}</x-tex>
+        <ul class="symbols">
+          <li><span><x-tex>P</x-tex></span><span>Shaft power the pump needs, in watts. The grid of car engines in experiment 5.2.</span></li>
+          <li><span><x-tex>\dot m</x-tex></span><span>Mass flow through the pump, in kilograms per second. The first slider.</span></li>
+          <li><span><x-tex>\Delta p</x-tex></span><span>Pressure rise, outlet minus inlet, in pascals. The second slider.</span></li>
+          <li><span><x-tex>\rho</x-tex></span><span>Density of the liquid, set by the liquid buttons. It sits underneath, which is why hydrogen is so expensive.</span></li>
+          <li><span><x-tex>\eta</x-tex></span><span>Efficiency: the share of the shaft power that ends up as pressure. The third slider.</span></li>
+        </ul>
+      </section>
+
+      <details class="derivation">
+        <summary>Show the maths: pump power, tank mass and throat size</summary>
+        <div class="derivation-body">
+          <p><strong>Pump power.</strong> Take the liquid as incompressible and ignore changes in its speed and height between inlet and outlet. A parcel of volume <x-tex>V</x-tex> enters at <x-tex>p_1</x-tex> and leaves at <x-tex>p_2</x-tex>; the pump does work <x-tex>(p_2 - p_1)V</x-tex> on it. Per second, with volume flow <x-tex>Q = \dot m/\rho</x-tex>,</p>
+          <x-tex block>P_\text{hyd} = Q\,\Delta p = \frac{\dot m\,\Delta p}{\rho}, \qquad P = \frac{P_\text{hyd}}{\eta}</x-tex>
+          <p>NASA's handbook writes the same thing in feet of head: the height of a column of the liquid whose weight would make the pressure rise, <x-tex>H = \Delta p/(\rho g)</x-tex>.<sup class="cite"><a href="#src-3">3</a></sup> Head goes as one over density, so a hydrogen pump needs far more of it for the same pressure: NASA lists the J-2's hydrogen pump at 38,000 feet of head in seven stages, against 2,185 feet in one stage for its oxygen pump.<sup class="cite"><a href="#src-6">6</a></sup></p>
+          <p><strong>Tank mass.</strong> Cut a thin sphere of radius <x-tex>r</x-tex> and wall thickness <x-tex>t</x-tex> in half. The pressure force on the cut, <x-tex>p\pi r^2</x-tex>, is carried by the ring of wall, <x-tex>\sigma\,2\pi r t</x-tex>. Setting the stress to the allowable value <x-tex>S</x-tex>,</p>
+          <x-tex block>t = \frac{p\,r}{2S}, \qquad m = \rho_w\,4\pi r^2 t = \frac{3}{2}\,\frac{\rho_w}{S}\,p\,\underbrace{\tfrac{4}{3}\pi r^3}_{V}</x-tex>
+          <p>The mass depends only on <x-tex>pV</x-tex>, and the material enters only through its strength per kilogram, <x-tex>S/\rho_w</x-tex>. The handbook takes <x-tex>S</x-tex> as the lower of the yield strength divided by 1.33 and the ultimate strength divided by 1.65; for its aluminium alloys that is <span class="num" data-fact="stress-al">292.5 MPa</span>.<sup class="cite"><a href="#src-3">3</a></sup> A cylinder of the same radius needs twice the wall, and a third more mass for the same <x-tex>pV</x-tex>.</p>
+          <p><strong>Throat size.</strong> From chapter 4, <x-tex>F = C_F\,p_c\,A_t</x-tex>, so at fixed thrust <x-tex>A_t \propto 1/(C_F\,p_c)</x-tex>. With the exit matched to the outside pressure <x-tex>p_a</x-tex>, the exhaust speed is</p>
+          <x-tex block>v_e = \sqrt{\frac{2\gamma}{\gamma - 1}\,\frac{R\,T_c}{M}\left[1 - \left(\frac{p_a}{p_c}\right)^{(\gamma - 1)/\gamma}\right]}</x-tex>
+          <p>which grows with <x-tex>p_c</x-tex>, but ever more slowly. Experiment 5.1 uses <x-tex>\gamma = 1.2</x-tex>, <x-tex>T_c = 3500</x-tex> K and <x-tex>M = 22</x-tex> g/mol: round values of the right size for an oxygen-burning engine, not a particular one.</p>
+        </div>
+      </details>
+
+      <aside class="limits">
+        <h3>What these models leave out</h3>
+        <p>The pump model treats the liquid as incompressible. Hydrogen at hundreds of bar is noticeably squeezed, so for the hydrogen pumps the model overstates the work and the implied efficiency comes out a little high. A real pump must beat the chamber pressure plus the losses in the injector, valves and cooling passages, so its outlet pressure is well above the chamber's, in a staged-combustion engine more than twice as high;<sup class="cite"><a href="#src-6">6</a></sup> experiment 5.1 charges the pumps and the pressure-fed tanks only the bare chamber pressure. Cavitation is described, not modelled. The tanks are spheres carrying pressure alone: real low-pressure tanks are sized by flight loads and handling, so below a few bar the model's tanks are too light, and the bottles and regulators of a pressure-fed system are left out.</p>
+      </aside>
+
+      <section class="check">
+        <h2>Check yourself</h2>
+        <p>Three questions that need the idea, not the wording.</p>
+
+        <div class="check-q" data-id="light" data-answer="c">
+          <p>One pump moves 100 kg of liquid oxygen per second through a rise of 200 bar. Another moves 100 kg of liquid hydrogen per second through the same rise. How do their powers compare?</p>
+          <ul class="options">
+            <li><button type="button" data-opt="a">The same: same mass, same pressure rise.</button></li>
+            <li><button type="button" data-opt="b">The oxygen pump needs more, because oxygen is heavier.</button></li>
+            <li><button type="button" data-opt="c">The hydrogen pump needs about sixteen times more.</button></li>
+          </ul>
+          <div class="check-why" hidden><p>Power is volume per second times pressure rise. A hundred kilograms of hydrogen is about sixteen times the volume of a hundred kilograms of oxygen, so it takes sixteen times the power.</p></div>
+        </div>
+
+        <div class="check-q" data-id="booster" data-answer="b">
+          <p>Why can't a big first stage simply use a pressure-fed engine and make its tanks a little stronger?</p>
+          <ul class="options">
+            <li><button type="button" data-opt="a">Because big tanks need thicker walls than small ones at the same pressure, so it only fails for big rockets.</button></li>
+            <li><button type="button" data-opt="b">Because tank mass grows in proportion to pressure, and at the chamber pressure a booster wants, the tanks would weigh a large share of the propellant.</button></li>
+            <li><button type="button" data-opt="c">Because helium cannot be stored at high pressure.</button></li>
+          </ul>
+          <div class="check-why" hidden><p>The tank's mass as a share of its propellant depends on the pressure and the material's strength per kilogram, not on the size. At a booster's chamber pressure it is a large share whatever the size, and the whole of it is dead weight all the way up.</p></div>
+        </div>
+
+        <div class="check-q" data-id="suction" data-answer="a">
+          <p>If the turbopump does all the pressurising, why are the tanks of a pump-fed rocket pressurised at all?</p>
+          <ul class="options">
+            <li><button type="button" data-opt="a">To keep the liquid at the pump inlet far enough above its boiling pressure that it does not boil in the impeller.</button></li>
+            <li><button type="button" data-opt="b">To help the pump by doing part of the main pressure rise.</button></li>
+            <li><button type="button" data-opt="c">They are not; only pressure-fed rockets pressurise their tanks.</button></li>
+          </ul>
+          <div class="check-why" hidden><p>A pump can push but not pull. The few bar in the tank, plus the weight of liquid above the pump, keep the inlet pressure above the boiling point by the margin the pump needs, so it does not cavitate. The pressure also keeps thin tanks stiff, which is a separate reason.</p></div>
+        </div>
+      </section>
+
+      <section class="handover">
+        <h2>What you can now explain</h2>
+        <p>High chamber pressure makes an engine small and its exhaust fast. No tank light enough to fly can hold that pressure, so the propellant sits in thin tanks at a few bar and a pump raises it the rest of the way. The pump's power is the volume it moves times the pressure it adds, which is why the hydrogen pump is the hungriest machine on a hydrogen rocket.</p>
+        <p>That leaves a machine of tens of megawatts inside the engine, spinning at tens of thousands of revolutions per minute. It needs a turbine just as big, and a turbine needs a stream of hot gas. The rocket carries nothing but its propellant. <a href="~/cycles/">Chapter 6</a> follows that gas: where it comes from, and where it goes when the turbine is done with it.</p>
+      </section>
+
+      <!--shell:pager-->
+
+      <section class="sources" aria-labelledby="sources-title">
+        <h2 id="sources-title">Sources</h2>
+        <ol>
+          <li id="src-1">L3Harris (Aerojet Rocketdyne), “RS-25 Propulsion System” specification sheet, July 2024. Chamber pressure (2,994 psia) and the power of the high-pressure hydrogen and oxygen turbopumps (71,140 hp and 23,260 hp). <a href="https://www.l3harris.com/sites/default/files/2024-07/l3harris-ar-rs-25-spec-sheet.pdf">l3harris.com</a></li>
+          <li id="src-2">NASA, “Space Shuttle Main Engine (SSME) Enhancements” fact sheet. Propellant supplied by the high-pressure turbopumps: 970 lb (440 kg) of liquid oxygen and 162 lb (73 kg) of liquid hydrogen per second. <a href="https://www.nasa.gov/wp-content/uploads/2016/08/174534main_ssme.pdf">nasa.gov</a></li>
+          <li id="src-3">D. K. Huzel and D. H. Huang (Rocketdyne), <cite>Design of Liquid Propellant Rocket Engines</cite>, 2nd ed., NASA SP-125, 1967. Pump power, head, efficiency (pp. 185–225), inducers (pp. 210–211), tank pressures, wall thickness, allowable stress and alloy strengths (pp. 328–340). <a href="https://ntrs.nasa.gov/citations/19710019929">ntrs.nasa.gov</a></li>
+          <li id="src-4">NASA Marshall Space Flight Center, “Waking a Giant: Bringing the Saturn F-1 Engine Back to Life”, 2014. The F-1's mixture ratio, 2.27, used for the oxygen and kerosene in experiment 5.1. <a href="https://ntrs.nasa.gov/api/citations/20140011656/downloads/20140011656.pdf">ntrs.nasa.gov</a></li>
+          <li id="src-5">NASA Marshall Space Flight Center, “Rocket Propulsion Fundamentals” / “Liquid Propulsion Systems” course material. Liquid densities of hydrogen, methane, RP-1 and oxygen (0.07, 0.42, 0.81 and 1.14 g/ml). <a href="https://ntrs.nasa.gov/api/citations/20140002716/downloads/20140002716.pdf">ntrs.nasa.gov</a></li>
+          <li id="src-6">A. J. Sobin and W. R. Bissell (Rocketdyne), ed. R. B. Keller Jr., <cite>Turbopump Systems for Liquid Rocket Engines</cite>, NASA space vehicle design criteria monograph, August 1974. J-2 pump flows, pressure rises, head and power (Table IV); pump outlet pressure in staged-combustion engines. <a href="https://ntrs.nasa.gov/api/citations/19750012398/downloads/19750012398.pdf">ntrs.nasa.gov</a></li>
+          <li id="src-7">NASA, <cite>Space Shuttle News Reference</cite>, 1981, pp. 2-4 to 2-13. RS-25 turbopump power, speeds, pressures and flows; the low-pressure boost pumps. <a href="https://ntrs.nasa.gov/api/citations/19810022734/downloads/19810022734_Update.pdf">ntrs.nasa.gov</a></li>
+          <li id="src-8">R. E. Bilstein, <cite>Stages to Saturn: A Technological History of the Apollo/Saturn Launch Vehicles</cite>, NASA SP-4206, 1980, chapter 4. F-1 turbopump: turbine rating of 55,000 brake horsepower and propellant flows. <a href="https://www.nasa.gov/wp-content/uploads/static/history/SP-4206/ch4.htm">nasa.gov</a></li>
+        </ol>
+      </section>
+    </main>
+    <!--shell:footer-->
+    <script type="module" src="/src/chapters/pumps/main.ts"></script>
+  </body>
+</html>
