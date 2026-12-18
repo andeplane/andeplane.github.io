@@ -1,17 +1,17 @@
 <!doctype html>
-<html lang="nb">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
     <meta name="theme-color" content="#082633" />
-    <title>Housemouse · Hele huset er våkent</title>
+    <title data-nb="Housemouse · Hele huset er våkent">Housemouse · The whole house is awake</title>
     <link rel="preload" as="image" href="./housemouse.webp" />
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='27' font-size='28'%3E🐭%3C/text%3E%3C/svg%3E"
     />
-    <script type="module" crossorigin src="./assets/index-Bj5Quxnc.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BCSRu-LG.css">
+    <script type="module" crossorigin src="./assets/index-AFaVhnBk.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Cw5m0YZU.css">
   </head>
   <body>
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
@@ -121,14 +121,14 @@
         </symbol>
       </defs>
     </svg>
-    <canvas id="scene" aria-label="Housemouse i huset" tabindex="-1"></canvas>
+    <canvas id="scene" aria-label="Housemouse in the house" data-nb-aria-label="Housemouse i huset" tabindex="-1"></canvas>
     <div id="controls" class="unarmed"></div>
-    <section id="hud" hidden aria-label="Spillstatus">
+    <section id="hud" hidden aria-label="Game status" data-nb-aria-label="Spillstatus">
       <div id="vignette"></div>
       <div class="hud-card">
         <div class="hud-caption"><span id="hud-chapter"></span><span id="hud-progress"></span></div>
         <div class="tally">
-          <div id="health" role="img" aria-label="3 av 3 liv">
+          <div id="health" role="img" aria-label="3 of 3 hearts" data-nb-aria-label="3 av 3 liv">
             <svg aria-hidden="true"><use href="#heart" /></svg>
             <svg aria-hidden="true"><use href="#heart" /></svg>
             <svg aria-hidden="true"><use href="#heart" /></svg>
@@ -158,21 +158,21 @@
       <div class="intro">
         <div class="chapter">
           <i></i><svg aria-hidden="true"><use href="#key" /></svg
-          ><span id="chapter-label">Hele huset er våkent</span><i></i>
+          ><span id="chapter-label" data-nb="Hele huset er våkent">The whole house is awake</span><i></i>
         </div>
         <span id="chapter-progress" hidden></span>
         <div class="story-art" aria-hidden="true" hidden>
           <svg viewBox="0 0 64 64"><use id="story-icon" href="#art-music" /></svg>
         </div>
         <h1 id="menu-title" tabindex="-1" aria-label="Housemouse">House<span>mouse</span></h1>
-        <div id="story"><p>En liten mus. Et helt hus. Og én tone som har blitt borte.</p></div>
+        <div id="story"><p data-nb="En liten mus. Et helt hus. Og én tone som har blitt borte.">A little mouse. A whole house. And one missing note.</p></div>
         <div class="actions">
           <button id="play" disabled>
             <svg viewBox="0 0 32 32">
               <path fill="currentColor" d="M5 6Q5 1 10 4L27 14Q31 16 27 19L10 29Q5 31 5 26Z" /></svg
-            ><span>Laster …</span>
+            ><span data-nb="Laster …">Loading…</span>
           </button>
-          <button id="help" class="round" aria-label="Slik spiller du" title="Slik spiller du">
+          <button id="help" class="round" aria-label="How to play" data-nb-aria-label="Slik spiller du" title="How to play" data-nb-title="Slik spiller du">
             <svg><use href="#pad" /></svg>
           </button>
         </div>
@@ -188,30 +188,34 @@
             >
               <circle cx="16" cy="16" r="13" />
               <path fill="currentColor" d="m22 9-4 9-9 4 5-9Z" /></svg
-            ><span>Fri utforsking</span>
+            ><span data-nb="Fri utforsking">Free exploration</span>
           </button>
           <button id="letter" hidden>
             <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true">
               <use href="#art-letter" />
             </svg>
-            <span>Les brevet</span>
+            <span data-nb="Les brevet">Read the letter</span>
           </button>
         </div>
         <div class="menu-links">
-          <button id="return" hidden>Tilbake til siste sjekkpunkt</button>
-          <button id="story-resume" hidden>Til fortellingen</button>
-          <button id="restart" hidden>Start ny historie</button>
+          <button id="return" hidden data-nb="Tilbake til siste sjekkpunkt">Return to checkpoint</button>
+          <button id="story-resume" hidden data-nb="Til fortellingen">Back to the story</button>
+          <button id="restart" hidden data-nb="Start ny historie">Start a new story</button>
         </div>
-        <nav id="chapters" aria-label="Kapitler" hidden></nav>
+        <nav id="chapters" aria-label="Chapters" data-nb-aria-label="Kapitler" hidden></nav>
       </div>
-      <button class="round" id="audio" aria-label="Slå av lyd" aria-pressed="false">
+      <select id="game-language" aria-label="Game language" data-nb-aria-label="Spillspråk">
+        <option lang="en" value="en">English</option>
+        <option lang="nb" value="nb">Norsk</option>
+      </select>
+      <button class="round" id="audio" aria-label="Mute sound" data-nb-aria-label="Slå av lyd" aria-pressed="false">
         <svg><use href="#sound" /></svg>
       </button>
     </main>
     <button
       id="view"
       class="round"
-      aria-label="Førstepersonskamera"
+      aria-label="First-person camera" data-nb-aria-label="Førstepersonskamera"
       aria-pressed="false"
       aria-keyshortcuts="C V"
       hidden
@@ -222,79 +226,77 @@
         <path d="M9 9l3-4h8l3 4" />
       </svg>
     </button>
-    <button id="flight" class="round" hidden aria-label="Hold for å gli med papirfly">
+    <button id="flight" class="round" hidden aria-label="Hold to glide with the paper plane" data-nb-aria-label="Hold for å gli med papirfly">
       <svg viewBox="0 0 32 32" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linejoin="round">
         <path d="M2 13 30 3 20 30l-6-10Z M14 20 30 3" />
       </svg>
     </button>
     <dialog id="dressing" aria-labelledby="choice">
-      <button class="round" id="back" aria-label="Tilbake">×</button>
-      <h2 id="choice">Velg en leke</h2>
+      <button class="round" id="back" aria-label="Back" data-nb-aria-label="Tilbake">×</button>
+      <h2 id="choice" data-nb="Velg en leke">Choose a toy</h2>
       <div class="studio">
         <div class="showcase">
-          <canvas id="model" width="464" height="464" aria-label="Forhåndsvisning av valgt leke"></canvas>
-          <select id="avatar" aria-label="Figur"></select>
+          <canvas id="model" width="464" height="464" aria-label="Preview of the selected toy" data-nb-aria-label="Forhåndsvisning av valgt leke"></canvas>
+          <select id="avatar" aria-label="Toy" data-nb-aria-label="Figur"></select>
         </div>
         <div class="settings">
           <div id="outfit"></div>
-          <label for="destination">Hvor vil du starte?</label>
+          <label for="destination" data-nb="Hvor vil du starte?">Where do you want to start?</label>
           <select id="destination"></select>
-          <button class="primary" id="explore">Utforsk!</button>
+          <button class="primary" id="explore" data-nb="Utforsk!">Explore!</button>
         </div>
       </div>
     </dialog>
     <dialog id="instructions" aria-labelledby="how">
-      <h2 id="how" tabindex="-1" autofocus>Slik spiller du</h2>
-      <p>
-        Følg den gylne pila mot neste mål. Når en handling dukker opp, kan du for eksempel reparere noe, løfte
-        en ting eller snakke med en leke.
+      <h2 id="how" tabindex="-1" autofocus data-nb="Slik spiller du">How to play</h2>
+      <p data-nb="Følg den gylne pila mot neste mål. Når en handling dukker opp, kan du reparere noe, løfte en ting eller snakke med en leke.">
+        Follow the golden arrow toward your next goal. When a prompt appears, you can interact to repair something, pick it up, or talk to a toy.
       </p>
-      <p>
-        Fortellingen lagres på denne enheten ved sjekkpunkter. Du finner dem igjen med «Fortsett» på
-        startskjermen.
+      <p data-nb="Fortellingen lagres på denne enheten ved sjekkpunkter. Velg «Fortsett» på startskjermen for å spille videre.">
+        The story saves at checkpoints on this device. Choose Continue on the title screen to pick up where you left off.
       </p>
       <dl id="desktop">
-        <dt>Gå og løp</dt>
+        <dt data-nb="Gå og løp">Walk and sprint</dt>
         <dd>WASD · hold Shift</dd>
-        <dt>Se deg rundt</dt>
-        <dd>Mus eller piltaster</dd>
-        <dt>Hopp og kryp</dt>
-        <dd>Mellomrom · hold Ctrl</dd>
-        <dt>Klatre</dt>
-        <dd>Gå mot stigen og se opp eller ned</dd>
-        <dt>Bruk eller skyt kork</dt>
-        <dd>E eller venstreklikk</dd>
-        <dt>Fly og bytt kamera</dt>
-        <dd>Hold F i lufta · C eller V i fri utforsking</dd>
+        <dt data-nb="Se deg rundt">Look around</dt>
+        <dd data-nb="Mus eller piltaster">Mouse or arrow keys</dd>
+        <dt data-nb="Hopp og kryp">Jump and crouch</dt>
+        <dd data-nb="Mellomrom · hold Ctrl">Space · hold Ctrl</dd>
+        <dt data-nb="Klatre">Climb</dt>
+        <dd data-nb="Gå mot stigen og se opp eller ned">Move toward the ladder and look up or down</dd>
+        <dt data-nb="Bruk eller skyt kork">Interact or fire your cork</dt>
+        <dd data-nb="E eller venstreklikk">E or left-click</dd>
+        <dt data-nb="Fly og bytt kamera">Glide and switch camera</dt>
+        <dd data-nb="Hold F i lufta · C eller V i fri utforsking">Hold F in the air · C or V in free exploration</dd>
         <dt>Pause</dt>
         <dd>Esc</dd>
       </dl>
       <dl id="phone">
-        <dt>Gå og løp</dt>
-        <dd>Dra nederst til venstre. Dra lenger for å løpe.</dd>
-        <dt>Se deg rundt</dt>
-        <dd>Dra ellers på skjermen</dd>
-        <dt>Hopp</dt>
-        <dd>Trykk ↑</dd>
-        <dt>Klatre</dt>
-        <dd>Gå mot stigen og se opp eller ned</dd>
-        <dt>Kryp</dt>
-        <dd>Gå rett inn i en lav gang</dd>
-        <dt>Bruk eller skyt kork</dt>
-        <dd>Trykk på den gylne knappen</dd>
-        <dt>Fly og bytt kamera</dt>
-        <dd>Hold flyknappen i lufta · trykk på kameraet</dd>
+        <dt data-nb="Gå og løp">Walk and sprint</dt>
+        <dd data-nb="Dra nederst til venstre. Dra lenger for å løpe.">Drag the stick at bottom left. Drag farther to sprint.</dd>
+        <dt data-nb="Se deg rundt">Look around</dt>
+        <dd data-nb="Dra ellers på skjermen">Drag elsewhere on the screen</dd>
+        <dt data-nb="Hopp">Jump</dt>
+        <dd data-nb="Trykk ↑">Tap ↑</dd>
+        <dt data-nb="Klatre">Climb</dt>
+        <dd data-nb="Gå mot stigen og se opp eller ned">Move toward the ladder and look up or down</dd>
+        <dt data-nb="Kryp">Crouch</dt>
+        <dd data-nb="Gå rett inn i en lav gang">Walk into a low passage</dd>
+        <dt data-nb="Bruk eller skyt kork">Interact or fire your cork</dt>
+        <dd data-nb="Trykk på den gylne knappen">Tap the gold button</dd>
+        <dt data-nb="Fly og bytt kamera">Glide and switch camera</dt>
+        <dd data-nb="Hold flyknappen i lufta · trykk på kameraet">Hold the glide button in the air · tap the camera</dd>
       </dl>
-      <button class="primary" id="close">Skjønner!</button>
+      <button class="primary" id="close" data-nb="Skjønner!">Got it!</button>
     </dialog>
     <dialog id="confirm-restart" aria-labelledby="confirm-title" aria-describedby="confirm-explanation">
-      <h2 id="confirm-title">Begynne på nytt?</h2>
-      <p id="confirm-explanation">
-        Da begynner fortellingen fra starten og det lagrede sjekkpunktet blir erstattet.
+      <h2 id="confirm-title" data-nb="Begynne på nytt?">Start over?</h2>
+      <p id="confirm-explanation" data-nb="Da begynner fortellingen fra starten og det lagrede sjekkpunktet blir erstattet.">
+        This starts the story from the beginning and replaces your saved checkpoint.
       </p>
       <div class="confirm-actions">
-        <button id="cancel-new" class="secondary" autofocus>Gå tilbake</button>
-        <button id="confirm-new" class="primary">Start ny historie</button>
+        <button id="cancel-new" class="secondary" autofocus data-nb="Gå tilbake">Go back</button>
+        <button id="confirm-new" class="primary" data-nb="Start ny historie">Start a new story</button>
       </div>
     </dialog>
   </body>

@@ -17,9 +17,11 @@ There’s a ladder up to the kitchen counter and a drain you can jump into. The 
 
 ## How to play
 
-The menus and story are in Norwegian. Choose **Spill** to start the eight-chapter story in a matchbox behind the skirting board. Follow the golden arrow to your next objective. You’ll climb to the piano, look for three keys and help get a little spool train running again.
+The game starts in English. Choose **Norsk** on the title screen to play in Norwegian.
 
-Choose **Fri utforsking** to pick a toy and a place to start. **Dukkestua** starts you outside the garden playhouse. On a computer, click the scene to look with the mouse, move with **WASD** and jump with **Space**. On a phone, use the thumb stick to move, drag the scene to look and tap the up arrow to jump.
+Choose **Play** to start the eight-chapter story in a matchbox behind the skirting board. To open the hidden door, press **E** three times or tap the gold knock button three times on a phone. Each press or tap does the next knock in the pattern. From there, follow the golden arrow to your next objective.
+
+Choose **Free exploration** to pick a toy and a place to start. On a computer, click the scene to look with the mouse, move with **WASD** and jump with **Space**. On a phone, use the thumb stick to move, drag the scene to look and tap the up arrow to jump.
 `.trim(),
 }
 

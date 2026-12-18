@@ -4,6 +4,11 @@
   display: none;
 }
 
+html[lang='nb'] #housemouse-compact-story [lang='en'],
+html:not([lang='nb']) #housemouse-compact-story [lang='nb'] {
+  display: none;
+}
+
 #menu[data-state='home'] #housemouse-title-extras {
   display: grid;
   grid-column: 1 / -1;
