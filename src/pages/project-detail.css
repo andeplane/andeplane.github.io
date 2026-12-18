@@ -179,6 +179,19 @@
 
 [data-project] { overflow-wrap: anywhere; }
 
+[data-project] .project-customize {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) and (min-width: 960px) and (min-height: 540px) {
+  [data-project] .project-customize {
+    display: inline-flex;
+    padding-inline: .5rem;
+    color: var(--color-accent-light);
+    text-underline-offset: .2em;
+  }
+}
+
 .screenshot-lightbox {
   padding-top: max(12px, var(--safe-top));
   padding-bottom: max(12px, var(--safe-bottom));
