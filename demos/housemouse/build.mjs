@@ -1,7 +1,6 @@
-import { copyFile, cp, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { copyFile, cp, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildStarter } from './starter/build.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const game = join(root, 'game');
@@ -14,7 +13,7 @@ const [gamePage, guide] = await Promise.all([
 const headClose = /<\/head>/i;
 const bodyClose = /<\/body>/i;
 if (!headClose.test(gamePage) || !bodyClose.test(gamePage)) {
-  throw new Error('The Listelusk game page must have closing head and body tags.');
+  throw new Error('The Housemouse game page must have closing head and body tags.');
 }
 
 const page = gamePage
@@ -27,8 +26,4 @@ await Promise.all([
   writeFile(join(outDir, 'index.html'), page),
   copyFile(join(root, 'guide.css'), join(outDir, 'guide.css')),
   copyFile(join(root, 'guide.js'), join(outDir, 'guide.js')),
-  buildStarter(outDir),
 ]);
-
-// Serve the offline HTML as a file download so the site builder treats it as an asset.
-await rename(join(outDir, 'listelusk-starter.html'), join(outDir, 'listelusk-starter.txt'));

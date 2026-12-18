@@ -12,4 +12,5 @@ export const PROJECT_REDIRECTS: Readonly<Record<string, string>> = {
   teslacode: 'workalong',
   // Maxi Yatzy became Yahtzee (with Maxi as a mode).
   'maxi-yatzy': 'yahtzee',
+  listelusk: 'housemouse',
 }

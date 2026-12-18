@@ -1,16 +1,16 @@
 const menu = document.querySelector('#menu')
-const extras = document.querySelector('#listelusk-title-extras')
-const trigger = document.querySelector('#listelusk-customize-trigger')
-const guide = document.querySelector('#listelusk-customize')
-const close = document.querySelector('#listelusk-customize-close')
-const copy = document.querySelector('#listelusk-copy-prompt')
-const prompt = document.querySelector('#listelusk-prompt')
-const copyStatus = document.querySelector('#listelusk-copy-status')
+const extras = document.querySelector('#housemouse-title-extras')
+const trigger = document.querySelector('#housemouse-customize-trigger')
+const guide = document.querySelector('#housemouse-customize')
+const close = document.querySelector('#housemouse-customize-close')
+const copy = document.querySelector('#housemouse-copy-prompt')
+const prompt = document.querySelector('#housemouse-prompt')
+const copyStatus = document.querySelector('#housemouse-copy-status')
 const desktop = matchMedia('(hover: hover) and (pointer: fine) and (min-width: 960px) and (min-height: 540px)')
 const guideHash = '#customize'
 
 menu.querySelector('.intro').append(extras)
-menu.querySelector('#story').before(document.querySelector('#listelusk-compact-story'))
+menu.querySelector('#story').before(document.querySelector('#housemouse-compact-story'))
 extras.hidden = false
 
 let previousHash = ''

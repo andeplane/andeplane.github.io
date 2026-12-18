@@ -1,17 +1,17 @@
 import type { ProjectMeta } from '@/types'
 
 const project: ProjectMeta = {
-  slug: 'listelusk',
+  slug: 'housemouse',
   date: '2026-12-18',
-  title: 'Listelusk',
+  title: 'Housemouse',
   description: 'A mouse-sized adventure through my house. Climb the furniture, look for keys and find your way out to the garden playhouse.',
   tags: ['Game', 'Three.js', 'TypeScript'],
-  liveUrl: '/demos/listelusk/',
-  repoUrl: 'https://github.com/andeplane/andeplane.github.io/tree/main/demos/listelusk',
-  screenshot: '/projects/listelusk/preview.webp',
+  liveUrl: '/demos/housemouse/',
+  repoUrl: 'https://github.com/andeplane/housemouse',
+  screenshot: '/projects/housemouse/preview.webp',
   screenshotAlt: 'An illustrated mouse runs across the kitchen floor with a golden key. A wind-up robot follows.',
   longDescription: `
-I filmed a walk through our house and sent the video to GPT-6.3 Astra. You can walk through the same house at full size in [My house](/projects/my-house). In Listelusk you’re the size of a mouse, and a room full of furniture and toys is a room full of things to climb over or squeeze past.
+I filmed a walk through our house and sent the video to GPT-6.3 Astra. You can walk through the same house at full size in [My house](/projects/my-house). In Housemouse you’re the size of a mouse, and a room full of furniture and toys is a room full of things to climb over or squeeze past.
 
 There’s a ladder up to the kitchen counter and a drain you can jump into. The robot vacuum comes out from under the sofa, and you can hitch a ride. The stairs become a series of jumps. Out in the garden you can go through the playhouse door or climb the ladder right up onto its roof.
 

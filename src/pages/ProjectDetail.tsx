@@ -116,8 +116,8 @@ export default function ProjectDetail() {
             View Source
           </a>
         )}
-        {project.slug === 'listelusk' && (
-          <a className="project-customize" href="/demos/listelusk/#customize">
+        {project.slug === 'housemouse' && (
+          <a className="project-customize" href="/demos/housemouse/#customize">
             How to customize to your own house
           </a>
         )}

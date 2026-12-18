@@ -35,7 +35,7 @@ const cards: Record<string, Card> = {
   kiwi: ['Explore a three-wheeled home robot in 3D and compare three ways to give it sight.', 'hardware'],
   'kurvi-packing-loop': ['Rearrange a grocery packing line and see how many orders make it onto the trucks.', 'other'],
   'la-belle-lucie': ['Play Ingrid’s Solitaire, then see what a million simulated games reveal about your odds.', 'games'],
-  listelusk: ['Sneak behind the skirting boards and climb the furniture in a mouse-sized adventure through my house.', 'games'],
+  housemouse: ['Sneak behind the skirting boards and climb the furniture in a mouse-sized adventure through my house.', 'games'],
   lunarlander: ['Skim the rims of lunar craters and fly out over the plains of a computer-generated Moon.', 'games'],
   'matrix-multiplication-exponent': ['How fast can two matrices be multiplied? Follow the argument in 24 animated slides.', 'computer-science'],
   'particle-defence': ['Place obstacles in a maze to steer swarms of particles away from your base.', 'games', 'ai-tools'],
