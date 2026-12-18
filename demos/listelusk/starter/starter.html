@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An editable 3D room you can open and play offline.">
+  <link rel="icon" href="data:,">
+  <title>Listelusk starter</title>
+
+  <script>
+    // EDIT YOUR HOUSE HERE
+    // Measurements are in metres. X goes across the room, Y goes up and Z
+    // goes along its length. The middle of the floor is [0, 0, 0].
+    // Each position is the bottom centre of an object. Size is [width, height, depth].
+    // Keep objects within ±width/2 on X and ±depth/2 on Z. Change the spawn
+    // if you add furniture there. Its lookAt is the spot the player faces.
+    // Duplicate a row to add an object. A "block" is a solid box in any colour.
+    // Windows and pictures face +Z, so place them against the wall at negative Z.
+    // Save this file as HTML and reload it in your browser to see your changes.
+    const HOUSE = {
+      room: {
+        width: 5.6,
+        depth: 4.8,
+        height: 2.7,
+        wallColor: "#f5dfc1",
+        floorColor: "#bf8453"
+      },
+      spawn: { x: 0.46, z: 1.87, lookAt: [0.06, 0.61, -1.6] },
+      objects: [
+        { name: "Window", type: "window", position: [0.38, 0.85, -2.33], size: [2.16, 1.38, 0.09], color: "#fff0d1" },
+        { name: "Sofa", type: "sofa", position: [-1.53, 0, -1.71], size: [1.74, 0.78, 0.86], color: "#658578" },
+        { name: "Rug", type: "rug", position: [-0.91, 0.012, -0.57], size: [2.28, 0.014, 1.74], color: "#ca7663" },
+        { name: "Coffee table", type: "table", position: [-0.92, 0.025, -0.65], size: [1.02, 0.37, 0.61], color: "#a56b42" },
+        { name: "First step", type: "step", position: [1.81, 0, 0.40], size: [0.86, 0.19, 0.58], color: "#e8ac5f" },
+        { name: "Second step", type: "step", position: [1.81, 0, -0.17], size: [0.86, 0.38, 0.58], color: "#df9960" },
+        { name: "Third step", type: "step", position: [1.81, 0, -0.74], size: [0.86, 0.57, 0.58], color: "#d9885e" },
+        { name: "Window perch", type: "step", position: [1.81, 0, -1.55], size: [0.86, 0.76, 1.05], color: "#cc7558" },
+        { name: "Plant", type: "plant", position: [1.78, 0.76, -1.86], size: [0.29, 0.43, 0.29], color: "#588360" },
+        { name: "Little landscape", type: "picture", position: [-1.63, 1.14, -2.32], size: [0.65, 0.51, 0.06], color: "#c48d64" }
+      ]
+    };
+  </script>
+
+  <style>
+    :root {
+      font: 16px/1.6 system-ui, sans-serif;
+      color: #2c362e;
+      background: #fbf4e7;
+      color-scheme: light;
+      font-synthesis: none;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 0;
+      margin: 0;
+      padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+        max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+    }
+
+    a { color: #355a46; text-underline-offset: 0.25em; }
+
+    .page { max-width: 65rem; margin: 0 auto; }
+
+    .home {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      font-size: 0.875rem;
+      font-weight: 650;
+    }
+
+    header { margin: 0.25rem 0 1rem; }
+
+    h1 {
+      margin: 0;
+      font: 500 clamp(2.2rem, 6vw, 4.25rem)/1.08 Georgia, serif;
+      letter-spacing: -0.045em;
+    }
+
+    header p { margin: 0.35rem 0 0; }
+
+    .scene {
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 16 / 8;
+      min-height: 13rem;
+      border-radius: 1rem 1rem 0 0;
+      background: #40594c;
+    }
+
+    canvas { display: block; width: 100%; height: 100%; }
+
+    canvas:focus-visible {
+      outline: 3px solid #fff0b7;
+      outline-offset: -5px;
+    }
+
+    .reticle {
+      display: none;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 6px;
+      height: 6px;
+      translate: -50% -50%;
+      border-radius: 50%;
+      background: white;
+      box-shadow: 0 0 0 1px #293b32;
+      pointer-events: none;
+    }
+
+    .scene[data-locked] .reticle { display: block; }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem 1rem;
+      padding: 0.75rem;
+      border: 1px solid #ded1bc;
+      border-top: 0;
+      border-radius: 0 0 1rem 1rem;
+      background: #fffaf0;
+    }
+
+    .buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+    button {
+      min-height: 44px;
+      padding: 0.5rem 0.95rem;
+      border: 1px solid #4d6958;
+      border-radius: 0.4rem;
+      background: #fffaf0;
+      color: #2c362e;
+      font: inherit;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    button:first-child { background: #355a46; color: #fffaf0; }
+    button:disabled { opacity: 0.65; cursor: default; }
+    button:focus-visible, a:focus-visible { outline: 2px solid #8c533a; outline-offset: 3px; }
+
+    output { color: #4d594e; font-size: 0.875rem; }
+
+    .keys { margin: 0.6rem 0 0; font-size: 0.875rem; }
+
+    footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.15rem 1rem;
+      margin-top: 1.2rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid #ded1bc;
+      color: #4d594e;
+      font-size: 0.875rem;
+    }
+
+    footer a { display: inline-flex; align-items: center; min-height: 44px; }
+
+    @media (max-width: 28rem) {
+      .scene { aspect-ratio: 4 / 3; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <a class="home" href="https://andeplane.github.io/">← Anders Hafreager</a>
+    <header>
+      <h1>Listelusk starter</h1>
+      <p>Explore a tiny room, then edit this HTML file to make it yours.</p>
+    </header>
+    <div class="scene">
+      <canvas id="room-canvas" tabindex="0" aria-label="3D room" aria-describedby="room-keys"></canvas>
+      <span class="reticle" aria-hidden="true"></span>
+    </div>
+    <div class="controls">
+      <div class="buttons">
+        <button id="play-room" type="button" disabled>Play</button>
+        <button id="reset-room" type="button" disabled>Reset view</button>
+      </div>
+      <output id="room-status" role="status">Loading the room…</output>
+    </div>
+    <p class="keys" id="room-keys"><strong>W A S D</strong> walk · <strong>Mouse or arrows</strong> look · <strong>Space</strong> jump · <strong>Esc</strong> release mouse</p>
+    <p class="keys">To remix, open this file in a text editor and find <strong>EDIT YOUR HOUSE HERE</strong> near the top.</p>
+    <footer>
+      <span>Made by Anders Hafreager.</span>
+      <a href="https://andeplane.github.io/projects">See my other projects</a>
+    </footer>
+    <noscript>This room needs JavaScript enabled to run.</noscript>
+  </main>
+  <script>/* INLINE_ROOM_RUNTIME */</script>
+</body>
+</html>

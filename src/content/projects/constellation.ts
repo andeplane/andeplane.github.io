@@ -8,10 +8,12 @@ const project: ProjectMeta = {
   tags: ['Animation', 'SVG', 'Creative coding'],
   liveUrl: '/experiments/constellation',
   screenshot: '/projects/constellation/preview.jpg',
-  longDescription: `Your grandparents, parents and big brother are already here when your light appears. You drift away from home, meet your partner and have a son. Years later, you watch him hold his own children.
+  longDescription: `I lost my brother in 2025. I made this story to help me process that loss and think about what family means to me.
+
+Each person is a star. Your grandparents, parents and big brother are already here when your light appears. You drift away from home, meet your partner and have a son. Years later, you watch him hold his own children.
 
 The instrumental plays once. After the last note, the family tree keeps growing.
 
-The life in the animation is fictional. The dedication is personal. Inspired by the family lifeline animation shared by @creaconbruno. The code and rendering are original.`,
+Inspired by the family lifeline animation shared by @creaconbruno.`,
 }
 export default project

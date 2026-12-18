@@ -25,14 +25,19 @@ export default function Home() {
         <ProfilePortrait />
         <h1 id="hello">Hi, I’m Anders Hafreager.</h1>
         <div className="introduction-copy">
-          <p className="lead">I’m a computational physicist and VP of Engineering at Cognite.</p>
-          <p>
-            During my master’s, I spent hours watching numbers scroll past in a terminal.
-            I wanted to see the atoms move. That’s how Atomify started.
+          <p className="lead">
+            I’m VP of Engineering at Cognite, where I build high-performing teams.
+            I led engineering for <a href="https://www.cognite.com/en/company/newsroom/introducing-cognite-atlas">Atlas AI</a>{' '}
+            and now I’m working on <a href="https://www.cognite.com/en/company/newsroom/introducing-cognite-flows">Cognite Flows</a>.
           </p>
           <p>
-            Years later, I wondered if a GPT could add 23 + 45 with pipes and
-            valves. So I simulated the plumbing.
+            I’m also a computational physicist. During my master’s, I spent hours watching
+            numbers scroll past in a terminal. I wanted to see the atoms move.
+            That’s how Atomify started.
+          </p>
+          <p>
+            Years later, I implemented a GPT as a water simulation. Ask it to add
+            23 + 45 and the water flowing through the valves does the maths.
           </p>
           <div className="intro-actions">
             <a className="button-primary" href={water.liveUrl}>Try the Water GPT <ArrowUpRight /></a>
@@ -112,9 +117,8 @@ export default function Home() {
         <div>
           <h2 id="starlight">The light we leave</h2>
           <p>
-            I made a two-minute story about growing up, becoming a parent and
-            watching a family grow. Each person is a star. The family is fictional.
-            The dedication is personal.
+            I lost my brother in 2025. I made this story to help me process that
+            loss and think about what family means to me.
           </p>
           <Link className="story-link" to="/experiments/constellation">Watch the story <ArrowRight /></Link>
         </div>

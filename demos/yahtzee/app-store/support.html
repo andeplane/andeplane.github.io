@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#082f32">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Get help with Beat Yahtzee on iPhone and iPad. Resume a game, undo a move, review turns, understand scoring and contact the developer.">
+  <title>Beat Yahtzee · Game support</title>
+  <style>
+    :root {
+      --paper: #fff8e9;
+      --text: #122e30;
+      --quiet: #466264;
+      --link: #065c58;
+      --rule: #cec8b7;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #062326;
+        --text: #fff8e9;
+        --quiet: #c4ded9;
+        --link: #ffda82;
+        --rule: #386468;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--text);
+      font: 1.0625rem/1.58 system-ui, -apple-system, sans-serif;
+      overflow-wrap: anywhere;
+    }
+    .wrap {
+      margin-inline: auto;
+      max-width: 46rem;
+      padding-inline: max(1.25rem, env(safe-area-inset-left)) max(1.25rem, env(safe-area-inset-right));
+    }
+    header { background: #082f32; color: #fff8e9; padding-top: env(safe-area-inset-top); }
+    .brand {
+      padding-top: 1.3rem;
+      display: flex;
+      align-items: center;
+      gap: .65rem;
+      font: 700 1.55rem/1.15 Georgia, serif;
+      letter-spacing: -.035em;
+    }
+    .brand svg { width: 2.05rem; flex: none; }
+    .brand b { color: #ffcd62; }
+    nav, footer { display: flex; align-items: center; flex-wrap: wrap; gap: 0 1.5rem; }
+    nav { margin-top: .9rem; }
+    nav a, footer a, .email, .external {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      max-width: 100%;
+    }
+    a { color: var(--link); text-underline-offset: .2em; text-decoration-thickness: .075em; }
+    nav a { color: #fff8e9; font-size: 1rem; text-decoration: none; border-bottom: 3px solid transparent; }
+    nav [aria-current] { color: #ffcd62; border-color: currentColor; font-weight: 700; }
+    a:hover { text-decoration: underline; }
+    :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+    main { padding-block: clamp(1.5rem, 6vw, 3.5rem) 2.5rem; }
+    h1, h2 { font-family: Georgia, serif; letter-spacing: -.03em; line-height: 1.12; text-wrap: balance; }
+    h1 { font-size: clamp(2.25rem, 7vw, 3.5rem); margin: 0 0 1rem; }
+    h2 { font-size: 1.65rem; margin: 2rem 0 .65rem; }
+    p { margin: .7rem 0; }
+    .lead { font-size: 1.14rem; }
+    .email {
+      padding: .65rem 1rem;
+      border-radius: .7rem;
+      background: #ffcd62;
+      color: #36210a;
+      font-weight: 700;
+      margin: .4rem 0;
+    }
+    .email:focus-visible { outline: 3px solid var(--text); }
+    .email span { min-width: 0; }
+    details { border-top: 1px solid var(--rule); }
+    details:last-of-type { border-bottom: 1px solid var(--rule); }
+    details[open] { padding-bottom: 1rem; }
+    summary {
+      cursor: pointer;
+      min-height: 52px;
+      padding-block: 1rem;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--link);
+    }
+    summary:hover { text-decoration: underline; }
+    details p:first-of-type { margin-top: 0; }
+    ul { padding-inline-start: 1.3rem; margin: .6rem 0; }
+    li + li { margin-top: .6rem; }
+    li::marker { color: var(--link); }
+    .note, footer { color: var(--quiet); font-size: 1rem; }
+    footer { border-top: 1px solid var(--rule); padding-block: .9rem max(2rem, env(safe-area-inset-bottom)); }
+    @media (max-height: 26rem) {
+      .brand { padding-top: .7rem; }
+      nav { margin-top: .3rem; }
+      main { padding-top: 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="brand">
+        <svg viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+          <rect x="1" y="1" width="38" height="38" rx="9" fill="#fff8e9"/>
+          <g fill="#082f32">
+            <circle cx="11" cy="11" r="3.5"/><circle cx="29" cy="11" r="3.5"/>
+            <circle cx="11" cy="29" r="3.5"/><circle cx="29" cy="29" r="3.5"/>
+            <circle cx="20" cy="20" r="3.5" fill="#b83629"/>
+          </g>
+        </svg>
+        <span><b>Beat</b> Yahtzee</span>
+      </div>
+      <nav aria-label="Game information">
+        <a href="support.html" aria-current="page">Support</a>
+        <a href="privacy.html">Privacy policy</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <h1>Game support</h1>
+    <p class="lead">Need help with Beat Yahtzee on iPhone or iPad? Email Anders Hafreager, the developer.</p>
+    <a class="email" href="mailto:andershaf@gmail.com"><span>andershaf@gmail.com</span></a>
+    <p class="note">Include your device model, system version and the steps that led to the problem. Leave out personal details and game links.</p>
+
+    <h2>Playing and scoring</h2>
+    <details>
+      <summary>How do I start or resume a game?</summary>
+      <p>Tap <strong>Play</strong>, choose a mode, then pick <strong>Yahtzee</strong> for five dice or <strong>Maxi Yahtzee</strong> for six. Each combination keeps a separate game in progress. To resume, choose the same mode and game again.</p>
+      <ul>
+        <li><strong>No hints</strong> calculates the points available in each box and shows how far ahead of or behind bonus pace you are. Comparisons stay hidden until you finish.</li>
+        <li><strong>Play with hints</strong> lets you ask for the best move. Change mistake alerts in <strong>Settings</strong>.</li>
+        <li><strong>Learn to play</strong> suggests which dice to keep and shows how the alternatives compare.</li>
+      </ul>
+      <p>Open <strong>Rules</strong> during a game to check how each box scores. In either guided mode, the three-dot menu also offers <strong>How to play</strong>.</p>
+    </details>
+    <details>
+      <summary>I tapped the wrong box. Can I undo it?</summary>
+      <p>Yes. Tap <strong>Undo</strong> to go back one score or roll, even on the final score screen. If you scored a box and rolled again, tap twice to restore the hand you had before scoring.</p>
+      <p>Undo carries no penalty. Only the moves you keep count toward your result. You can still see the others under <strong>Earlier attempts</strong> in the turn review.</p>
+    </details>
+    <details>
+      <summary>What does “vs par” mean?</summary>
+      <p>Par is the pace needed for the upper bonus. In the five-dice game, aim for three of each number to reach 63. In Maxi, four of each number gives 84.</p>
+      <p>For example, scoring four sixes in the five-dice game gives you 24 points in a box where par is 18. That puts you six points ahead of pace if the other boxes are on par.</p>
+    </details>
+
+    <h2>Challenges and purchases</h2>
+    <details>
+      <summary>What can I play for free?</summary>
+      <p>Both full games, all three modes, hints, Undo and Statistics are free. Open <strong>Challenges</strong> on the main menu for three free lessons with 30 five-dice decisions. There’s no timer or limit on retries.</p>
+      <p>Choose a locked lesson to see the price in your currency. <strong>All Challenges</strong> is a one-time purchase that unlocks 12 more lessons, for 150 challenges in total. Your answers stay separate from game statistics and Game Center rankings.</p>
+    </details>
+    <details>
+      <summary>How do I restore All Challenges?</summary>
+      <p>Connect to the internet and make sure the App Store is using the Apple Account you used to buy the lessons. Open <strong>Challenges</strong>, choose a locked lesson and tap <strong>Restore Purchases</strong>.</p>
+      <p>Restoring gives you access to the lessons again. Your previous answers and game history stay on the device where you played. Deleting the app removes that local progress.</p>
+    </details>
+
+    <h2>History and progress</h2>
+    <details>
+      <summary>How do I review a turn?</summary>
+      <p>Choose <strong>Review turns</strong> when you finish. For an earlier game, open <strong>Statistics</strong>, choose the game variant, then open <strong>Games</strong>. Pick a game and tap a turn to see your rolls and choices.</p>
+      <p>In <strong>No hints</strong>, you can see your rolls during play. The comparison with the best move unlocks after the game ends.</p>
+    </details>
+    <details>
+      <summary>Why do I want fewer expected points lost?</summary>
+      <p>Your final score measures what you earned. Expected points lost measures how much each decision changed your chances before the next roll.</p>
+      <p>If keeping a pair gives an expected final score of 248 and your choice gives 246, the difference is two expected points. The game adds these differences across your decisions. A lucky roll can still give you a high score.</p>
+      <p>The five-dice calculation is exact. Maxi uses near-optimal estimates until the exact endgame. Only games with complete measurements enter the points-lost chart.</p>
+    </details>
+    <details>
+      <summary>How can I find patterns in my play?</summary>
+      <p>Open <strong>Statistics</strong> and choose <strong>Trends</strong>. Each dot represents one game. Each line averages up to ten games. Slide across a chart to select a game for review.</p>
+      <p>Under <strong>Where points went</strong>, choose a category to find matching games. Opening one takes you to the first matching turn. Differences below 0.05 points count toward your total but stay out of the categories.</p>
+    </details>
+    <details>
+      <summary>Where are my games saved?</summary>
+      <p>Beat Yahtzee keeps your games on this device without an expiry date or a game count limit. Replacing an unfinished game leaves it marked <strong>Stopped</strong> in <strong>Games</strong>. Some older versions saved only summaries. Individual rolls are unavailable for those games.</p>
+      <p>If you see a storage warning, check free space before starting another game. <strong>Deleting the app removes local history.</strong> Check your device backup settings before replacing or resetting the device.</p>
+    </details>
+
+    <h2>Offline play and Game Center</h2>
+    <details>
+      <summary>Can I play offline?</summary>
+      <p>Yes. All three modes, the strategy calculations, turn reviews and local statistics work offline. Connect to the internet to buy or restore lessons, open websites or use Game Center.</p>
+    </details>
+    <details>
+      <summary>Why can’t I post a score?</summary>
+      <p>Game Center is optional. If available, open <strong>Statistics</strong>, choose your game variant and tap <strong>Game Center</strong>. You can post your best eligible result there. Lower expected points lost ranks higher.</p>
+      <p>Start a fresh game in <strong>No hints</strong> or <strong>Play with hints</strong> and wait for the full review at the end. Using <strong>Best move</strong>, computer play or jumping back through <strong>History</strong> makes a game ineligible. Undo is fine. Practice games and shared replays don’t qualify.</p>
+      <p>If you’re offline or signed out, check your connection and your Game Center account in device Settings, then try again.</p>
+    </details>
+  </main>
+  <footer class="wrap">
+    <span>Made by <a href="https://andeplane.github.io/">Anders Hafreager</a></span>
+    <a href="https://andeplane.github.io/projects/">See my other projects</a>
+    <p class="note">When enabled, this website uses Mixpanel to count visits, interactions, time on the page and link clicks. It uses an anonymous browser identifier. The iOS game has no analytics.</p>
+  </footer>
+</body>
+</html>
