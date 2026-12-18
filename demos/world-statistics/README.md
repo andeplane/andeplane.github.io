@@ -2,10 +2,11 @@
 
 One world map, many statistics. The front page is a gallery of maps; each statistic puts
 its numbers on the large map, says where the visitor's own country stands, ranks every
-country and names its source. Seven statistics today:
+country and names its source. Eight statistics today:
 
 | Statistic | Kind | What it shows |
 |---|---|---|
+| **Internet access** (`internet-access`) | `value` | The share of each country's people who used the internet in the last three months, in the latest year from 2020 on (2024 for 182 of 188 countries and areas). International Telecommunication Union (SDG 17.8.1), via the World Bank's World Development Indicators; many figures are ITU estimates, not survey results. |
 | **Electricity generation** (`electricity-generation`) | `value` | Electricity generated in each country in the latest year (2024 for most), by source (renewables, low-carbon, fossil fuels, wind and solar, coal, gas, oil and other fossil, nuclear, hydro, wind, solar, bioenergy) as a share of the mix (default: renewables), per person (MWh) or in total (TWh): 36 series, 193–208 countries and areas. Ember, Yearly Electricity Data; per person with UN World Population Prospects 2024 population. |
 | **Median age** (`median-age`) | `value` | The age that splits each country's population in half, on 1 July 2024, for 237 countries and areas. UN World Population Prospects 2024 (medium projection, with the January 2026 update for Togo); the UN's definition runs about a year below national statistics offices. |
 | **House price changes** (`house-prices`) | `value` | How much residential property prices changed to the fourth quarter of 2025 in 57 countries, since 2010 or over one year, after inflation (default) or nominal: changes only, as the indices cannot compare price levels. Bank for International Settlements, selected residential property prices, compiled from national sources. |
@@ -871,6 +872,15 @@ For two languages, over the concepts both have a word for (at least 100, else `n
   World Development Indicators (SH.STA.TRAF.P5), from
   [open-numbers' copy](https://github.com/open-numbers/ddf--world_bank--world_development_indicators)
   at commit `4252d91`. Staged in `sources/traffic-deaths/`.
+- **Internet access:** International Telecommunication Union (ITU), *World
+  Telecommunication/ICT Indicators Database*, individuals using the Internet (SDG indicator
+  17.8.1), as republished in the World Bank's World Development Indicators (IT.NET.USER.ZS,
+  updated 11 November 2026), which the World Bank labels
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and asks to be cited to the ITU.
+  The ITU's own website terms are narrower (personal, educational or non-commercial use);
+  see "Licence: read this" in `sources/internet-access/SOURCE.md`. Retrieved via DataHub's
+  [internet-users-by-country](https://github.com/datasets/internet-users-by-country) archive
+  (the World Bank's API response) at commit `1511852`. Staged in `sources/internet-access/`.
 - **Reading the R data files (build time):** [bz2](https://github.com/sheetjs/bz2) (MIT).
 - **Word frequencies:** [FrequencyWords](https://github.com/hermitdave/FrequencyWords) by
   Hermit Dave, content licensed

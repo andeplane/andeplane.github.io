@@ -5,7 +5,7 @@ const project: ProjectMeta = {
   date: '2026-12-07',
   title: 'World Statistics',
   description:
-    'The world, one map at a time. Pick a statistic and see where every country stands, yours included: life expectancy and median age from the UN, CO₂ emissions and where electricity comes from, house price changes, road deaths, how close each country’s language is to yours, and more to come. Every map names its source.',
+    'The world, one map at a time. Pick a statistic and see where every country stands, yours included: life expectancy and median age from the UN, CO₂ emissions and where electricity comes from, house price changes, road deaths, how many people are online, how close each country’s language is to yours, and more to come. Every map names its source.',
   tags: ['TypeScript', 'Data Visualization', 'Maps', 'Statistics', 'Canvas'],
   liveUrl: '/demos/world-statistics/',
   repoUrl: 'https://github.com/andeplane/andeplane.github.io/tree/main/demos/world-statistics',
@@ -57,6 +57,13 @@ per 100,000 people in 2019 for 182 countries, from the World Health Organization
 Health Estimates. They are model estimates that correct for deaths that go unreported, so
 in many countries they are higher than police counts, and the page says so.
 
+**Internet access.** How many people use the internet? The share of each country's people
+who used the internet in the last three months, for 188 countries and areas, in 2024 for
+most. The figures are the International Telecommunication Union's, read from the World
+Bank's World Development Indicators. Many of them are the ITU's estimates, not survey
+results, and they count people who went online, not how good or affordable the connection
+is; the page says so.
+
 **Language similarity.** How close is the world to your language? Pick a language and
 every country takes the colour of its closest national language, by three measures:
 identical everyday words, look-alike words, and the words for 207 basic meanings. Tap a
@@ -90,7 +97,9 @@ with UN World Population Prospects 2024 for the figures per person, retrieved vi
 World in Data. Electricity generation: [Ember](https://ember-energy.org/data/yearly-electricity-data/)
 (CC BY 4.0). Median age: UN World Population Prospects 2024. House price changes: Bank for
 International Settlements, selected residential property prices. Road traffic deaths: WHO
-Global Health Estimates 2019 (CC BY 4.0), via the World Bank. Language similarity:
+Global Health Estimates 2019 (CC BY 4.0), via the World Bank. Internet access: International
+Telecommunication Union, individuals using the Internet (SDG 17.8.1), via the World Bank's
+World Development Indicators (labelled CC BY 4.0 by the World Bank). Language similarity:
 [FrequencyWords](https://github.com/hermitdave/FrequencyWords) by Hermit Dave (CC BY-SA
 4.0), built from OpenSubtitles 2018, with the derived word lists and scores shared under
 the same licence; the PanLex Swadesh Corpus (CC0); and Unicode CLDR for the languages of
