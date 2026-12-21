@@ -5,7 +5,7 @@ const project: ProjectMeta = {
   date: '2026-12-07',
   title: 'World Statistics',
   description:
-    'The world, one map at a time. Pick a statistic and see where every country stands, yours included: life expectancy and median age from the UN, income per person, CO₂ emissions and where electricity comes from, house price changes, road deaths, how many people are online, how close each country’s language is to yours, and more to come. Every map names its source.',
+    'The world, one map at a time. Pick a statistic and see where every country stands, yours included: life expectancy and median age from the UN, income per person, CO₂ emissions, where electricity comes from and who has it, house price changes, road deaths, how many people are online, how close each country’s language is to yours, and more to come. Every map names its source.',
   tags: ['TypeScript', 'Data Visualization', 'Maps', 'Statistics', 'Canvas'],
   liveUrl: '/demos/world-statistics/',
   repoUrl: 'https://github.com/andeplane/andeplane.github.io/tree/main/demos/world-statistics',
@@ -39,6 +39,12 @@ to no country, so the world figure is larger than the sum of the countries.
 Yearly Electricity Data for the latest year (2024 for most of 208 countries and areas): the
 share of renewables, low-carbon sources or fossil fuels, or of a single source such as coal,
 gas, nuclear, hydro, wind, solar or bioenergy, each also per person or in terawatt-hours.
+
+**Access to electricity.** How many people have electricity? The share of each country's
+people with electricity at home in 2024, for the whole country, for towns and cities or for
+the countryside, for 214 countries and territories, from the World Bank's Global
+Electrification Database (SDG 7.1.1). Access means a connection or a solar home system, not
+a reliable supply, and many figures are modelled between household surveys; the page says so.
 
 **Median age.** How old are the people of each country? The age that splits each country's
 population into a younger and an older half, on 1 July 2024, for 237 countries and areas,
@@ -107,6 +113,8 @@ Global Health Estimates 2019 (CC BY 4.0), via the World Bank. Internet access: I
 Telecommunication Union, individuals using the Internet (SDG 17.8.1), via the World Bank's
 World Development Indicators (labelled CC BY 4.0 by the World Bank). Income per person: World Bank,
 [World Development Indicators](https://data.worldbank.org/indicator/NY.GNP.PCAP.PP.CD)
+(CC BY 4.0). Access to electricity: World Bank, Global Electrification Database (SDG 7.1.1),
+in the [World Development Indicators](https://data.worldbank.org/indicator/EG.ELC.ACCS.ZS)
 (CC BY 4.0). Language similarity:
 [FrequencyWords](https://github.com/hermitdave/FrequencyWords) by Hermit Dave (CC BY-SA
 4.0), built from OpenSubtitles 2018, with the derived word lists and scores shared under
