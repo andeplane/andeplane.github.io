@@ -6,6 +6,7 @@ country and names its source. Nine statistics today:
 
 | Statistic | Kind | What it shows |
 |---|---|---|
+| **Income inequality** (`income-inequality`) | `value` | The Gini index of income or consumption per person, from each country's latest household survey from 2015 on (2015–2025), for 151 countries and areas; no world figure. World Bank, Poverty and Inequality Platform, via the World Development Indicators; income and consumption surveys are mixed. |
 | **Internet access** (`internet-access`) | `value` | The share of each country's people who used the internet in the last three months, in the latest year from 2020 on (2024 for 182 of 188 countries and areas). International Telecommunication Union (SDG 17.8.1), via the World Bank's World Development Indicators; many figures are ITU estimates, not survey results. |
 | **Income per person** (`income`) | `value` | The average income per person in each country in the latest year (2024 for nearly all), as gross national income adjusted for prices (default, 197 countries and territories), gross domestic product adjusted for prices (199) or gross national income in US dollars at exchange rates (201): 3 series. World Bank, World Development Indicators; averages, which say nothing about how income is shared. |
 | **Electricity generation** (`electricity-generation`) | `value` | Electricity generated in each country in the latest year (2024 for most), by source (renewables, low-carbon, fossil fuels, wind and solar, coal, gas, oil and other fossil, nuclear, hydro, wind, solar, bioenergy) as a share of the mix (default: renewables), per person (MWh) or in total (TWh): 36 series, 193–208 countries and areas. Ember, Yearly Electricity Data; per person with UN World Population Prospects 2024 population. |
@@ -890,6 +891,13 @@ For two languages, over the concepts both have a word for (at least 100, else `n
   the International Comparison Program 2021. Retrieved via
   [open-numbers' copy](https://github.com/open-numbers/ddf--world_bank--world_development_indicators)
   at commit `4252d91`. Staged in `sources/income/`.
+- **Income inequality:** World Bank, *Poverty and Inequality Platform*, Gini index, as
+  published in the World Development Indicators (SI.POV.GINI, bulk file of October 2026),
+  [pip.worldbank.org](https://pip.worldbank.org/),
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); high-income countries computed by
+  the World Bank from the Luxembourg Income Study database. Retrieved via
+  [open-numbers' copy](https://github.com/open-numbers/ddf--world_bank--world_development_indicators)
+  at commit `4252d91`. Staged in `sources/income-inequality/`.
 - **Reading the R data files (build time):** [bz2](https://github.com/sheetjs/bz2) (MIT).
 - **Word frequencies:** [FrequencyWords](https://github.com/hermitdave/FrequencyWords) by
   Hermit Dave, content licensed
