@@ -20,7 +20,7 @@ off in this list.
 | 2 | ~~`electricity-generation`~~ | Electricity generation, by source, as TWh, share of the mix or kWh per person | Ember, Yearly Electricity Data | added 2026-12-07; now `../sources/electricity-generation/` |
 | 3 | ~~`median-age`~~ | Median age | UN Population Division, World Population Prospects 2024 | added 2026-12-07; now `../sources/median-age/` |
 | 4 | ~~`income`~~ | Income per person (GNI per person, PPP, as the default) | World Bank, World Development Indicators | added 2026-12-14, with the GDP series restaged as `NY.GDP.PCAP.PP.CD` so that the IMF figures check it like for like; now `../sources/income/` |
-| 5 | `internet-access` | Share of people using the internet | ITU, via World Development Indicators | **on hold for the owner**: licence. The World Bank labels its copy CC BY 4.0, but ITU's own terms allow non-commercial use only and require written permission to redistribute, and the pinned mirror reads them as not open. |
+| 5 | ~~`internet-access`~~ | Share of people using the internet | ITU, via World Development Indicators | added 2026-12-14; now `../sources/internet-access/`. The licence question (the World Bank labels its copy CC BY 4.0; ITU's own terms allow non-commercial use only) is set out in its `SOURCE.md`; on 2026-12-21 the owner chose to rely on the World Bank's CC BY 4.0 label and cite the ITU. |
 | 6 | ~~`traffic-deaths`~~ | Road traffic deaths per 100,000 people | WHO estimates, via World Development Indicators | added 2026-12-07; now `../sources/traffic-deaths/` |
 | 7 | ~~`house-prices`~~ | House prices, change since 2010, inflation-adjusted | Bank for International Settlements | added 2026-12-07; now `../sources/house-prices/` |
 
