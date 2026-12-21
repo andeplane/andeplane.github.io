@@ -50,3 +50,15 @@ read and added to the build tool before this statistic goes live:
 Expect small differences (the World Bank uses its own income aggregate and deflators), a point
 or so; a larger gap should be explained, not hidden by the tolerance. Eurostat's Gini of
 equivalised disposable income is **not** like for like (equivalised, not per person).
+
+## Checks read on 2026-12-21 (after staging)
+
+Read from the national statistics offices' own publications:
+
+| Country | Built (World Bank) | National office | Concept | Result |
+|---|---|---|---|---|
+| Brazil | 50.3 (2024) | **50.6**: IBGE, "Índice de Gini do rendimento médio mensal real domiciliar per capita", Brasil 2024 = 0,506 (2019 0,544, 2023 0,518), https://www.ibge.gov.br/biblioteca/visualizacao/livros/liv102174_informativo.pdf | household income per capita, all sources including transfers, PNAD Contínua | like for like, 0.3 points apart; in the build tool (±1) |
+| Colombia | 54.4 (2024) | **55.1**: DANE, "Para el 2024, el coeficiente de desigualdad de ingresos Gini registró un valor de 0,551 frente 0,553 en 2023 a nivel nacional", https://www.dane.gov.co/files/operaciones/PM/bol-PM-2024.pdf | per-capita current income of the spending unit (GEIH) | close to like for like, 0.7 points apart; in the build tool (±1) |
+| Mexico | 42.6 (2024) | 39.1 with transfers (45.0 without): INEGI ENIGH 2024, https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2025/enigh/ENIGH2024_RR.pdf | **per household**, not per person | not like for like (INEGI ranks households, the World Bank people by income per person); recorded, not in the build tool |
+
+The IBGE news page could not be fetched; its PDF was. The PDFs were read through a page reader's text extraction.
