@@ -24,7 +24,7 @@ export const incomeInequality: ValueStatistic = {
     'Gini index of income or consumption per person, from 0 (everyone has the same) to 100 (one person has everything), from the latest household survey',
   period: 'Latest available survey, 2015–2025',
   added: '2026-12-21',
-  format: { decimals: 1, unit: { one: 'point', other: 'points' }, legendUnit: 'Gini index, 0 to 100' },
+  format: { decimals: 1, unit: { one: 'point', other: 'points' }, legendUnit: 'Gini index' },
   inSentence: 'the Gini index is {value}',
   // Whether more or less inequality is better is a question of values, not of the number,
   // so the page only says "highest" and names the ends.
@@ -55,9 +55,9 @@ export const incomeInequality: ValueStatistic = {
     },
   ],
   coverage:
-    'The 151 countries and areas with a survey from 2015 on, including Kosovo and Palestine (the West Bank and Gaza). Twenty countries whose latest survey is older are left out, among them Algeria, Morocco, Jordan, Venezuela, Nicaragua, Haiti, Azerbaijan, Turkmenistan and Papua New Guinea. Others have no survey in the platform at all, such as New Zealand, Singapore, Saudi Arabia and most other Gulf states, Cuba, North Korea, Libya, Eritrea, Somalia, Cambodia and Afghanistan, and most territories. There is no world figure.',
+    'Countries and areas with a survey from 2015 on, including Kosovo and Palestine (the West Bank and Gaza). Twenty countries whose latest survey is older are left out, among them Algeria, Morocco, Jordan, Venezuela, Nicaragua, Haiti, Azerbaijan, Turkmenistan and Papua New Guinea. Others have no survey in the platform at all, such as New Zealand, Singapore, Saudi Arabia and most other Gulf states, Cuba, North Korea, Libya, Eritrea, Somalia, Cambodia and Afghanistan, and most territories. There is no world figure.',
   lowCoverageNote:
-    'Many countries have no recent household survey that the World Bank can use: 44 of the 193 UN member states have no figure from 2015 or later, among them New Zealand, Singapore, the Gulf states and countries at war.',
+    'Many countries have no household survey from 2015 or later that the World Bank can use, so more than a fifth of the UN member states have no figure.',
   caveats: [
     'The figures are from household surveys, and each country’s latest survey is from a different year, between 2015 and 2025. A country’s detail says which year its figure is from.',
     'Some surveys measure income and others consumption, what households spend. Where it can, the World Bank uses consumption, as it does in many low- and middle-income countries, and for most high-income countries it uses income. Consumption is spread more evenly than income, so countries measured by consumption look more equal than they would by income.',
