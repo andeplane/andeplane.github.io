@@ -43,3 +43,16 @@ Over the 216 countries in both, the UN's 2023 figure is 0.1 or more away from th
 
 ## Plausibility
 The lowest rates are in East Asia (Macao, Hong Kong, South Korea, Taiwan), the highest in the Sahel and Central Africa, as expected. No zeros, no missing values.
+
+## Checks read on 2026-12-21 (after staging)
+
+Opened later the same day, from the national releases themselves:
+
+| Country | Built (UN, 2023) | Read | Source |
+|---|---|---|---|
+| Japan | 1.208 | **1.20** ("合計特殊出生率は 1.20 で前年の 1.26 より低下し、過去最低となった。") | MHLW, Vital Statistics 2023 final, https://www.mhlw.go.jp/toukei/saikin/hw/jinkou/kakutei23/dl/02_kek.pdf |
+| United States | 1.624 | **1.621** ("The total fertility rate (TFR) for the United States in 2023 was 1,621.0 births per 1,000 women") | NCHS, NVSR 74-1, https://www.cdc.gov/nchs/data/nvsr/nvsr74/nvsr74-1.pdf |
+| France | 1.639 | **1.66** | Eurostat news, 7 March 2025, https://ec.europa.eu/eurostat/web/products-eurostat-news/w/ddn-20250307-1 |
+| Spain | 1.213 | **1.12** | same Eurostat release; a known difference, named in a caveat on the page; not in the build tool |
+
+Japan, the United States and France are now cited to these releases in the build tool. The Eurostat release does not give Italy, Sweden or Germany; Statistics Norway's StatBank table rendered nothing and its Births page shows 2024 (1.44) but not 2023; the KOSTAT release redirects to a host the page reader was not allowed to open. Korea, Norway, Italy and Sweden therefore remain as read from the World Bank's compilation of the national figures.

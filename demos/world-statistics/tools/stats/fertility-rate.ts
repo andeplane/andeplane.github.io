@@ -17,11 +17,11 @@ export default stagedStatistic({
   series: { '': 'fertility-rate' },
   references: [
     { where: 'KR', expected: 0.721, tolerance: 0.03, from: `Statistics Korea, ${FROM}` },
-    { where: 'JP', expected: 1.2, tolerance: 0.03, from: `Japan, Ministry of Health, Labour and Welfare, ${FROM}` },
-    { where: 'US', expected: 1.6165, tolerance: 0.03, from: `U.S. National Center for Health Statistics, ${FROM}` },
+    { where: 'JP', expected: 1.2, tolerance: 0.03, from: 'Japan, Ministry of Health, Labour and Welfare, Vital Statistics 2023 (final), read 2026-12-21' },
+    { where: 'US', expected: 1.621, tolerance: 0.03, from: 'U.S. National Center for Health Statistics, Births: Final Data for 2023 (NVSR 74-1), 1,621.0 per 1,000 women, read 2026-12-21' },
     { where: 'NO', expected: 1.4, tolerance: 0.03, from: `Statistics Norway / Eurostat, ${FROM}` },
     { where: 'IT', expected: 1.21, tolerance: 0.03, from: `Eurostat, ${FROM}` },
-    { where: 'FR', expected: 1.66, tolerance: 0.03, from: `Eurostat, ${FROM}` },
+    { where: 'FR', expected: 1.66, tolerance: 0.03, from: 'Eurostat news release of 7 March 2025, 2023, read 2026-12-21' },
     { where: 'SE', expected: 1.45, tolerance: 0.03, from: `Eurostat, ${FROM}` },
   ],
 });
