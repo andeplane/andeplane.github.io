@@ -6,9 +6,10 @@ import type { ScaleConfig, SeriesOverride, StatSource, ValueFormat, ValueStatist
  *
  * SDG indicator 7.1.1, the share of people with access to electricity, from the World
  * Bank's Global Electrification Database as published in the World Development Indicators
- * (Tracking SDG7: The Energy Progress Report 2026). One filter, the area: the whole
- * country (default), towns and cities, or the countryside. The three are on one unit and
- * share one scale, so the maps can be compared by eye.
+ * (Tracking SDG7: The Energy Progress Report 2026). One filter, the area: everyone
+ * (default), urban areas or rural areas, with labels short enough for the thumb bar on a
+ * 320 px phone. The three are on one unit and share one scale, so the maps can be
+ * compared by eye.
  *
  * Most of the world is at or near 100%, so the classes are narrow at the top (90, 99) and
  * wide below: the map shows where access is still missing, not small differences among
@@ -46,7 +47,7 @@ const TOTAL: SeriesOverride = {
     'People with access to electricity at home, as a share of the population, in percent (SDG indicator 7.1.1)',
   inSentence: '{value} of people have electricity at home',
   coverage:
-    'The 214 countries and territories the World Bank publishes a figure for; all 193 UN member states are among them. Kosovo, Taiwan, American Samoa and Mayotte have no figure. The world figure, 91.9%, is the World Bank’s own for 2024.',
+    'Every country and territory the World Bank publishes a figure for. Kosovo, Taiwan, American Samoa and Mayotte have none. The world figure, 91.9%, is the World Bank’s own for 2024.',
 };
 
 const URBAN: SeriesOverride = {
@@ -56,7 +57,7 @@ const URBAN: SeriesOverride = {
   format: { ...PERCENT, legendUnit: 'percent of the urban population' },
   inSentence: '{value} of people in towns and cities have electricity at home',
   coverage:
-    'The 212 countries and territories the World Bank publishes an urban figure for; 191 of the 193 UN member states are among them. North Korea and Grenada have none, nor do Kosovo, Taiwan, American Samoa and Mayotte. The world figure, 97.8%, is the World Bank’s own for 2024.',
+    'Every country and territory the World Bank publishes an urban figure for. North Korea and Grenada have none, nor do Kosovo, Taiwan, American Samoa and Mayotte. The world figure, 97.8%, is the World Bank’s own for 2024.',
   caveats: [
     'What counts as urban is each country’s own definition, so the line between town and countryside is not drawn in the same place everywhere.',
   ],
@@ -69,7 +70,7 @@ const RURAL: SeriesOverride = {
   format: { ...PERCENT, legendUnit: 'percent of the rural population' },
   inSentence: '{value} of people in the countryside have electricity at home',
   coverage:
-    'The 209 countries and territories the World Bank publishes a rural figure for for 2024; 188 of the 193 UN member states are among them. North Korea, Grenada, Kiribati, Libya and Mauritania have none for 2024 (Mauritania’s latest is from 2012), nor do Kosovo, Taiwan, American Samoa and Mayotte. Countries with no countryside in the statistics, such as Singapore and Monaco, are shown at 100%. The world figure, 84.9%, is the World Bank’s own for 2024.',
+    'Every country and territory the World Bank publishes a rural figure for, for 2024. North Korea, Grenada, Kiribati, Libya and Mauritania have none for 2024 (Mauritania’s latest is from 2012), nor do Kosovo, Taiwan, American Samoa and Mayotte. Places with hardly any countryside, such as Singapore and Monaco, are shown at 100% as the source gives them. The world figure, 84.9%, is the World Bank’s own for 2024.',
   caveats: [
     'What counts as rural is each country’s own definition, so the line between town and countryside is not drawn in the same place everywhere.',
   ],
@@ -99,9 +100,9 @@ export const electricityAccess: ValueStatistic = {
       id: 'area',
       label: 'Area',
       options: [
-        { id: 'total', label: 'Whole country' },
-        { id: 'urban', label: 'Towns' },
-        { id: 'rural', label: 'Countryside' },
+        { id: 'total', label: 'Everyone' },
+        { id: 'urban', label: 'Urban' },
+        { id: 'rural', label: 'Rural' },
       ],
       default: 'total',
     },
