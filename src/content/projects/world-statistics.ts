@@ -5,7 +5,7 @@ const project: ProjectMeta = {
   date: '2026-12-07',
   title: 'World Statistics',
   description:
-    'The world, one map at a time. Pick a statistic and see where every country stands, yours included: life expectancy and median age from the UN, income per person and how unequally it is shared, CO₂ emissions and where electricity comes from, house price changes, road deaths, how many people are online, how close each country’s language is to yours, and more to come. Every map names its source.',
+    'The world, one map at a time. Pick a statistic and see where every country stands, yours included: life expectancy, median age and fertility from the UN, income per person and how unequally it is shared, CO₂ emissions and where electricity comes from, house price changes, road deaths, child mortality, how many people are online, how close each country’s language is to yours, and more to come. Every map names its source.',
   tags: ['TypeScript', 'Data Visualization', 'Maps', 'Statistics', 'Canvas'],
   liveUrl: '/demos/world-statistics/',
   repoUrl: 'https://github.com/andeplane/andeplane.github.io/tree/main/demos/world-statistics',
@@ -46,6 +46,13 @@ from the UN's World Population Prospects 2024. By the UN's definition the figure
 a year below what national statistics offices report, the same for every country, and the
 page says so.
 
+**Fertility rate.** How many children are women having? The total fertility rate in 2023,
+the last year of the UN's estimates in World Population Prospects 2024, for 237 countries and
+areas: from under one child per woman in Macao, Hong Kong and South Korea to six in Somalia,
+Chad and Niger. It is a snapshot of one year's births, not the number of children women end
+up with, and it is the UN's harmonised estimate, which in some countries differs from the
+national figure; the page says so.
+
 **House price changes.** How much have house prices changed since 2010, after inflation?
 Residential property prices to the end of 2025, since 2010 or over one year, adjusted for
 inflation or not, from the Bank for International Settlements' series compiled from national
@@ -62,6 +69,13 @@ which say nothing about how income is shared, and the page says so.
 per 100,000 people in 2019 for 182 countries, from the World Health Organization's Global
 Health Estimates. They are model estimates that correct for deaths that go unreported, so
 in many countries they are higher than police counts, and the page says so.
+
+**Child mortality.** How many children die before the age of five? The chance that a
+newborn dies before its fifth birthday, or in its first year, per 1,000 babies born, for
+196 countries and areas in 2024. The figures are the estimates of the UN Inter-agency Group
+for Child Mortality Estimation, the official series for the Sustainable Development Goals,
+read from the World Bank's World Development Indicators. Where deaths are not fully
+registered they rest on surveys and a statistical model, and the page says so.
 
 **Internet access.** How many people use the internet? The share of each country's people
 who used the internet in the last three months, for 188 countries and areas, in 2024 for
@@ -101,13 +115,15 @@ IGO), read from the wpp2024 R package. CO₂ emissions: Global Carbon Project,
 [Global Carbon Budget 2026](https://globalcarbonbudget.org/carbonbudget/) (CC BY 4.0),
 with UN World Population Prospects 2024 for the figures per person, retrieved via Our
 World in Data. Electricity generation: [Ember](https://ember-energy.org/data/yearly-electricity-data/)
-(CC BY 4.0). Median age: UN World Population Prospects 2024. House price changes: Bank for
+(CC BY 4.0). Median age and fertility rate: UN World Population Prospects 2024. House price changes: Bank for
 International Settlements, selected residential property prices. Road traffic deaths: WHO
 Global Health Estimates 2019 (CC BY 4.0), via the World Bank. Internet access: International
 Telecommunication Union, individuals using the Internet (SDG 17.8.1), via the World Bank's
 World Development Indicators (labelled CC BY 4.0 by the World Bank). Income per person: World Bank,
 [World Development Indicators](https://data.worldbank.org/indicator/NY.GNP.PCAP.PP.CD)
-(CC BY 4.0). Income inequality: World Bank,
+(CC BY 4.0). Child mortality: UN Inter-agency Group for Child Mortality Estimation
+([childmortality.org](https://childmortality.org/)), via the World Bank's World Development
+Indicators (labelled CC BY 4.0 by the World Bank). Income inequality: World Bank,
 [Poverty and Inequality Platform](https://pip.worldbank.org/) (CC BY 4.0). Language similarity:
 [FrequencyWords](https://github.com/hermitdave/FrequencyWords) by Hermit Dave (CC BY-SA
 4.0), built from OpenSubtitles 2018, with the derived word lists and scores shared under

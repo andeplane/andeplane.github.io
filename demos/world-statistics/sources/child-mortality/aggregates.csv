@@ -1,0 +1,3 @@
+series,region,value,year,source_code,note
+under-five-mortality,World,37.4,2024,WLD,"deaths before age 5 per 1,000 live births; UN IGME world estimate as published in WDI (SH.DYN.MORT)"
+infant-mortality,World,27.7,2024,WLD,"deaths before age 1 per 1,000 live births; UN IGME world estimate as published in WDI (SP.DYN.IMRT.IN)"
