@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { ChevronDown } from 'lucide-react'
 import { projectCategories } from '@/lib/projectCategories'
@@ -13,102 +13,111 @@ const links = [
 ]
 
 export default function Navbar() {
-  const [open, setOpen] = useState(false)
-  const menu = useRef<HTMLLIElement>(null)
-  const toggle = useRef<HTMLButtonElement>(null)
-  const openedByHover = useRef(false)
   const location = useLocation()
   const projectsActive = /^\/(projects|hardware|games)(\/|$)/.test(location.pathname)
-  useEffect(() => { setOpen(false) }, [location])
+  const onProjects = /^\/projects\/?$/.test(location.pathname)
+  const category = onProjects ? new URLSearchParams(location.search).get('category') : null
+  const menu = useRef<HTMLDetailsElement>(null)
+  const projects = useRef<HTMLDivElement>(null)
+  const categories = useRef<HTMLDetailsElement>(null)
+  const openedByHover = useRef(false)
+
+  // Keep the disclosures native so links work in the prerendered page too.
   useEffect(() => {
-    if (!open) return
-    const dismiss = (event: PointerEvent) => {
-      if (event.target instanceof Node && !menu.current?.contains(event.target)) setOpen(false)
+    const close = () => {
+      if (menu.current) menu.current.open = false
+      if (categories.current) categories.current.open = false
+      openedByHover.current = false
+    }
+    const outside = (event: Event) => {
+      if (!(event.target instanceof Node)) return
+      if (!menu.current?.contains(event.target) && !projects.current?.contains(event.target)) close()
     }
     const escape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setOpen(false)
-        if (menu.current?.contains(document.activeElement)) toggle.current?.focus()
-      }
+      if (event.key !== 'Escape') return
+      const open = menu.current?.open ? menu.current : categories.current
+      if (open?.open && open.contains(document.activeElement)) open.querySelector('summary')?.focus()
+      close()
     }
-    document.addEventListener('pointerdown', dismiss)
+    const compact = window.matchMedia('(max-width: 45rem)')
+    close()
+    compact.addEventListener('change', close)
+    document.addEventListener('pointerdown', outside)
+    document.addEventListener('focusin', outside)
     document.addEventListener('keydown', escape)
     return () => {
-      document.removeEventListener('pointerdown', dismiss)
+      compact.removeEventListener('change', close)
+      document.removeEventListener('pointerdown', outside)
+      document.removeEventListener('focusin', outside)
       document.removeEventListener('keydown', escape)
     }
-  }, [open])
-  return (
-    <header
-      style={{
-        position: 'sticky',
-        top: 0,
-        zIndex: 50,
-        background: 'rgba(10,10,10,0.85)',
-        backdropFilter: 'blur(12px)',
-        borderBottom: '1px solid var(--color-border)',
-      }}
-    >
-      <nav
-        aria-label="Main navigation"
-        style={{
-          maxWidth: '1200px',
-          margin: '0 auto',
-          paddingLeft: 'max(clamp(0.75rem, 4vw, 1.5rem), env(safe-area-inset-left))',
-          paddingRight: 'max(clamp(0.75rem, 4vw, 1.5rem), env(safe-area-inset-right))',
-          minHeight: '60px',
-          flexWrap: 'wrap',
-          gap: '0.5rem',
-          paddingBlock: '0.6rem',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-        }}
-      >
-        <NavLink
-          to="/"
-          style={{ fontWeight: 700, fontSize: '1.1rem', color: '#fff', textDecoration: 'none', letterSpacing: '-0.02em' }}
-        >
-          andeplane
-        </NavLink>
+  }, [location])
 
-        <ul style={{ display: 'flex', gap: '0.25rem', flexWrap: 'wrap', listStyle: 'none', margin: 0, padding: 0 }}>
-          {links.map(({ to, label }) => to === '/projects' ? (
-            <li key={to} ref={menu} className="projects-nav"
-              onPointerEnter={event => { if (event.pointerType === 'mouse') { openedByHover.current = true; setOpen(true) } }}
-              onPointerLeave={event => { if (event.pointerType === 'mouse') { openedByHover.current = false; if (!event.currentTarget.contains(document.activeElement)) setOpen(false) } }}
-              onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false) }}>
-              <div className={`projects-nav-control${projectsActive ? ' is-active' : ''}`}>
-                <Link to="/projects" className="site-nav-item" aria-current={location.pathname === '/projects' && !location.search ? 'page' : undefined}>Projects</Link>
-                <button ref={toggle} type="button" className="projects-nav-toggle" aria-label="Show project categories"
-                  aria-expanded={open} aria-controls="project-categories"
-                  onClick={() => { setOpen(openedByHover.current || !open); openedByHover.current = false }}
-                  onKeyDown={event => {
-                    if (event.key === 'ArrowDown') {
-                      event.preventDefault()
-                      setOpen(true)
-                      requestAnimationFrame(() => menu.current?.querySelector<HTMLAnchorElement>('.projects-dropdown a')?.focus())
-                    }
-                  }}><ChevronDown size={14} aria-hidden="true" /></button>
-              </div>
-              <div id="project-categories" className="projects-dropdown" hidden={!open}>
-                <nav aria-label="Project categories">
+  const categoryLinks = (
+    <nav className="project-category-links" aria-label="Project categories">
+      {projectCategories.map(({ id, label }) => (
+        <Link key={id} to={`/projects?category=${id}`} aria-current={category === id ? 'page' : undefined}>
+          {label}
+        </Link>
+      ))}
+    </nav>
+  )
+
+  const pageLink = ({ to, label }: typeof links[number]) => to === '/projects' ? (
+    <Link key={to} to={to} className={projectsActive ? 'is-active' : undefined}
+      aria-current={onProjects && !category ? 'page' : undefined}>{label}</Link>
+  ) : (
+    <NavLink key={to} to={to} end={to === '/'}>{label}</NavLink>
+  )
+
+  return (
+    <header className="site-header">
+      <nav className="site-nav" aria-label="Main navigation">
+        <Link className="site-brand" to="/">andeplane</Link>
+
+        <details ref={menu} className="site-menu">
+          <summary>Menu <ChevronDown size={16} aria-hidden="true" /></summary>
+          <div className="site-menu-panel">
+            {links.map(pageLink)}
+            <div className="category-label">Project categories</div>
+            {categoryLinks}
+          </div>
+        </details>
+
+        <div className="site-links">
+          {links.map(page => page.to === '/projects' ? (
+            <div key={page.to} ref={projects} className="projects-nav"
+              onPointerEnter={event => {
+                if (event.pointerType !== 'mouse' || !categories.current || categories.current.open) return
+                openedByHover.current = true
+                categories.current.open = true
+              }}
+              onPointerLeave={event => {
+                if (event.pointerType !== 'mouse' || !categories.current) return
+                openedByHover.current = false
+                if (!event.currentTarget.contains(document.activeElement)) categories.current.open = false
+              }}>
+              {pageLink(page)}
+              <details ref={categories}>
+                <summary aria-label="Show project categories" onClick={event => {
+                  if (event.detail > 0 && openedByHover.current) event.preventDefault()
+                  openedByHover.current = false
+                }} onKeyDown={event => {
+                  if (event.key !== 'ArrowDown' || !categories.current) return
+                  event.preventDefault()
+                  categories.current.open = true
+                  categories.current.querySelector('a')?.focus()
+                }}>
+                  <ChevronDown size={16} aria-hidden="true" />
+                </summary>
+                <div className="projects-dropdown">
                   <Link to="/projects">All projects</Link>
-                  {projectCategories.map(category => (
-                    <Link key={category.id} to={`/projects?category=${category.id}`}
-                      aria-current={location.pathname === '/projects' && new URLSearchParams(location.search).get('category') === category.id ? 'page' : undefined}>{category.label}</Link>
-                  ))}
-                </nav>
-              </div>
-            </li>
-          ) : (
-            <li key={to}>
-              <NavLink to={to} end={to === '/'} className={({ isActive }) => `site-nav-item${isActive ? ' is-active' : ''}`}>
-                {label}
-              </NavLink>
-            </li>
-          ))}
-        </ul>
+                  {categoryLinks}
+                </div>
+              </details>
+            </div>
+          ) : pageLink(page))}
+        </div>
       </nav>
     </header>
   )

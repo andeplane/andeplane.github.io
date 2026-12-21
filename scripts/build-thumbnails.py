@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate lighter versions of every project screenshot.
 
-Cards on /projects (and the home carousel / games / music grids) show images
+Cards on /projects (and the home, games and music grids) show images
 at ~400 CSS px wide, so the full-size screenshots (often 2-5 MB retina PNGs,
 one a 21 MB GIF) are wasted bytes there. This writes an 800 px wide WebP
 (enough for 2x screens) to public/thumbs/<original path>.webp.
@@ -20,7 +20,7 @@ Needs Pillow and ffmpeg (ffmpeg only for animated GIFs).
 """
 import re, subprocess, sys, tempfile
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 PUBLIC = ROOT / 'public'
@@ -28,6 +28,17 @@ OUT = PUBLIC / 'thumbs'
 CARD_W, CARD_H, MAX_H = 800, 450, 900
 # Frame of an animated GIF that best shows the project in a still card.
 GIF_FRAME = {'/projects/atomify/preview.gif': 100}
+
+# At card size, focus on the subject instead of surrounding toolbars. These
+# boxes use source pixels (left, top, right, bottom), after GIF frame selection.
+# Detail and sharing images still use the full screenshot.
+CARD_CROPS = {
+    '/projects/atomify/preview.gif': (225, 265, 769, 571),
+    '/projects/water-gpt/preview.png': (1190, 1094, 2342, 1742),
+    '/projects/fem-lab/preview.png': (143, 206, 1167, 782),
+    '/projects/world-statistics/preview.png': (737, 341, 1329, 642),
+    '/projects/quantum-molecules/preview.png': (280, 115, 1310, 875),
+}
 
 def screenshot_paths():
     """Screenshot path -> whether its project is marked portrait."""
@@ -103,14 +114,27 @@ def make(src: str, portrait: bool = False):
     im = im.convert('RGBA' if has_alpha else 'RGB')
     write_large(src, path, im)
     write_og(src, im, portrait)
-    w, h = im.size
-    # Cover a 800x450 card box, but never upscale and never exceed MAX_H.
-    s = min(1.0, max(CARD_W / w, CARD_H / h), MAX_H / h)
-    if s < 1:
-        im = im.resize((round(w * s), round(h * s)), Image.LANCZOS)
+    im = card_image(src, im)
     im.save(dest, 'WEBP', quality=80, method=6)
     print(f'{src}: {path.stat().st_size // 1024} KB -> {dest.stat().st_size // 1024} KB {im.size}')
     return True
+
+def card_image(src: str, im: Image.Image) -> Image.Image:
+    if src in CARD_CROPS:
+        # A solved cantilever viewed up close, captured from FEM Lab itself.
+        # The full editor screenshot only has ~145 px of the beam.
+        if src == '/projects/fem-lab/preview.png':
+            im = Image.open(PUBLIC / 'projects/fem-lab/card.png').convert('RGB')
+        area = im.crop(CARD_CROPS[src])
+        # Preserve all of a map or molecule against the scene's own background.
+        return ImageOps.pad(area, (CARD_W, CARD_H), Image.LANCZOS, color=area.getpixel((0, 0)))
+
+    w, h = im.size
+    # Cover an 800x450 card box, but never upscale and never exceed MAX_H.
+    s = min(1.0, max(CARD_W / w, CARD_H / h), MAX_H / h)
+    if s < 1:
+        im = im.resize((round(w * s), round(h * s)), Image.LANCZOS)
+    return im
 
 if __name__ == '__main__':
     ok = all([make(p, portrait) for p, portrait in screenshot_paths().items()])

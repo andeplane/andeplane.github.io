@@ -5,9 +5,9 @@ const project: ProjectMeta = {
   date: '2026-10-08',
   title: 'The Water GPT',
   description:
-    'A matrix multiplier made of pipes, valves and reservoirs: a hydraulic crossbar that does a whole matrix–vector product in one step, scaled up until it runs a small trained GPT that adds two-digit numbers, with every matrix product done by water.',
+    'I implemented a GPT as a water simulation. The valves encode the model’s weights, and the flow of water computes every matrix product.',
   tags: ['TypeScript', 'Three.js', 'WebGL', 'Physics', 'Simulation', 'Fluids', 'Analogue computing', 'Machine Learning', 'Transformers'],
-  liveUrl: '/demos/water-gpt/',
+  liveUrl: '/demos/water-gpt/#gpt',
   repoUrl: 'https://github.com/andeplane/andeplane.github.io/tree/main/demos/water-gpt',
   screenshot: '/projects/water-gpt/preview.png',
   screenshotAlt:
@@ -37,7 +37,7 @@ cells holds the weights as conductances, voltages on the rows are the inputs, an
 Kirchhoff's laws sum the currents in each column. The weights never move. The computation happens
 where they are stored.
 
-## Honest about analogue error
+## How valve precision affects accuracy
 
 Chapter 1 is a 4 × 4 crossbar you can play with. With ideal valves the water gives exactly W·x,
 and the exhibit lets you make the machine worse in the three ways a real one is worse:

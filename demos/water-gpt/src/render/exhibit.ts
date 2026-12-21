@@ -23,6 +23,7 @@ export interface Win {
 }
 
 interface Layout {
+  compact: boolean;
   /** Grid rect in CSS px, y up. */
   gx: number;
   gy: number;
@@ -68,7 +69,7 @@ export class Exhibit {
   /** Chapter 1 keeps the flow running continuously once filled. */
   steady = false;
   hoverCell = -1;
-  /** Reserved space (px) on the left of the stage, e.g. for a token strip. */
+  /** Reserved space (px) above the exhibit for the pipeline and token strip. */
   insetTop = 0;
 
   constructor(
@@ -125,19 +126,21 @@ export class Exhibit {
   private layout(): Layout {
     const { w, h } = this.stage;
     const asm = this.asm;
-    const top = (w < 640 ? 72 : 92) + this.insetTop;
-    const colH = Math.min(150, Math.max(70, h * 0.17));
-    const bottomText = 36;
-    const colY = bottomText;
-    const gapBelow = 34;
+    const room = h - this.insetTop;
+    const compact = w < 640 || room < 360;
+    const top = (compact ? 32 : 92) + this.insetTop;
+    const colH = compact ? Math.min(68, Math.max(24, room * 0.2)) : Math.min(150, Math.max(70, h * 0.17));
+    const colY = compact ? (this.opts.outLabels ? 24 : 12) : 36;
+    const gapBelow = compact ? 22 : 34;
     const gyMin = colY + colH + gapBelow;
-    const resW = Math.min(110, Math.max(w < 640 ? 36 : 56, w * 0.07));
-    const narrow = w < 640;
-    const labelW = this.opts.rowLabels ? (narrow ? 58 : 84) : 0;
-    const left = (narrow ? 12 : 26) + labelW + resW + 10;
-    const right = w < 640 ? 12 : 26;
+    const resW = Math.min(110, Math.max(compact ? 36 : 56, w * 0.07));
+    // Dense matrices cannot show a label per row. Reclaim that space on phones.
+    const availH = Math.max(compact ? 1 : 50, h - top - gyMin);
+    const labelsFit = !compact || availH >= 9 * (this.zoom?.h ?? asm.rows);
+    const labelW = this.opts.rowLabels && labelsFit ? 84 : 0;
+    const left = (compact ? 12 : 26) + labelW + resW + 10;
+    const right = compact ? 12 : 26;
     const availW = Math.max(50, w - left - right);
-    const availH = Math.max(50, h - top - gyMin);
     const fitCs = Math.min(availW / asm.cols, availH / asm.rows, 104);
     let win: Win;
     let cs: number;
@@ -153,7 +156,7 @@ export class Exhibit {
     win = { x: win.x, y: win.y, w: gw / cs, h: gh / cs };
     const gx = left + (availW - gw) / 2;
     const gy = gyMin + Math.min(availH - gh, 70);
-    const big = asm.rows * asm.cols > 600;
+    const big = !compact && asm.rows * asm.cols > 600;
     const mmW = big ? Math.min(200, w * 0.2) : 0;
     const minimap = big ? { x: w - mmW - 18, y: h - 18 - this.insetTop, w: mmW, h: (mmW * asm.rows) / asm.cols } : null;
     if (minimap && minimap.h > 130) {
@@ -161,7 +164,7 @@ export class Exhibit {
       minimap.h = 130;
       minimap.x = w - minimap.w - 18;
     }
-    return { gx, gy, gw, gh, cs, win, aw: availW, ah: availH, resX: gx - resW - 10, resW, colY, colH, minimap };
+    return { compact, gx, gy, gw, gh, cs, win, aw: availW, ah: availH, resX: gx - resW - 10, resW, colY, colH, minimap };
   }
 
   /** Stage-pixel (y up) → cell coords, or null outside the grid. */
@@ -345,11 +348,16 @@ export class Exhibit {
     // title
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = '#f6eedd';
-    ctx.font = `italic 500 22px ${SERIF}`;
-    ctx.fillText(asm.title, 26, 36 + this.insetTop);
-    ctx.font = `12px ${SANS}`;
-    ctx.fillStyle = 'rgba(233, 227, 214, 0.62)';
-    ctx.fillText(asm.subtitle, 26, 56 + this.insetTop);
+    if (L.compact) {
+      ctx.font = `italic 500 17px ${SERIF}`;
+      ctx.fillText(asm.title, 12, 20 + this.insetTop, w - 24);
+    } else {
+      ctx.font = `italic 500 22px ${SERIF}`;
+      ctx.fillText(asm.title, 26, 36 + this.insetTop);
+      ctx.font = `12px ${SANS}`;
+      ctx.fillStyle = 'rgba(233, 227, 214, 0.62)';
+      ctx.fillText(asm.subtitle, 26, 56 + this.insetTop);
+    }
 
     const r0 = Math.max(0, Math.floor(L.win.y));
     const r1 = Math.min(asm.rows, Math.ceil(L.win.y + L.win.h));
@@ -436,6 +444,9 @@ export class Exhibit {
         ctx.fillRect(colX(c) - colW / 2 - 1, fy - 3, colW + 2, Math.max(2, Math.min(7, L.cs * 0.25)));
       }
     }
+
+    // Small stages keep the live readings above. The panel explains the parts.
+    if (L.compact) return;
 
     // captions under the stage parts
     ctx.font = `600 10px ${SANS}`;

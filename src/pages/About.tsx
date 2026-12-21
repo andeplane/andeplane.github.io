@@ -1,84 +1,63 @@
+import { Link } from 'react-router-dom'
 import ProfilePortrait from '@/components/ProfilePortrait'
+import './personal.css'
 
 export default function About() {
   return (
-    <div className="personal-intro personal-intro-about">
-      <ProfilePortrait />
-      <div className="personal-intro-copy" style={{ maxWidth: '680px' }}>
-        <h1 style={{ fontSize: '2.25rem', fontWeight: 800, color: '#fff', margin: '0 0 2rem', letterSpacing: '-0.02em' }}>
-          About
-        </h1>
-
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '1.25rem',
-            fontSize: '1.05rem',
-            lineHeight: 1.75,
-            color: 'var(--color-text)',
-          }}
-        >
-          <p>
-            I'm Anders Hafreager, Vice President of Engineering at <a href="https://www.cognite.com" target="_blank" rel="noopener noreferrer">Cognite</a>. I care about building strong engineering teams and software that solves real industrial problems — applying AI on industrial data to help people make sense of complex systems and improve their day-to-day work.
+    <article className="personal-page biography">
+      <header className="introduction">
+        <ProfilePortrait />
+        <h1>About me</h1>
+        <div className="introduction-copy">
+          <p className="lead">
+            I’m Anders Hafreager, a computational physicist and VP of Engineering
+            at <a href="https://www.cognite.com/">Cognite</a> in Oslo.
           </p>
-
           <p>
-            Maths and physics are a big part of what keeps me curious. I like following an idea from the equations to a simulation I can explore and share. I have a PhD in computational physics from the University of Oslo, where I built molecular dynamics simulators and studied the behaviour of fluids at the nanoscale. These days I apply that background to making complex simulations accessible in the browser — and to leading engineering teams building industrial software.
+            I build high-performing teams. When ChatGPT came out, I started leading
+            engineering for what became <a href="https://www.cognite.com/en/company/newsroom/introducing-cognite-atlas">Cognite Atlas AI</a>.
+            It lets engineers build AI agents that work with their industrial data.
           </p>
-
           <p>
-            My work tends to sit at the intersection of physics, computer graphics, and developer experience. I care a lot about performance — not as an end in itself, but because fast, responsive software is more useful and more delightful to use. Getting molecular dynamics running at interactive framerates inside a browser tab, via WebAssembly or WebGPU, is exactly the kind of puzzle I find worth solving.
+            Now I’m working on <a href="https://www.cognite.com/en/company/newsroom/introducing-cognite-flows">Cognite Flows</a>,
+            which brings those agents, live data and apps together in one workspace.
           </p>
-
           <p>
-            Lately I've been building computers out of physics: a matrix multiplier made of pipes and valves that runs a small GPT on water, and a quantum computer simulated gate by gate on your GPU that factors numbers with Shor's algorithm. Alongside them are quantum chemistry and finite elements compiled to WebAssembly. Each one is a real simulation you can open and play with, with the explanation built in.
+            I’ve also led teams working on 3D graphics, industrial data integration and{' '}
+            <a href="https://hub.cognite.com/events/cognite-product-tour-2023-63">data modelling</a>.
           </p>
-
-          <p>
-            I live in Nydalen, Oslo with my wonderful girlfriend Ingrid and my six-year-old son Ludwig. When I'm not in front of a computer I'm probably hiking with Ludwig, listening to music, or deep in a Factorio factory. I'm passionate about maths, physics, 3D graphics, music, and AI — and I love how they all connect to the things I build.
-          </p>
-
-          <hr style={{ border: 'none', borderTop: '1px solid var(--color-border)', margin: '0.5rem 0' }} />
-
-          <div>
-            <h2 style={{ fontSize: '1.2rem', fontWeight: 700, color: '#fff', margin: '0 0 1rem' }}>Get in touch</h2>
-            <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-              <li>
-                <a href="https://github.com/andeplane" target="_blank" rel="noopener noreferrer">
-                  GitHub — github.com/andeplane
-                </a>
-              </li>
-              <li>
-                <a href="https://linkedin.com/in/andershaf/" target="_blank" rel="noopener noreferrer">
-                  LinkedIn — andershaf
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h2 style={{ fontSize: '1.2rem', fontWeight: 700, color: '#fff', margin: '0 0 1rem' }}>Tech I work with regularly</h2>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-              {['TypeScript', 'React', 'C++', 'WebAssembly', 'WebGPU', 'Three.js', 'Vite', 'Python', 'LAMMPS', 'Phaser 3'].map((tech) => (
-                <span
-                  key={tech}
-                  style={{
-                    padding: '0.3em 0.75em',
-                    borderRadius: '6px',
-                    fontSize: '0.85rem',
-                    background: 'var(--color-surface-2)',
-                    border: '1px solid var(--color-border)',
-                    color: 'var(--color-text-muted)',
-                  }}
-                >
-                  {tech}
-                </span>
-              ))}
-            </div>
-          </div>
         </div>
-      </div>
-    </div>
+      </header>
+
+      <section>
+        <h2>Computational physics</h2>
+        <p>
+          For my PhD at the University of Oslo, I studied how fluids move through
+          tiny pores. I could fill a file with the positions of every atom and
+          still struggle to tell what the fluid was doing. Then I’d draw the
+          atoms and watch them move.
+        </p>
+        <p>
+          I started <Link to="/projects/atomify">Atomify</Link> during my master’s.
+          I kept coming back to it throughout my PhD and eventually moved it into
+          the browser so students could run a simulation without installing anything.
+        </p>
+      </section>
+
+      <section>
+        <h2>Outside work</h2>
+        <p>
+          I live in Nydalen in Oslo with my girlfriend Ingrid and my son Ludwig.
+          We go hiking, I play piano and a little guitar, and I can lose an evening
+          rearranging a factory in Factorio.
+        </p>
+        <p>
+          I’d love to play <em>Shine On You Crazy Diamond</em> beautifully one day.
+          In the meantime I’ve been <Link to="/interests/music">training my ear</Link> and
+          trying to work out <Link to="/blog/a-hole-in-a-tube-is-not-a-leak-coefficient">what
+          happens when you open a hole in a flute</Link>.
+        </p>
+      </section>
+    </article>
   )
 }

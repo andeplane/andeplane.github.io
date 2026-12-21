@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#211c17">
+  <meta name="description" content="Walk around a two-storey house and garden reconstructed from phone videos and floor plans. A Three.js project by Anders Hafreager.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ee8f51' d='M2 12L12 2l10 10v10h-8v-7h-4v7H2Z'/%3E%3C/svg%3E">
+  <title>My house · Anders Hafreager</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main>
+    <canvas id="world" tabindex="0" aria-label="First-person view of the house"></canvas>
+    <div class="shade"></div>
+    <header>
+      <a href="/" class="home"><svg viewBox="0 0 24 24"><path d="m10 5-7 7 7 7M3 12h18"/></svg> Anders Hafreager</a>
+      <button id="story"><svg viewBox="0 0 24 24"><path d="M12 6c-2-2-5-2-10-2v15c5 0 8 0 10 2 2-2 5-2 10-2V4c-5 0-8 0-10 2v15"/></svg> How I made it</button>
+    </header>
+    <section class="intro">
+      <div class="eyebrow"><i></i> Interactive walkthrough</div>
+      <h1>My house</h1>
+      <p>Two floors and a garden, rebuilt from phone videos.</p>
+      <div class="actions">
+        <button id="enter" disabled><span>Loading house…</span><svg viewBox="0 0 24 24"><path d="M2 12h19m-7-7 7 7-7 7"/></svg></button>
+        <button id="explore" aria-haspopup="dialog" aria-controls="menu" disabled><svg viewBox="0 0 24 24"><path d="M2 7 12 2l10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>Rooms &amp; layers</button>
+      </div>
+      <p role="status" id="notice"></p>
+    </section>
+    <div id="plan">
+      <svg viewBox="-50 -42 550 1485" aria-hidden="true">
+        <path id="outline" fill="#fff" fill-opacity=".10"/>
+        <path id="walls" fill="none"/>
+        <path id="stairs" d="M0 594h92M0 614h92M0 634h92M0 654h92M0 674h92M0 694h92M0 714h92M0 734h92M0 754h92M0 774h92M0 794h92" fill="none" opacity=".58"/>
+        <g id="arrow" stroke="none"><path d="M0 0 -84 -110Q0 -162 84 -110Z" fill="#f7a56b" opacity=".64"/><circle r="24" fill="#fb8642" stroke="white" stroke-width="8"/></g>
+      </svg>
+      <span id="level">Ground floor</span>
+    </div>
+    <div class="hud">
+      <div class="tools">
+        <button id="pause" aria-label="Pause walkthrough"><svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14"/></svg></button>
+        <button id="quick-menu" aria-controls="menu" aria-haspopup="dialog"><kbd>M</kbd> Rooms &amp; layers</button>
+        <button id="laundry" hidden><kbd>F</kbd> <span>Show laundry</span></button>
+        <button id="vitrine" hidden><kbd>F</kbd> <span>Light cabinet</span></button>
+        <button id="fridge" hidden><kbd>F</kbd> <span>Open fridge</span></button>
+      </div>
+      <div id="tip">WASD to walk · Mouse to look · Esc to pause</div>
+      <div id="stick" aria-label="Drag to walk" role="application"><i></i></div>
+    </div>
+    <footer>
+      <span>Made by Anders Hafreager</span>
+      <a href="/projects">See my other projects ↗</a>
+    </footer>
+  </main>
+  <dialog id="menu" aria-labelledby="menu-title">
+    <div class="menu-inner">
+      <form method="dialog"><h2 id="menu-title">Rooms &amp; layers</h2><button aria-label="Close menu">×</button></form>
+      <label>Furniture &amp; fittings<input id="permanent" type="checkbox" role="switch" checked></label>
+      <label>Books &amp; décor<input id="details" type="checkbox" role="switch" checked></label>
+      <label>Christmas decorations<input id="christmas" type="checkbox" role="switch"></label>
+      <div id="places">
+        <section id="ground-rooms"><h3>Ground floor</h3></section>
+        <section id="upper-rooms"><h3>Upper floor</h3></section>
+      </div>
+      <div class="menu-actions">
+        <button id="reset" hidden>Start over</button>
+        <button id="resume">Step inside <span aria-hidden="true">→</span></button>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="behind" aria-labelledby="story-title">
+    <form method="dialog">
+      <div class="eyebrow"><i></i> Behind the model</div>
+      <button aria-label="Close story">×</button>
+    </form>
+    <article>
+      <h2 id="story-title">How I made it</h2>
+      <p>I wanted to turn my living room into a cave on Apple Vision Pro. To try different tunnels without wearing a headset, I needed a digital copy of the room. I took out my phone and walked around filming. Then I did the same upstairs.</p>
+      <h3>Joining the floors</h3>
+      <p>I gave Codex the first two videos and the floor plans. We used the plans for the walls and the videos for furniture, colours and sightlines through doorways. Python scripts built the rooms in Blender. We aligned the two floors at the stairwell, 2.56 metres apart, and checked each step against the landing.</p>
+      <h3>A clue in the bunk room</h3>
+      <p>Could we find our wallpaper from a few seconds of video? We paused the clip and compared the pirate scene with murals online. I recognised Happywall’s <em>Pirate Fortress</em>, number 57869. Look upstairs for a simplified island scene drawn for this model.</p>
+      <h3>Another walk around the house</h3>
+      <p>I filmed another walk through the house, this time going out into the garden. That helped us place the wardrobes upstairs and check how far the fridge door swings into the kitchen. The garden, furniture sizes and parts of the house hidden from the camera are still estimates.</p>
+      <h3>Walking through it</h3>
+      <p>Three.js draws one connected house. Turn around in the living room to find the garden door, or follow the stairs on the left to the upper floor. In the kitchen, try opening the fridge. The new downstairs bathroom hides a washer and dryer behind sliding doors. Use Rooms &amp; layers to jump between rooms, hide books and décor, clear the furniture or bring back the Christmas tree.</p>
+      <aside>Made by Anders Hafreager. This demo records anonymous usage statistics with Mixpanel, including visits, interactions, time spent and links clicked.</aside>
+      <a href="/projects">See my other projects ↗</a>
+    </article>
+  </dialog>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

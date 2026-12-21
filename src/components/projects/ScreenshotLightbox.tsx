@@ -49,7 +49,9 @@ export default function ScreenshotLightbox({ images, index, title, returnFocus, 
         </>}
       </div>
       <p className="screenshot-lightbox-caption" aria-live="polite">{image.caption}</p>
-      <p className="screenshot-lightbox-help">← → Browse screenshots · Esc to close</p>
+      <p className="screenshot-lightbox-help">
+        {images.length > 1 && '← → Browse screenshots · '}Esc to close
+      </p>
     </div>
   </dialog>
 }

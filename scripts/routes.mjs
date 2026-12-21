@@ -53,7 +53,7 @@ const STATIC_ROUTES = [
     path: '/projects',
     title: 'Projects',
     description:
-      'Browser-native simulations and tools: finite elements, molecular dynamics, ray tracing, acoustics and games, each running entirely in a tab.',
+      'Browse simulations, games, tools and hardware by Anders Hafreager. Try the interactive projects and read how they work.',
   },
   {
     path: '/blog',
@@ -65,7 +65,7 @@ const STATIC_ROUTES = [
     path: '/about',
     title: 'About',
     description:
-      'Anders Hafreager (andeplane) — Vice President of Engineering at Cognite, with a PhD in computational physics from the University of Oslo.',
+      'I’m Anders Hafreager, a computational physicist and VP of Engineering at Cognite. I led engineering for Atlas AI and now I’m working on Cognite Flows.',
   },
   {
     path: '/interests',

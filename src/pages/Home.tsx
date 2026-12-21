@@ -1,103 +1,128 @@
-import ProfilePortrait from '@/components/ProfilePortrait'
+import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import ProfilePortrait from '@/components/ProfilePortrait'
+import ProjectCard, { ProjectImage } from '@/components/projects/ProjectCard'
 import { useProjects } from '@/hooks/useProjects'
 import { useBlogPosts } from '@/hooks/useBlogPosts'
-import ProjectCard from '@/components/projects/ProjectCard'
-import BlogCard from '@/components/blog/BlogCard'
+import water from '@/content/projects/water-gpt'
+import maps from '@/content/projects/world-statistics'
+import light from '@/content/projects/constellation'
+import './personal.css'
 
-// The homepage shows the top of the Featured order (src/content/featured.ts),
-// the same list /projects opens with, so the two never disagree.
-const FEATURED_COUNT = 6
+const reading = [
+  'atomify-molecular-dynamics-for-the-rest-of-us',
+  'fyrlysar-the-math-of-pointing-a-phone-at-a-lighthouse',
+  'a-radio-you-tune-with-two-metal-plates',
+]
 
 export default function Home() {
   const projects = useProjects()
   const { posts } = useBlogPosts()
-  const recentPosts = posts.slice(0, 3)
 
   return (
-    <div>
-      {/* Hero */}
-      <section className="personal-intro personal-intro-home" style={{ paddingBottom: '3rem' }}>
-        <ProfilePortrait priority />
-        <div className="personal-intro-copy">
-          <div style={{ display: 'inline-block', padding: '0.3em 0.8em', borderRadius: '20px', background: 'var(--color-surface-2)', border: '1px solid var(--color-border)', fontSize: '0.8rem', color: 'var(--color-text-muted)', marginBottom: '1.5rem' }}>
-            Vice President of Engineering at Cognite
-          </div>
-          <h1 style={{ fontSize: 'clamp(2rem, 5vw, 3.5rem)', fontWeight: 800, lineHeight: 1.15, letterSpacing: '-0.03em', color: '#fff', margin: '0 0 1.25rem' }}>
-            Hi, I'm Anders Hafreager.
-          </h1>
-          <p style={{ fontSize: 'clamp(1.15rem, 2.2vw, 1.4rem)', color: 'var(--color-text)', maxWidth: '48ch', lineHeight: 1.5, margin: '0 0 1rem', fontWeight: 500 }}>
-            I build physics simulations and interactive explanations that run in your browser, from molecular dynamics on WebGPU to a GPT made of water.
+    <div className="personal-page">
+      <section className="introduction" aria-labelledby="hello">
+        <ProfilePortrait />
+        <h1 id="hello">Hi, I’m Anders Hafreager.</h1>
+        <div className="introduction-copy">
+          <p className="lead">
+            I’m VP of Engineering at Cognite, where I build high-performing teams.
+            I led engineering for <a href="https://www.cognite.com/en/company/newsroom/introducing-cognite-atlas">Atlas AI</a>{' '}
+            and now I’m working on <a href="https://www.cognite.com/en/company/newsroom/introducing-cognite-flows">Cognite Flows</a>.
           </p>
-          <p style={{ fontSize: '1.05rem', color: 'var(--color-text-muted)', maxWidth: '55ch', lineHeight: 1.7, margin: '0 0 2rem' }}>
-            By day I'm Vice President of Engineering at <a href="https://www.cognite.com" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-accent-light)' }}>Cognite</a>, applying AI to industrial data. My PhD in computational physics from the University of Oslo shapes how I work: understand the problem, build a model, and test it against reality.
+          <p>
+            I’m also a computational physicist. During my master’s, I spent hours watching
+            numbers scroll past in a terminal. I wanted to see the atoms move.
+            That’s how Atomify started.
           </p>
-          <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-            <Link
-              to="/projects"
-              style={{
-                display: 'inline-flex', alignItems: 'center', gap: '0.5rem',
-                padding: '0.65rem 1.5rem', background: 'var(--color-accent)',
-                color: '#fff', borderRadius: '8px', fontWeight: 600, fontSize: '0.95rem',
-                textDecoration: 'none', transition: 'background 0.15s',
-              }}
-              onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = 'var(--color-accent-hover)' }}
-              onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = 'var(--color-accent)' }}
-            >
-              View Projects →
-            </Link>
-            <Link
-              to="/about"
-              style={{
-                display: 'inline-flex', alignItems: 'center',
-                padding: '0.65rem 1.5rem', background: 'transparent',
-                color: 'var(--color-text)', border: '1px solid var(--color-border)',
-                borderRadius: '8px', fontWeight: 500, fontSize: '0.95rem',
-                textDecoration: 'none', transition: 'border-color 0.15s',
-              }}
-              onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.borderColor = 'var(--color-accent)' }}
-              onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.borderColor = 'var(--color-border)' }}
-            >
-              About me
-            </Link>
+          <p>
+            Years later, I implemented a GPT as a water simulation. Ask it to add
+            23 + 45 and the water flowing through the valves does the maths.
+          </p>
+          <div className="intro-actions">
+            <a className="button-primary" href={water.liveUrl}>Try the Water GPT <ArrowUpRight /></a>
+            <Link className="about-link" to="/about">About me <ArrowRight /></Link>
           </div>
         </div>
       </section>
 
-      {/* Featured Projects */}
-      <section style={{ paddingBottom: '4rem', borderBottom: '1px solid var(--color-border)' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '1rem', marginBottom: '1.5rem' }}>
-          <h2 style={{ margin: 0, fontSize: '1.4rem', fontWeight: 700, color: '#fff' }}>Featured projects</h2>
-          <Link to="/projects" style={{ fontSize: '0.875rem', color: 'var(--color-accent-light)', whiteSpace: 'nowrap' }}>See all {projects.length} →</Link>
+      <section aria-labelledby="featured">
+        <div className="section-heading">
+          <h2 id="featured">Three things I’ve built</h2>
+          <Link to="/projects">All {projects.length} projects <ArrowRight /></Link>
         </div>
         <div className="featured-grid">
-          {projects.slice(0, FEATURED_COUNT).map((p, i) => <ProjectCard key={p.slug} project={p} eager={i < 3} />)}
-        </div>
-        <div style={{ display: 'flex', justifyContent: 'center', marginTop: '2rem' }}>
-          <Link
-            to="/projects"
-            style={{
-              padding: '0.65rem 1.5rem', border: '1px solid var(--color-border)', borderRadius: '8px',
-              color: 'var(--color-text)', fontWeight: 500, fontSize: '0.95rem', textDecoration: 'none',
-            }}
-          >
-            See all {projects.length} projects →
-          </Link>
+          {projects.slice(0, 3).map(project => (
+            <ProjectCard key={project.slug} project={project} featured />
+          ))}
         </div>
       </section>
 
-      {/* Recent Blog Posts */}
-      {recentPosts.length > 0 && (
-        <section style={{ paddingTop: '4rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '2rem' }}>
-            <h2 style={{ margin: 0, fontSize: '1.4rem', fontWeight: 700, color: '#fff' }}>Recent Posts</h2>
-            <Link to="/blog" style={{ fontSize: '0.875rem', color: 'var(--color-accent-light)' }}>View all →</Link>
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            {recentPosts.map((post) => <BlogCard key={post.slug} post={post} />)}
-          </div>
-        </section>
-      )}
+      <section className="personal-section current-project" aria-labelledby="now">
+        <div>
+          <h2 id="now">What I’m working on</h2>
+          <p>
+            How many Norwegian words look familiar in Dutch? I’ve been
+            mapping the words languages share. Pick a language, then tap a country
+            to see the words behind the colours.
+          </p>
+          <p>
+            That experiment grew into World Statistics, an atlas where you can
+            also compare life expectancy and carbon emissions.
+          </p>
+          <a className="story-link" href={maps.liveUrl + '?stat=language-similarity&lang=nl&metric=similar&country=NO&detail=nb'}>
+            Explore the language map <ArrowUpRight />
+          </a>
+        </div>
+        <a className="story-picture" href={maps.liveUrl} aria-label="Open World Statistics">
+          <ProjectImage project={maps} />
+        </a>
+      </section>
+
+      <section className="personal-section interests-writing">
+        <div>
+          <h2>What makes me curious</h2>
+          <p>
+            I’ve played piano since I was a kid. I love the sound of a perfect fifth.
+            What do those two notes <a href="/demos/interval-trainer/">look like as waves</a>?
+          </p>
+          <p>
+            I follow those questions into <Link to="/interests/music">music</Link>,{' '}
+            <Link to="/interests/physics">physics</Link> and{' '}
+            <Link to="/interests/3d-rendering">3D graphics</Link>. Lately I’ve been
+            exploring how <Link to="/interests/neural-operators">neural networks</Link>{' '}
+            can learn the way heat spreads.
+          </p>
+        </div>
+        <div>
+          <h2>Selected writing</h2>
+          <ul className="essay-list">
+            {reading.map(slug => {
+              const post = posts.find(item => item.slug === slug)
+              return post && (
+                <li key={slug}>
+                  <Link to={`/blog/${slug}`}>{post.title} <ArrowRight /></Link>
+                </li>
+              )
+            })}
+          </ul>
+          <Link className="story-link" to="/blog">All writing <ArrowRight /></Link>
+        </div>
+      </section>
+
+      <section className="personal-section closing-story" aria-labelledby="starlight">
+        <Link className="story-picture" to="/experiments/constellation" aria-label="Watch The light we leave">
+          <ProjectImage project={light} />
+        </Link>
+        <div>
+          <h2 id="starlight">The light we leave</h2>
+          <p>
+            I lost my brother in 2025. I made this story to help me process that
+            loss and think about what family means to me.
+          </p>
+          <Link className="story-link" to="/experiments/constellation">Watch the story <ArrowRight /></Link>
+        </div>
+      </section>
     </div>
   )
 }

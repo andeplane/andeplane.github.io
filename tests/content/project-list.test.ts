@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { readdirSync } from 'node:fs'
 import { test } from 'node:test'
 import { featuredSlugs } from '../../src/content/featured.ts'
+import { projectCaptions } from '../../src/content/projectCaptions.ts'
+import { matchesCategory } from '../../src/lib/projectCategories.ts'
 import { groupByCategory, matchesQuery, parseSort, primaryCategory, sortProjects } from '../../src/lib/projectList.ts'
 import type { ProjectMeta } from '../../src/types/index.ts'
 
@@ -40,6 +42,27 @@ test('category order groups every project exactly once', () => {
   assert.equal(groups.reduce((n, g) => n + g.projects.length, 0), projects.length)
   assert.deepEqual(groups.flatMap(g => g.projects), sorted)
   assert.equal(primaryCategory(projects.find(p => p.slug === 'atomify')!), 'physics')
+})
+
+test('published cards have a project and can be found using their caption', () => {
+  for (const [slug, caption] of Object.entries(projectCaptions)) {
+    const project = projects.find(p => p.slug === slug)
+    assert.ok(project, slug)
+    assert.ok(caption.trim(), slug)
+    assert.ok(matchesQuery(project, caption), slug)
+  }
+})
+
+test('games and coding tools remain in their categories when technology tags change', () => {
+  for (const [slug, category] of [['yahtzee', 'games'], ['la-belle-lucie', 'games'], ['workalong', 'ai-tools']]) {
+    const project = projects.find(p => p.slug === slug)!
+    assert.equal(primaryCategory(project), category, slug)
+    assert.ok(!matchesCategory(project, 'other'), slug)
+    assert.ok(matchesCategory({ ...project, tags: [] }, category), slug)
+  }
+  const water = projects.find(p => p.slug === 'water-gpt')!
+  assert.ok(matchesCategory(water, 'physics'))
+  assert.ok(matchesCategory(water, 'ai-tools'))
 })
 
 test('filter matches title, tags and category words, all words required', () => {

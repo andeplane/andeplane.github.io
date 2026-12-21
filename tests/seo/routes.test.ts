@@ -53,6 +53,7 @@ test('paths are unique', () => {
 test('addresses that moved forward to a page of the site, in one step', async () => {
   const redirects = await siteRedirects()
   assert.ok(redirects.some((r) => r.from === '/projects/language-map' && r.to === '/projects/world-statistics'))
+  assert.ok(redirects.some((r) => r.from === '/projects/listelusk' && r.to === '/projects/housemouse'))
   const moved = new Set(redirects.map((r) => r.from))
   for (const redirect of redirects) {
     assert.ok(!paths.has(redirect.from), `${redirect.from} is still a page`)

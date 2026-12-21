@@ -9,10 +9,10 @@ import ProjectCard from '@/components/projects/ProjectCard'
 import type { ProjectMeta } from '@/types'
 import './projects.css'
 
-function ProjectGrid({ projects }: { projects: ProjectMeta[] }) {
+function ProjectGrid({ projects, grouped }: { projects: ProjectMeta[]; grouped?: boolean }) {
   return (
     <div className="project-grid">
-      {projects.map((p) => <ProjectCard key={p.slug} project={p} />)}
+      {projects.map((p) => <ProjectCard key={p.slug} project={p} grouped={grouped} />)}
     </div>
   )
 }
@@ -25,10 +25,31 @@ export default function Projects() {
   // The box keeps its own text so fast typing never waits on the URL; the URL
   // follows it (for sharing and Back), and a change from elsewhere flows back.
   const [query, setQuery] = useState(urlQuery)
+  // A router transition can finish after the next keystroke. Only navigation
+  // from elsewhere (e.g. Back) should replace the text we just entered.
   const written = useRef(urlQuery)
   useEffect(() => {
-    if (urlQuery !== written.current) { written.current = urlQuery; setQuery(urlQuery) }
+    if (urlQuery !== written.current) {
+      written.current = urlQuery
+      setQuery(urlQuery)
+    }
   }, [urlQuery])
+
+  // A sort or category change can finish while the visitor is still typing.
+  // Restart the pending URL update with the latest filters in that case.
+  useEffect(() => {
+    if (query === urlQuery) return
+    const timer = window.setTimeout(() => {
+      written.current = query
+      setParams(prev => {
+        const next = new URLSearchParams(prev)
+        if (query) next.set('q', query)
+        else next.delete('q')
+        return next
+      }, { replace: true, preventScrollReset: true })
+    }, 250)
+    return () => window.clearTimeout(timer)
+  }, [query, urlQuery, setParams])
   const deferredQuery = useDeferredValue(query)
   const sort = parseSort(params.get('sort'))
   const all = useProjects()
@@ -59,43 +80,45 @@ export default function Projects() {
         else next.delete(key)
       }
       return next
-    }, { replace })
+    }, { replace, preventScrollReset: true })
+  }
+
+  // Clear the current history entry immediately, even when a category is
+  // opened before the typing delay expires and Back is pressed afterwards.
+  const setText = (value: string) => {
+    setQuery(value)
+    if (!value && urlQuery) {
+      written.current = ''
+      update({ q: null }, true)
+    }
   }
 
   const linkTo = (categoryId: string | null) => {
     const next = new URLSearchParams(params)
+    if (query) next.set('q', query)
+    else next.delete('q')
     if (categoryId) next.set('category', categoryId)
     else next.delete('category')
     const search = next.toString()
     return search ? `/projects?${search}` : '/projects'
   }
 
-  const writeTimer = useRef<number | undefined>(undefined)
-  useEffect(() => () => window.clearTimeout(writeTimer.current), [])
-  const setText = (value: string) => {
-    setQuery(value)
-    window.clearTimeout(writeTimer.current)
-    const write = () => { written.current = value; update({ q: value || null }, true) }
-    if (value) writeTimer.current = window.setTimeout(write, 250)
-    else write()
-  }
-
-  const setSort = (id: SortId) => update({ sort: id === 'featured' ? null : id })
+  const setSort = (id: SortId) => update({ sort: id === 'featured' ? null : id, q: query || null })
   const filtered = query.trim() !== '' || !!category
 
   return (
     <div>
       <div style={{ marginBottom: '2.5rem' }}>
         <h1 style={{ fontSize: '2.25rem', fontWeight: 800, color: '#fff', margin: '0 0 0.75rem', letterSpacing: '-0.02em' }}>
-          {category ? `${category.id === 'games' ? 'Game' : category.label} projects` : 'Projects'}
+          {category?.label ?? 'Projects'}
         </h1>
         <p style={{ color: 'var(--color-text-muted)', fontSize: '1.05rem', margin: 0, maxWidth: '55ch' }}>
-          A collection of things I've built — simulations, games, developer tools, and experiments.
+          Browse my simulations, games, tools and experiments. Search by topic or technology.
         </p>
       </div>
 
       <div className="project-toolbar">
-        <label className="project-search">
+        <div className="project-search">
           <Search size={18} aria-hidden="true" />
           <input
             ref={searchRef}
@@ -113,16 +136,15 @@ export default function Projects() {
               <X size={16} aria-hidden="true" />
             </button>
           ) : <kbd aria-hidden="true">/</kbd>}
-        </label>
+        </div>
 
-        <div className="project-sort" role="radiogroup" aria-label="Sort projects">
+        <div className="project-sort" role="group" aria-label="Sort projects">
           <span className="project-sort-label" aria-hidden="true">Sort</span>
           {sortOptions.map(option => (
             <button
               key={option.id}
               type="button"
-              role="radio"
-              aria-checked={sort === option.id}
+              aria-pressed={sort === option.id}
               onClick={() => setSort(option.id)}
             >
               {option.label}
@@ -143,7 +165,7 @@ export default function Projects() {
       {projects.length === 0 ? (
         <div className="project-empty">
           <p>No projects match {query.trim() ? <>“{query.trim()}”</> : 'this filter'}{category && query.trim() ? <> in {category.label}</> : null}.</p>
-          {filtered && <Link to="/projects" className="project-empty-reset">Show all projects</Link>}
+          {filtered && <Link to="/projects" onClick={() => setQuery('')} className="project-empty-reset">Show all projects</Link>}
         </div>
       ) : sort === 'category' ? (
         groupByCategory(projects).map(group => (
@@ -152,7 +174,7 @@ export default function Projects() {
               {group.category.label}
               <span>{group.projects.length}</span>
             </h2>
-            <ProjectGrid projects={group.projects} />
+            <ProjectGrid projects={group.projects} grouped />
           </section>
         ))
       ) : (

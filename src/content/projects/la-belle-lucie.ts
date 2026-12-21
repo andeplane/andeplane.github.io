@@ -8,6 +8,8 @@ const project: ProjectMeta = {
     'Play the three-deal solitaire, inspect an exact round solver, and explore one million simulated games: conditional odds, score distributions, comebacks and losing streaks.',
   tags: ['TypeScript', 'React', 'C++', 'Probability', 'Monte Carlo', 'Games'],
   liveUrl: '/demos/la-belle-lucie/',
+  screenshot: '/projects/la-belle-lucie/preview.png',
+  screenshotAlt: 'A La Belle Lucie deal with the four foundations above two rows of face-up cards on green felt.',
   repoUrl: 'https://github.com/andeplane/andeplane.github.io/tree/main/demos/la-belle-lucie',
   longDescription: `
 La Belle Lucie deals the whole deck face up in small piles of three. Only the

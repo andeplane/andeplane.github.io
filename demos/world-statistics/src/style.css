@@ -797,6 +797,13 @@ a {
 .ramp.is-crowded li:nth-child(odd):not(:first-child) .tick {
   visibility: hidden;
 }
+/* Long numbers that collide even so ("15,00060,000"): only the second and the fifth boundary. */
+.ramp.is-sparse li:nth-child(n + 3):not(:nth-child(5)) .tick {
+  visibility: hidden;
+}
+.ramp.is-crowded.is-sparse li:nth-child(5) .tick {
+  visibility: visible;
+}
 
 .keys {
   display: flex;

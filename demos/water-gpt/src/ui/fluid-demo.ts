@@ -57,7 +57,9 @@ function setupCanvas(host: HTMLElement, height: number): { canvas: HTMLCanvasEle
   host.append(canvas);
   const c = (): Ctx => {
     const dpr = Math.min(2, devicePixelRatio || 1);
-    const w = canvas.clientWidth;
+    // Preserve space for the flow labels and map taps back to the same drawing units.
+    const w = Math.max(440, canvas.clientWidth);
+    canvas.style.height = `${height * canvas.clientWidth / w}px`;
     if (canvas.width !== Math.round(w * dpr)) {
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(height * dpr);
@@ -224,7 +226,7 @@ function drawDrain(c: Ctx, x: number, y: number, yDrain: number, flow: number, l
     ctx.lineTo(x + 5 + k * 5 - 3, yDrain + 5);
     ctx.stroke();
   }
-  if (label) text(c, 'open drain', x + 5, yDrain + 16, DIM, `10px ${SANS}`, 'center');
+  if (label) text(c, 'open drain', Math.min(c.w - 32, x + 5), yDrain + 16, DIM, `10px ${SANS}`, 'center');
 }
 
 /** A flowmeter on a pipe: a dial reading L/s, and whether the flow has settled. */
@@ -307,13 +309,14 @@ export function mountBundleDemo(host: HTMLElement): Demo {
   const ui = controls(host);
   slider(ui, 'tank level x', level, (v) => (level = v));
   hint(ui, 'click a tap to open or shut it');
-  const tapX = () => canvas.clientWidth * 0.33;
+  const tapX = () => Math.max(440, canvas.clientWidth) * 0.33;
   const tubeY = (i: number) => 42 + i * 15;
   canvas.style.cursor = 'pointer';
   canvas.addEventListener('click', (e) => {
     const r = canvas.getBoundingClientRect();
-    if (Math.abs(e.clientX - r.left - tapX()) > 16) return;
-    const i = Math.round((e.clientY - r.top - 42) / 15);
+    const scale = H / r.height;
+    if (Math.abs((e.clientX - r.left) * scale - tapX()) > 16) return;
+    const i = Math.round(((e.clientY - r.top) * scale - 42) / 15);
     if (i >= 0 && i < open.length) open[i] = !open[i];
   });
   const stop = loop((dt, t) => {

@@ -116,6 +116,11 @@ export default function ProjectDetail() {
             View Source
           </a>
         )}
+        {project.slug === 'housemouse' && (
+          <a className="project-customize" href="/demos/housemouse/#customize">
+            How to customize to your own house
+          </a>
+        )}
         {project.paper && (
           <a
             href={project.paper.url}

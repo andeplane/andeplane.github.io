@@ -6,7 +6,7 @@
 - public/thumbs/og/blog/<slug>.jpg: one card per blog post (title, summary).
 
 Project pages use their screenshot, cropped by build-thumbnails.py; run that
-first, since the home card reuses three of those crops.
+first, since the home card reuses the three featured thumbnails.
 
 Run after adding a post or changing the featured order:
     python3 scripts/build-og-cards.py
@@ -14,7 +14,7 @@ Needs Pillow and the Inter font family installed (fc-match must find "Inter").
 """
 import json, re, subprocess, sys, textwrap
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'public' / 'thumbs' / 'og'
@@ -23,7 +23,10 @@ BG = (10, 10, 10)
 TEXT = (255, 255, 255)
 MUTED = (161, 161, 170)
 ACCENT = (129, 140, 248)
-TAGLINE = 'Physics simulations and interactive explanations that run in your browser.'
+TAGLINE = (
+    'Computational physicist and VP of Engineering at Cognite.',
+    'Watch atoms move, run a GPT on water or explore Titanic.',
+)
 
 
 def font_file(pattern: str) -> str:
@@ -76,7 +79,7 @@ def screenshot_of(slug: str):
     f = ROOT / 'src/content/projects' / f'{slug}.ts'
     m = re.search(r"screenshot:\s*['\"]([^'\"]+)['\"]", f.read_text()) if f.exists() else None
     if not m or m.group(1).endswith('.svg'): return None
-    p = OUT / (m.group(1).split('?')[0].lstrip('/').rsplit('.', 1)[0] + '.jpg')
+    p = OUT.parent / (m.group(1).split('?')[0].lstrip('/').rsplit('.', 1)[0] + '.webp')
     return p if p.exists() else None
 
 
@@ -92,14 +95,13 @@ def home_card():
     d.text((72, 64), 'andeplane.github.io', font=ImageFont.truetype(MEDIUM, 26), fill=ACCENT)
     d.text((72, 104), 'Anders Hafreager', font=ImageFont.truetype(BOLD, 76), fill=TEXT)
     tf = ImageFont.truetype(REGULAR, 32)
-    for i, line in enumerate(wrap(d, TAGLINE, tf, W - 144)):
+    for i, line in enumerate(TAGLINE):
         d.text((72, 200 + i * 44), line, font=tf, fill=MUTED)
     shots = [p for p in (screenshot_of(s) for s in featured_slugs()) if p][:3]
     gap, top = 24, 330
     tw = (W - 144 - gap * 2) // 3; th = round(tw * 9 / 16)
     for i, p in enumerate(shots):
-        tile = Image.open(p).convert('RGB').resize((tw, round(tw * 630 / 1200)), Image.LANCZOS)
-        tile = tile.crop((0, (tile.height - th) // 2, tw, (tile.height - th) // 2 + th))
+        tile = ImageOps.fit(Image.open(p).convert('RGB'), (tw, th), Image.LANCZOS)
         im.paste(rounded(tile, 14), (72 + i * (tw + gap), top), rounded(tile, 14))
     save(im, OUT / 'home.jpg')
 

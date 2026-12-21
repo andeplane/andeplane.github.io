@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Honeytrail · Game support</title>
+  <meta name="description" content="Get help with Honeytrail for iPhone and iPad, including puzzle controls, Daily challenges, progress and Game Center scores.">
+  <link rel="canonical" href="https://andeplane.github.io/honeytrail/support.html">
+  <style>
+    :root {
+      --paper: #fff9ed;
+      --ink: #34230c;
+      --soft: #684e32;
+      --link: #774015;
+      --rule: #e1d1b3;
+      --tint: #fff0c9;
+      --focus: #0d675d;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #1a1309;
+        --ink: #fff4de;
+        --soft: #ddc7a5;
+        --link: #ffce6a;
+        --rule: #57452d;
+        --tint: #342715;
+        --focus: #92dfce;
+      }
+    }
+    * { box-sizing: border-box }
+    body {
+      margin: 0 auto;
+      max-width: 46rem;
+      padding: calc(0.75rem + env(safe-area-inset-top)) calc(1.25rem + env(safe-area-inset-right))
+        calc(1.75rem + env(safe-area-inset-bottom)) calc(1.25rem + env(safe-area-inset-left));
+      font: 1.0625rem/1.62 system-ui, sans-serif;
+      color: var(--ink);
+      background-color: var(--paper);
+      overflow-wrap: anywhere;
+    }
+    a {
+      color: var(--link);
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      min-width: 44px;
+      max-width: 100%;
+      font-weight: 660;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.2em;
+    }
+    a:hover { text-decoration-thickness: 2px }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 4px }
+    nav, .links, .brand {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0 1.3rem;
+    }
+    nav {
+      justify-content: space-between;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid var(--rule);
+      font-size: 0.9375rem;
+    }
+    .brand, h1, h2, summary {
+      font-family: ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif;
+      font-weight: 780;
+      text-wrap: balance;
+      line-height: 1.23;
+    }
+    .brand {
+      margin-top: clamp(1.25rem, 4vw, 2.25rem);
+      gap: 0.6rem;
+      font-size: 1.35rem;
+      letter-spacing: -0.025em;
+    }
+    .brand svg { width: 4rem; height: auto }
+    h1 {
+      font-size: clamp(2.25rem, 7vw, 3.25rem);
+      line-height: 1.1;
+      letter-spacing: -0.045em;
+      margin: 0.5rem 0 0.9rem;
+    }
+    h2 { font-size: 1.45rem; letter-spacing: -0.025em; margin: 2rem 0 0.65rem }
+    p { margin: 0.55rem 0 }
+    .lead { font-size: 1.125rem; color: var(--soft); margin-bottom: 1.5rem }
+    .note, footer { font-size: 0.9375rem; color: var(--soft) }
+    .contact {
+      margin: 1.75rem 0 2rem;
+      padding: 1.1rem 1.25rem;
+      border-radius: 1rem;
+      background-color: var(--tint);
+    }
+    .contact h2 { margin-top: 0 }
+    .links { margin-top: 0.75rem }
+    .action {
+      color: #31200a;
+      background-color: #ffc34a;
+      text-decoration: none;
+      padding: 0.65rem 1rem;
+      border-radius: 0.8rem;
+      font-weight: 740;
+    }
+    .action:hover { background-color: #ffb52b }
+    details { border-bottom: 1px solid var(--rule) }
+    summary {
+      display: flex;
+      gap: 1rem;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 48px;
+      padding: 1rem 0;
+      cursor: pointer;
+      list-style: none;
+      font-size: 1.125rem;
+    }
+    summary::-webkit-details-marker { display: none }
+    summary::after { content: "+"; color: var(--link); font: 1.5rem/1 system-ui, sans-serif }
+    details[open] summary::after { content: "−" }
+    details p { margin: 0 0 1rem }
+    ul { padding-left: 1.3rem }
+    li { margin: 0.65rem 0 }
+    footer { margin-top: 2.75rem; border-top: 1px solid var(--rule); padding-top: 1rem }
+    footer strong { color: var(--ink) }
+    @media (max-width: 24rem) {
+      nav, .links { column-gap: 0.75rem }
+      .contact { padding: 1rem }
+    }
+  </style>
+  <script data-site-tracker="honeytrail" data-tracking="on">(function(w,d){try{var q=[],t=function(n,p){q.length<50&&q.push([n,p])},done=0,go=function(){if(done)return;done=1;try{var s=d.createElement("script");s.async=true;s.src="/demos/site-tracker.js";s.onerror=function(){w.siteTrack=function(){}};(d.head||d.documentElement).appendChild(s)}catch(e){}},idle=function(){w.requestIdleCallback?w.requestIdleCallback(go,{timeout:2000}):setTimeout(go,1)};t.q=q;t.demo="honeytrail";t.t0=Date.now();w.siteTrack=t;if(d.readyState==="complete")idle();else{w.addEventListener("load",idle);setTimeout(go,5000)}}catch(e){}})(window,document);</script>
+</head>
+<body>
+  <nav aria-label="Site navigation">
+    <a href="/">← Anders Hafreager</a>
+    <a href="/honeytrail/privacy.html">Privacy</a>
+  </nav>
+  <main>
+    <header>
+      <div class="brand">
+        <svg aria-hidden="true" viewBox="0 0 76 48" xmlns="http://www.w3.org/2000/svg">
+          <path d="M2 33C9 48 34 42 25 31C17 23 9 40 40 26" fill="none" stroke="currentColor"
+            stroke-width="1.8" stroke-dasharray="3 5" stroke-linecap="round"/>
+          <g transform="translate(50 26) rotate(-14)" stroke="#422609" stroke-width="2.2">
+            <ellipse cx="-3" cy="-12" rx="9" ry="6" transform="rotate(-27 -3 -12)" fill="#fff"/>
+            <ellipse cx="6" cy="-11" rx="7" ry="5" transform="rotate(22 6 -11)" fill="#fff"/>
+            <ellipse rx="15" ry="11" fill="#ffc43a"/>
+            <path d="M-7 -10V10 M2 -10V10" stroke-width="4.5"/>
+            <path d="M17 0Q15 -14 22 -14 M16 0Q23 -12 26 -9" fill="none" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="16" cy="-1" r="6" fill="#422609"/>
+            <circle cx="18" cy="-3" r="1.7" fill="white" stroke="none"/>
+          </g>
+        </svg>
+        Honeytrail
+      </div>
+      <h1>Game support</h1>
+      <p class="lead">Get help with puzzles, saved games and Game Center on iPhone and iPad.</p>
+    </header>
+    <section class="contact">
+      <h2>Report a problem</h2>
+      <p>Include “Honeytrail” in the title, the level or Daily number, what you tried and what
+        happened. You’ll find the game version at the bottom of <strong>Settings</strong>.</p>
+      <p class="note">GitHub reports are public. Leave out personal details, Apple Account
+        information and any screenshots that show them.</p>
+      <div class="links">
+        <a class="action" href="https://github.com/andeplane/andeplane.github.io/issues">Get help on GitHub</a>
+        <a href="/about">Contact Anders</a>
+      </div>
+    </section>
+    <section>
+      <h2>Playing Honeytrail</h2>
+      <details open>
+        <summary>How do I fill the comb?</summary>
+        <p>Start at 1 and drag through neighboring cells in order. Every number needs to touch
+          the next. A honey drop means the two cells it joins must be consecutive.</p>
+        <p>Tap an empty cell to enter a number. Hold a number you placed to erase it.
+          For a guided example, choose <strong>How to play → Try it</strong>.</p>
+      </details>
+      <details>
+        <summary>Can I skip to a harder puzzle?</summary>
+        <p>Choose <strong>Play → Endless</strong> and pick Hard or Expert. In Puzzle packs,
+          you can choose any level in an open pack. Solving half a pack opens the next one.</p>
+      </details>
+      <details>
+        <summary>Can I play offline?</summary>
+        <p>Yes. You can play packs, Endless and the Daily puzzle offline. The game saves your
+          progress on this device. Game Center needs an internet connection to compare scores.</p>
+      </details>
+      <details>
+        <summary>How do I challenge a friend?</summary>
+        <p>After a qualifying Daily solve, tap <strong>Share time</strong> on the Daily screen.
+          Your friend can paste the message into <strong>Play → Enter code</strong>.
+          The challenge expires when a new Daily begins at midnight UTC.</p>
+      </details>
+    </section>
+    <section>
+      <h2>Scores and saved games</h2>
+      <details>
+        <summary>How do I compare scores?</summary>
+        <p>In <strong>Statistics</strong>, tap either level leaderboard to share your totals
+          for pack and Endless levels along with your Daily scores. To share only Daily scores,
+          start with a Daily leaderboard or tap <strong>Compare</strong> after a Daily.</p>
+        <p>Levels played counts a level after you save a move or solve it. Levels solved
+          counts completed levels. Each pack or Endless level counts once per board.
+          Lessons, shared codes and Dailies are separate.</p>
+      </details>
+      <details>
+        <summary>Why didn’t my Daily time count?</summary>
+        <p>Today’s fastest counts your first solve of the current Daily without hints or
+          <strong>Show mistakes</strong>. The clock starts when you open the puzzle and keeps
+          running during breaks and restarts. Submit before midnight UTC.</p>
+        <p>Even with hints, finishing on the puzzle’s date counts toward Dailies solved.
+          Replays and archive puzzles don’t increase that total.</p>
+      </details>
+      <details>
+        <summary>What if Game Center won’t connect?</summary>
+        <p>Check your connection and the player signed in under Game Center in your device’s
+          Settings. Open the leaderboard again to retry. If Honeytrail says your scores
+          belong to another player, switch back to the original Game Center account.</p>
+      </details>
+      <details>
+        <summary>Can I restore progress on another device?</summary>
+        <p>Honeytrail saves puzzles and progress on the device where you play.
+          Game Center keeps leaderboard scores but can’t restore a saved board or merge
+          two devices’ progress.</p>
+        <p><strong>Settings → Reset progress</strong> erases this device’s progress and
+          disconnects the save from Game Center. This is permanent. Scores already
+          shared with Apple stay on Game Center.</p>
+      </details>
+    </section>
+  </main>
+  <footer>
+    <p><strong>Made by Anders Hafreager</strong></p>
+    <div class="links">
+      <a href="/projects">See my other projects</a>
+      <a href="/honeytrail/privacy.html">Honeytrail privacy</a>
+    </div>
+    <p><strong>Website usage statistics.</strong> This site uses Mixpanel to record anonymous
+      usage statistics, including page views, referring sites, the first type of interaction,
+      time on the page and links followed. A browser identifier in local storage helps count
+      return visits across the site. The Honeytrail app does not use Mixpanel.</p>
+  </footer>
+</body>
+</html>

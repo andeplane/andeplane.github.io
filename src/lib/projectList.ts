@@ -1,5 +1,6 @@
+import { projectCaptions } from '../content/projectCaptions.ts'
 import type { ProjectMeta } from '../types/index.ts'
-import { matchesCategory, projectCategories } from './projectCategories.ts'
+import { matchesCategory, projectCategories, type ProjectCategoryId } from './projectCategories.ts'
 
 export const sortOptions = [
   { id: 'featured', label: 'Featured' },
@@ -14,10 +15,8 @@ export function parseSort(value: string | null): SortId {
   return sortOptions.find(option => option.id === value)?.id ?? 'featured'
 }
 
-type CategoryId = (typeof projectCategories)[number]['id']
-
 /** The first category a project belongs to, in menu order ("other" if none). */
-export function primaryCategory(project: ProjectMeta): CategoryId {
+export function primaryCategory(project: ProjectMeta): ProjectCategoryId {
   return projectCategories.find(c => c.id !== 'other' && matchesCategory(project, c.id))?.id ?? 'other'
 }
 
@@ -30,12 +29,12 @@ export function byFeatured(featured: readonly string[]) {
     (rank.get(a.slug) ?? featured.length) - (rank.get(b.slug) ?? featured.length) || byNewest(a, b)
 }
 
-/** Every word of the query must appear in the title, description, tags or category. */
+/** Every word of the query must appear in the title, caption, description, tags or category. */
 export function matchesQuery(project: ProjectMeta, query: string): boolean {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean)
   if (!words.length) return true
   const category = projectCategories.filter(c => c.id !== 'other' && matchesCategory(project, c.id)).map(c => c.label)
-  const haystack = [project.title, project.description, ...project.tags, ...category].join(' ').toLowerCase()
+  const haystack = [project.title, projectCaptions[project.slug], project.description, ...project.tags, ...category].join(' ').toLowerCase()
   return words.every(word => haystack.includes(word))
 }
 

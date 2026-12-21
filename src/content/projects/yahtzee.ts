@@ -8,6 +8,8 @@ const project: ProjectMeta = {
     'Learn to play Yahtzee perfectly: every decision is compared with an exact solver, with a perfect-move streak, mistake alerts and Best move. Maxi mode adds six dice, twenty boxes and saved rolls, solved over 712 million positions.',
   tags: ['TypeScript', 'React', 'C++', 'Probability', 'Dynamic programming', 'Monte Carlo', 'Games'],
   liveUrl: '/demos/yahtzee/',
+  screenshot: '/projects/yahtzee/preview.png',
+  screenshotAlt: 'Five dice on the Yahtzee table with the solver showing which dice to hold and which to roll again.',
   repoUrl: 'https://github.com/andeplane/andeplane.github.io/tree/main/demos/yahtzee',
   longDescription: `
 A Yahtzee game for learning perfect play. Two games share one table:
