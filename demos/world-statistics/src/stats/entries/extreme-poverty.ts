@@ -39,7 +39,7 @@ const source = (code: string, line: string): StatSource => ({
   processing: PROCESSING,
 });
 
-const FORMAT: ValueFormat = { decimals: 1, suffix: '%', unit: null, legendUnit: 'percent of the population' };
+const format = (line: string): ValueFormat => ({ decimals: 1, suffix: '%', unit: null, legendUnit: `percent below ${line} a day` });
 
 // Many countries are at or near zero and a few above 75%: classes that widen upwards.
 // One scale for all three lines; every series uses all six classes.
@@ -58,6 +58,7 @@ const LINE_3: SeriesOverride = {
   measure:
     'People living on less than $3.00 a day per person, the World Bank’s international poverty line, at 2021 prices adjusted for what money buys in each country, as a share of the population, in percent',
   period: PERIOD,
+  format: format('$3.00'),
   inSentence: '{value} of people live on less than $3.00 a day',
   sources: [source('SI.POV.DDAY', '$3.00')],
   coverage: `${COVERAGE_MISSING} The world figure, 10.1% for 2024, is the World Bank’s own estimate.`,
@@ -68,6 +69,7 @@ const LINE_4: SeriesOverride = {
   measure:
     'People living on less than $4.20 a day per person, a poverty line typical of lower-middle-income countries, at 2021 prices adjusted for what money buys in each country, as a share of the population, in percent',
   period: PERIOD,
+  format: format('$4.20'),
   inSentence: '{value} of people live on less than $4.20 a day',
   sources: [source('SI.POV.LMIC', '$4.20')],
   coverage: `${COVERAGE_MISSING} The world figure, 18.2% for 2024, is the World Bank’s own estimate.`,
@@ -78,6 +80,7 @@ const LINE_8: SeriesOverride = {
   measure:
     'People living on less than $8.30 a day per person, a poverty line typical of upper-middle-income countries, at 2021 prices adjusted for what money buys in each country, as a share of the population, in percent',
   period: PERIOD,
+  format: format('$8.30'),
   inSentence: '{value} of people live on less than $8.30 a day',
   sources: [source('SI.POV.UMIC', '$8.30')],
   coverage: `${COVERAGE_MISSING} The world figure, 46.2% for 2024, is the World Bank’s own estimate.`,
@@ -86,7 +89,9 @@ const LINE_8: SeriesOverride = {
 export const extremePoverty: ValueStatistic = {
   id: 'extreme-poverty',
   kind: 'value',
-  title: 'Extreme poverty',
+  // "Poverty", not "Extreme poverty": the legend's heading is the title on every series, and
+  // $4.20 and $8.30 are not extreme-poverty lines. The default view is extreme poverty.
+  title: 'Poverty',
   question: LINE_3.question!,
   hook: 'The share of people living on less than $3.00 a day, after adjusting for what money buys.',
   category: 'economy',
@@ -94,7 +99,7 @@ export const extremePoverty: ValueStatistic = {
   measure: LINE_3.measure!,
   period: PERIOD,
   added: '2026-12-21',
-  format: FORMAT,
+  format: LINE_3.format!,
   inSentence: LINE_3.inSentence!,
   // A higher share in poverty reads as worse: ranks say "12th highest of 151".
   direction: 'higher-worse',
