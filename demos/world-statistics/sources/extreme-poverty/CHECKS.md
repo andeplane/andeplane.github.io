@@ -31,4 +31,19 @@ The three tables hold the same 151 economies with the same year for each.
 The recipe needs at least three figures from an independent primary source. For this statistic:
 - **No independent publisher computes these numbers.** The World Bank is the only producer of poverty rates at the international lines (it is the custodian of SDG 1.1.1; the UN SDG Global Database republishes the World Bank's figures). National poverty rates use national lines and do not compare.
 - **What can be checked is the route:** that the mirror's numbers equal what the World Bank itself shows on PIP (country profiles, e.g. https://pip.worldbank.org/country-profiles/IDN, `/PAK`, `/BDI`, `/TUR`, `/ECU`, `/TGO`), and that the world figure matches the World Bank's own statements (June 2025 update factsheet, https://www.worldbank.org/en/news/factsheet/2025/06/05/june-2025-update-to-global-poverty-lines). These check the mirror, not the World Bank.
-- On 2026-12-21 none of these pages could be read from the staging session (pip.worldbank.org, worldbank.org and data.worldbank.org are refused by the network proxy, and no page reader was available), so no reference figure was recorded. The build tool's reference list is empty until they are read; `build-stat` refuses to write without three, so the committed data files were written with a local, uncommitted list of the staged values themselves (which checks nothing) and must be re-checked with `build-stat -- extreme-poverty --check` once real references are in.
+- At staging none of these pages could be read (the network proxy refuses the World Bank sites and no page reader was available), so the data files were first written with a local, uncommitted list of the staged values. The real references were read later the same day; see "Checks read on 2026-12-21 (after staging)" below. With them in the build tool, `build-stat -- extreme-poverty --check` reproduces the committed files.
+
+## Checks read on 2026-12-21 (after staging)
+
+The World Bank's own Poverty & Equity Briefs of October 2026 (2021 PPP), poverty table, against the built files. These are the producer's own summary reports: they check the mirror, the series and the year, not the World Bank's numbers, which no other body computes at these lines.
+
+| Country | Line | Brief (rate, year) | Built | URL |
+|---|---|---|---|---|
+| India | $3.00 / $4.20 / $8.30 | 2.6 / 16.1 / 80.0, 2023 | 2.6 / 16.1 / 80, 2023 | https://documents1.worldbank.org/curated/en/099722104222534584/pdf/IDU-25f34333-d3a3-44ae-8268-86830e3bc5a5.pdf |
+| Iran | $3.00 / $4.20 / $8.30 | 2.5 / 7.5 / 36.0, 2023 | 2.5 / 7.5 / 36, 2023 | https://documents1.worldbank.org/curated/en/099640404212584734/pdf/IDU-707990f6-e879-41c1-9d99-c93c15967845.pdf |
+| Egypt | $3.00 / $4.20 / $8.30 | 1.4 / 7.1 / 58.5, 2021 | 1.4 / 7.1 / 58.5, 2021 | https://documents1.worldbank.org/curated/en/099558104212527926/pdf/IDU-353e3c35-372f-4190-b161-88f749c99df0.pdf |
+| Angola | $3.00 / $4.20 / $8.30 | 39.3 / 53.7 / 80.0, 2018 | 39.3 / 53.7 / 80, 2018 | https://documents1.worldbank.org/curated/en/099327004212589139/pdf/IDU-ef70207a-acc6-421a-81be-c92ebba3c605.pdf |
+| Lesotho | $3.00 / $4.20 / $8.30 | 41.9 / 56.8 / 83.8, 2017 | 41.9 / 56.8 / 83.8, 2017 | https://documents1.worldbank.org/curated/en/099657404212519734/pdf/IDU-f8c00d0e-cc66-4aca-b210-3da03d492cb1.pdf |
+| Kazakhstan | $3.00 / $4.20 / $8.30 | 0.0 / 0.3 / 15.2, 2021 | 0 / 0.3 / 15.2, 2021 | https://documents1.worldbank.org/curated/en/099644504212516788/pdf/IDU-66abcca0-b9e4-416a-a15e-c700cac255d6.pdf |
+
+All 18 agree exactly. Also: the World Bank's Indonesia factsheet of June 2025 gives 5.4% / 19.9% / 68.3% for 2024 (https://www.worldbank.org/en/news/factsheet/2025/06/13/updated-global-poverty-lines-indonesia); the mirror has 5.4 / 19.8 / 68.1 for Indonesia 2024 (the map shows Indonesia's 2025 survey). The global factsheet (https://www.worldbank.org/en/news/factsheet/2025/06/05/june-2025-update-to-global-poverty-lines) confirms the three lines at 2021 PPP. The PIP country profiles render nothing without JavaScript and were not read. The briefs were read through a page reader's text extraction, not as raw PDFs.

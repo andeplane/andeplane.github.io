@@ -13,11 +13,16 @@ export default stagedStatistic({
     '4-20': 'poverty-4-20',
     '8-30': 'poverty-8-30',
   },
-  // TO DO before merging: at least three figures read from the World Bank's own pages
-  // (PIP country profiles at pip.worldbank.org/country-profiles/<ISO3>, the world figure
-  // from the World Bank's own statements), as CHECKS.md explains. No independent publisher
-  // computes poverty at the international lines, so these check the route (the mirror),
-  // not the World Bank. They could not be read when this was staged; until they are in,
-  // `build-stat` refuses to run for this statistic.
-  references: [],
+  // The World Bank's own country briefs (October 2026), read on 2026-12-21. No independent
+  // publisher computes poverty at the international lines, so these check the route (the
+  // mirror) and the year, not the World Bank's numbers (CHECKS.md).
+  references: [
+    { series: '3-00', where: 'IN', expected: 2.6, tolerance: 0.15, from: 'World Bank, Poverty & Equity Brief, October 2026: India, 2023' },
+    { series: '3-00', where: 'AO', expected: 39.3, tolerance: 0.15, from: 'World Bank, Poverty & Equity Brief, October 2026: Angola, 2018' },
+    { series: '3-00', where: 'LS', expected: 41.9, tolerance: 0.15, from: 'World Bank, Poverty & Equity Brief, October 2026: Lesotho, 2017' },
+    { series: '4-20', where: 'IR', expected: 7.5, tolerance: 0.15, from: 'World Bank, Poverty & Equity Brief, October 2026: Iran, 2023' },
+    { series: '4-20', where: 'IN', expected: 16.1, tolerance: 0.15, from: 'World Bank, Poverty & Equity Brief, October 2026: India, 2023' },
+    { series: '8-30', where: 'EG', expected: 58.5, tolerance: 0.15, from: 'World Bank, Poverty & Equity Brief, October 2026: Egypt, 2021' },
+    { series: '8-30', where: 'KZ', expected: 15.2, tolerance: 0.15, from: 'World Bank, Poverty & Equity Brief, October 2026: Kazakhstan, 2021' },
+  ],
 });
