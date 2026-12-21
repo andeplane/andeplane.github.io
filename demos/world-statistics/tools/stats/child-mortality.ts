@@ -23,7 +23,7 @@ export default stagedStatistic({
   // route or of the unit, not check UN IGME's numbers closely. The countries are those with
   // complete death registration (Japan, Brazil) and the largest survey-based estimates
   // (Somalia, Pakistan, Nigeria, India), and the world; tolerances are about 6%.
-  // No national office could be read from this machine (CHECKS.md).
+  // The last two are national registration figures (CHECKS.md).
   references: [
     { series: 'under-five', where: 'world', expected: 36.0331, tolerance: 2.2, from: WPP },
     { series: 'under-five', where: 'JP', expected: 2.3236, tolerance: 0.15, from: WPP },
@@ -33,5 +33,9 @@ export default stagedStatistic({
     { series: 'infant', where: 'world', expected: 26.8967, tolerance: 1.6, from: WPP },
     { series: 'infant', where: 'NG', expected: 68.4611, tolerance: 4, from: WPP },
     { series: 'infant', where: 'IN', expected: 22.6273, tolerance: 1.4, from: WPP },
+    // National registration, read on 2026-12-21 (CHECKS.md): like for like for the United
+    // States; England and Wales only for the United Kingdom, hence the wider tolerance.
+    { series: 'infant', where: 'US', expected: 5.52, tolerance: 0.3, from: 'U.S. National Center for Health Statistics, Infant Mortality in the United States, 2024 (NVSR 75-3)' },
+    { series: 'infant', where: 'GB', expected: 3.9, tolerance: 0.4, from: 'Office for National Statistics, Child and infant mortality in England and Wales: 2024' },
   ],
 });

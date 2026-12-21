@@ -50,3 +50,14 @@ References used by `build-stat` (2024; tolerance about 6%):
 - National statistics offices (Statistics Norway, US NCHS, ONS, Japan's MHLW): their pages are not reachable from this machine and no web reader was available in this run, so no like-for-like registered rate was read. Suggested checks: US infant mortality 2024 (NCHS), England and Wales infant mortality 2024 (ONS), Norway 2024 (SSB table 05378), Japan 2024 (MHLW vital statistics).
 - UN IGME's own files and report tables (childmortality.org, data.unicef.org): not reachable; the mirror was not diffed against them.
 - That Kosovo, the British Virgin Islands and the Turks and Caicos Islands are UN IGME estimates rather than figures the World Bank adds: WDI lists only UN IGME as the source of both series.
+
+## Checks read on 2026-12-21 (after staging)
+
+Registered infant mortality from national statistics offices, against the built `infant` series (UN IGME, 2024):
+
+| Where | Built | National figure | Source | Note |
+|---|---|---|---|---|
+| United States | 5.5 | **5.52** ("The U.S. infant mortality rate was 5.52 infant deaths per 1,000 live births") | NCHS, NVSR 75-3, https://www.cdc.gov/nchs/data/nvsr/nvsr75/nvsr75-03.pdf; also NCHS Data Brief 548 (552.5 per 100,000), https://www.cdc.gov/nchs/products/databriefs/db548.htm | like for like; in the build tool (±0.3) |
+| United Kingdom | 4.1 | **3.9** for England and Wales ("2,318 infant deaths in England and Wales in 2024, equal to 3.9 deaths per 1,000 live births") | ONS, https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/deaths/bulletins/childhoodinfantandperinatalmortalityinenglandandwales/2024 | England and Wales only, not the whole UK; in the build tool (±0.4) |
+
+Neither office publishes an under-five rate in these releases, so the `under-five` series still has only the WPP comparisons above. Statistics Norway and Japan's MHLW were not read.
