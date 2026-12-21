@@ -1,0 +1,4 @@
+series,region,value,year,source_code,note
+electricity-access-total,World,91.9264843854,2024,WLD,% of population; World Bank population-weighted average
+electricity-access-urban,World,97.7613564358,2024,WLD,% of urban population; World Bank population-weighted average
+electricity-access-rural,World,84.8934296194,2024,WLD,% of rural population; World Bank population-weighted average

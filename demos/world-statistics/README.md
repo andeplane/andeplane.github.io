@@ -2,10 +2,11 @@
 
 One world map, many statistics. The front page is a gallery of maps; each statistic puts
 its numbers on the large map, says where the visitor's own country stands, ranks every
-country and names its source. Thirteen statistics today:
+country and names its source. Fourteen statistics today:
 
 | Statistic | Kind | What it shows |
 |---|---|---|
+| **Access to electricity** (`electricity-access`) | `value` | The share of each country's people with electricity at home in 2024, for the whole country (default, 214 countries and territories, all 193 UN members), towns and cities (212) or the countryside (209): 3 series. World Bank, Global Electrification Database (SDG 7.1.1), from the World Development Indicators; many figures are modelled between household surveys. |
 | **Poverty** (`extreme-poverty`) | `value` | The share of each country's people living on less than $3.00 a day (default), $4.20 or $8.30 a day at 2021 prices adjusted for purchasing power, from its latest household survey from 2015 on (151 countries and areas, survey years 2015–2025): 3 series. World Bank, Poverty and Inequality Platform, via the World Development Indicators; the World Bank's world estimate for 2024 is 10.1%. |
 | **Income inequality** (`income-inequality`) | `value` | The Gini index of income or consumption per person, from each country's latest household survey from 2015 on (2015–2025), for 151 countries and areas; no world figure. World Bank, Poverty and Inequality Platform, via the World Development Indicators; income and consumption surveys are mixed. |
 | **Child mortality** (`child-mortality`) | `value` | The chance that a newborn dies before age five (default, SDG 3.2.1) or in its first year, per 1,000 live births, in 2024, for 196 countries and areas: 2 series. UN Inter-agency Group for Child Mortality Estimation (UNICEF, WHO, World Bank Group, UN Population Division), via the World Bank's World Development Indicators; estimates, survey- and model-based where deaths are not fully registered. |
@@ -894,6 +895,13 @@ For two languages, over the concepts both have a word for (at least 100, else `n
   the International Comparison Program 2021. Retrieved via
   [open-numbers' copy](https://github.com/open-numbers/ddf--world_bank--world_development_indicators)
   at commit `4252d91`. Staged in `sources/income/`.
+- **Access to electricity:** World Bank, *Global Electrification Database* (SDG indicator
+  7.1.1), as published in the World Development Indicators, series EG.ELC.ACCS.ZS,
+  EG.ELC.ACCS.UR.ZS and EG.ELC.ACCS.RU.ZS (bulk file of October 2026),
+  [data.worldbank.org](https://data.worldbank.org/indicator/EG.ELC.ACCS.ZS),
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Retrieved via
+  [open-numbers' copy](https://github.com/open-numbers/ddf--world_bank--world_development_indicators)
+  at commit `4252d91`. Staged in `sources/electricity-access/`.
 - **Poverty:** World Bank, *Poverty and Inequality Platform*
   ([pip.worldbank.org](https://pip.worldbank.org/)), poverty headcount ratios at $3.00, $4.20
   and $8.30 a day (2021 PPP), as republished in the World Development Indicators (SI.POV.DDAY,
