@@ -2629,6 +2629,9 @@ h2 {
 .source-facts dd {
   margin: 0;
   min-width: 0;
+  /* Long names without spaces (a repository, a series code) break rather than push the
+     column out of a 320 px phone; "break-word" does not shrink an inline-block link. */
+  overflow-wrap: anywhere;
 }
 
 /* Links in running text: tall enough to tap without changing the line spacing much. */
