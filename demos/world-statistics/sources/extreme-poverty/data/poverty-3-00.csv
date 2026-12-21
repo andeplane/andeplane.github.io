@@ -1,0 +1,152 @@
+iso2,iso3,name,value,year,source_code
+AO,AGO,Angola,39.3,2018,AGO
+AL,ALB,Albania,0.3,2020,ALB
+AE,ARE,United Arab Emirates,0,2018,ARE
+AR,ARG,Argentina,1,2024,ARG
+AM,ARM,Armenia,0.8,2024,ARM
+AU,AUS,Australia,0.9,2020,AUS
+AT,AUT,Austria,0.5,2023,AUT
+BI,BDI,Burundi,74.2,2020,BDI
+BE,BEL,Belgium,0.1,2023,BEL
+BJ,BEN,Benin,27.2,2021,BEN
+BF,BFA,Burkina Faso,42.1,2021,BFA
+BD,BGD,Bangladesh,5.9,2022,BGD
+BG,BGR,Bulgaria,1,2023,BGR
+BA,BIH,Bosnia and Herzegovina,0.3,2021,BIH
+BY,BLR,Belarus,0,2020,BLR
+BZ,BLZ,Belize,1,2018,BLZ
+BO,BOL,Bolivia,2.1,2024,BOL
+BR,BRA,Brazil,3,2024,BRA
+BB,BRB,Barbados,1.7,2016,BRB
+BT,BTN,Bhutan,0,2022,BTN
+BW,BWA,Botswana,21.4,2015,BWA
+CF,CAF,Central African Republic,71.6,2021,CAF
+CA,CAN,Canada,0.3,2022,CAN
+CH,CHE,Switzerland,0.1,2023,CHE
+CL,CHL,Chile,0.4,2024,CHL
+CN,CHN,China,0,2022,CHN
+CI,CIV,Côte d'Ivoire,20.8,2021,CIV
+CM,CMR,Cameroon,26.7,2021,CMR
+CD,COD,"Congo, Dem. Rep.",85.3,2020,COD
+CO,COL,Colombia,8.5,2024,COL
+KM,COM,Comoros,5.1,2024,COM
+CV,CPV,Cabo Verde,14.6,2015,CPV
+CR,CRI,Costa Rica,0.8,2025,CRI
+CY,CYP,Cyprus,0,2023,CYP
+CZ,CZE,Czechia,0,2023,CZE
+DE,DEU,Germany,0.7,2022,DEU
+DJ,DJI,Djibouti,25.4,2017,DJI
+DK,DNK,Denmark,0.4,2023,DNK
+DO,DOM,Dominican Republic,0.8,2024,DOM
+EC,ECU,Ecuador,3.4,2025,ECU
+EG,EGY,"Egypt, Arab Rep.",1.4,2021,EGY
+ES,ESP,Spain,0.8,2023,ESP
+EE,EST,Estonia,0.3,2023,EST
+ET,ETH,Ethiopia,38.6,2021,ETH
+FI,FIN,Finland,0.2,2023,FIN
+FJ,FJI,Fiji,4.7,2019,FJI
+FR,FRA,France,0.1,2023,FRA
+GA,GAB,Gabon,3.8,2017,GAB
+GB,GBR,United Kingdom,0.4,2021,GBR
+GE,GEO,Georgia,4.2,2024,GEO
+GH,GHA,Ghana,39,2016,GHA
+GN,GIN,Guinea,11.7,2018,GIN
+GM,GMB,"Gambia, The",22,2020,GMB
+GW,GNB,Guinea-Bissau,39.9,2021,GNB
+GQ,GNQ,Equatorial Guinea,8.8,2022,GNQ
+GR,GRC,Greece,0.6,2023,GRC
+GD,GRD,Grenada,0.8,2018,GRD
+GT,GTM,Guatemala,9.7,2023,GTM
+HN,HND,Honduras,15.7,2024,HND
+HR,HRV,Croatia,0.3,2023,HRV
+HU,HUN,Hungary,0.9,2017,HUN
+ID,IDN,Indonesia,3.7,2025,IDN
+IN,IND,India,2.6,2023,IND
+IE,IRL,Ireland,0.1,2023,IRL
+IR,IRN,"Iran, Islamic Rep.",2.5,2023,IRN
+IQ,IRQ,Iraq,0.5,2023,IRQ
+IS,ISL,Iceland,0.1,2019,ISL
+IL,ISR,Israel,0.4,2022,ISR
+IT,ITA,Italy,0.9,2023,ITA
+JM,JAM,Jamaica,1.4,2021,JAM
+JP,JPN,Japan,1.2,2020,JPN
+KZ,KAZ,Kazakhstan,0,2021,KAZ
+KE,KEN,Kenya,45.5,2022,KEN
+KG,KGZ,Kyrgyz Republic,2.2,2024,KGZ
+KI,KIR,Kiribati,0.9,2023,KIR
+KR,KOR,"Korea, Rep.",0.1,2021,KOR
+LA,LAO,Lao PDR,7.1,2024,LAO
+LB,LBN,Lebanon,5.8,2022,LBN
+LR,LBR,Liberia,33.6,2016,LBR
+LC,LCA,St. Lucia,0.1,2015,LCA
+LK,LKA,Sri Lanka,2.7,2019,LKA
+LS,LSO,Lesotho,41.9,2017,LSO
+LT,LTU,Lithuania,1.1,2023,LTU
+LU,LUX,Luxembourg,0.1,2023,LUX
+LV,LVA,Latvia,0.4,2023,LVA
+MD,MDA,Moldova,0,2024,MDA
+MG,MDG,Madagascar,69.2,2021,MDG
+MV,MDV,Maldives,0,2019,MDV
+MX,MEX,Mexico,1.6,2024,MEX
+MH,MHL,Marshall Islands,2.1,2019,MHL
+MK,MKD,North Macedonia,3.9,2019,MKD
+ML,MLI,Mali,36.1,2021,MLI
+MT,MLT,Malta,0.4,2023,MLT
+MM,MMR,Myanmar,10.3,2017,MMR
+ME,MNE,Montenegro,2.5,2021,MNE
+MN,MNG,Mongolia,0.4,2022,MNG
+MZ,MOZ,Mozambique,81.4,2022,MOZ
+MR,MRT,Mauritania,10.2,2019,MRT
+MU,MUS,Mauritius,0.5,2017,MUS
+MW,MWI,Malawi,75.4,2019,MWI
+MY,MYS,Malaysia,0,2021,MYS
+NA,NAM,Namibia,22.9,2015,NAM
+NE,NER,Niger,60.5,2021,NER
+NG,NGA,Nigeria,41.8,2022,NGA
+NL,NLD,Netherlands,0.1,2021,NLD
+NO,NOR,Norway,0.2,2023,NOR
+NP,NPL,Nepal,2.4,2022,NPL
+PK,PAK,Pakistan,23,2024,PAK
+PA,PAN,Panama,3.1,2024,PAN
+PE,PER,Peru,5.1,2024,PER
+PH,PHL,Philippines,5.3,2023,PHL
+PL,POL,Poland,0.2,2023,POL
+PT,PRT,Portugal,0.4,2023,PRT
+PY,PRY,Paraguay,2.1,2024,PRY
+PS,PSE,West Bank and Gaza,2.1,2023,PSE
+QA,QAT,Qatar,0,2017,QAT
+RO,ROU,Romania,0.7,2023,ROU
+RU,RUS,Russian Federation,0.1,2023,RUS
+RW,RWA,Rwanda,38.6,2023,RWA
+SN,SEN,Senegal,17.9,2021,SEN
+SL,SLE,Sierra Leone,41.5,2018,SLE
+SV,SLV,El Salvador,4.6,2023,SLV
+RS,SRB,Serbia,1.1,2023,SRB
+SS,SSD,South Sudan,76.5,2016,SSD
+ST,STP,São Tomé and Principe,13,2017,STP
+SR,SUR,Suriname,2.2,2022,SUR
+SK,SVK,Slovak Republic,0.5,2023,SVK
+SI,SVN,Slovenia,0,2023,SVN
+SE,SWE,Sweden,0.8,2023,SWE
+SZ,SWZ,Eswatini,44.5,2016,SWZ
+SC,SYC,Seychelles,0.7,2018,SYC
+SY,SYR,Syrian Arab Republic,18,2022,SYR
+TD,TCD,Chad,39.5,2022,TCD
+TG,TGO,Togo,34.7,2021,TGO
+TH,THA,Thailand,0,2024,THA
+TJ,TJK,Tajikistan,6.1,2024,TJK
+TO,TON,Tonga,0.4,2021,TON
+TN,TUN,Tunisia,0.7,2021,TUN
+TR,TUR,Türkiye,0.2,2023,TUR
+TZ,TZA,Tanzania,51.3,2018,TZA
+UG,UGA,Uganda,54.4,2023,UGA
+UA,UKR,Ukraine,0,2020,UKR
+UY,URY,Uruguay,0.2,2024,URY
+US,USA,United States,1.1,2024,USA
+UZ,UZB,Uzbekistan,2.3,2025,UZB
+VN,VNM,Viet Nam,1.6,2022,VNM
+VU,VUT,Vanuatu,19.5,2019,VUT
+XK,XKX,Kosovo,10,2022,XKX
+ZA,ZAF,South Africa,17.4,2022,ZAF
+ZM,ZMB,Zambia,71.7,2022,ZMB
+ZW,ZWE,Zimbabwe,49.2,2019,ZWE

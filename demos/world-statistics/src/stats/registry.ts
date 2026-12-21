@@ -3,12 +3,16 @@
  * this list (see "How to add a statistic" in the README). The gallery shows the newest
  * first; statistics added on the same day keep the order of this list.
  */
+import { childMortality } from './entries/child-mortality.ts';
 import { co2Emissions } from './entries/co2-emissions.ts';
 import { electricityAccess } from './entries/electricity-access.ts';
 import { electricityGeneration } from './entries/electricity-generation.ts';
+import { extremePoverty } from './entries/extreme-poverty.ts';
+import { fertilityRate } from './entries/fertility-rate.ts';
 import { housePrices } from './entries/house-prices.ts';
 import { internetAccess } from './entries/internet-access.ts';
 import { income } from './entries/income.ts';
+import { incomeInequality } from './entries/income-inequality.ts';
 import { languageSimilarity } from './entries/language-similarity.ts';
 import { lifeExpectancy } from './entries/life-expectancy.ts';
 import { medianAge } from './entries/median-age.ts';
@@ -17,6 +21,10 @@ import type { Statistic } from './types.ts';
 
 export const STATISTICS: readonly Statistic[] = [
   electricityAccess,
+  extremePoverty,
+  incomeInequality,
+  childMortality,
+  fertilityRate,
   internetAccess,
   income,
   electricityGeneration,

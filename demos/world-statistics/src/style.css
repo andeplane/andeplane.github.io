@@ -2641,6 +2641,13 @@ h2 {
   padding-block: 3px;
 }
 
+/* A long repository name ("ddf--world_bank--world_development_indicators") has no space to
+   break at; without this it pushed a 320 px page 12 px wide. */
+.source-facts a {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
 .source-cite,
 .source-via {
   color: var(--ink-2);
