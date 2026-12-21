@@ -13,11 +13,10 @@ export const fertilityRate: ValueStatistic = {
   kind: 'value',
   title: 'Fertility rate',
   question: 'How many children are women having?',
-  hook: 'Children per woman at this year’s birth rates, from under one to over six.',
+  hook: 'Children per woman at one year’s birth rates, from under one to over six.',
   category: 'people',
   tags: ['fertility', 'fertility rate', 'births', 'birth rate', 'children', 'babies', 'population', 'demography', 'united nations'],
-  measure:
-    'Total fertility rate in 2023: the number of children a woman would have if she had children at each age at the rate women of that age had them in 2023, as the UN estimates it',
+  measure: 'Total fertility rate in 2023: children per woman at that year’s birth rates, as the UN estimates it',
   period: '2023, UN estimate',
   added: '2026-12-21',
   format: { decimals: 2, unit: { one: 'child per woman', other: 'children per woman' }, legendUnit: 'children per woman' },
@@ -48,7 +47,7 @@ export const fertilityRate: ValueStatistic = {
     },
   ],
   coverage:
-    'Every country and area the UN reports is included, 237 in all, among them territories such as Greenland, Puerto Rico and Hong Kong, which the UN lists separately. The world figure, 2.25, is the UN’s own rate for the world’s women, not an average of the countries.',
+    'Every country and area the UN reports is included, among them territories such as Greenland, Puerto Rico and Hong Kong, which the UN lists separately. The world figure, 2.25, is the UN’s own rate for the world’s women, not an average of the countries.',
   caveats: [
     'This is a snapshot of one year’s births, not a count of the children real women end up with: it adds up the birth rates of women of every age in 2023 as if one woman lived through them all.',
     'About 2.1 children per woman keeps a population the same size in the long run where few children die young; more are needed where many do. Below that level a population shrinks over time unless people move in, though it can keep growing for decades while the large generations already born have children.',
