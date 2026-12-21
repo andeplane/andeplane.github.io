@@ -2638,6 +2638,12 @@ h2 {
   padding-block: 3px;
 }
 
+/* An inline block is as wide as its longest word, so a file or repository name
+   ("world_development_indicators") would push the page wider than a 320 px phone. */
+.source-facts a {
+  max-width: 100%;
+}
+
 .source-cite,
 .source-via {
   color: var(--ink-2);
