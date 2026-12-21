@@ -46,3 +46,12 @@ Reading: in survey years the World Bank's figures sit within about 2–3 points 
 - Lowest 2024: South Sudan 5.4, Chad 13.4, Malawi 15.6, Central African Republic 18.2, Burundi 20.1. Rural lowest: South Sudan 0.7, DR Congo 1.0, Angola 1.3.
 - India 99.9, Bangladesh 99.5, Nigeria 62.5, Kenya 77.0, Ethiopia 56.6, South Africa 90.2, North Korea 61.4.
 - World 91.9% for 2024, up from 91.6% (2023) and 91.3% (2022), the World Bank's own aggregates.
+
+## Checks read on 2026-12-21 (after staging)
+
+- **World, 2024:** the World Bank's press release for Tracking SDG7 2026, https://www.worldbank.org/en/news/press-release/2026/06/16/accelerating-universal-energy-access: "In 2024, the global access rate stagnated at 92 per cent", and "655 million people globally still lack access to electricity". Built: 91.93%. The producer's own summary, so it checks the route and the year, not the World Bank; in the build tool (±0.5).
+- **IEA (a separate estimate):** https://www.iea.org/reports/sdg7-data-and-projections/access-to-electricity gives 750 million people without access in 2023 and developing Asia at 97% in 2023; https://www.iea.org/commentaries/electricity-access-continues-to-improve-in-2024-after-first-global-setback-in-decades gives no 2024 world share in its text. The IEA counts about 95 million more people without access than the World Bank for nearby years; no country rate could be read from its text (they are in charts), so nothing from the IEA is in the build tool.
+- **Nigeria DHS 2023–24 key indicators** (https://dhsprogram.com/pubs/pdf/PR157/PR157.pdf, fieldwork 1 Dec 2023 to 7 May 2024): no household electricity share was found in the text read.
+- Tracking SDG7 (trackingsdg7.esmap.org) could not be opened.
+
+So the 2024 checks are: the world figure (the World Bank's own), the United States (American Housing Survey 2021, an older year) and the United Kingdom (a republication). The same-year national survey comparisons for Ghana and Cambodia above remain the only check of country figures against a second body.

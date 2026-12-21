@@ -19,6 +19,12 @@ export default stagedStatistic({
   // years before 2024 and are in CHECKS.md, not here.
   references: [
     {
+      where: 'world',
+      expected: 92,
+      tolerance: 0.5,
+      from: 'World Bank press release on Tracking SDG7 2026 (June 2026): “In 2024, the global access rate stagnated at 92 per cent”, read 2026-12-21 (the producer’s own summary; checks the route and the year)',
+    },
+    {
       where: 'US',
       expected: 99.94,
       tolerance: 0.1,
