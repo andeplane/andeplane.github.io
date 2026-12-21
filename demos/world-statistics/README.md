@@ -2,7 +2,7 @@
 
 One world map, many statistics. The front page is a gallery of maps; each statistic puts
 its numbers on the large map, says where the visitor's own country stands, ranks every
-country and names its source. Nine statistics today:
+country and names its source. Ten statistics today:
 
 | Statistic | Kind | What it shows |
 |---|---|---|
