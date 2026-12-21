@@ -5,7 +5,7 @@ const project: ProjectMeta = {
   date: '2026-12-07',
   title: 'World Statistics',
   description:
-    'The world, one map at a time. Pick a statistic and see where every country stands, yours included: life expectancy, median age and fertility from the UN, income per person, CO₂ emissions and where electricity comes from, house price changes, road deaths, child mortality, how many people are online, how close each country’s language is to yours, and more to come. Every map names its source.',
+    'The world, one map at a time. Pick a statistic and see where every country stands, yours included: life expectancy, median age and fertility from the UN, income per person and how unequally it is shared, CO₂ emissions and where electricity comes from, house price changes, road deaths, child mortality, how many people are online, how close each country’s language is to yours, and more to come. Every map names its source.',
   tags: ['TypeScript', 'Data Visualization', 'Maps', 'Statistics', 'Canvas'],
   liveUrl: '/demos/world-statistics/',
   repoUrl: 'https://github.com/andeplane/andeplane.github.io/tree/main/demos/world-statistics',
@@ -123,7 +123,8 @@ World Development Indicators (labelled CC BY 4.0 by the World Bank). Income per 
 [World Development Indicators](https://data.worldbank.org/indicator/NY.GNP.PCAP.PP.CD)
 (CC BY 4.0). Child mortality: UN Inter-agency Group for Child Mortality Estimation
 ([childmortality.org](https://childmortality.org/)), via the World Bank's World Development
-Indicators (labelled CC BY 4.0 by the World Bank). Language similarity:
+Indicators (labelled CC BY 4.0 by the World Bank). Income inequality: World Bank,
+[Poverty and Inequality Platform](https://pip.worldbank.org/) (CC BY 4.0). Language similarity:
 [FrequencyWords](https://github.com/hermitdave/FrequencyWords) by Hermit Dave (CC BY-SA
 4.0), built from OpenSubtitles 2018, with the derived word lists and scores shared under
 the same licence; the PanLex Swadesh Corpus (CC0); and Unicode CLDR for the languages of
