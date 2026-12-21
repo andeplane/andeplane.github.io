@@ -6,6 +6,7 @@ country and names its source. Nine statistics today:
 
 | Statistic | Kind | What it shows |
 |---|---|---|
+| **Child mortality** (`child-mortality`) | `value` | The chance that a newborn dies before age five (default, SDG 3.2.1) or in its first year, per 1,000 live births, in 2024, for 196 countries and areas: 2 series. UN Inter-agency Group for Child Mortality Estimation (UNICEF, WHO, World Bank Group, UN Population Division), via the World Bank's World Development Indicators; estimates, survey- and model-based where deaths are not fully registered. |
 | **Internet access** (`internet-access`) | `value` | The share of each country's people who used the internet in the last three months, in the latest year from 2020 on (2024 for 182 of 188 countries and areas). International Telecommunication Union (SDG 17.8.1), via the World Bank's World Development Indicators; many figures are ITU estimates, not survey results. |
 | **Income per person** (`income`) | `value` | The average income per person in each country in the latest year (2024 for nearly all), as gross national income adjusted for prices (default, 197 countries and territories), gross domestic product adjusted for prices (199) or gross national income in US dollars at exchange rates (201): 3 series. World Bank, World Development Indicators; averages, which say nothing about how income is shared. |
 | **Electricity generation** (`electricity-generation`) | `value` | Electricity generated in each country in the latest year (2024 for most), by source (renewables, low-carbon, fossil fuels, wind and solar, coal, gas, oil and other fossil, nuclear, hydro, wind, solar, bioenergy) as a share of the mix (default: renewables), per person (MWh) or in total (TWh): 36 series, 193–208 countries and areas. Ember, Yearly Electricity Data; per person with UN World Population Prospects 2024 population. |
@@ -890,6 +891,14 @@ For two languages, over the concepts both have a word for (at least 100, else `n
   the International Comparison Program 2021. Retrieved via
   [open-numbers' copy](https://github.com/open-numbers/ddf--world_bank--world_development_indicators)
   at commit `4252d91`. Staged in `sources/income/`.
+- **Child mortality:** United Nations Inter-agency Group for Child Mortality Estimation (UN
+  IGME: UNICEF, WHO, World Bank Group, UN DESA Population Division), child mortality
+  estimates for 2024, under-five and infant mortality rates,
+  [childmortality.org](https://childmortality.org/), as republished in the World Bank's World
+  Development Indicators (SH.DYN.MORT, SP.DYN.IMRT.IN), which labels them
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Retrieved via
+  [open-numbers' copy](https://github.com/open-numbers/ddf--world_bank--world_development_indicators)
+  at commit `4252d91`. Staged in `sources/child-mortality/`.
 - **Reading the R data files (build time):** [bz2](https://github.com/sheetjs/bz2) (MIT).
 - **Word frequencies:** [FrequencyWords](https://github.com/hermitdave/FrequencyWords) by
   Hermit Dave, content licensed
