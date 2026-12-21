@@ -14,7 +14,7 @@ from common import pick_year, wdi_series, write_aggregates, write_series  # noqa
 REF_YEAR, MIN_YEAR = 2024, 2020
 SERIES = {
     "income-gni-per-capita-ppp": ("NY.GNP.PCAP.PP.CD", "current international $ (PPP)"),
-    "income-gdp-per-capita-ppp": ("NY.GDP.PCAP.PP.KD", "constant 2021 international $ (PPP)"),
+    "income-gdp-per-capita-ppp": ("NY.GDP.PCAP.PP.CD", "current international $ (PPP)"),
     "income-gni-per-capita-atlas": ("NY.GNP.PCAP.CD", "current US$, Atlas method"),
 }
 

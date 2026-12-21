@@ -2,10 +2,11 @@
 
 One world map, many statistics. The front page is a gallery of maps; each statistic puts
 its numbers on the large map, says where the visitor's own country stands, ranks every
-country and names its source. Seven statistics today:
+country and names its source. Eight statistics today:
 
 | Statistic | Kind | What it shows |
 |---|---|---|
+| **Income per person** (`income`) | `value` | The average income per person in each country in the latest year (2024 for nearly all), as gross national income adjusted for prices (default, 197 countries and territories), gross domestic product adjusted for prices (199) or gross national income in US dollars at exchange rates (201): 3 series. World Bank, World Development Indicators; averages, which say nothing about how income is shared. |
 | **Electricity generation** (`electricity-generation`) | `value` | Electricity generated in each country in the latest year (2024 for most), by source (renewables, low-carbon, fossil fuels, wind and solar, coal, gas, oil and other fossil, nuclear, hydro, wind, solar, bioenergy) as a share of the mix (default: renewables), per person (MWh) or in total (TWh): 36 series, 193–208 countries and areas. Ember, Yearly Electricity Data; per person with UN World Population Prospects 2024 population. |
 | **Median age** (`median-age`) | `value` | The age that splits each country's population in half, on 1 July 2024, for 237 countries and areas. UN World Population Prospects 2024 (medium projection, with the January 2026 update for Togo); the UN's definition runs about a year below national statistics offices. |
 | **House price changes** (`house-prices`) | `value` | How much residential property prices changed to the fourth quarter of 2025 in 57 countries, since 2010 or over one year, after inflation (default) or nominal: changes only, as the indices cannot compare price levels. Bank for International Settlements, selected residential property prices, compiled from national sources. |
@@ -133,7 +134,8 @@ public/data/
   glows on a value statistic; "your country" keeps its colour and gets an outline. The
   legend writes each boundary as given in the registry, without a `%` or `$` (its title names
   the unit); where the numbers would still run together, on a narrow phone, it writes every
-  other one.
+  other one, and where long numbers ("15,000", "60,000") still would, only the second and
+  the fifth.
 - **Ranking rows** of a value statistic show a dot on a track from the lowest to the
   highest figure, with the world average as a line: a position, not a bar, because these
   numbers do not start at zero.
@@ -871,6 +873,13 @@ For two languages, over the concepts both have a word for (at least 100, else `n
   World Development Indicators (SH.STA.TRAF.P5), from
   [open-numbers' copy](https://github.com/open-numbers/ddf--world_bank--world_development_indicators)
   at commit `4252d91`. Staged in `sources/traffic-deaths/`.
+- **Income per person:** World Bank, *World Development Indicators*, series NY.GNP.PCAP.PP.CD,
+  NY.GDP.PCAP.PP.CD and NY.GNP.PCAP.CD (bulk file of October 2026),
+  [data.worldbank.org](https://data.worldbank.org/indicator/NY.GNP.PCAP.PP.CD),
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Purchasing power parities from
+  the International Comparison Program 2021. Retrieved via
+  [open-numbers' copy](https://github.com/open-numbers/ddf--world_bank--world_development_indicators)
+  at commit `4252d91`. Staged in `sources/income/`.
 - **Reading the R data files (build time):** [bz2](https://github.com/sheetjs/bz2) (MIT).
 - **Word frequencies:** [FrequencyWords](https://github.com/hermitdave/FrequencyWords) by
   Hermit Dave, content licensed

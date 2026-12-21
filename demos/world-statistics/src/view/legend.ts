@@ -52,19 +52,25 @@ export function renderLegend(elements: LegendElements, content: LegendContent): 
 const TICK_GAP = 3;
 
 /**
- * Whether two neighbouring numbers under the ramp run into each other ("0.10.51"). Six
- * ticks share about 125 px of a narrow phone, so boundaries such as 0.1 / 0.5 / 1 do.
- * Measured on the text itself, which may be wider than its class.
+ * Whether two neighbouring numbers under the ramp run into each other ("0.10.51"), or the
+ * last one runs out of the legend ("40,000" at the right end). Six ticks share about
+ * 125 px of a narrow phone, so boundaries such as 0.1 / 0.5 / 1 do.
+ * Measured on the text itself, which may be wider than its class. `written` says which
+ * classes (0 is the first) would have their number written; hidden numbers still have a
+ * box, so the answer does not depend on what is hidden now.
  */
-function isCrowded(ramp: HTMLElement): boolean {
+function isCrowded(ramp: HTMLElement, written: (index: number) => boolean = () => true): boolean {
   const range = document.createRange();
   let previousRight = -Infinity;
-  for (const tick of ramp.querySelectorAll<HTMLElement>('.tick')) {
-    if (!tick.textContent) continue;
+  const edge = (ramp.closest('.legend') ?? ramp).getBoundingClientRect().right;
+  const ticks = ramp.querySelectorAll<HTMLElement>('.tick');
+  for (let index = 0; index < ticks.length; index++) {
+    const tick = ticks[index]!;
+    if (!written(index) || !tick.textContent) continue;
     range.selectNodeContents(tick);
     const box = range.getBoundingClientRect();
     if (box.width === 0) continue;
-    if (box.left < previousRight + TICK_GAP) return true;
+    if (box.left < previousRight + TICK_GAP || box.right > edge) return true;
     previousRight = box.right;
   }
   return false;
@@ -75,10 +81,17 @@ const watched = new WeakSet<HTMLElement>();
 /**
  * When the numbers under the ramp would collide, only every other boundary is written
  * (`.is-crowded`); the colours stay, and every class keeps its full label for assistive
- * technology. Checked again whenever the legend changes size (rotation, a wider panel).
+ * technology. Long numbers on a narrow phone collide even then ("15,00060,000"): then
+ * only the second and the fifth boundary are written (`.is-sparse`). Checked again
+ * whenever the legend changes size (rotation, a wider panel).
  */
 function watchCrowding(ramp: HTMLElement): void {
-  const update = () => ramp.classList.toggle('is-crowded', isCrowded(ramp));
+  const update = () => {
+    const crowded = isCrowded(ramp);
+    ramp.classList.toggle('is-crowded', crowded);
+    // What `.is-crowded` leaves written (style.css): the first class and every other one after it.
+    ramp.classList.toggle('is-sparse', crowded && isCrowded(ramp, (index) => index === 0 || index % 2 === 1));
+  };
   requestAnimationFrame(update);
   if (watched.has(ramp) || typeof ResizeObserver === 'undefined') return;
   watched.add(ramp);
