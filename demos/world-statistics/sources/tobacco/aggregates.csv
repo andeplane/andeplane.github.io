@@ -1,0 +1,4 @@
+series,region,value,year,source_code,note
+tobacco-both,World,19.5,2024,WHO,"% of people aged 15+; the WHO's own world figure, https://extranet.who.int/fctcapps/fctcapps/fctc/kh/TIInterference/news/tobacco-use-falls-below-20-100-million-now-vape-who-warns; not the World Bank's average of the economies in the WDI (SH.PRV.SMOK, WLD: 20.2754776913)"
+tobacco-women,World,6.6,2024,WHO,"% of women aged 15+; the WHO's own world figure, https://www.who.int/news/item/06-10-2025-who-tobacco-trends-report-1-in-5-adults-still-addicted-to-tobacco; not the World Bank's average of the economies in the WDI (SH.PRV.SMOK.FE, WLD: 7.4021127658)"
+tobacco-men,World,32.5,2024,WHO,"% of men aged 15+; the WHO's own world figure, https://iris.who.int/server/api/core/bitstreams/2eca3aea-b772-4272-a2ae-6fa26f3f9cd5/content; not the World Bank's average of the economies in the WDI (SH.PRV.SMOK.MA, WLD: 33.2781816602)"
