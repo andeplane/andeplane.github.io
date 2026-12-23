@@ -139,7 +139,7 @@ public/data/
   equal steps on a linear, square-root or log scale, or quantiles). Only the top class
   glows on a value statistic; "your country" keeps its colour and gets an outline. The
   legend writes each boundary as given in the registry, without a `%` or `$` (its title names
-  the unit); where the numbers would still run together, on a narrow phone, it writes every
+  the unit) and, once one reaches a million, shortened ("30k", "1M"); where the numbers would still run together, on a narrow phone, it writes every
   other one, and where long numbers ("15,000", "60,000") still would, only the second and
   the fifth.
 - **Ranking rows** of a value statistic show a dot on a track from the lowest to the
