@@ -21,18 +21,15 @@ import { medianAge } from './entries/median-age.ts';
 import { tobacco } from './entries/tobacco.ts';
 import { trafficDeaths } from './entries/traffic-deaths.ts';
 import { universityDegrees } from './entries/university-degrees.ts';
-import type { Statistic } from './types.ts';
-
-export const STATISTICS: readonly Statistic[] = [
-  immigrants,
-  universityDegrees,
 import { womenInParliament } from './entries/women-in-parliament.ts';
 import type { Statistic } from './types.ts';
 
 export const STATISTICS: readonly Statistic[] = [
+  immigrants,
   womenInParliament,
   tobacco,
   forestArea,
+  universityDegrees,
   electricityAccess,
   extremePoverty,
   incomeInequality,

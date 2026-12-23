@@ -54,7 +54,7 @@ The World Bank's weighted average, 27.25%. The weights are the seats: for North 
 ## Caveats (recommended for the page)
 - One chamber only; the share of seats says nothing about the power of the parliament or of its members.
 - It changes at every election, and in a small chamber one seat is several points.
-- Quotas or reserved seats for women are used in many countries. This is general background from the coordinator of this work, not taken from a page listed in CHECKS.md; no country is named for it.
+- Quotas or reserved seats for women are used in many countries. The figures on the page and their sources are in CHECKS.md.
 - Cuba and Norway differ from other counts (CHECKS.md).
 
 ## Alternatives considered

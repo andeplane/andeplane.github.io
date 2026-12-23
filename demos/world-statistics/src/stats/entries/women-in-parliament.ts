@@ -1,5 +1,18 @@
 import type { ValueStatistic } from '../types.ts';
 
+/** Countries whose latest figure is older than 2025, with its year (sources/women-in-parliament/SOURCE.md). */
+const OLDER: Readonly<Record<string, readonly [name: string, year: number]>> = {
+  AF: ['Afghanistan', 2021],
+  BD: ['Bangladesh', 2023],
+  ER: ['Eritrea', 2019],
+  GW: ['Guinea-Bissau', 2024],
+  HT: ['Haiti', 2019],
+  KW: ['Kuwait', 2023],
+  MM: ['Myanmar', 2021],
+  NP: ['Nepal', 2024],
+  SD: ['Sudan', 2018],
+};
+
 /**
  * Built by `tools/stats/women-in-parliament.ts` from the staged folder
  * `sources/women-in-parliament/` (see its SOURCE.md and CHECKS.md).
@@ -30,6 +43,12 @@ export const womenInParliament: ValueStatistic = {
   direction: 'neutral',
   extremes: { highest: 'Highest share', lowest: 'Lowest share' },
   scale: { kind: 'sequential', type: 'linear', domain: [0, 100], breaks: [10, 20, 30, 40, 50] },
+  leftOut: Object.fromEntries(
+    Object.entries(OLDER).map(([code, [name, year]]) => [
+      code,
+      `${name} is left out of this map: the source has no figure for 2025. Its latest is from ${year}, and that parliament may no longer sit.`,
+    ]),
+  ),
   sources: [
     {
       publisher: 'Inter-Parliamentary Union (IPU)',
@@ -59,7 +78,7 @@ export const womenInParliament: ValueStatistic = {
   caveats: [
     'This counts seats, not influence. It says nothing about how much power the parliament has, or how much its members have within it.',
     'Only one chamber is counted. Where a parliament has two, it is the lower one, so senates and other upper houses are not included.',
-    'High shares come about in different ways. Many countries use quotas or reserved seats for women, and some seats are filled by appointment rather than election. The figures do not show which.',
+    'High shares come about in different ways. The IPU lists 119 countries with an electoral quota for women, a law or a party’s own rule, and some seats are filled by appointment rather than election. In the chambers renewed in 2025, women took 30.9% of the seats where there was a quota and 23.3% where there was none, according to the IPU.',
     'The figures change with every election, and in a small parliament one seat is several percentage points. Tuvalu went from 6.3% in 2023 to zero in 2024, a difference of one seat, and Vanuatu’s 1.9% is one member of 52.',
     'Zero means that the source counts no women in that chamber; it is not a gap in the data. In 2025 that was so in Oman, Tuvalu and Yemen.',
     'The source gives the year but not the month, and seats have changed hands since: the IPU’s own average had risen to 27.9% by November 2026. Other counts can differ a little: the Norwegian parliament counts 69 women among the 169 members elected for 2025–2029, one more than here, and the IPU’s own list for 1 January 2026 has Cuba at 57.2%, against 55.7% here.',

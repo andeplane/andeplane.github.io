@@ -15,8 +15,8 @@
 - **Citation:** *Food and Agriculture Organization of the United Nations (FAO), Global Forest Resources Assessment 2025 data, FAOSTAT Land Use. Via World Bank, World Development Indicators (AG.LND.FRST.ZS, AG.LND.FRST.K2), CC BY 4.0.* This wording is ours; no citation text of the FAO's was read.
 
 ### Licence
+- The FAO's own terms are the same: its [Statistical Database Terms of Use](https://www.fao.org/contact-us/terms/db-terms-of-use/en/) put FAOSTAT datasets under CC BY 4.0, with credit to the FAO (excerpt read 2026-12-23).
 - World Bank: both series are labelled **CC BY 4.0**. This is the label relied on, with the FAO credited as producer.
-- FAO: its own terms for FAOSTAT **were not read** for this statistic, so it is not known here whether they are stricter. To be checked by the owner or the coordinator.
 
 ## Retrieved via
 - open-numbers **ddf--world_bank--world_development_indicators**, commit `4252d91d988efc0f116d4fa48e92357b778729e5` (an automated conversion of the official WDI bulk CSV, 2026-10-14; see `sources/income/SOURCE.md` for the mirror). Retrieved 2026-12-23. FAOSTAT was not reachable from this machine.

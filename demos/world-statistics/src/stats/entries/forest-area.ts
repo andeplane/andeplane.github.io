@@ -24,7 +24,7 @@ const SOURCE: StatSource = {
     'Global Forest Resources Assessment 2025 data, as published in FAOSTAT (Land Use) and republished in the World Bank’s World Development Indicators, series AG.LND.FRST.ZS (percent of land area) and AG.LND.FRST.K2 (square kilometres)',
   url: 'https://www.fao.org/faostat/en/#data/RL',
   licence: {
-    name: 'CC BY 4.0, as the World Bank labels its copy of the series',
+    name: 'CC BY 4.0',
     url: 'https://creativecommons.org/licenses/by/4.0/',
   },
   retrievedVia: {
@@ -69,6 +69,26 @@ const CHANGE: SeriesOverride = {
   // 0 is a boundary, so a loss and a gain are never in one class.
   scale: { kind: 'sequential', type: 'linear', domain: [-100, 150], breaks: [-20, -5, 0, 5, 20] },
   coverage: `176 of the 193 UN member states and 11 other countries and areas. Fifteen places with less than 50 square kilometres of forest in 2000 are left out, because a few square kilometres there make a huge percentage (Bahrain’s would be 219%): Aruba, Bahrain, Bermuda, Egypt, the Faroe Islands, Greenland, the Isle of Man, Kiribati, Kuwait, Malta, the Maldives, Oman, Qatar, San Marino and Tuvalu. Serbia, Montenegro, Sudan, South Sudan, Curaçao, Sint Maarten and St. Martin have no figure for 2000; Nicaragua, Monaco, Gibraltar and Nauru have none for 2025. ${NEVER} The map shows no world figure. According to the FAO the world lost 4.12 million hectares of forest a year, net, from 2015 to 2025, down from 10.7 million a year in the 1990s.`,
+  leftOut: {
+    ...Object.fromEntries(
+      ['AW', 'BH', 'BM', 'EG', 'FO', 'GL', 'IM', 'KI', 'KW', 'MT', 'MV', 'OM', 'QA', 'SM', 'TV'].map((code) => [
+        code,
+        'Left out of this map: it had less than 50 square kilometres of forest in 2000, so a few square kilometres more or less would make a huge percentage. Its share of land is on the other map.',
+      ]),
+    ),
+    ...Object.fromEntries(
+      ['RS', 'ME', 'SD', 'SS', 'CW', 'SX', 'MF'].map((code) => [
+        code,
+        'Left out of this map: the source has no figure for 2000 to compare with. Its share of land is on the other map.',
+      ]),
+    ),
+    ...Object.fromEntries(
+      ['NI', 'MC', 'GI', 'NR'].map((code) => [
+        code,
+        'Left out of this map: the source has no figure for 2025. Its share of land is on the other map.',
+      ]),
+    ),
+  },
   caveats: [
     'This is a percentage of each country’s own forest in 2000, not of its land. Iceland, at the top with 90.8%, went from 322 to 615 square kilometres, and forest still covers only 0.6% of its land. Brazil lost 13.3%, but that is 746,000 square kilometres, more than any other country here.',
     'The change is net: new forest is set against forest lost. Because planted forest counts as much as natural forest, a small loss or a gain can hide natural forest that has been cleared.',

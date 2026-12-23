@@ -42,5 +42,5 @@ All run on 2026-12-23. The web pages were read by the coordinator of this work t
 ## Not verified
 - The month in 2025 the figures are from.
 - Only two countries were compared with their own parliament. No parliament in Africa, Asia, Latin America or the Pacific was.
-- The address of the IPU's country list with the "Suspended" marks was not passed on; the marks are quoted as read on 2026-12-23.
-- That many countries use quotas or reserved seats is stated without a source that was read for this statistic.
+- The "Suspended" marks are in the country list of the IPU's averages page, https://data.ipu.org/women-averages/ (as of 2 November 2026), read on 2026-12-23.
+- Quotas: IPU, compare data, https://data.ipu.org/compare/?field=chamber%3A%3Afield_is_electoral_quota_women&structure=any__lower_chamber : electoral quota for women: yes 119 countries, no 69. IPU press release, March 2026, https://www.ipu.org/news/press-releases/2026-03/womens-representation-in-parliament-sees-sluggish-gains : in 2025 chambers with some form of legislated or voluntary quota elected or appointed 30.9% women on average, against 23.3% without. Both read as excerpts on 2026-12-23.

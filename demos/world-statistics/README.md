@@ -2,10 +2,15 @@
 
 One world map, many statistics. The front page is a gallery of maps; each statistic puts
 its numbers on the large map, says where the visitor's own country stands, ranks every
-country and names its source. Fourteen statistics today:
+country and names its source. Nineteen statistics today:
 
 | Statistic | Kind | What it shows |
 |---|---|---|
+| **Immigrants** (`immigrants`) | `value` | People living in a country other than the one they were born in, refugees included, in mid-2024, as a share of the population (default) or as a number of people, for 214 countries and areas (all 193 UN members): 2 series. UN Population Division, International Migrant Stock 2024, via the World Bank's World Development Indicators; some countries are counted by citizenship instead of place of birth. |
+| **Women in parliament** (`women-in-parliament`) | `value` | The share of seats held by women in the only or lower chamber of each national parliament in 2025, for 184 countries, all UN members; nine members without a 2025 figure are left out. Inter-Parliamentary Union (SDG 5.5.1a), via the World Bank's World Development Indicators; upper chambers are not counted. |
+| **Tobacco use** (`tobacco`) | `value` | The share of people aged 15 and over who use tobacco, smoked or smokeless, daily or less often, in 2024, for both sexes (default), women or men: 3 series, 166 countries and areas. World Health Organization estimates (SDG 3.a.1), via the World Bank's World Development Indicators; age-standardised and modelled from national surveys, e-cigarettes not counted; the world figures are the WHO's own. |
+| **Forest** (`forest-area`) | `value` | The share of each country's land that is forest in 2024 (default, 213 countries and areas, all 193 UN members; 2023 for four of them), or the change in its forest area from 2000 to 2025 in percent (187, without places that had under 50 km² of forest in 2000): 2 series, no world figure. FAO, Global Forest Resources Assessment 2025, via the World Bank's World Development Indicators; planted forest counts, and the years between countries' reports are filled in. |
+| **University degrees** (`university-degrees`) | `value` | The share of people aged 25 and over with at least a bachelor's or equivalent degree, in each country's latest year from 2015 on (2022 or later for 134 of 183 countries and areas), with a filter for both sexes / women / men: 3 series; no world figure. UNESCO Institute for Statistics, via the World Bank's World Development Indicators; shorter tertiary programmes are not counted, and Zimbabwe is left out because its figures contradict each other. |
 | **Access to electricity** (`electricity-access`) | `value` | The share of each country's people with electricity at home in 2024, for the whole country (default, 214 countries and territories, all 193 UN members), towns and cities (212) or the countryside (209): 3 series. World Bank, Global Electrification Database (SDG 7.1.1), from the World Development Indicators; many figures are modelled between household surveys. |
 | **Poverty** (`extreme-poverty`) | `value` | The share of each country's people living on less than $3.00 a day (default), $4.20 or $8.30 a day at 2021 prices adjusted for purchasing power, from its latest household survey from 2015 on (151 countries and areas, survey years 2015–2025): 3 series. World Bank, Poverty and Inequality Platform, via the World Development Indicators; the World Bank's world estimate for 2024 is 10.1%. |
 | **Income inequality** (`income-inequality`) | `value` | The Gini index of income or consumption per person, from each country's latest household survey from 2015 on (2015–2025), for 151 countries and areas; no world figure. World Bank, Poverty and Inequality Platform, via the World Development Indicators; income and consumption surveys are mixed. |
@@ -934,6 +939,42 @@ For two languages, over the concepts both have a word for (at least 100, else `n
   archive (byte-identical UN files) at commit `1e906c9`. Staged in `sources/fertility-rate/`.
   The reference figures are national and Eurostat rates for 2023 as compiled in the World
   Bank's World Development Indicators (SP.DYN.TFRT.IN, CC BY 4.0).
+- **Immigrants:** United Nations, Department of Economic and Social Affairs, Population
+  Division, *International Migrant Stock 2024*, as republished in the World Bank's World
+  Development Indicators (SM.POP.TOTL.ZS, SM.POP.TOTL), which labels it
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Retrieved via
+  [open-numbers' copy](https://github.com/open-numbers/ddf--world_bank--world_development_indicators)
+  at commit `4252d91`. Staged in `sources/immigrants/`.
+- **Women in parliament:** Inter-Parliamentary Union (IPU), *Monthly ranking of women in
+  national parliaments*, IPU Parline (SDG indicator 5.5.1a),
+  [data.ipu.org](https://data.ipu.org/women-ranking/), as republished in the World Bank's World
+  Development Indicators (SG.GEN.PARL.ZS), which labels it
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The IPU's own data
+  site carries CC BY-NC-SA 4.0; see "Licence: read this" in
+  `sources/women-in-parliament/SOURCE.md`. Retrieved via
+  [open-numbers' copy](https://github.com/open-numbers/ddf--world_bank--world_development_indicators)
+  at commit `4252d91`. Staged in `sources/women-in-parliament/`.
+- **Tobacco use:** World Health Organization, *WHO global report on trends in prevalence of
+  tobacco use 2000–2024 and projections 2025–2030* (2025) and Global Health Observatory (SDG
+  indicator 3.a.1), as republished in the World Bank's World Development Indicators
+  (SH.PRV.SMOK, SH.PRV.SMOK.FE, SH.PRV.SMOK.MA), which labels them
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); the WHO's reports
+  themselves are CC BY-NC-SA 3.0 IGO. Retrieved via
+  [open-numbers' copy](https://github.com/open-numbers/ddf--world_bank--world_development_indicators)
+  at commit `4252d91`. Staged in `sources/tobacco/`.
+- **Forest:** Food and Agriculture Organization of the United Nations (FAO), *Global Forest
+  Resources Assessment 2025* data ([FAOSTAT](https://www.fao.org/faostat/en/#data/RL), Land Use),
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), as republished in the
+  World Bank's World Development Indicators (AG.LND.FRST.ZS, AG.LND.FRST.K2). Retrieved via
+  [open-numbers' copy](https://github.com/open-numbers/ddf--world_bank--world_development_indicators)
+  at commit `4252d91`. Staged in `sources/forest-area/`.
+- **University degrees:** UNESCO Institute for Statistics (UIS), educational attainment
+  ([databrowser.uis.unesco.org](https://databrowser.uis.unesco.org/)), as republished in the World
+  Bank's World Development Indicators (SE.TER.CUAT.BA.ZS, .FE.ZS, .MA.ZS), which labels it
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The UIS's own terms are
+  CC BY-SA 4.0; see "Licence: read this" in `sources/university-degrees/SOURCE.md`. Retrieved via
+  [open-numbers' copy](https://github.com/open-numbers/ddf--world_bank--world_development_indicators)
+  at commit `4252d91`. Staged in `sources/university-degrees/`.
 - **Reading the R data files (build time):** [bz2](https://github.com/sheetjs/bz2) (MIT).
 - **Word frequencies:** [FrequencyWords](https://github.com/hermitdave/FrequencyWords) by
   Hermit Dave, content licensed
