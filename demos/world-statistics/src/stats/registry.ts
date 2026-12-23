@@ -17,9 +17,11 @@ import { languageSimilarity } from './entries/language-similarity.ts';
 import { lifeExpectancy } from './entries/life-expectancy.ts';
 import { medianAge } from './entries/median-age.ts';
 import { trafficDeaths } from './entries/traffic-deaths.ts';
+import { womenInParliament } from './entries/women-in-parliament.ts';
 import type { Statistic } from './types.ts';
 
 export const STATISTICS: readonly Statistic[] = [
+  womenInParliament,
   electricityAccess,
   extremePoverty,
   incomeInequality,
