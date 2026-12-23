@@ -271,7 +271,7 @@ a {
   display: grid;
   gap: 26px;
   min-width: 0;
-  padding: 18px max(var(--gutter), var(--safe-right)) calc(var(--bar-h) + 40px + var(--safe-bottom))
+  padding: 14px max(var(--gutter), var(--safe-right)) calc(var(--bar-h) + 40px + var(--safe-bottom))
     max(var(--gutter), var(--safe-left));
 }
 
@@ -446,7 +446,7 @@ a {
 
 .map {
   position: relative;
-  height: clamp(240px, 39dvh, 420px);
+  height: clamp(224px, 39dvh, 420px);
   background: var(--ocean);
   overflow: hidden;
 }
@@ -574,25 +574,28 @@ a {
   font: 700 1rem/1.2 var(--serif);
 }
 
-/* The legend and the zoom buttons sit at the foot of the map. */
+/* Stacked, the legend is the caption under the map, so the small map stays free. */
 .legend {
-  position: absolute;
-  z-index: 2;
-  left: max(10px, var(--safe-left));
-  bottom: 10px;
   display: grid;
-  gap: 4px;
-  width: min(250px, calc(100% - 76px - var(--safe-left) - var(--safe-right)));
-  padding: 9px 11px 8px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--scrim);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  padding: 10px max(var(--gutter), var(--safe-right)) 4px max(var(--gutter), var(--safe-left));
   font-size: 0.75rem;
   line-height: 1.25;
   color: var(--ink-2);
-  transition: opacity 0.4s ease-out, transform 0.5s var(--ease-out);
+  transition: opacity 0.4s ease-out;
+}
+
+.legend-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+}
+
+/* Stacked there is room for the two words; what "no figure" means is in the detail and the method. */
+.keys .more {
+  display: none;
 }
 
 .legend-title {
@@ -727,17 +730,10 @@ a {
   outline-offset: -3px;
 }
 
-/* Stacked, with the sheet open: little of the map is left, so the legend steps aside. */
-.app.has-sheet .legend {
-  opacity: 0;
-  pointer-events: none;
-}
-
-/* Until the map is drawn, its furniture waits below. */
+/* Until the map is drawn, its furniture waits. */
 .app:not(.has-map) .legend,
 .app:not(.has-map) .zoom {
   opacity: 0;
-  transform: translateY(10px);
 }
 
 /* -------------------------------------------------------------------- dial */
@@ -1821,6 +1817,18 @@ h2 {
   gap: 0 20px;
 }
 
+.afterword {
+  display: grid;
+  gap: 26px;
+}
+
+/* A link on a line of its own: tall enough to tap. */
+.credits > p:last-child a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
 /* What this counts: said in the open, not folded away. */
 .method {
   display: grid;
@@ -2141,17 +2149,32 @@ h2 {
     min-height: 0;
   }
 
-  .app.has-sheet .legend {
-    opacity: 1;
-    pointer-events: auto;
-  }
-
   .legend {
+    position: absolute;
+    z-index: 2;
     left: calc(var(--panel-w) + max(12px, var(--safe-left)) + 14px);
     bottom: calc(14px + var(--safe-bottom));
+    gap: 4px;
     width: min(280px, calc(100vw - var(--panel-w) - 110px - var(--safe-left) - var(--safe-right)));
     padding: 11px 13px 10px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--scrim);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
     font-size: 0.8125rem;
+  }
+
+  .legend-head {
+    display: contents;
+  }
+
+  .legend .keys {
+    order: 4;
+  }
+
+  .keys .more {
+    display: inline;
   }
 
   .zoom {

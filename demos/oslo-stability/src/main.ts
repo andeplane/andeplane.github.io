@@ -236,7 +236,9 @@ function renderLegend(): void {
       return el('li', { attrs: { 'aria-label': item.longLabel } }, [swatch, el('span', { class: 'tick', text: item.tick })]);
     }),
   );
-  const keys: HTMLElement[] = [el('li', {}, [el('span', { class: 'swatch swatch-none' }), `No figure: fewer than ${MIN_HOMES} homes`])];
+  const keys: HTMLElement[] = [
+    el('li', {}, [el('span', { class: 'swatch swatch-none' }), el('span', {}, ['no figure', el('span', { class: 'more', text: ` (under ${MIN_HOMES} homes)` })])]),
+  ];
   dom.legendKeys.replaceChildren(...keys);
 }
 
@@ -575,7 +577,8 @@ function insets(): { top: number; right: number; bottom: number; left: number } 
   const box = dom.map.getBoundingClientRect();
   let left = 0;
   let right = 56;
-  let bottom = dom.legend.offsetHeight + 16;
+  // Wide, the legend floats over the foot of the map; stacked, it is the caption under it.
+  let bottom = wide.matches ? dom.legend.offsetHeight + 28 : 12;
   let cover = 0;
   if (wide.matches) {
     left = Math.max(0, dom.panel.getBoundingClientRect().right + 10 - box.left);
