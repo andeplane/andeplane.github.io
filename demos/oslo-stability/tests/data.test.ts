@@ -70,7 +70,7 @@ test('the shipped file reads, and holds nothing about a single home', (t) => {
   for (const level of ['areas', 'streets', 'blocks'] as const) {
     for (const unit of unitsOf(data, level)) {
       if (unit.h) {
-        const n = unit.h.reduce((sum, value) => sum + value, 0);
+        const n: number = unit.h.reduce((sum: number, value: number) => sum + value, 0);
         assert.equal(n, unit.n, `${level} ${unit.id}: the histogram and n agree`);
         assert.ok(n >= 5, `${level} ${unit.id} has a figure for fewer than five homes`);
       }

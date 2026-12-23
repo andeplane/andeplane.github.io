@@ -61,10 +61,13 @@ export function projectPoints(data: Pick<Dataset, 'origin' | 'points'>): Project
     }
     xy[i] = x;
     xy[i + 1] = y;
-    if (x < minX) minX = x;
-    if (x > maxX) maxX = x;
-    if (y < minY) minY = y;
-    if (y > maxY) maxY = y;
+    // The box is around the positions as stored (32-bit), so that every point is inside it.
+    const sx = xy[i]!;
+    const sy = xy[i + 1]!;
+    if (sx < minX) minX = sx;
+    if (sx > maxX) maxX = sx;
+    if (sy < minY) minY = sy;
+    if (sy > maxY) maxY = sy;
   }
   if (data.points.length === 0) minX = minY = maxX = maxY = 0;
   return { originX, originY, xy, minX, minY, maxX, maxY };
@@ -129,8 +132,8 @@ export function buildGrid(projected: Projected, cell: number): PointGrid {
   const cellOf = new Uint32Array(count);
   const start = new Uint32Array(columns * rows + 1);
   for (let i = 0; i < count; i++) {
-    const column = Math.min(columns - 1, Math.floor((xy[2 * i]! - minX) / cell));
-    const row = Math.min(rows - 1, Math.floor((xy[2 * i + 1]! - minY) / cell));
+    const column = Math.max(0, Math.min(columns - 1, Math.floor((xy[2 * i]! - minX) / cell)));
+    const row = Math.max(0, Math.min(rows - 1, Math.floor((xy[2 * i + 1]! - minY) / cell)));
     const c = row * columns + column;
     cellOf[i] = c;
     start[c + 1]!++;

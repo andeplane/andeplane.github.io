@@ -3,7 +3,7 @@
  *
  * DOM-free. The file is written by `tools/build_data.py`; this module checks that it has
  * the shape the page relies on and decodes the address points. Nothing here knows how
- * many streets there are: the same code reads the first 55 streets and all of Oslo.
+ * many streets there are: the same code reads the first few streets and all of Oslo.
  *
  * A histogram `H` counts homes by whole years since their latest registered transfer:
  * `H[k]` homes last changed hands at least `k` and less than `k + 1` years before the
