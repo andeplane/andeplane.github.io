@@ -9,6 +9,7 @@ import { electricityAccess } from './entries/electricity-access.ts';
 import { electricityGeneration } from './entries/electricity-generation.ts';
 import { extremePoverty } from './entries/extreme-poverty.ts';
 import { fertilityRate } from './entries/fertility-rate.ts';
+import { forestArea } from './entries/forest-area.ts';
 import { housePrices } from './entries/house-prices.ts';
 import { immigrants } from './entries/immigrants.ts';
 import { internetAccess } from './entries/internet-access.ts';
@@ -31,6 +32,7 @@ import type { Statistic } from './types.ts';
 export const STATISTICS: readonly Statistic[] = [
   womenInParliament,
   tobacco,
+  forestArea,
   electricityAccess,
   extremePoverty,
   incomeInequality,
