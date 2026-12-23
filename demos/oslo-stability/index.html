@@ -17,12 +17,20 @@
       content="How often homes change hands in Oslo, by postcode, street and block. Every figure says how many homes it rests on."
     />
     <meta property="og:url" content="https://andeplane.github.io/demos/oslo-stability/" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://andeplane.github.io/demos/oslo-stability/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="A dark map of streets in Oslo drawn as dots, coloured by the share of homes that changed hands in the last ten years, with the controls for level and years beside it."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="How stable is a street? Homes changing hands in Oslo" />
     <meta
       name="twitter:description"
       content="How often homes change hands in Oslo, by postcode, street and block. Every figure says how many homes it rests on."
     />
+    <meta name="twitter:image" content="https://andeplane.github.io/demos/oslo-stability/og.png" />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#efecf6" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0a0910" media="(prefers-color-scheme: dark)" />
@@ -202,11 +210,12 @@
                   <b>Usage statistics:</b> this page records anonymous usage statistics with
                   <a href="https://mixpanel.com/" rel="noreferrer">Mixpanel</a>: when it is opened and for how long,
                   which level, how many years and which type of home you choose, that a detail, the ranking or the
-                  share button was used, which links you follow and errors shown. Which street, postcode or block you
-                  open is never recorded, and neither is what you type in the search box. Mixpanel does get the page
-                  address, which names the street when a shared link opens one. It also gets your browser and device
-                  type, the page you came from and, from your IP address, roughly where you are, and tells visits apart
-                  by a random ID kept in this browser. Nothing is recorded if your browser sends “Do Not Track”.
+                  share button was used, which links you follow and errors shown. The page’s own events never name a
+                  street, a postcode or a block, and what you type in the search box is never recorded. Mixpanel does
+                  get the page address with each event, and the address holds what is open, so it shows which
+                  street’s, postcode’s or block’s detail was open at the time. It also gets your browser and device
+                  type, the page you came from and, from your IP address, roughly where you are, and tells visits
+                  apart by a random ID kept in this browser. Nothing is recorded if your browser sends “Do Not Track”.
                 </li>
               </ul>
               <p>

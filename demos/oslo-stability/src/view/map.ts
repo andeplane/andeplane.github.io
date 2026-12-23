@@ -370,7 +370,10 @@ export class MapView {
     const box = this.streetBox;
     const streets = data.streets;
     const inView = (s: number) => box[4 * s]! <= x1 && box[4 * s + 2]! >= x0 && box[4 * s + 1]! <= y1 && box[4 * s + 3]! >= y0;
-    const square = r < 2.2;
+    // Small dots are squares, which are much cheaper, once there are many of them on screen.
+    let inSight = 0;
+    if (r >= 1.5 && r < 2.2) for (let s = 0; s < streets.length; s++) if (inView(s)) inSight += streets[s]!.count;
+    const square = r < 1.5 || (r < 2.2 && inSight > 25_000);
     const TAU = Math.PI * 2;
 
     const trace = (s: number, radius: number) => {

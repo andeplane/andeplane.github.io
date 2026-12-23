@@ -171,7 +171,7 @@ const settle = (page, ms = 450) => page.waitForTimeout(ms);
   check((await query(page)).includes(`sel=${target.id}`) && (await page.locator('#sheet').isVisible()), 'a row opens the street');
   const focused = await page.evaluate(() => document.activeElement?.id);
   check(focused === 'sheet-title', 'the focus moves to the detail', String(focused));
-  check((await page.title()).startsWith(target.name), 'the page title names the street', await page.title());
+  check(!(await page.title()).includes(target.name), 'the tab title does not name the street (the tracker reports the title)', await page.title());
 
   // Share: the link is copied (no system share sheet in this browser).
   await page.locator('#sheet .sheet-actions button', { hasText: 'Share' }).scrollIntoViewIfNeeded();

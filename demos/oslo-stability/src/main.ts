@@ -498,12 +498,6 @@ function renderDetail(): void {
   if (arriving) dom.sheet.querySelector('.sheet-body')?.scrollTo(0, 0);
 }
 
-function renderTitle(): void {
-  const unit = loaded ? findUnit(loaded.data, state.level, state.sel) : null;
-  const base = 'How stable is a street? Homes changing hands in Oslo';
-  document.title = unit ? `${unitTitle(state.level, unit)} · ${base}` : base;
-}
-
 function renderAll(): void {
   renderDial();
   renderLegend();
@@ -513,7 +507,6 @@ function renderAll(): void {
   renderRanking();
   paintMap();
   renderDetail();
-  renderTitle();
 }
 
 // ----------------------------------------------------------------- state
@@ -655,7 +648,8 @@ async function shareView(): Promise<void> {
   const { shareLink } = await import('./view/share.ts');
   const unit = loaded ? findUnit(loaded.data, state.level, state.sel) : null;
   const outcome = await shareLink({
-    title: document.title,
+    // The tab's title stays the same for every view: the site's tracker reports it, and a street's name is not for it.
+    title: unit ? `${unitTitle(state.level, unit)} · ${document.title}` : document.title,
     text: unit ? `${unitTitle(state.level, unit)}: how often homes change hands` : 'How often homes change hands in Oslo, street by street',
     url: location.href,
   });
