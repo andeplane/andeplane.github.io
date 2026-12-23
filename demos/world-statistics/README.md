@@ -328,6 +328,7 @@ What usually needs a decision, as the report and the rules show it:
 | `coverage` | what is and is not covered, beyond the count the page works out itself |
 | `caveats` | what a reader should keep in mind; at least one |
 | `lowCoverageNote` | required when fewer than 90% of the UN member states have a value |
+| `leftOut` | optional: code → why, in full sentences, for a country the source has a figure for but the map leaves out (`drop` in the build tool); its detail then says so instead of "has no figure" |
 
 ### A statistic with filters (several series)
 

@@ -87,6 +87,9 @@ export const immigrants: ValueStatistic = {
   extremes: SHARE.extremes!,
   scale: SHARE.scale!,
   sources: [SOURCE],
+  leftOut: {
+    MF: 'St. Martin (the French part) is left out of this map. The source gives a share of zero in every year since 1990 and no number of people: a gap, not a measurement.',
+  },
   dimensions: [
     {
       id: 'measure',

@@ -89,6 +89,9 @@ export const universityDegrees: ValueStatistic = {
   extremes: { highest: 'Most graduates', lowest: 'Fewest graduates' },
   scale: { kind: 'sequential', type: 'linear', domain: [0, 100], breaks: [5, 10, 15, 25, 35] },
   sources: [SOURCE],
+  leftOut: {
+    ZW: 'Zimbabwe is left out of this map. UNESCO’s figure falls from 5.7% in 2019 to 1.0% in 2021 and is 1.1% for 2023, while 17.4% are counted once shorter programmes are included, so it cannot be right for every year.',
+  },
   // The same filter as life expectancy; the three series share the scale, so the maps can
   // be compared by eye.
   dimensions: [
