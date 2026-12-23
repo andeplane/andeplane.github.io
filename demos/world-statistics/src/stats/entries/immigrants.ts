@@ -48,7 +48,7 @@ const SHARE: SeriesOverride = {
   inSentence: '{value} of people were born in another country',
   extremes: { highest: 'Highest share', lowest: 'Lowest share' },
   scale: { kind: 'sequential', type: 'linear', domain: [0, 100], breaks: [1, 3, 7, 15, 30] },
-  coverage: `All UN member states and 21 other countries and areas. ${MISSING} The world figure, 3.7%, is the World Bank’s calculation from the UN’s data; the UN’s own is also 3.7%.`,
+  coverage: `${MISSING} The world figure, 3.7%, is the World Bank’s calculation from the UN’s data; the UN’s own is also 3.7%.`,
   caveats: [
     'The highest shares are in Gulf states and in small places such as Monaco, Sint Maarten and Liechtenstein. In the Gulf most workers come from abroad: in 2020 they were 76% of the workforce in Saudi Arabia and 95% in Qatar, according to the International Labour Organization.',
     'A share of 0.0% is a rounded figure, not zero: for Cuba the UN counts 2,144 people. A low share can still be many people: India’s 0.3% is 4.8 million, more than the 3.3 million in Kuwait, where the share is 67.3%.',
@@ -62,7 +62,7 @@ const TOTAL: SeriesOverride = {
   inSentence: '{value} were born in another country',
   extremes: { highest: 'Most immigrants', lowest: 'Fewest immigrants' },
   scale: { kind: 'sequential', type: 'linear', domain: [0, 100000000], breaks: [30000, 100000, 300000, 1000000, 3000000] },
-  coverage: `All UN member states and 21 other countries and areas. ${MISSING} The world’s total is not shown on the map: the UN puts it at 304 million people in 2024, and the World Bank’s sum for the countries and areas it covers is 303.4 million.`,
+  coverage: `${MISSING} The world’s total is not shown on the map: the UN puts it at 304 million people in 2024, and the World Bank’s sum for the countries and areas it covers is 303.4 million.`,
   caveats: [
     'The numbers are estimates, written in full only so that large and small countries can be read alike. The last digits mean little.',
     'Large countries have large numbers. The United States has the most, 52.4 million, but 54 countries and areas have a higher share.',

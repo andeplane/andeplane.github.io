@@ -39,7 +39,7 @@ const SOURCE: StatSource = {
 };
 
 const COVERAGE =
-  'Every country and territory with a figure from 2015 or later: 175 of the 193 UN member states, and Aruba, Bermuda, the Cayman Islands, Curaçao, New Caledonia, Palestine, Puerto Rico and the Turks and Caicos Islands. Thirteen member states have no figure at all: Equatorial Guinea, Eritrea, Gabon, Libya, Liechtenstein, Monaco, Morocco, Nicaragua, North Korea, Peru, Saint Kitts and Nevis, Saint Vincent and the Grenadines, and Syria. Four have only an older one: Barbados (2000), South Sudan (2008), Micronesia and Yemen (2014). Zimbabwe is left out because its figures contradict each other (see “What to keep in mind”). Kosovo, Hong Kong and Macao have none, and Taiwan is not in the World Bank’s data. The source gives no world figure.';
+  'Every country and territory with a figure from 2015 or later is included, among them Aruba, Bermuda, the Cayman Islands, Curaçao, New Caledonia, Palestine, Puerto Rico and the Turks and Caicos Islands. Thirteen member states have no figure at all: Equatorial Guinea, Eritrea, Gabon, Libya, Liechtenstein, Monaco, Morocco, Nicaragua, North Korea, Peru, Saint Kitts and Nevis, Saint Vincent and the Grenadines, and Syria. Four have only an older one: Barbados (2000), South Sudan (2008), Micronesia and Yemen (2014). Zimbabwe is left out because its figures contradict each other (see “What to keep in mind”). Kosovo, Hong Kong and Macao have none, and Taiwan is not in the World Bank’s data. The source gives no world figure.';
 
 const BOTH: SeriesOverride = {
   question: 'How many adults have a university degree?',

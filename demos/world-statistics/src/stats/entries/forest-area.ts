@@ -50,7 +50,7 @@ const SHARE: SeriesOverride = {
   inSentence: 'forest covers {value} of the land',
   extremes: { highest: 'Most forested', lowest: 'Least forested' },
   scale: { kind: 'sequential', type: 'linear', domain: [0, 100], breaks: [5, 15, 30, 45, 60] },
-  coverage: `All UN member states and 20 other countries and areas. Gibraltar, Monaco, Nauru and Nicaragua have their figure for 2023, the rest for 2024. ${NEVER} The map shows no world figure, because the World Bank’s stops at 2023 and does not match the sum of its countries. The FAO puts the world’s forest at 4.14 billion hectares in 2025, 32% of the land.`,
+  coverage: `Gibraltar, Monaco, Nauru and Nicaragua have their figure for 2023, the rest for 2024. ${NEVER} The map shows no world figure, because the World Bank’s stops at 2023 and does not match the sum of its countries. The FAO puts the world’s forest at 4.14 billion hectares in 2025, 32% of the land.`,
   caveats: [
     'A high share is not the same as a large forest. Micronesia, at the top with 92.1%, has 645 square kilometres of it. More than half of the world’s forest (54%) is in five countries with lower shares: Russia, Brazil, Canada, the United States and China, according to the FAO.',
     'At the bottom are very small places such as Monaco and Gibraltar, Greenland, and dry countries such as Egypt, Oman and Libya. A figure of 0.0% can be a rounded one: Egypt has 41 square kilometres of forest.',
@@ -62,13 +62,13 @@ const SHARE: SeriesOverride = {
 const CHANGE: SeriesOverride = {
   question: 'How much has the forest grown or shrunk since 2000?',
   measure: 'Change in forest area from 2000 to 2025, as a percentage of the forest area in 2000',
-  period: '2025, compared with 2000',
+  period: '2000 to 2025',
   format: { decimals: 1, suffix: '%', unit: null, legendUnit: 'percent change' },
   inSentence: 'the forest area changed by {value} between 2000 and 2025',
   extremes: { highest: 'Largest gain', lowest: 'Largest loss' },
   // 0 is a boundary, so a loss and a gain are never in one class.
   scale: { kind: 'sequential', type: 'linear', domain: [-100, 150], breaks: [-20, -5, 0, 5, 20] },
-  coverage: `176 of the 193 UN member states and 11 other countries and areas. Fifteen places with less than 50 square kilometres of forest in 2000 are left out, because a few square kilometres there make a huge percentage (Bahrain’s would be 219%): Aruba, Bahrain, Bermuda, Egypt, the Faroe Islands, Greenland, the Isle of Man, Kiribati, Kuwait, Malta, the Maldives, Oman, Qatar, San Marino and Tuvalu. Serbia, Montenegro, Sudan, South Sudan, Curaçao, Sint Maarten and St. Martin have no figure for 2000; Nicaragua, Monaco, Gibraltar and Nauru have none for 2025. ${NEVER} The map shows no world figure. According to the FAO the world lost 4.12 million hectares of forest a year, net, from 2015 to 2025, down from 10.7 million a year in the 1990s.`,
+  coverage: `Fifteen places with less than 50 square kilometres of forest in 2000 are left out, because a few square kilometres there make a huge percentage (Bahrain’s would be 219%): Aruba, Bahrain, Bermuda, Egypt, the Faroe Islands, Greenland, the Isle of Man, Kiribati, Kuwait, Malta, the Maldives, Oman, Qatar, San Marino and Tuvalu. Serbia, Montenegro, Sudan, South Sudan, Curaçao, Sint Maarten and St. Martin have no figure for 2000; Nicaragua, Monaco, Gibraltar and Nauru have none for 2025. ${NEVER} The map shows no world figure. According to the FAO the world lost 4.12 million hectares of forest a year, net, from 2015 to 2025, down from 10.7 million a year in the 1990s.`,
   leftOut: {
     ...Object.fromEntries(
       ['AW', 'BH', 'BM', 'EG', 'FO', 'GL', 'IM', 'KI', 'KW', 'MT', 'MV', 'OM', 'QA', 'SM', 'TV'].map((code) => [

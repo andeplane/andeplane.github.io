@@ -37,7 +37,7 @@ const SOURCE: StatSource = {
 };
 
 const MISSING =
-  'It covers 165 of the 193 UN member states, and Palestine. The WHO makes no estimate for a country with fewer than two national surveys from different years. The 28 member states without a figure are Angola, the Central African Republic, Djibouti, Equatorial Guinea, Eritrea, Guinea, Namibia, Somalia, South Sudan, Sudan, Syria, Tajikistan, Yemen, Liechtenstein, Monaco, San Marino, Antigua and Barbuda, Barbados, Dominica, the Dominican Republic, Grenada, Nicaragua, Saint Kitts and Nevis, Saint Vincent and the Grenadines, Suriname, Trinidad and Tobago, Venezuela and Micronesia. Kosovo, Taiwan and other territories have none either.';
+  'The one place that is not a UN member is Palestine. The 28 member states without a figure are Angola, the Central African Republic, Djibouti, Equatorial Guinea, Eritrea, Guinea, Namibia, Somalia, South Sudan, Sudan, Syria, Tajikistan, Yemen, Liechtenstein, Monaco, San Marino, Antigua and Barbuda, Barbados, Dominica, the Dominican Republic, Grenada, Nicaragua, Saint Kitts and Nevis, Saint Vincent and the Grenadines, Suriname, Trinidad and Tobago, Venezuela and Micronesia. Kosovo, Taiwan and other territories have none either.';
 
 const world = (who: string, bank: string) =>
   `${MISSING} The world figure, ${who}, is the WHO’s own. The World Bank’s average of the countries shown here is ${bank}; the reason for the gap is not known.`;
