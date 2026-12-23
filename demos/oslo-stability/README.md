@@ -111,11 +111,15 @@ file), headless Chromium on a shared two-core machine, tiles blocked:
 
 | | Phone 390x844, CPU slowed 4x | Desktop 1280x800 |
 |---|--:|--:|
-| Map on screen after the page is asked for | 2.5 to 3.2 s | 0.7 to 0.9 s |
-| One redraw of the whole city | 50 to 71 ms | 11 to 17 ms |
-| One redraw zoomed in to a neighbourhood | 5 to 20 ms | 2 to 9 ms |
-| Frames while dragging (the canvas rides along) | 17 ms, every frame | 17 ms median |
-| One step of the years control, everything included | 67 to 110 ms | 15 to 26 ms |
+| Map on screen after the page is asked for | 2.3 to 2.9 s | 0.6 to 0.8 s |
+| One redraw of the whole city | 50 to 79 ms | 13 to 15 ms |
+| One redraw zoomed in to a neighbourhood | 6 to 24 ms | 4 to 16 ms |
+| Frames while dragging (the canvas rides along) | 17 ms median and 95th percentile | 17 ms median and 95th percentile |
+| The slowest single frame of a drag | 17 ms in two runs, 483 ms in one | 100 to 167 ms |
+| One step of the years control, everything included | 71 to 105 ms | 17 to 33 ms |
+
+The file is served from the same machine, so the first row has no network in it: on a phone the download
+of the file (about 0.8 MB compressed for a city this size) comes on top.
 
 These are from a simulation of a slow phone, not from a phone.
 
