@@ -18,10 +18,12 @@ import { languageSimilarity } from './entries/language-similarity.ts';
 import { lifeExpectancy } from './entries/life-expectancy.ts';
 import { medianAge } from './entries/median-age.ts';
 import { trafficDeaths } from './entries/traffic-deaths.ts';
+import { universityDegrees } from './entries/university-degrees.ts';
 import type { Statistic } from './types.ts';
 
 export const STATISTICS: readonly Statistic[] = [
   immigrants,
+  universityDegrees,
   electricityAccess,
   extremePoverty,
   incomeInequality,
