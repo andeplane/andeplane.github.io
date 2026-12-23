@@ -46,6 +46,7 @@ const RANKING_LONG = 300;
 const dom = {
   app: byId('app'),
   panel: byId('panel'),
+  panelHead: byId('panel-head'),
   shareLink: byId<HTMLButtonElement>('share-link'),
   shareView: byId<HTMLButtonElement>('share-view'),
   lead: byId('lead'),
@@ -591,14 +592,20 @@ function updateInsets(): void {
   insets();
 }
 
+/** The height of a notch at the top of the screen, as the page's own padding there shows it. */
+function safeTop(): number {
+  const padding = parseFloat(getComputedStyle(dom.panelHead).paddingTop) || 0;
+  return padding > 8 ? padding : 0;
+}
+
 /** Bring the selection into the free part of the map; on a phone, bring the map into view first. */
 function focusSelection(scroll: boolean, animate: boolean): void {
   if (!loaded) return;
   const unit = findUnit(loaded.data, state.level, state.sel);
   if (!unit) return;
   if (!wide.matches && scroll) {
-    const rect = dom.map.getBoundingClientRect();
-    if (Math.abs(rect.top) > 4) window.scrollTo({ top: window.scrollY + rect.top, behavior: scrollBehavior() });
+    const top = dom.map.getBoundingClientRect().top - safeTop();
+    if (Math.abs(top) > 4) window.scrollTo({ top: window.scrollY + top, behavior: scrollBehavior() });
   }
   const { map } = loaded;
   window.setTimeout(
@@ -753,7 +760,7 @@ function start(data: Dataset): void {
   if (unit && !wide.matches) {
     // A link that opens a detail on a phone: the sheet covers the lower part of the screen,
     // so the map starts at the top of it.
-    window.scrollTo(0, window.scrollY + dom.map.getBoundingClientRect().top);
+    window.scrollTo(0, window.scrollY + dom.map.getBoundingClientRect().top - safeTop());
   }
   if (unit) map.focus(state.level, unit, insets(), false);
   else map.showAll(insets());

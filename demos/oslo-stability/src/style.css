@@ -498,8 +498,17 @@ a {
   text-decoration: underline;
 }
 
+/* Leaflet's corners keep clear of a notch at the side. */
+.map-view .leaflet-right {
+  right: var(--safe-right);
+}
+
+.map-view .leaflet-left {
+  left: var(--safe-left);
+}
+
 .map-view .leaflet-control-scale {
-  margin: max(8px, var(--safe-top, 0px)) 0 0 max(8px, var(--safe-left));
+  margin: 8px 0 0 8px;
 }
 
 .map-view .leaflet-control-scale-line {
@@ -2183,8 +2192,13 @@ h2 {
     transform: none;
   }
 
+  /* Here the map reaches the top of the screen. */
+  .map-view .leaflet-top {
+    top: var(--safe-top);
+  }
+
   .map-view .leaflet-control-scale {
-    margin-left: calc(var(--panel-w) + max(12px, var(--safe-left)) + 14px);
+    margin-left: calc(var(--panel-w) + 12px + 14px);
     margin-top: 14px;
   }
 

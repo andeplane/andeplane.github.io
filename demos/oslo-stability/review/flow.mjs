@@ -28,6 +28,13 @@ async function open(size, query = '', scheme = 'dark') {
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
+  // Stand in for the site's tracker, to see exactly what the page hands it.
+  // (In a packaged build the tracker's own snippet would take the name; it is held here.)
+  await page.addInitScript(() => {
+    window.__sent = [];
+    const capture = (event, properties) => window.__sent.push([event, properties]);
+    Object.defineProperty(window, 'siteTrack', { get: () => capture, set: () => {}, configurable: false });
+  });
   await page.route(/basemaps\.cartocdn\.com/, (route) => route.abort());
   await page.goto(base + query, { waitUntil: 'load' });
   await page.waitForSelector('.app.has-map');
@@ -180,6 +187,14 @@ const settle = (page, ms = 450) => page.waitForTimeout(ms);
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   check(copied === (await page.url()), 'Share copies the address of the view', copied);
   check((await page.locator('#toast').textContent()) === 'Link copied', 'and says so');
+  // What the page handed the tracker along the way: the level, the years and the type, nothing else.
+  const sent = await page.evaluate(() => window.__sent);
+  const names = [...new Set(sent.map(([event]) => event))];
+  check(['Map Shown', 'Detail Opened', 'Level Changed', 'Type Changed', 'Ranking Changed', 'Ranking Searched', 'Share Link Used'].every((name) => names.includes(name)), 'the page reports its events', names.join(', '));
+  const stray = sent.filter(([, properties]) => Object.keys(properties).sort().join() !== 'level,type,years');
+  check(stray.length === 0, 'every event carries the level, the years and the type and nothing else', JSON.stringify(stray.slice(0, 3)));
+  const everything = JSON.stringify(sent).toLowerCase();
+  check(!everything.includes('zzz') && !everything.includes(target.id) && !everything.includes(target.name.toLowerCase()), 'no event holds a street, an id or what was typed');
   check(errors.length === 0, 'no script errors on the phone', errors.join(' | '));
   await context.close();
 }

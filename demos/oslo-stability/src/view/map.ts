@@ -427,7 +427,8 @@ export class MapView {
         let pending = 0;
         const flush = () => {
           if (pending === 0) return;
-          ctx.globalAlpha = dim ? 0.4 : 0.86;
+          // Close up, the addresses show faintly through a hexagon; far out it is solid.
+          ctx.globalAlpha = dim ? 0.4 : tiny ? 1 : 0.86;
           ctx.fill();
           if (outlined) {
             ctx.globalAlpha = dim ? 0.5 : 1;

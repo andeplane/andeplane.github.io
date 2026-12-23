@@ -137,10 +137,10 @@ export function coversAll(coverage: Coverage): boolean {
   return /^all\b/i.test(coverage.scope.trim());
 }
 
-/** "55 streets so far, not all of Oslo" or "all of Oslo, 2,512 streets". */
+/** "55 streets so far, not all of Oslo" or "all of Oslo (2,512 streets)". */
 export function scopeText(coverage: Coverage): string {
   const streets = `${formatCount(coverage.streets)} ${coverage.streets === 1 ? 'street' : 'streets'}`;
-  return coversAll(coverage) ? `all of Oslo, ${streets}` : `${streets} so far, not all of Oslo`;
+  return coversAll(coverage) ? `all of Oslo (${streets})` : `${streets} so far, not all of Oslo`;
 }
 
 export interface ExclusionLine {

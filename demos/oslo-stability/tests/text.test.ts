@@ -92,7 +92,7 @@ test('coverage is said from the file: the first streets, or the whole city', () 
   assert.equal(scopeText(data.coverage), '3 streets so far, not all of Oslo');
   const whole = { ...data.coverage, scope: 'all Oslo', streets: 2512 };
   assert.equal(coversAll(whole), true);
-  assert.equal(scopeText(whole), 'all of Oslo, 2,512 streets');
+  assert.equal(scopeText(whole), 'all of Oslo (2,512 streets)');
   // What is left out: only groups that occur, largest first, each with its count.
   assert.deepEqual(exclusions(data.coverage).map((line) => line.count), [4, 2, 1]);
   assert.deepEqual(exclusions({ ...data.coverage, excluded: { sectioned: 0, shared: 0, type: 0, undated: 0 } }), []);
