@@ -30,5 +30,8 @@ export default stagedStatistic({
       from: 'Singapore Department of Statistics, Statistics Singapore Newsletter, Issue 2, 2022: residents aged 25 and over with university qualifications, 35–38 per cent among males and females in 2021 (the figure built is for 2022)',
     },
   ],
+  drop: {
+    ZW: 'the series contradicts itself: 5.7% in 2019, 1.0% in 2021, 1.1% in 2023, with 17.4% at short-cycle level or higher (CHECKS.md, section 4)',
+  },
   noWorld: 'the World Development Indicators carry no world or regional figure for this series',
 });

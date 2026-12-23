@@ -39,13 +39,13 @@ const SOURCE: StatSource = {
 };
 
 const COVERAGE =
-  'Every country and territory with a figure from 2015 or later: 176 of the 193 UN member states, and Aruba, Bermuda, the Cayman Islands, Curaçao, New Caledonia, Palestine, Puerto Rico and the Turks and Caicos Islands. Thirteen member states have no figure at all: Equatorial Guinea, Eritrea, Gabon, Libya, Liechtenstein, Monaco, Morocco, Nicaragua, North Korea, Peru, Saint Kitts and Nevis, Saint Vincent and the Grenadines, and Syria. Four have only an older one: Barbados (2000), South Sudan (2008), Micronesia and Yemen (2014). Kosovo, Hong Kong and Macao have none, and Taiwan is not in the World Bank’s data. The source gives no world figure.';
+  'Every country and territory with a figure from 2015 or later: 175 of the 193 UN member states, and Aruba, Bermuda, the Cayman Islands, Curaçao, New Caledonia, Palestine, Puerto Rico and the Turks and Caicos Islands. Thirteen member states have no figure at all: Equatorial Guinea, Eritrea, Gabon, Libya, Liechtenstein, Monaco, Morocco, Nicaragua, North Korea, Peru, Saint Kitts and Nevis, Saint Vincent and the Grenadines, and Syria. Four have only an older one: Barbados (2000), South Sudan (2008), Micronesia and Yemen (2014). Zimbabwe is left out because its figures contradict each other (see “What to keep in mind”). Kosovo, Hong Kong and Macao have none, and Taiwan is not in the World Bank’s data. The source gives no world figure.';
 
 const BOTH: SeriesOverride = {
   question: 'How many adults have a university degree?',
   measure:
     'People aged 25 and over with at least a bachelor’s or equivalent degree, as a share of all people of that age, in percent',
-  period: 'Latest available, 2015–2024 (2022 or later for 135 of 184)',
+  period: 'Latest available, 2015–2024 (2022 or later for 134 of 183)',
   inSentence: '{value} of people aged 25 and over have a university degree',
   coverage: COVERAGE,
 };
@@ -54,7 +54,7 @@ const WOMEN: SeriesOverride = {
   question: 'How many women have a university degree?',
   measure:
     'Women aged 25 and over with at least a bachelor’s or equivalent degree, as a share of all women of that age, in percent',
-  period: 'Latest available, 2015–2024 (2022 or later for 135 of 184)',
+  period: 'Latest available, 2015–2024 (2022 or later for 134 of 183)',
   format: { decimals: 1, suffix: '%', unit: null, legendUnit: 'percent of women aged 25 and over' },
   inSentence: '{value} of women aged 25 and over have a university degree',
   coverage: COVERAGE,
@@ -64,7 +64,7 @@ const MEN: SeriesOverride = {
   question: 'How many men have a university degree?',
   measure:
     'Men aged 25 and over with at least a bachelor’s or equivalent degree, as a share of all men of that age, in percent',
-  period: 'Latest available, 2015–2024 (2022 or later for 134 of 184)',
+  period: 'Latest available, 2015–2024 (2022 or later for 133 of 183)',
   format: { decimals: 1, suffix: '%', unit: null, legendUnit: 'percent of men aged 25 and over' },
   inSentence: '{value} of men aged 25 and over have a university degree',
   coverage: `${COVERAGE} For Canada, Croatia and Samoa the latest figure for men is older than the one for women.`,
@@ -106,9 +106,9 @@ export const universityDegrees: ValueStatistic = {
   series: { both: BOTH, women: WOMEN, men: MEN },
   coverage: BOTH.coverage!,
   caveats: [
-    'Only a bachelor’s degree or higher counts. Shorter programmes after secondary school, such as American associate degrees and many vocational college diplomas, do not, so the figures are lower than in rankings of “tertiary education”. With those included, Russia goes from 41.2% to 64.1% (2021), Canada from 29.3% to 49.3% (2021), the United States from 39.1% to 49.8% (2024), Austria from 14.9% to 28.5% (2021) and China from 7.7% to 16.1% (2020).',
+    'Only a bachelor’s degree or higher counts. Shorter programmes after secondary school, such as American associate degrees and many vocational college diplomas, do not, so the figures are lower than in rankings of “tertiary education”. With those included, Russia goes from 41.2% to 64.1% (2021), Canada from 29.3% to 49.3% (2021), the United States from 39.1% to 49.8% (2024), Austria from 14.9% to 28.5% (2021) and China from 7.7% to 16.1% (2020). National statistics may draw the line elsewhere too: Statistics Norway’s “university and college education”, which includes shorter programmes, covers 42% of people aged 25 and over in 2025, against 32.2% (2023) here.',
     'Countries do not all place the same kind of qualification at the same level, and the source itself warns against close comparisons. Small differences between countries mean little.',
-    'Some figures cannot be right for every year, because the share of adults with a degree changes slowly. Zimbabwe, among the lowest here at 1.1% (2023), was at 5.7% in 2019 and 1.0% in 2021, while 17.4% are counted once shorter programmes are included: its degrees were probably sorted differently. Sri Lanka went from 0.9% to 5.4% in one year, South Africa from 7.0% to 14.4% and Nigeria from 3.8% to 10.6%; Timor-Leste went from 7.4% in 2016 to 20.4% in 2022. They are shown as published.',
+    'Some figures cannot be right for every year, because the share of adults with a degree changes slowly. Zimbabwe is left out for that reason: its figure falls from 5.7% in 2019 to 1.0% in 2021 and is 1.1% for 2023, while 17.4% are counted once shorter programmes are included. Other jumps are shown as published: Sri Lanka went from 0.9% to 5.4% in one year, South Africa from 7.0% to 14.4% and Nigeria from 3.8% to 10.6%; Timor-Leste went from 7.4% in 2016 to 20.4% in 2022.',
     'It counts everyone aged 25 and over, so it describes several generations. Where universities have grown quickly, young adults are far more likely to have a degree than the figure suggests.',
     'It counts the people who live in a country, wherever they studied. In Qatar 49.1% of women but 25.3% of men have a degree, and Bahrain, Kuwait and Oman have similar gaps; the many men who have come there to work are a likely reason.',
     'Women are ahead in just over half of the countries. The widest gaps are Qatar, Norway and Iceland, where women lead by about 14 to 24 percentage points, and Japan, where men lead by 18.',

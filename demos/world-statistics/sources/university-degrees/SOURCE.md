@@ -41,7 +41,7 @@
 
 ## Caveats (recommended for the page)
 - ISCED 5 is **not** counted. The gap is large where vocational colleges are common; see the caveat on the page.
-- Classification breaks: see CHECKS.md, section 4. Zimbabwe, Sri Lanka, South Africa, Nigeria and Timor-Leste are the clearest. They are **kept as published**: the breaks show that a figure is unreliable, but no national figure at the same level and age was found that says which value is right.
+- Classification breaks: see CHECKS.md, section 4. Zimbabwe, Sri Lanka, South Africa, Nigeria and Timor-Leste are the clearest. Zimbabwe is **left out of the map** (5.7 in 2019, 1.0 in 2021, with 17.4 at short-cycle level or higher: the figure contradicts itself); the others are **kept as published**: the breaks show that a figure is unreliable, but no national figure at the same level and age was found that says which value is right.
 - Aged 25 and over, so several generations at once.
 - Residents, wherever they studied; large gaps between women and men in the Gulf states.
 
