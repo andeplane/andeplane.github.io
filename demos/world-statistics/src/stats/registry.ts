@@ -24,6 +24,11 @@ import type { Statistic } from './types.ts';
 export const STATISTICS: readonly Statistic[] = [
   immigrants,
   universityDegrees,
+import { womenInParliament } from './entries/women-in-parliament.ts';
+import type { Statistic } from './types.ts';
+
+export const STATISTICS: readonly Statistic[] = [
+  womenInParliament,
   electricityAccess,
   extremePoverty,
   incomeInequality,
