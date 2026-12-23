@@ -33,8 +33,8 @@ their terms of use were not checked here.
 For each home: the time from the latest transfer registered in the land register (tinglysingsdato) to the
 day the data was collected. Years are days / 365.25, counted in whole years. "Changed hands within 10
 years" is the share of counted homes with less than 10 years. The median on the page is interpolated
-within a year, so it can differ from the exact one by a few tenths of a year at most when the group is
-large, more when it is small (all 55 streets: 15.12 against an exact 15.20).
+within a year, so it can differ from the exact one, by more in small groups (all 55 streets: 15.12
+against an exact 15.20).
 
 ## What it is not
 
