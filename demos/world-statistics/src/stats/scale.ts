@@ -5,7 +5,7 @@
  * The colours themselves (magma, six steps per theme) are in `src/ui/scale.ts` and are
  * shared with the language similarity map.
  */
-import { formatNumber } from './format.ts';
+import { formatNumber, shortNumber } from './format.ts';
 import type { ScaleConfig, ValueFormat } from './types.ts';
 
 /** Six classes, as many as the palette has steps. */
@@ -85,7 +85,11 @@ export function legendFor(
   const bound = (value: number) => formatNumber({ ...format, decimals: written(value) }, value);
   // The ticks under the ramp leave out a prefix or suffix ("%", "$"): the legend's title
   // names the unit, and "10%25%50%" would run together. The spoken labels keep it.
-  const tick = (value: number) => formatNumber({ ...format, prefix: undefined, suffix: undefined, decimals: written(value) }, value);
+  // Where a boundary reaches a million the ticks are shortened ("30k", "1M"): in full,
+  // two of them already fill the ramp. The labels read aloud keep the number as it is.
+  const short = breaks.some((bound) => Math.abs(bound) >= 1e6);
+  const tick = (value: number) =>
+    short ? shortNumber(value) : formatNumber({ ...format, prefix: undefined, suffix: undefined, decimals: written(value) }, value);
   // "under 1 tonne", "1 to 2 tonnes": the unit agrees with the number it follows.
   const unit = (value: number) => (format.unit ? ` ${value === 1 ? format.unit.one : format.unit.other}` : '');
   const items: LegendItem[] = [];

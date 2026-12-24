@@ -5,7 +5,7 @@ const project: ProjectMeta = {
   date: '2026-12-07',
   title: 'World Statistics',
   description:
-    'The world, one map at a time. Pick a statistic and see where every country stands, yours included: life expectancy, median age and fertility from the UN, income per person, how unequally it is shared and poverty, CO₂ emissions, where electricity comes from and who has it, house price changes, road deaths, child mortality, how many people are online, how close each country’s language is to yours, and more to come. Every map names its source.',
+    'The world, one map at a time. Pick a statistic and see where every country stands, yours included: life expectancy, median age and fertility from the UN, income per person, how unequally it is shared and poverty, CO₂ emissions, where electricity comes from and who has it, house price changes, road deaths, child mortality, tobacco, forest, immigrants, university degrees, women in parliament, how many people are online, how close each country’s language is to yours, and more to come. Every map names its source.',
   tags: ['TypeScript', 'Data Visualization', 'Maps', 'Statistics', 'Canvas'],
   liveUrl: '/demos/world-statistics/',
   repoUrl: 'https://github.com/andeplane/andeplane.github.io/tree/main/demos/world-statistics',
@@ -90,6 +90,33 @@ Bank's World Development Indicators. Many of them are the ITU's estimates, not s
 results, and they count people who went online, not how good or affordable the connection
 is; the page says so.
 
+**Immigrants.** How many people were born in another country? The share of each country's
+people who live in a country other than the one they were born in, or their number, in
+mid-2024, for 214 countries and areas: from under 0.1% in Cuba to 77% in Qatar. The figures are the
+UN Population Division's; some countries count foreign citizens instead of people born
+abroad, and the page says so.
+
+**Women in parliament.** How many members of parliament are women? The share of seats held
+by women in the only or lower chamber of 184 national parliaments in 2025, from the
+Inter-Parliamentary Union: none in Oman, Tuvalu and Yemen, 64% in Rwanda. It counts seats,
+not influence, and the page says so.
+
+**Tobacco use.** How many adults use tobacco? The World Health Organization's estimates for
+2024, smoked and smokeless, in 166 countries and areas, for everyone, for women or for men.
+In Indonesia 59% of men use tobacco and 3% of women. They come from a model fitted to
+surveys, and Norway's figure seems to leave out many snus users; the page says so.
+
+**Forest.** How much of the land is forest? The share of land under forest in 213 countries
+and areas, or how much the forest has grown or shrunk since 2000, from the FAO's Global
+Forest Resources Assessment 2025. Planted forest counts as much as natural forest, so a gain
+can hide a loss, and the page says so.
+
+**University degrees.** How many adults have a university degree? The share of people aged 25
+and over with at least a bachelor's degree, in 183 countries and areas in the latest year from 2015 on,
+for everyone, for women or for men, from the UNESCO Institute for Statistics. Shorter
+programmes are not counted and countries sort their qualifications differently; the page
+says so.
+
 **Language similarity.** How close is the world to your language? Pick a language and
 every country takes the colour of its closest national language, by three measures:
 identical everyday words, look-alike words, and the words for 207 basic meanings. Tap a
@@ -133,7 +160,14 @@ Indicators (labelled CC BY 4.0 by the World Bank). Income inequality and poverty
 [Poverty and Inequality Platform](https://pip.worldbank.org/) (CC BY 4.0). Access to electricity: World Bank,
 Global Electrification Database (SDG 7.1.1),
 in the [World Development Indicators](https://data.worldbank.org/indicator/EG.ELC.ACCS.ZS)
-(CC BY 4.0). Language similarity:
+(CC BY 4.0). Via the World Bank's World Development Indicators, which label them CC BY 4.0:
+immigrants, UN Population Division,
+[International Migrant Stock 2024](https://www.un.org/development/desa/pd/content/international-migrant-stock);
+women in parliament, [Inter-Parliamentary Union](https://data.ipu.org/women-ranking/);
+tobacco use, [World Health Organization](https://www.who.int/publications/i/item/9789240116276);
+forest, FAO, [FAOSTAT](https://www.fao.org/faostat/en/#data/RL) (Global Forest Resources
+Assessment 2025); university degrees,
+[UNESCO Institute for Statistics](https://databrowser.uis.unesco.org/). Language similarity:
 [FrequencyWords](https://github.com/hermitdave/FrequencyWords) by Hermit Dave (CC BY-SA
 4.0), built from OpenSubtitles 2018, with the derived word lists and scores shared under
 the same licence; the PanLex Swadesh Corpus (CC0); and Unicode CLDR for the languages of
