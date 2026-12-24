@@ -14,9 +14,9 @@
 - **Citation:** *World Health Organization (2025). WHO global report on trends in prevalence of tobacco use 2000–2024 and projections 2025–2030; Global Health Observatory (SDG 3.a.1). Via World Bank, World Development Indicators (SH.PRV.SMOK, SH.PRV.SMOK.FE, SH.PRV.SMOK.MA), CC BY 4.0.*
 
 ### Licence: read this
-- World Bank: the three series are labelled **CC BY 4.0** in the WDI metadata. This is the label relied on, with the WHO credited as the producer.
+- World Bank: the three series are labelled **CC BY 4.0** in the WDI metadata. This is the label for the WDI series, with WHO credited as producer. The [World Bank data terms](https://www.worldbank.org/en/about/legal/terms-of-use-for-datasets) warn that third-party data can have additional restrictions; the WDI label alone does not settle republication rights.
 - WHO data: data.who.int puts its datasets under CC BY 4.0 (as recorded in `sources/traffic-deaths/SOURCE.md` for another indicator; not read again for this one).
-- WHO reports: published under **CC BY-NC-SA 3.0 IGO**, which is **stricter** (non-commercial, share-alike). The country figures here come from the World Bank's copy, not from the report. Three single world figures are quoted from WHO pages and the report. Not legal advice; flagged.
+- WHO reports: published under **CC BY-NC-SA 3.0 IGO**, which is **stricter** (non-commercial, share-alike). The country figures here come from the World Bank's copy, not from the report. Three world figures are transcribed separately from WHO pages and the report; their provenance and applicable terms are distinct from the WDI country series. Verify exact-data reuse and report-derived values before publishing this map. No licence clearance is asserted.
 
 ## Retrieved via
 - open-numbers **ddf--world_bank--world_development_indicators**, commit `4252d91d988efc0f116d4fa48e92357b778729e5` (an automated conversion of the official WDI bulk CSV, 2026-10-14; see `sources/income/SOURCE.md` for the mirror). Retrieved 2026-12-23.
@@ -53,7 +53,7 @@ Missing UN members (28): Angola, Central African Republic, Djibouti, Equatorial 
 ## Caveats (recommended for the page)
 - Model estimates, with ranges the WDI does not carry; age-standardised, so not the exact share of real people.
 - Any use counts, whatever the amount.
-- **Norway:** 12.9% for 2024 (16.0 for 2020, 14.4 for 2022), below daily snus use alone in Statistics Norway's survey for 2021 (15%). The WHO figure seems to miss many snus users. The reason is not known.
+- **Norway:** 12.9% for 2024 is modelled, age-standardised tobacco use (ages 15+). [Statistics Norway’s 2024 survey](https://www.ssb.no/helse/helseforhold-og-levevaner/statistikk/royk-alkohol-og-andre-rusmidler/artikler/e-sigaretter-mest-populaert-blant-unge-kvinner) reports 15% daily and 5% occasional snus use among ages 16–79; its [definition](https://www.ssb.no/baerekraftsmaalene/god-helse-og-livskvalitet) includes tobacco-free nicotine pouches. [WDI/WHO metadata](https://databank.worldbank.org/metadataglossary/world-development-indicators/series/SH.PRV.SMOK) includes tobacco-containing snus, not an equivalent nicotine-use measure. These rates cannot establish missing snus users.
 - **Indonesia:** men 59.3%, against 65.5% in the national survey of 2021.
 - Both sexes is a plain mean of women and men.
 
