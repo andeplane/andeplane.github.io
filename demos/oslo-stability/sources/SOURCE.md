@@ -2,103 +2,133 @@
 
 ## Input
 
-No raw input is committed here. It holds a transfer date for each property, and in the owner's files
-buyers' names, so it stays in the owner's own repository.
-
-- **Now (55 streets):** `houses.json` and `houses.geojson` in `andeplane/taasen`, commit
-  `f9ccf17460716594ca19ff8437a828a62d06c572`, generated 2026-08-17.
-- **Later (all of Oslo):** `oslo/oslo_transfers.json`, written by `collect_oslo.py` in the same repository
-  (not committed there either).
+`oslo_transfers.json`, written by `collect_oslo.py` in the owner's repository `andeplane/taasen`, collected
+on 25 December 2026. It has a transfer date for each home, so it is not committed, here or there.
 
 ```bash
-python3 tools/build_data.py ../../../taasen                             # 55 streets
-python3 tools/build_data.py ../../../taasen/oslo/oslo_transfers.json    # all of Oslo
-python3 tools/check_data.py PATH_YOU_BUILT_FROM                         # recount by a separate route
-python3 -m unittest discover -s tools                                   # needs no input files
+python3 tools/build_data.py /path/to/taasen/oslo/oslo_transfers.json    # writes public/data/oslo.json
+python3 tools/check_data.py /path/to/taasen/oslo/oslo_transfers.json    # recounts by a separate route
+python3 -m unittest discover -s tools                                   # tests, no input needed
 ```
 
 ## Where the facts come from
 
 | Fact | Publisher | Address |
 |---|---|---|
-| Addresses, coordinates, postcodes, property numbers (gnr/bnr/fnr) | Kartverket, through Geonorge's address API | https://ws.geonorge.no/adresser/v1/ |
-| Building type, whether a property is divided into sections | Kartverket, Eiendomsregisteret | https://eiendomsregisteret.kartverket.no |
-| Date of the latest registered transfer | 1881 Eiendomspriser, which says its "Dato solgt" is the registration date | https://www.eiendomspriser.no |
+| Every dwelling: address, position, postcode, property and section number | Kartverket, Matrikkelen – Adresse Leilighetsnivå, 24 December 2026, CC BY 4.0 | https://nedlasting.geonorge.no/geonorge/Basisdata/MatrikkelenAdresseLeilighetsniva/ |
+| Every building and its type | Kartverket, Matrikkelen – Bygningspunkt, 24 December 2026, CC BY 4.0 | https://nedlasting.geonorge.no/geonorge/Basisdata/MatrikkelenBygning/ |
+| Latest registered transfer of each home, co-op shares included | 1881 Eiendomspriser, which says its "Dato solgt" is the registration date | https://www.eiendomspriser.no |
 
-The data was read from the taasen repository. The three services were not opened again for this page, and
-their terms of use were not checked here.
+1881's terms of use were not checked.
 
 ## What the number is
 
-For each home: the time from the latest transfer registered in the land register (tinglysingsdato) to the
-day the data was collected. Years are days / 365.25, counted in whole years. "Changed hands within 10
-years" is the share of counted homes with less than 10 years. The median on the page is interpolated
-within a year, so it can differ from the exact one, by more in small groups (all 55 streets: 15.12
-against an exact 15.20).
+For each home: the time from its latest registered transfer to 25 December 2026, in whole years of 365.25
+days. "Changed hands within 10 years" is the share of counted homes with less than 10 years.
+
+- `h` counts homes by those years. The last bin is 60 years or more.
+- `o` counts co-op homes with no transfer since the register of co-op shares began on 1 July 2006. They
+  belong in the denominator, and are never among those that changed hands within 20 years.
+- `new` counts homes in new buildings: properties with ten or more counted homes, all of them transferred
+  in the last ten years.
 
 ## What it is not
 
-- **Not a count of sales.** Only the latest transfer is known. A home sold in 2010 and in 2024 shows 2024.
-- **Not only sales.** Inheritance, gifts and divorce settlements are registered transfers too.
+- **Not a count of sales.** Only the latest transfer is used. A home sold in 2010 and 2024 shows 2024.
+- **Not only sales.** Three in four latest transfers are sales on the open market. The rest are estates,
+  gifts, a spouse taking over, company transactions, and older ones of unknown kind. About one in eleven
+  is of a part of a home, such as half.
 - **Not people moving.** Tenants are invisible, and an owner may live elsewhere.
-- **Not history.** It cannot show whether a street was more or less stable before.
-- **Not every home.** See below: what is left out is mostly flats and co-op homes, which may change hands
-  at another rate.
+- **Not fair to new buildings.** A building from 2020 has changed hands "within 10 years" by being sold
+  for the first time. The streets with the highest figures are mostly new. `new` tells how many homes that
+  concerns: 19,207 of 272,918. Without them the city's figure for 10 years is 55.1 %, not 58.2 %.
 
 ## Which homes count
 
-A home counts only if it has a transfer date of its own. On a property with many homes the register's
-latest date is that of whichever home sold last, so counting it once per address makes a co-op street look
-as if everybody had just moved in (Jutulveien: 75 % within five years).
+A home counts if it can change hands by itself:
 
-**55 streets.** 2,426 addresses, 1,220 homes counted. Each other address is listed under the first reason
-that applies, in this order:
-
-| Left out | Addresses | Why |
+| Kind | Homes | What it is |
 |---|--:|---|
-| type | 205 | block of flats, or no known dwelling type |
-| sectioned | 672 | divided into sections; the data has one date for the whole property |
-| shared | 296 | several addresses on one undivided property, such as a housing co-operative |
-| undated | 33 | no registered transfer found |
+| own title | 34,186 | an undivided property with one or two dwellings |
+| section | 127,481 | a section (eierseksjon) with one or two dwellings |
+| co-op share | 111,251 | a share in a housing co-operative (borettslag), 22,067 of them without a transfer since 2006 |
 
-Counted: 755 detached houses, 325 semi-detached, 140 row houses. One home that taasen files under "Annet
-bolig" has building code 124, a house for two households, and is counted as semi-detached.
+The type of home is the type of its building at Kartverket (codes 111–113 house, 121–124 semi-detached,
+131–136 row house, 141–146 flat). The type at 1881 comes from the form filled in at the transfer. Until
+1991 the form had none, so going by it would make houses with old owners disappear.
 
-**All of Oslo.** 1881's records carry the section number, so each section is a home of its own.
-- *Sectioned* then means divided properties without any dated section.
-- A section is called a flat when its property has at least three sections (or dwellings) per address.
-  Other sections, such as those of a divided row of houses, count in the totals without a type.
-- An undivided property is one home if it has one address and at most two registered dwellings.
-- Without the collector's `--types`, houses have no type, and an undivided property with one address
-  may be a shop, a nursery or a small co-op block. It is then counted as a home unless the address
-  register lists three or more dwellings there. This cannot be told apart from the address and transfer
-  data alone.
-- Sections that are not dwellings (shops, garages, storage) cannot be told from flats, with or without
-  `--types`.
-- Homes in co-operatives (borettslag) and share-owned flats (aksjeleiligheter) have no property number of
-  their own and are left out. They are a large part of Oslo's flats.
-- A section is known by its property, not its entrance. If the property is wider than one hexagon, its
-  sections count in the street and the postcode but in no hexagon.
+Dwellings left out:
 
-## Areas and hexagons
+| Reason | Dwellings | Why |
+|---|--:|---|
+| `oneOwner` | 40,858 | three or more under one title: rented and municipal blocks, and share flats (aksjeleiligheter), which are not in the source |
+| `sharedLiving` | 15,520 | student housing, care homes and the like |
+| `together` | 9,656 | transferred with their neighbours on one day (see below) |
+| `undated` | 8,041 | 1881 has no transfer |
+| `unclear` | 7,468 | co-operatives whose shares cannot be matched to dwellings (see below) |
+| `second` | 6,293 | the second dwelling of a home, such as a basement flat |
+| `business` | 1,534 | a shop, office or workshop at 1881 |
 
-Areas are postcodes. Hexagons measure 75 m from centre to corner, with corners to the north and south,
-laid out from the fixed point 59.95° N, 10.75° E in a flat local projection (1° east = 55,880 m,
-1° north = 111,412 m), so a hexagon keeps its id when more streets are added.
+### Transferred together
+
+Some buildings have one date for every flat: a company merger, the municipality moving its flats to a
+company in 2004, a gift or an estate registered on all sections of a property at once. None of these is a
+home changing hands, and in some the date hides the real one. Left out are:
+
+- five or more homes on one property (houses: under one gnr) with the same date and a kind of transfer
+  that is not a sale;
+- five or more sections sold on one date that make up at least half of the property. That is one buyer, or
+  a new building handed over.
+
+A few flats in a new building may be lost this way.
+
+### Co-operatives: homes that were never sold
+
+1881 lists a share only if it has changed hands since 1 July 2006. Counting only those listed gives 76.2 %
+within 10 years; with the missing ones it is 61.1 %. So the number of homes in each co-operative is taken from
+Kartverket: the dwellings on its property outside any section, or in a section with more than two
+dwellings. If the highest share number is lower, it counts instead, for then the rest are not co-op homes.
+Homes minus listed shares have had no transfer since 2006.
+
+How well that holds:
+
+- Of 850 co-operatives with at least ten listed shares, numbered from about 1 on one property, the highest share
+  number equals the number of dwellings in 422, is up to three lower in 161 and more than three lower in
+  28. In 239 it is higher, as when the co-operative goes on at another property.
+- Only 23 of 1,858 properties without sections list more shares than they have dwellings.
+- Share of flats transferred within 20 years: 81.0 % of co-op flats, 85.1 % of flats that are sections,
+  where every date is known. Counting only listed shares it would be 100 %.
+
+Left out as `unclear`: co-operatives with under 40 % of their shares listed, which time alone hardly
+explains, and buildings where a co-operative owns some of the ordinary sections, so that the same flats
+are listed twice (unless it owns under a tenth, when the sections count, or over nine tenths, when the
+shares do).
+
+An unlisted share has no address. It is placed where the property has more dwellings than listed shares.
+
+### Sections
+
+In some buildings Kartverket has not tied the dwellings to their sections. There as many of 1881's
+sections count as there are such dwellings, those registered as dwellings first. Flats in buildings that
+are mainly offices count if 1881 has them as dwellings.
+
+## Areas, points and hexagons
+
+Areas are postcodes. A street that spans several has `pa`: for each point, one digit (0–9, then a–z) that
+says which of the street's postcodes it is in. Points are the addresses with a dwelling.
+
+Hexagons measure 75 m from centre to corner, with corners to the north and south, laid out from the fixed
+point 59.95° N, 10.75° E in a flat local projection (1° east = 55,880 m, 1° north = 111,412 m).
 
 ## Privacy
 
-- The output has no names and no date other than the day of collection. Address points are public
-  addresses and are not marked as counted or left out.
-- No figure is given for fewer than five homes; only how many there are.
-- Figures are also withheld where simple subtraction would give a small group away: a unit minus the
-  streets, postcodes or hexagons inside it may not leave one to four homes, and a total minus its types
-  may not leave one or two. This hides two units that have enough homes themselves (Ugleveien and
-  postcode 0881), and several types. More elaborate combinations are not checked.
+No names, and no date but the day of collection. Points are public addresses and carry no figure of their
+own. Under five homes only their number is given.
 
-## Checks run on the 55 streets
+## Checks
 
-`build_data.py` stops unless it finds the values worked out independently for this data: median 15.2
-years; 9.5, 17.9, 33.4 and 63.4 % within 3, 5, 10 and 20 years; within 10 years Åmotveien 5 of 35,
-Staudeveien 2 of 16, Lersolveien 9 of 14, postcode 0880 74 of 241 and 0855 36 of 88. `check_data.py`
-recounts every figure from the raw files with its own code.
+- `check_data.py` recounts every figure from `oslo_transfers.json` with its own code; it agrees.
+- 1881 was asked until it had given as many homes as it announced: five of about 303,700 are missing.
+- The 1,220 houses in the owner's earlier data for 55 streets (17 August 2026) are all found, 1,201 with
+  the same date and 18 with a later one. For those houses alone 33.3 % changed hands within 10 years,
+  against 33.4 % then. All 3,267 homes in the same streets, flats and co-op homes included, give 46.1 %.

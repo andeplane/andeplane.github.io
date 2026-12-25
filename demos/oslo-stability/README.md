@@ -43,17 +43,17 @@ level add an entry to the history; the other controls rewrite the current one.
 
 ## Data
 
-`public/data/oslo.json` is built from the owner's `andeplane/taasen` repository. Now it covers 55 streets,
-as of 2026-08-17; the same script builds it for all of Oslo from what `collect_oslo.py` there collects.
+`public/data/oslo.json` covers all of Oslo as of 25 December 2026. It is built from what `collect_oslo.py`
+in the owner's `andeplane/taasen` repository collects: every dwelling, from Kartverket, and every home's
+latest registered transfer, from 1881.
 
 ```bash
-python3 tools/build_data.py /path/to/taasen                             # 55 streets
-python3 tools/build_data.py /path/to/taasen/oslo/oslo_transfers.json    # all of Oslo
-python3 tools/check_data.py THE_SAME_PATH                               # recount from the raw files
+python3 tools/build_data.py /path/to/taasen/oslo/oslo_transfers.json
+python3 tools/check_data.py /path/to/taasen/oslo/oslo_transfers.json    # recount by a separate route
 python3 -m unittest discover -s tools                                   # tests, no input needed
 ```
 
-What the figures mean, what is left out and what is withheld for privacy: `sources/SOURCE.md`.
+What the figures mean, which homes count, what is left out and why: `sources/SOURCE.md`.
 
 The page reads only that file (`src/core/data.ts` checks its form). Nothing in the code knows how many
 streets there are, so the same page shows the first streets and the whole city.

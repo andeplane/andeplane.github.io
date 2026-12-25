@@ -428,6 +428,7 @@ def build(data):
     streets, used = [], Counter()
     for name in sorted(street_rows, key=street_order):
         rows = sorted(street_rows[name], key=lambda row: (natural_key(row["nr"]), row["post"]))
+        rows.sort(key=lambda row: int(re.match(r"\d*", row["nr"])[0] or 0) % 2)  # one side, then the other
         base = slug(name)
         used[base] += 1
         posts = Counter(row["post"] for row in rows)

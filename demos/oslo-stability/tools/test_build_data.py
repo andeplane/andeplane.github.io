@@ -301,8 +301,8 @@ class Output(Case):
     def test_points_and_their_postcodes(self):
         output = self.build(self.town())
         street = self.street(output, "Åsveien")
-        self.assertEqual((street["area"], street["pa"]), (["0999", "0998"], "000000001111"))
-        self.assertEqual(street["p"][:6], [10, 0, 10, 0, 10, 0])
+        self.assertEqual((street["area"], street["pa"]), (["0999", "0998"], "000011000011"))
+        self.assertEqual(street["p"][:6], [20, 0, 20, 0, 20, 0])  # numbers 2, 4, 6
         self.assertNotIn("pa", self.street(output, "Dalen"))
         self.assertEqual({area["id"]: area["n"] for area in output["areas"]}, {"0998": 4, "0999": 14})
 
