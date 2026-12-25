@@ -2,10 +2,11 @@
 
 One world map, many statistics. The front page is a gallery of maps; each statistic puts
 its numbers on the large map, says where the visitor's own country stands, ranks every
-country and names its source. Fourteen statistics today:
+country and names its source. Fifteen statistics today:
 
 | Statistic | Kind | What it shows |
 |---|---|---|
+| **Forest** (`forest-area`) | `value` | The share of each country's land that is forest in 2024 (default, 213 countries and areas, all 193 UN members; 2023 for four of them), or the change in its forest area from 2000 to 2025 in percent (187, without places that had under 50 km² of forest in 2000): 2 series, no world figure. FAO, Global Forest Resources Assessment 2025, via the World Bank's World Development Indicators; planted forest counts, and the years between countries' reports are filled in. |
 | **Access to electricity** (`electricity-access`) | `value` | The share of each country's people with electricity at home in 2024, for the whole country (default, 214 countries and territories, all 193 UN members), towns and cities (212) or the countryside (209): 3 series. World Bank, Global Electrification Database (SDG 7.1.1), from the World Development Indicators; many figures are modelled between household surveys. |
 | **Poverty** (`extreme-poverty`) | `value` | The share of each country's people living on less than $3.00 a day (default), $4.20 or $8.30 a day at 2021 prices adjusted for purchasing power, from its latest household survey from 2015 on (151 countries and areas, survey years 2015–2025): 3 series. World Bank, Poverty and Inequality Platform, via the World Development Indicators; the World Bank's world estimate for 2024 is 10.1%. |
 | **Income inequality** (`income-inequality`) | `value` | The Gini index of income or consumption per person, from each country's latest household survey from 2015 on (2015–2025), for 151 countries and areas; no world figure. World Bank, Poverty and Inequality Platform, via the World Development Indicators; income and consumption surveys are mixed. |
@@ -328,6 +329,7 @@ What usually needs a decision, as the report and the rules show it:
 | `coverage` | what is and is not covered, beyond the count the page works out itself |
 | `caveats` | what a reader should keep in mind; at least one |
 | `lowCoverageNote` | required when fewer than 90% of the UN member states have a value |
+| `leftOut` | optional: country code → explanation for a country deliberately left out; its detail displays the reason |
 
 ### A statistic with filters (several series)
 
@@ -933,6 +935,12 @@ For two languages, over the concepts both have a word for (at least 100, else `n
   archive (byte-identical UN files) at commit `1e906c9`. Staged in `sources/fertility-rate/`.
   The reference figures are national and Eurostat rates for 2023 as compiled in the World
   Bank's World Development Indicators (SP.DYN.TFRT.IN, CC BY 4.0).
+- **Forest:** Food and Agriculture Organization of the United Nations (FAO), *Global Forest
+  Resources Assessment 2025* data ([FAOSTAT](https://www.fao.org/faostat/en/#data/RL), Land Use),
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), as republished in the
+  World Bank's World Development Indicators (AG.LND.FRST.ZS, AG.LND.FRST.K2). Retrieved via
+  [open-numbers' copy](https://github.com/open-numbers/ddf--world_bank--world_development_indicators)
+  at commit `4252d91`. Staged in `sources/forest-area/`.
 - **Reading the R data files (build time):** [bz2](https://github.com/sheetjs/bz2) (MIT).
 - **Word frequencies:** [FrequencyWords](https://github.com/hermitdave/FrequencyWords) by
   Hermit Dave, content licensed

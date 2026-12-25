@@ -205,6 +205,10 @@ test('the detail of a country: value, rank, both comparisons, neighbours, and an
   assert.equal(gap.value, null);
   assert.match(gap.missing!, /Sample data has no figure for Vatican City/);
   assert.equal(countryFacts(view, 'QQ', null), null);
+  // A country deliberately left out says why, not that the source has no figure.
+  const without = buildValueView({ ...stat, leftOut: { VA: 'Vatican City is left out: a sample reason.' } }, file, countries);
+  assert.equal(countryFacts(without, 'VA', 'NO')!.missing, 'Vatican City is left out: a sample reason.');
+  assert.match(callout(without, 'VA').lead, /^Vatican City is left out of this map\. Worldwide, /);
 });
 
 test('colour classes, the share sentence and the search of the ranking', () => {

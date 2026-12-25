@@ -94,7 +94,7 @@ export function callout(view: ValueView, home: string | null): Callout {
   const top = ranked[0];
   const bottom = ranked[ranked.length - 1];
   const range = top && bottom ? `It ranges from ${formatValue(format, bottom.value)} in ${bottom.name} to ${formatValue(format, top.value)} in ${top.name}.` : null;
-  const missing = home && name ? `This source has no figure for ${name}. ` : '';
+  const missing = home && name ? (stat.leftOut?.[home] ? `${name} is left out of this map. ` : `This source has no figure for ${name}. `) : '';
   if (view.world !== null) {
     const text = formatValue(format, view.world);
     return {
@@ -162,7 +162,7 @@ export function valueHighlights(view: ValueView, home: string | null): ValueHigh
 export interface CountryFacts {
   readonly code: string;
   readonly name: string;
-  /** Null when the source has no figure for the country. */
+  /** Null when the map has no figure for the country. */
   readonly entry: RankedCountry | null;
   readonly value: string | null;
   readonly rank: string | null;
@@ -199,7 +199,7 @@ export function countryFacts(view: ValueView, code: string, home: string | null)
       above: [],
       below: [],
       year: null,
-      missing: `${stat.sources[0]!.shortName} has no figure for ${country.name}. Places the source does not list separately, or lists without a figure, stay grey on the map.`,
+      missing: stat.leftOut?.[code] ?? `${stat.sources[0]!.shortName} has no figure for ${country.name}. Places the source does not list separately, or lists without a figure, stay grey on the map.`,
     };
   }
   const own = home && home !== code ? view.byCode.get(home) : undefined;
