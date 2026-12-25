@@ -37,6 +37,7 @@ CARD_CROPS = {
     '/projects/water-gpt/preview.png': (1190, 1094, 2342, 1742),
     '/projects/fem-lab/preview.png': (143, 206, 1167, 782),
     '/projects/world-statistics/preview.png': (737, 341, 1329, 642),
+    '/projects/oslo-stability/preview.png': (540, 130, 1340, 580),
     '/projects/quantum-molecules/preview.png': (280, 115, 1310, 875),
 }
 

@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>How stable is a street? Homes changing hands in Oslo</title>
+    <meta
+      name="description"
+      content="A map of how often homes change hands in Oslo, by area, street and block: the share whose latest registered transfer was within the last 1 to 20 years. With what is counted, what is left out and the sources."
+    />
+    <link rel="canonical" href="https://andeplane.github.io/demos/oslo-stability/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Anders Hafreager" />
+    <meta property="og:title" content="How stable is a street? Homes changing hands in Oslo" />
+    <meta
+      property="og:description"
+      content="How often homes change hands in Oslo, by area, street and block. Every figure says how many homes it rests on."
+    />
+    <meta property="og:url" content="https://andeplane.github.io/demos/oslo-stability/" />
+    <meta property="og:image" content="https://andeplane.github.io/demos/oslo-stability/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="A dark map of streets in Oslo drawn as dots, coloured by the share of homes that changed hands in the last ten years, with the controls for level and years beside it."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="How stable is a street? Homes changing hands in Oslo" />
+    <meta
+      name="twitter:description"
+      content="How often homes change hands in Oslo, by area, street and block. Every figure says how many homes it rests on."
+    />
+    <meta name="twitter:image" content="https://andeplane.github.io/demos/oslo-stability/og.png" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#efecf6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0910" media="(prefers-color-scheme: dark)" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23140e36'/><circle cx='24' cy='70' r='9' fill='%237c2382'/><circle cx='42' cy='52' r='9' fill='%23dc4869'/><circle cx='60' cy='38' r='9' fill='%23f8765c'/><circle cx='78' cy='26' r='9' fill='%23fde7a9'/></svg>"
+    />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div class="app is-loading" id="app">
+      <div class="panel" id="panel">
+        <div class="panel-head" id="panel-head">
+          <header class="masthead">
+            <a class="home-link" href="/">← Anders Hafreager</a>
+            <button type="button" class="ghost-button" id="share-link" disabled>
+              <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+                <path d="M10 13V3m0 0L6.5 6.5M10 3l3.5 3.5M4 11v5h12v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              Share
+            </button>
+          </header>
+
+          <section class="chooser" aria-labelledby="title">
+            <p class="brand-line">
+              <a href="../world-statistics/">World Statistics</a>
+              <span aria-hidden="true">·</span>
+              Close-up: Oslo
+            </p>
+            <h1 id="title">How stable is a street?</h1>
+            <p class="lead" id="lead">How often homes change hands in Oslo, by area, street and block.</p>
+          </section>
+        </div>
+
+        <div class="panel-body" id="panel-body">
+          <!-- Stacked, this rides in a bar at the thumb, so the map answers while the years are dragged. -->
+          <section class="dial" id="dial" aria-label="What the map shows">
+            <fieldset class="control" id="level-control">
+              <legend>Show by</legend>
+              <div class="seg" id="level-seg"></div>
+            </fieldset>
+            <div class="years">
+              <label for="years" id="years-label"><span class="long">Changed hands in the last</span><span class="short" aria-hidden="true">Last</span></label>
+              <output class="years-value" id="years-value" for="years">10 years</output>
+              <input type="range" id="years" min="1" max="20" step="1" value="10" disabled aria-describedby="years-ends" />
+              <p class="years-ends" id="years-ends" aria-hidden="true"><span>1 year</span><span>20 years</span></p>
+            </div>
+          </section>
+
+          <section class="finder" aria-label="Find a street">
+            <input
+              type="search"
+              id="finder"
+              class="search-field"
+              placeholder="Find a street"
+              aria-label="Find a street"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              enterkeyhint="search"
+              disabled
+            />
+            <ol class="near-list finder-list" id="finder-list"></ol>
+            <p class="ranking-empty" id="finder-empty" role="status" hidden></p>
+          </section>
+
+          <section class="insight" id="insight" aria-label="At a glance">
+            <p class="insight-text" id="insight-text" aria-live="polite"><span class="shimmer shimmer-line"></span><span class="shimmer shimmer-line short"></span></p>
+            <p class="insight-more" id="insight-more"></p>
+          </section>
+
+          <section class="controls" aria-label="Type of home">
+            <fieldset class="control" id="type-control" hidden>
+              <legend>Type of home</legend>
+              <div class="chips" id="type-chips"></div>
+            </fieldset>
+            <p class="help" id="type-help" hidden></p>
+          </section>
+
+          <section class="highlights" id="highlights" aria-label="The two ends" hidden></section>
+
+          <section class="ranking" aria-labelledby="ranking-title">
+            <h2 id="ranking-title">Ranking</h2>
+            <p class="ranking-sub" id="ranking-sub"></p>
+            <div class="control" id="sort-control" role="radiogroup" aria-label="Order of the ranking">
+              <div class="seg" id="sort-seg"></div>
+            </div>
+            <div class="chips ranking-types" id="ranking-types" role="group" aria-label="Type of home"></div>
+            <p class="ranking-note" id="ranking-note" hidden></p>
+            <div class="chips ranking-mins" id="ranking-mins" role="group" aria-label="Fewest homes to be ranked"></div>
+            <div class="chips ranking-mins"><button type="button" class="chip" id="ranking-new" aria-pressed="true" hidden></button></div>
+            <ol class="rank-list" id="ranking-list"></ol>
+            <div class="ranking-empty" id="ranking-empty" role="status" hidden></div>
+            <div class="ranking-foot">
+              <button type="button" class="text-button" id="ranking-more" hidden></button>
+            </div>
+          </section>
+
+          <section class="method" id="method" aria-labelledby="method-title">
+            <h2 id="method-title">What this counts</h2>
+            <div class="method-body" id="method-body">
+              <p><span class="shimmer shimmer-line"></span></p>
+            </div>
+          </section>
+
+          <section class="source" id="source" aria-labelledby="source-title">
+            <h2 id="source-title">Sources</h2>
+            <p class="source-period" id="source-period"></p>
+            <div class="source-entry">
+              <p class="source-publisher">1881 Eiendomspriser and Kartverket (the Norwegian Mapping Authority)</p>
+              <dl class="source-facts">
+                <dt>Transfers</dt>
+                <dd>
+                  The latest registered transfer of each home (tinglysing) is read from the public search at
+                  <a href="https://www.eiendomspriser.no" rel="noreferrer">1881 Eiendomspriser</a>, which lists
+                  houses, sections and co-op shares. Names of buyers and sellers are dropped when the data is read
+                  and are not in anything this page loads.
+                </dd>
+                <dt>Addresses</dt>
+                <dd>
+                  The address points, postcodes and the dwellings at each address are from the official address
+                  register, through <a href="https://ws.geonorge.no/adresser/v1/" rel="noreferrer">Geonorge’s address API</a>.
+                </dd>
+              </dl>
+            </div>
+            <div class="source-notes">
+              <p>
+                The figures are worked out for this page and are nobody’s official statistics. The rules, the checks
+                and the script are in the
+                <a href="https://github.com/andeplane/andeplane.github.io/tree/main/demos/oslo-stability" rel="noreferrer">source code</a>.
+              </p>
+            </div>
+          </section>
+
+          <section class="share" aria-labelledby="share-title">
+            <h2 id="share-title">Pass it on</h2>
+            <p id="share-text">The link holds what you see: the level, the years, the type and what is open.</p>
+            <div class="share-actions">
+              <button type="button" class="button" id="share-view" disabled>Share this view</button>
+            </div>
+          </section>
+
+          <div class="afterword" id="afterword">
+            <section class="more" aria-labelledby="more-title">
+              <h2 id="more-title">More to explore</h2>
+              <p>
+                I’m Anders Hafreager. This is a close-up of one city, next to
+                <a href="../world-statistics/">World Statistics</a>, which does the same for the whole world, one map
+                at a time. There are physics simulations, games and tools too.
+              </p>
+              <a class="button secondary more-link" href="/projects">
+                See my other projects
+                <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+                  <path d="M4 10h12m0 0l-4.5-4.5M16 10l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </a>
+            </section>
+
+            <footer class="credits" aria-labelledby="credits-title">
+              <p class="brand">How stable is a street?</p>
+              <p class="made-by">Made by <a href="/">Anders Hafreager</a></p>
+              <h2 id="credits-title">Data and credits</h2>
+              <ul>
+                <li>
+                  <b>The figures:</b> see “What this counts” and “Sources” above. No figure is shown for a single home,
+                  and none for a street, area or block with fewer than five counted homes.
+                </li>
+                <li>
+                  <b>Map:</b> drawn with <a href="https://leafletjs.com/" rel="noreferrer">Leaflet</a> (BSD 2-Clause).
+                  The background is © <a href="https://www.openstreetmap.org/copyright" rel="noreferrer">OpenStreetMap</a>
+                  contributors (ODbL) and is loaded from OpenStreetMap’s tile servers. Like any web server, they see
+                  the address your browser asks from and which part of the map you look at. The dots, the hexagons
+                  and the area names on top are drawn on your device.
+                </li>
+                <li>
+                  <b>Typefaces:</b> Gentium Book Plus by SIL International and Schibsted Grotesk by Schibsted (both SIL
+                  Open Font License 1.1). <b>Colours:</b> magma, by Stéfan van der Walt and Nathaniel Smith (CC0).
+                </li>
+                <li>
+                  <b>Usage statistics:</b> this page records anonymous usage statistics with
+                  <a href="https://mixpanel.com/" rel="noreferrer">Mixpanel</a>: when it is opened and for how long,
+                  which level, how many years and which type of home you choose, that a detail, the ranking or the
+                  share button was used, which links you follow and errors shown. The page’s own events never name a
+                  street, an area or a block, and what you type in the search box is never recorded. Mixpanel does
+                  get the page address with each event, and the address holds what is open, so it shows which
+                  street’s, area’s or block’s detail was open at the time. It also gets your browser and device
+                  type, the page you came from and, from your IP address, roughly where you are, and tells visits
+                  apart by a random ID kept in this browser. Nothing is recorded if your browser sends “Do Not Track”.
+                </li>
+              </ul>
+              <p>
+                <a href="https://github.com/andeplane/andeplane.github.io/tree/main/demos/oslo-stability" rel="noreferrer"
+                  >Source code, and how the figures are built</a
+                >
+              </p>
+            </footer>
+          </div>
+        </div>
+      </div>
+
+      <section class="stage" id="stage" aria-label="Map">
+        <div class="map" id="map">
+          <div class="map-view" id="map-view" role="application" aria-label="Map of Oslo" aria-describedby="map-hint"></div>
+          <p class="visually-hidden" id="map-hint">
+            Arrow keys move the map, plus and minus zoom. The ranking below the map gives the same numbers as a list.
+          </p>
+          <div class="map-status" id="map-status" role="status">
+            <p>Loading the streets…</p>
+          </div>
+          <div class="map-tip" id="map-tip" hidden></div>
+          <div class="zoom" role="group" aria-label="Map zoom">
+            <button type="button" id="zoom-in" aria-label="Zoom in">
+              <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M10 4v12M4 10h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+            </button>
+            <button type="button" id="zoom-out" aria-label="Zoom out">
+              <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M4 10h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+            </button>
+            <button type="button" id="zoom-reset" aria-label="Show everything covered">
+              <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+                <path d="M3 7V3h4M17 7V3h-4M3 13v4h4M17 13v4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <!-- Stacked, the legend is the caption under the map; wide, it floats on the map. -->
+        <div class="legend" id="legend">
+          <div class="legend-head">
+            <p class="legend-title" id="legend-title"></p>
+            <ul class="keys" id="legend-keys" aria-label="Other map colours"></ul>
+          </div>
+          <ol class="ramp" id="legend-ramp" aria-label="Colour classes, most stable first"></ol>
+          <p class="ramp-ends"><span>← stable</span><span class="ramp-unit" id="legend-unit"></span><span>turns over →</span></p>
+        </div>
+      </section>
+
+      <aside class="sheet" id="sheet" role="dialog" aria-modal="false" aria-labelledby="sheet-title" hidden></aside>
+      <p class="toast" id="toast" role="status" aria-live="polite"></p>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

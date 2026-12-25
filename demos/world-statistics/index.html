@@ -76,6 +76,41 @@
       <div class="gallery-sections" id="gallery-sections"></div>
       <div class="gallery-empty" id="gallery-empty" role="status" hidden></div>
 
+      <!-- Not a world map: a neighbouring page that looks at one city, street by street. -->
+      <section class="gallery-section closeups" aria-labelledby="closeups-title">
+        <div class="section-head">
+          <h2 id="closeups-title">Close-ups</h2>
+          <p>One place, in more detail than a world map can show.</p>
+        </div>
+        <ul class="cards" data-count="1">
+          <li>
+            <a class="stat-card" href="../oslo-stability/">
+              <span class="card-map is-picture">
+                <picture>
+                  <source srcset="closeup-oslo-dark.png" media="(prefers-color-scheme: dark)" />
+                  <img
+                    src="closeup-oslo-light.png"
+                    width="1240"
+                    height="585"
+                    loading="lazy"
+                    alt="A map of Oslo with every address a dot, coloured by how many homes in its neighbourhood changed hands in the last ten years"
+                  />
+                </picture>
+              </span>
+              <span class="card-text">
+                <span class="card-category">Close-up: Oslo</span>
+                <span class="card-title">How stable is a street?</span>
+                <span class="card-hook">How often homes change hands in Oslo, by neighbourhood, street and block.</span>
+                <span class="card-meta">
+                  <span>Latest registered transfer of each home</span>
+                  <span>Opens a page of its own, with its sources</span>
+                </span>
+              </span>
+            </a>
+          </li>
+        </ul>
+      </section>
+
       <div class="gallery-after" id="gallery-after"></div>
     </main>
 

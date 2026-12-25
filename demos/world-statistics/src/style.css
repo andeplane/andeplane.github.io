@@ -2948,6 +2948,20 @@ h2 {
   font-weight: 600;
 }
 
+/* A close-up is a page of its own, not a world map: its card shows a picture of it. */
+.card-map.is-picture {
+  background: none;
+  animation: none;
+  overflow: hidden;
+}
+
+.card-map.is-picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .gallery-empty {
   display: grid;
   gap: 12px;
