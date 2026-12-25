@@ -27,8 +27,8 @@ class Town:
     def __init__(self):
         self.places, self.units, self.listed = [], [], []
 
-    def at(self, street, nr, post="0999", lon=10.75, lat=59.95):
-        place = street, str(nr), post, lon, lat
+    def at(self, street, nr, area="Dalen", lon=10.75, lat=59.95):
+        place = street, str(nr), "0999", lon, lat, area
         if place not in self.places:
             self.places.append(place)
         return self.places.index(place)
@@ -51,7 +51,7 @@ class Town:
     def data(self, searched=None):
         names = sorted({place[0] for place in self.places})
         index = [names.index(name) for name in (searched or names)]
-        return {"meta": {"format": "oslo-transfers-v2", "generated": AS_OF,
+        return {"meta": {"format": "oslo-transfers-v3", "generated": AS_OF,
                          "scope": f"{len(index)} streets" if searched else "all Oslo"},
                 "streets": names, "searched": index,
                 "addresses": [[names.index(place[0]), *place[1:]] for place in self.places],
@@ -292,19 +292,20 @@ class Output(Case):
     def town(self):
         town = Town()
         for n in range(1, 13):
-            place = town.at("Åsveien", n, post="0999" if n < 9 else "0998", lon=10.75 + n * 1e-4)
+            place = town.at("Åsveien", n, area="Torshov rode 2" if n < 9 else "Torshov rode 11" if n < 11 else "Øvre Fossum", lon=10.75 + n * 1e-4)
             town.dwell(place, n, HOUSE)
             town.sold(place, n, ago(n, 3))
         town.co_op("Dalen", 50, dwellings=6, listed=6)
         return town
 
-    def test_points_and_their_postcodes(self):
+    def test_points_and_their_areas(self):
         output = self.build(self.town())
         street = self.street(output, "Åsveien")
-        self.assertEqual((street["area"], street["pa"]), (["0999", "0998"], "000011000011"))
+        self.assertEqual((street["area"], street["pa"]), (["torshov", "oevre-fossum"], "000001000001"))
         self.assertEqual(street["p"][:6], [20, 0, 20, 0, 20, 0])  # numbers 2, 4, 6
         self.assertNotIn("pa", self.street(output, "Dalen"))
-        self.assertEqual({area["id"]: area["n"] for area in output["areas"]}, {"0998": 4, "0999": 14})
+        self.assertEqual({area["name"]: area["n"] for area in output["areas"]},
+                         {"Dalen": 6, "Torshov": 10, "Øvre Fossum": 2})
 
     def test_no_date_but_the_datas_own(self):
         text = b.encode(self.build(self.town())).decode()
@@ -352,6 +353,12 @@ class Parts(unittest.TestCase):
 
     def test_delta_encoding(self):
         self.assertEqual(b.delta_encode([(5, -3), (7, -3), (0, 0)]), [5, -3, 2, 0, -7, 3])
+
+    def test_area_names(self):
+        for name, area in (("Torshov rode 12", "Torshov"), ("Åsen Rode 9", "Åsen"), ("Sentrum 2 - Rode 10", "Sentrum"),
+                           ("Ensjø nord", "Ensjø nord"), ("østre Høybråten", "Østre Høybråten"),
+                           ("St.Hanshaugen rode 1", "St. Hanshaugen")):
+            self.assertEqual(b.area_name(name), area)
 
     def test_natural_order(self):
         self.assertEqual(sorted(["10", "2B", "2", "2A", ""], key=b.natural_key), ["", "2", "2A", "2B", "10"])

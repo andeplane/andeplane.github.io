@@ -15,7 +15,7 @@ python3 -m unittest discover -s tools                                   # tests,
 
 | Fact | Publisher | Address |
 |---|---|---|
-| Every dwelling: address, position, postcode, property and section number | Kartverket, Matrikkelen – Adresse Leilighetsnivå, 24 December 2026, CC BY 4.0 | https://nedlasting.geonorge.no/geonorge/Basisdata/MatrikkelenAdresseLeilighetsniva/ |
+| Every dwelling: address, position, basic statistical area, property and section number | Kartverket, Matrikkelen – Adresse Leilighetsnivå, 24 December 2026, CC BY 4.0 | https://nedlasting.geonorge.no/geonorge/Basisdata/MatrikkelenAdresseLeilighetsniva/ |
 | Every building and its type | Kartverket, Matrikkelen – Bygningspunkt, 24 December 2026, CC BY 4.0 | https://nedlasting.geonorge.no/geonorge/Basisdata/MatrikkelenBygning/ |
 | Latest registered transfer of each home, co-op shares included | 1881 Eiendomspriser, which says its "Dato solgt" is the registration date | https://www.eiendomspriser.no |
 
@@ -114,8 +114,14 @@ are mainly offices count if 1881 has them as dwellings.
 
 ## Areas, points and hexagons
 
-Areas are postcodes. A street that spans several has `pa`: for each point, one digit (0–9, then a–z) that
-says which of the street's postcodes it is in. Points are the addresses with a dwelling.
+Areas are Statistics Norway's basic statistical areas (grunnkretser), as named in Kartverket's address
+file. The inner city's are numbered pieces, such as "Torshov rode 1" to "Torshov rode 12"; pieces with the
+same name before "rode" are joined, and "Sentrum 1", "2" and "3" with them. Other names are kept, also
+those with a compass point, such as "Ensjø nord". The 590 with street addresses become 389 areas with dwellings. Every address has one, so
+every home is placed. In 22 areas there are fewer than five homes, and so no figure.
+
+A street that spans several areas has `pa`: for each point, one digit (0–9, then a–z) that says which of
+the areas in the street's `area` it is in. Points are the addresses with a dwelling.
 
 Hexagons measure 75 m from centre to corner, with corners to the north and south, laid out from the fixed
 point 59.95° N, 10.75° E in a flat local projection (1° east = 55,880 m, 1° north = 111,412 m).

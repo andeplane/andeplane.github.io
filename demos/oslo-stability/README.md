@@ -45,7 +45,8 @@ level add an entry to the history; the other controls rewrite the current one.
 
 `public/data/oslo.json` covers all of Oslo as of 25 December 2026. It is built from what `collect_oslo.py`
 in the owner's `andeplane/taasen` repository collects: every dwelling, from Kartverket, and every home's
-latest registered transfer, from 1881.
+latest registered transfer, from 1881. The areas are Kartverket's basic statistical areas (grunnkretser), with
+the numbered pieces of the inner city joined.
 
 ```bash
 python3 tools/build_data.py /path/to/taasen/oslo/oslo_transfers.json

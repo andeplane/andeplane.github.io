@@ -85,8 +85,8 @@ def natural_key(value):
 
 def read(path):
     data = json.loads(path.read_text(encoding="utf-8"))
-    if data["meta"].get("format") != "oslo-transfers-v2":
-        raise ValueError(f"{path}: not an oslo-transfers-v2 file")
+    if data["meta"].get("format") != "oslo-transfers-v3":
+        raise ValueError(f"{path}: not an oslo-transfers-v3 file")
     return data
 
 
@@ -367,6 +367,16 @@ def slug(name):
     return re.sub(r"[^a-z0-9]+", "-", text).strip("-")
 
 
+def unique_ids(names):
+    """{name: id}, with -2 and so on for names that come out alike."""
+    out, used = {}, Counter()
+    for name in names:
+        base = slug(name)
+        used[base] += 1
+        out[name] = base if used[base] == 1 else f"{base}-{used[base]}"
+    return out
+
+
 def street_order(name):
     """Norwegian alphabetical order."""
     return name.casefold().replace("æ", "{").replace("ø", "|").replace("å", "}"), name
@@ -397,6 +407,17 @@ def figures(homes, as_of):
     return out
 
 
+def area_name(name):
+    """The neighbourhood a basic statistical area belongs to.
+
+    The inner city is cut into numbered pieces, "Torshov rode 5" or "Sentrum 2 - Rode 10". They
+    are joined into Torshov and Sentrum. Other names stand as they are.
+    """
+    name = re.sub(r"( \d+ -)? rode \d+$", "", name, flags=re.IGNORECASE)
+    name = name.replace("St.H", "St. H")
+    return name[:1].upper() + name[1:]
+
+
 def commonest(counter):
     return [name for name, _ in sorted(counter.items(),
                                        key=lambda item: (-item[1], street_order(item[0])))][:3]
@@ -408,42 +429,41 @@ def build(data):
     # Points are the addresses with a dwelling, in the streets that were searched.
     dwelt = {home[0] for home in homes} | {row[0] for row in data["units"] if TYPE_OF_BUILDING.get(row[5])}
     searched = set(data["searched"])
-    addresses = {index: {"street": names[street], "nr": nr, "post": post, "lon": lon, "lat": lat}
-                 for index, (street, nr, post, lon, lat) in enumerate(data["addresses"])
+    addresses = {index: {"street": names[street], "nr": nr, "area": area_name(area), "lon": lon, "lat": lat}
+                 for index, (street, nr, _, lon, lat, area) in enumerate(data["addresses"])
                  if index in dwelt and street in searched}
 
     by_street, by_area, by_block = defaultdict(list), defaultdict(list), defaultdict(list)
-    street_rows, area_rows, block_streets = defaultdict(list), defaultdict(Counter), defaultdict(Counter)
+    street_rows, area_rows, block_streets = defaultdict(list), Counter(), defaultdict(Counter)
     for row in addresses.values():
         row["hex"] = hexagon(*metres(row))
         street_rows[row["street"]].append(row)
-        area_rows[row["post"]][row["street"]] += 1
+        area_rows[row["area"]] += 1
         block_streets[row["hex"]][row["street"]] += 1
     for home in homes:
         row = addresses[home[0]]
         by_street[row["street"]].append(home)
-        by_area[row["post"]].append(home)
+        by_area[row["area"]].append(home)
         by_block[row["hex"]].append(home)
 
-    streets, used = [], Counter()
-    for name in sorted(street_rows, key=street_order):
-        rows = sorted(street_rows[name], key=lambda row: (natural_key(row["nr"]), row["post"]))
+    area_ids = unique_ids(sorted(area_rows, key=street_order))
+    street_ids = unique_ids(sorted(street_rows, key=street_order))
+    streets = []
+    for name, street_id in street_ids.items():
+        rows = sorted(street_rows[name], key=lambda row: (natural_key(row["nr"]), row["area"]))
         rows.sort(key=lambda row: int(re.match(r"\d*", row["nr"])[0] or 0) % 2)  # one side, then the other
-        base = slug(name)
-        used[base] += 1
-        posts = Counter(row["post"] for row in rows)
-        area = sorted(posts, key=lambda post: (-posts[post], post))
+        count = Counter(row["area"] for row in rows)
+        area = sorted(count, key=lambda one: (-count[one], one))
         street = {
-            "id": base if used[base] == 1 else f"{base}-{used[base]}", "name": name, "area": area,
+            "id": street_id, "name": name, "area": [area_ids[one] for one in area],
             **figures(by_street[name], as_of), "addr": len(rows),
             "p": delta_encode([to_units(row["lon"], row["lat"]) for row in rows]),
         }
         if len(area) > 1:  # which of them each point is in, one digit (0-9, a-z) a point
-            street["pa"] = "".join(DIGITS[area.index(row["post"])] for row in rows)
+            street["pa"] = "".join(DIGITS[area.index(row["area"])] for row in rows)
         streets.append(street)
-    areas = [{"id": post, "name": post, "around": commonest(area_rows[post]),
-              **figures(by_area[post], as_of), "addr": sum(area_rows[post].values())}
-             for post in sorted(area_rows)]
+    areas = [{"id": area_id, "name": name, **figures(by_area[name], as_of), "addr": area_rows[name]}
+             for name, area_id in area_ids.items()]
     blocks = []
     for q, r in sorted(by_block):
         if len(by_block[q, r]) < MIN_HOMES:

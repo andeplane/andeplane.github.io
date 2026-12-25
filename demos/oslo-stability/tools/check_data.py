@@ -24,6 +24,16 @@ def need(condition, message):
         raise SystemExit(f"DISAGREES: {message}")
 
 
+def neighbourhood(name):
+    """Basic statistical area without its number: "Sentrum 2 - Rode 10" is in Sentrum."""
+    words = name.replace("St.H", "St. H").split()
+    if len(words) > 2 and words[-1].isdigit() and words[-2].lower() == "rode":
+        words = words[:-2]
+        if words[-1] == "-":
+            words = words[:-2]
+    return " ".join([words[0][0].upper() + words[0][1:], *words[1:]])
+
+
 def building(code):
     for first, last, kind in ((111, 113, "house"), (121, 124, "semi"), (131, 136, "row"), (141, 146, "flat")):
         if first <= code <= last:
@@ -244,11 +254,12 @@ def main():
 
     names, searched = raw["streets"], set(raw["searched"])
     inhabited = {unit[0] for unit in raw["units"] if building(unit[5])} | {home[0] for home in homes}
-    places = {n: (names[row[0]], row[2], row[3], row[4]) for n, row in enumerate(raw["addresses"])
+    places = {n: (names[row[0]], neighbourhood(row[5]), row[3], row[4]) for n, row in enumerate(raw["addresses"])
               if n in inhabited and row[0] in searched}
     need(cover["addresses"] == len(places), "addresses")
     need(cover["streets"] == len(data["streets"]) == len({p[0] for p in places.values()}), "streets")
     lon0, lat0 = data["origin"]
+    area_name = {area["id"]: area["name"] for area in data["areas"]}
     for layer, column in (("streets", 0), ("areas", 1)):
         rows, members = {}, {}
         for place in places.values():
@@ -261,16 +272,16 @@ def main():
             check_unit(name, unit, members.get(name, []))
             need(unit["addr"] == len(mine), f"{name}: addresses")
             if layer == "streets":
-                need(set(unit["area"]) == {place[1] for place in mine}, f"{name}: area")
+                need({area_name[area] for area in unit["area"]} == {place[1] for place in mine}, f"{name}: area")
                 x = y = 0
                 points = []
                 codes = unit.get("pa") or "0" * unit["addr"]
                 need(len(unit["p"]) == 2 * unit["addr"] == 2 * len(codes), f"{name}: number of points")
                 for n, code in enumerate(codes):
                     x, y = x + unit["p"][2 * n], y + unit["p"][2 * n + 1]
-                    points.append((unit["area"][int(code, 36)], x, y))
-                need(sorted(points) == sorted((post, round((lon - lon0) / 1e-5), round((lat - lat0) / 1e-5))
-                                              for _, post, lon, lat in mine), f"{name}: points")
+                    points.append((area_name[unit["area"][int(code, 36)]], x, y))
+                need(sorted(points) == sorted((area, round((lon - lon0) / 1e-5), round((lat - lat0) / 1e-5))
+                                              for _, area, lon, lat in mine), f"{name}: points")
 
     # Hexagons: a home belongs to the nearest centre of the whole lattice.
     mx, my, r = data["hex"]["mx"], data["hex"]["my"], data["hex"]["r"]
@@ -296,7 +307,7 @@ def main():
         "asOf", "coverage", "scope", "streets", "addresses", "homes", "kinds", "own", "section", "share",
         "excluded", "oneOwner", "undated", "together", "second", "unclear", "business", "sharedLiving", "notSearched",
         "origin", "hex", "r", "mx", "my", "types", "all", "areas", "blocks", "h", "o", "ot", "new", "n", "t",
-        "house", "semi", "row", "flat", "id", "name", "around", "addr", "area", "p", "pa", "c"},
+        "house", "semi", "row", "flat", "id", "name", "addr", "area", "p", "pa", "c"},
         "an unknown key in the output")
     print(f"recount agrees: {len(homes)} homes, {len(places)} addresses, "
           f"{len(data['streets'])} streets, {len(data['areas'])} areas, {len(data['blocks'])} blocks")
