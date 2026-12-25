@@ -82,9 +82,10 @@ export function formatShare(share: number): string {
 /**
  * The median in words. The file gives whole years, so the median is placed inside a year
  * by interpolation and can be some months off: it is told in whole years, with "about".
+ * Where only a lower bound is known it is "more than".
  */
 export function formatMedian(value: Median): string {
-  if (value.open) return `${value.years} years or more`;
+  if (value.open) return `more than ${value.years} years`;
   const rounded = Math.round(value.years);
   if (rounded < 1) return 'less than a year';
   return `about ${rounded} ${rounded === 1 ? 'year' : 'years'}`;
@@ -93,7 +94,7 @@ export function formatMedian(value: Median): string {
 /** "Half of the homes last changed hands about 18 years ago or longer." */
 export function medianSentence(value: Median, type: TypeFilter): string {
   const half = `Half of the ${homesNoun(type)} last changed hands`;
-  if (value.open) return `${half} ${value.years} years ago or longer.`;
+  if (value.open) return `${half} ${formatMedian(value)} ago.`;
   if (Math.round(value.years) < 1) return `${half} less than a year ago.`;
   return `${half} ${formatMedian(value)} ago or longer.`;
 }
@@ -146,35 +147,25 @@ export function scopeText(coverage: Coverage): string {
 export interface ExclusionLine {
   readonly count: number;
   readonly what: string;
-  readonly why: string;
 }
+
+/** What each of the file's reasons for leaving a dwelling out means. */
+const EXCLUSION_WORDS: Readonly<Record<string, string>> = {
+  oneOwner: 'in buildings with three or more dwellings under one title: rented and municipal blocks, and flats owned through shares in a company (aksjeleiligheter). There is one owner on paper, so no home there has a transfer of its own',
+  undated: 'that are homes of their own but have no transfer in the source',
+  second: 'that are the second dwelling of a home, such as a basement flat. The home is counted once',
+  unclear: 'in housing co-ops where shares and sections cannot be told apart',
+  business: 'that the source lists as a shop, an office or a workshop',
+  sharedLiving: 'in student housing, care homes and the like',
+  notSearched: 'in streets the source has not been read for yet, or gives no complete list for',
+};
 
 /** What was left out, largest group first, with the counts the file gives. Groups of zero are not listed. */
 export function exclusions(coverage: Coverage): ExclusionLine[] {
-  const { sectioned, shared, type, undated } = coverage.excluded;
-  const lines: ExclusionLine[] = [
-    {
-      count: sectioned,
-      what: 'in sectioned buildings without a date for each home',
-      why: 'The one date there is the latest sale of any section, so a single sale would make the whole building look newly sold.',
-    },
-    {
-      count: shared,
-      what: 'sharing one property with other addresses',
-      why: 'These are mostly housing co-ops (borettslag) and blocks with one owner. A co-op flat changes hands as a share in the co-op, and those transfers are not in the source used here.',
-    },
-    {
-      count: type,
-      what: 'that are not homes, or whose type is not known',
-      why: '',
-    },
-    {
-      count: undated,
-      what: 'with no registered transfer date',
-      why: '',
-    },
-  ];
-  return lines.filter((line) => line.count > 0).sort((a, b) => b.count - a.count);
+  return Object.entries(coverage.excluded)
+    .filter(([, count]) => count > 0)
+    .map(([name, count]) => ({ count, what: EXCLUSION_WORDS[name] ?? `left out as “${name}”` }))
+    .sort((a, b) => b.count - a.count);
 }
 
 /** A list in words: "A", "A and B", "A, B and C". */

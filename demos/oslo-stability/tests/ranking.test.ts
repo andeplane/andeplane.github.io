@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { unitsOf } from '../src/core/data.ts';
-import { DEFAULT_MIN, LOW_MIN, ends, fold, leftOut, rank, search, searchIndex } from '../src/core/ranking.ts';
-import { firstEdition, sample, sampleRaw } from './fixtures.ts';
+import { LOW_MIN, MINS, ends, fold, leftOut, rank, search, searchIndex } from '../src/core/ranking.ts';
+
+/** The tests rank from ten homes, one of the three settings. */
+const DEFAULT_MIN = 10;
+import { sample, sampleRaw } from './fixtures.ts';
 import { readDataset } from '../src/core/data.ts';
 
 /** Streets made for the purpose: `[name, changed within 10 years, homes]`. */
@@ -56,6 +58,10 @@ test('very small streets are skipped unless the minimum is lowered to 5, and nev
   assert.deepEqual(rank(list, 'all', 10, LOW_MIN, 'stable').map((row) => row.reading.n), [9, 10, 5]);
   // No figure at all for fewer than five: nothing to rank, whatever the minimum.
   assert.equal(rank(list, 'all', 10, 1, 'stable').length, 3);
+});
+
+test('the ranking has three settings for its smallest unit', () => {
+  assert.deepEqual([...MINS], [30, 10, 5]);
 });
 
 test('the years change the order', () => {
@@ -115,15 +121,4 @@ test('what the ranking leaves out is counted', () => {
   assert.deepEqual(leftOut(data, 'streets', 'all', 11), { tooSmall: 1, noFigure: 1 });
   assert.deepEqual(leftOut(data, 'streets', 'house', 10), { tooSmall: 1, noFigure: 2 });
   assert.deepEqual(leftOut(data, 'blocks', 'all', 10), { tooSmall: 2, noFigure: 0 });
-});
-
-test('in the shipped first edition, Staudeveien and Åmotveien are near the stable end and Lersolveien near the other', (t) => {
-  const data = firstEdition();
-  if (!data) return t.skip('public/data/oslo.json is missing or is a later edition');
-  const rows = rank(unitsOf(data, 'streets'), 'all', 10, DEFAULT_MIN, 'stable');
-  const place = (id: string) => rows.find((row) => row.unit.id === id)!.place;
-  assert.ok(place('staudeveien') < place('aamotveien'));
-  assert.ok(place('aamotveien') < place('lersolveien'));
-  for (const row of rows) assert.ok(row.reading.n >= DEFAULT_MIN);
-  assert.ok(rank(unitsOf(data, 'streets'), 'all', 10, LOW_MIN, 'stable').length > rows.length);
 });

@@ -24,7 +24,7 @@ for (const run of runs) {
     const page = await context.newPage();
     const client = await context.newCDPSession(page);
     await client.send('Emulation.setCPUThrottlingRate', { rate: run.throttle });
-    await page.route(/basemaps\.cartocdn\.com/, (route) => route.abort());
+    await page.route(/tile\.openstreetmap\.org/, (route) => route.abort());
     await page.route(/data\/oslo\.json/, (route) => route.fulfill({ path: dataFile, contentType: 'application/json' }));
     const started = Date.now();
     await page.goto(`${base}?level=${level}`, { waitUntil: 'commit' });

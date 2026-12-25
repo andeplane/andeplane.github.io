@@ -8,9 +8,9 @@
  * zooms with the map without being redrawn for every frame; a redraw paints only the
  * streets in view, batched by colour, which keeps a hundred thousand points quick.
  *
- * The background tiles are CARTO's raster tiles of OpenStreetMap, as in the owner's
- * Tåsen map. The map is made to read without them too (labels and the dots themselves
- * show the streets), because tiles can fail and are an extra, not the data.
+ * The background is OpenStreetMap's tiles. The map is made to read without them too (the
+ * page writes street names itself until a tile has arrived), because tiles can fail and
+ * are an extra, not the data.
  */
 import L from 'leaflet';
 import { type Dataset, type Level, POINT_UNIT, type Unit } from '../core/data.ts';
@@ -20,12 +20,14 @@ import { MAP_PALETTES, type MapPalette, type ThemeName, classColor } from '../co
 /** What the map is asked to show. */
 export interface Paint {
   readonly level: Level;
-  /** Colour class per street: 0…5, or -1 for no figure. On the Areas level, the class of the street's postcode. */
-  readonly streetClass: Int8Array;
+  /** Colour class per run of points (one street within one postcode): 0…5, or -1 for no figure. */
+  readonly runClass: Int8Array;
   /** Colour class per block. */
   readonly blockClass: Int8Array;
-  /** The streets of what is selected (one street, or every street of an area); null for none. */
-  readonly selectedStreets: ReadonlySet<number> | null;
+  /** The runs of what is selected (those of one street, or of one postcode); null for none. */
+  readonly selectedRuns: ReadonlySet<number> | null;
+  /** The street whose name is always written; -1 for none. */
+  readonly selectedStreet: number;
   /** The index of the selected block, or -1. */
   readonly selectedBlock: number;
   /** Labels of the Areas level: where each postcode's name goes. */
@@ -42,7 +44,7 @@ export interface AreaLabel {
 }
 
 /** What a tap or the pointer found. */
-export type Hit = { readonly kind: 'street'; readonly street: number } | { readonly kind: 'block'; readonly block: number };
+export type Hit = { readonly kind: 'point'; readonly street: number; readonly run: number } | { readonly kind: 'block'; readonly block: number };
 
 export interface MapHandlers {
   /** A tap on the map: on something, or on nothing (null). */
@@ -59,13 +61,15 @@ export interface Insets {
   readonly left: number;
 }
 
-const TILES: Readonly<Record<ThemeName, string>> = {
-  light: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
-  dark: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-};
+/**
+ * OpenStreetMap's own tiles. One style for both themes: style.css greys it down on the
+ * light page and turns it dark on the dark one. (CARTO's light and dark tiles, which the
+ * owner's Tåsen map uses, answered every request with an "API key required" picture when
+ * this was built, so they are not used here.)
+ */
+const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 
-const ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright" rel="noreferrer">OpenStreetMap</a> contributors, &copy; <a href="https://carto.com/attributions" rel="noreferrer">CARTO</a>';
+const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright" rel="noreferrer">OpenStreetMap</a> contributors';
 
 const MIN_ZOOM = 9;
 const MAX_ZOOM = 19;
@@ -94,13 +98,15 @@ export class MapView {
   private readonly tip: HTMLElement;
   private readonly renderer: RendererInternals;
   private tiles: L.TileLayer | null = null;
+  /** True once a background tile has arrived: its street names then stand in for the page's own. */
+  private tilesShown = false;
   private theme: ThemeName;
   private palette: MapPalette;
   private paint: Paint | null = null;
-  /** Streets by colour class: index 0 holds the streets without a figure, 1…6 the classes. */
+  /** Runs by colour class: index 0 holds those without a figure, 1…6 the classes. */
   private byClass: number[][] = [];
-  /** The box around each street's points, as offsets: minX, minY, maxX, maxY. */
-  private readonly streetBox: Float32Array;
+  /** The box around each run's points, as offsets: minX, minY, maxX, maxY. */
+  private readonly runBox: Float32Array;
   /** The point each street's name is written at. */
   private readonly streetAnchor: Uint32Array;
   /** The corners of each block, as offsets: 12 numbers a block. */
@@ -121,18 +127,18 @@ export class MapView {
     this.theme = theme;
     this.palette = MAP_PALETTES[theme];
 
-    const count = data.streets.length;
-    this.streetBox = new Float32Array(count * 4);
-    this.streetAnchor = new Uint32Array(count);
+    this.runBox = new Float32Array(data.runs.length * 4);
+    this.streetAnchor = new Uint32Array(data.streets.length);
     const { xy } = projected;
-    for (const [s, street] of data.streets.entries()) {
+    const largest = new Uint32Array(data.streets.length);
+    for (const [r, run] of data.runs.entries()) {
       let minX = Infinity;
       let minY = Infinity;
       let maxX = -Infinity;
       let maxY = -Infinity;
       let sumX = 0;
       let sumY = 0;
-      for (let i = street.first; i < street.first + street.count; i++) {
+      for (let i = run.first; i < run.first + run.count; i++) {
         const x = xy[2 * i]!;
         const y = xy[2 * i + 1]!;
         if (x < minX) minX = x;
@@ -142,20 +148,22 @@ export class MapView {
         sumX += x;
         sumY += y;
       }
-      this.streetBox.set([minX, minY, maxX, maxY], s * 4);
-      // The name goes at the address nearest the middle of the street, so it sits on the street.
-      const cx = sumX / Math.max(1, street.count);
-      const cy = sumY / Math.max(1, street.count);
-      let best = street.first;
+      this.runBox.set([minX, minY, maxX, maxY], r * 4);
+      if (run.count <= largest[run.street]!) continue;
+      largest[run.street] = run.count;
+      // The name goes at the address nearest the middle of the street's longest stretch, so it sits on the street.
+      const cx = sumX / run.count;
+      const cy = sumY / run.count;
+      let best = run.first;
       let bestDistance = Infinity;
-      for (let i = street.first; i < street.first + street.count; i++) {
+      for (let i = run.first; i < run.first + run.count; i++) {
         const distance = (xy[2 * i]! - cx) ** 2 + (xy[2 * i + 1]! - cy) ** 2;
         if (distance < bestDistance) {
           bestDistance = distance;
           best = i;
         }
       }
-      this.streetAnchor[s] = best;
+      this.streetAnchor[run.street] = best;
     }
     this.blockCorners = new Float32Array(data.blocks.length * 12);
     for (const [b, block] of data.blocks.entries()) {
@@ -234,7 +242,8 @@ export class MapView {
       const dy = hex.r / hex.my / POINT_UNIT;
       return L.latLngBounds(toLatLng(unit.cx - dx, unit.cy - dy), toLatLng(unit.cx + dx, unit.cy + dy));
     }
-    const members = level === 'streets' ? streets.filter((street) => street.id === unit.id) : streets.filter((street) => street.area[0] === unit.id);
+    const street = level === 'streets' ? streets.indexOf(unit as (typeof streets)[number]) : -1;
+    const members = this.data.runs.filter((run) => (level === 'streets' ? run.street === street : run.area === unit.id));
     let bounds: L.LatLngBounds | null = null;
     for (const street of members) {
       for (let i = street.first; i < street.first + street.count; i++) {
@@ -281,20 +290,24 @@ export class MapView {
     if (theme === this.theme) return;
     this.theme = theme;
     this.palette = MAP_PALETTES[theme];
-    this.setTiles();
     this.redraw();
   }
 
   private setTiles(): void {
     this.tiles?.remove();
-    this.tiles = L.tileLayer(TILES[this.theme], { maxZoom: MAX_ZOOM, subdomains: 'abcd', attribution: '' });
+    this.tiles = L.tileLayer(TILES, { maxZoom: MAX_ZOOM, attribution: '' });
+    this.tiles.once('tileload', () => {
+      if (this.tilesShown) return;
+      this.tilesShown = true;
+      if (this.paint) this.redraw();
+    });
     this.tiles.addTo(this.map);
   }
 
   setPaint(paint: Paint): void {
     this.paint = paint;
     this.byClass = Array.from({ length: 7 }, () => []);
-    for (let s = 0; s < paint.streetClass.length; s++) this.byClass[paint.streetClass[s]! + 1]!.push(s);
+    for (let r = 0; r < paint.runClass.length; r++) this.byClass[paint.runClass[r]! + 1]!.push(r);
     this.redraw();
   }
 
@@ -367,17 +380,17 @@ export class MapView {
     const x1 = (bounds.max!.x - ox) / scale + margin;
     const y0 = (bounds.min!.y - oy) / scale - margin;
     const y1 = (bounds.max!.y - oy) / scale + margin;
-    const box = this.streetBox;
-    const streets = data.streets;
+    const box = this.runBox;
+    const runs = data.runs;
     const inView = (s: number) => box[4 * s]! <= x1 && box[4 * s + 2]! >= x0 && box[4 * s + 1]! <= y1 && box[4 * s + 3]! >= y0;
     // Small dots are squares, which are much cheaper, once there are many of them on screen.
     let inSight = 0;
-    if (r >= 1.5 && r < 2.2) for (let s = 0; s < streets.length; s++) if (inView(s)) inSight += streets[s]!.count;
+    if (r >= 1.5 && r < 2.2) for (let s = 0; s < runs.length; s++) if (inView(s)) inSight += runs[s]!.count;
     const square = r < 1.5 || (r < 2.2 && inSight > 25_000);
     const TAU = Math.PI * 2;
 
     const trace = (s: number, radius: number) => {
-      const street = streets[s]!;
+      const street = runs[s]!;
       const end = 2 * (street.first + street.count);
       if (square) {
         const side = Math.max(1.5, radius * 2);
@@ -392,7 +405,7 @@ export class MapView {
       }
     };
 
-    const selected = paint.selectedStreets;
+    const selected = paint.selectedRuns;
     const blocksLevel = paint.level === 'blocks';
     ctx.lineJoin = 'round';
 
@@ -400,7 +413,7 @@ export class MapView {
       // The addresses, as the ground the hexagons lie on.
       ctx.fillStyle = palette.ground;
       ctx.beginPath();
-      for (let s = 0; s < streets.length; s++) if (inView(s)) trace(s, Math.max(1, r * 0.7));
+      for (let s = 0; s < runs.length; s++) if (inView(s)) trace(s, Math.max(1, r * 0.7));
       ctx.fill();
       const corners = this.blockCorners;
       const hexPath = (b: number) => {
@@ -496,7 +509,7 @@ export class MapView {
           if (!inView(s)) continue;
           ctx.beginPath();
           trace(s, big);
-          ctx.fillStyle = classColor(paint.streetClass[s]!, palette);
+          ctx.fillStyle = classColor(paint.runClass[s]!, palette);
           ctx.fill();
         }
       }
@@ -536,21 +549,26 @@ export class MapView {
         labels.push({ text: label.text, x: ox + x * scale, y: oy + y * scale + 4, font, weight: label.weight, always: label.selected });
       }
     }
-    // Street names: from the zoom where a street is long enough on screen to carry one.
-    const selected = paint.selectedStreets;
-    const showStreets = zoom >= (paint.level === 'areas' ? 15.5 : 14.5);
+    // Street names: the selected street always; the others only where the background brings none of its own.
+    const showStreets = !this.tilesShown && zoom >= (paint.level === 'areas' ? 15.5 : 14.5);
     const font = `600 ${zoom >= 16.5 ? 13 : 12}px ${family}`;
-    if (showStreets || (selected && paint.level === 'streets')) {
-      const box = this.streetBox;
-      for (const [s, street] of data.streets.entries()) {
-        const isSelected = paint.level === 'streets' && selected?.has(s) === true;
-        if (!showStreets && !isSelected) continue;
-        if (!(box[4 * s]! <= x1 && box[4 * s + 2]! >= x0 && box[4 * s + 1]! <= y1 && box[4 * s + 3]! >= y0)) continue;
-        const anchor = this.streetAnchor[s]!;
-        const x = projected.xy[2 * anchor]!;
-        const y = projected.xy[2 * anchor + 1]!;
-        if (x < x0 || x > x1 || y < y0 || y > y1) continue;
-        labels.push({ text: street.name, x: ox + x * scale, y: oy + y * scale - r - 5, font, weight: street.count, always: isSelected });
+    const name = (s: number, always: boolean) => {
+      const street = data.streets[s]!;
+      const anchor = this.streetAnchor[s]!;
+      const x = projected.xy[2 * anchor]!;
+      const y = projected.xy[2 * anchor + 1]!;
+      if (x < x0 || x > x1 || y < y0 || y > y1) return;
+      labels.push({ text: street.name, x: ox + x * scale, y: oy + y * scale - r - 5, font, weight: street.count, always });
+    };
+    if (paint.selectedStreet >= 0) name(paint.selectedStreet, true);
+    if (showStreets) {
+      const box = this.runBox;
+      let last = -1;
+      for (const [k, run] of data.runs.entries()) {
+        if (run.street === last || run.street === paint.selectedStreet) continue;
+        if (!(box[4 * k]! <= x1 && box[4 * k + 2]! >= x0 && box[4 * k + 1]! <= y1 && box[4 * k + 3]! >= y0)) continue;
+        last = run.street;
+        name(run.street, false);
       }
     }
     if (labels.length === 0) return;
@@ -593,7 +611,7 @@ export class MapView {
     const scale = 256 * 2 ** this.map.getZoom();
     const reach = Math.max(REACH, this.radius(this.map.getZoom(), paint.level) + 8) / scale;
     const point = nearestPoint(this.grid, projected.xy, mercatorX(latlng.lng) - projected.originX, mercatorY(latlng.lat) - projected.originY, reach);
-    return point < 0 ? null : { kind: 'street', street: data.pointStreet[point]! };
+    return point < 0 ? null : { kind: 'point', street: data.pointStreet[point]!, run: data.pointRun[point]! };
   }
 
   private hover(event: L.LeafletMouseEvent): void {

@@ -3,11 +3,11 @@
  * browser's back and forward buttons work. DOM-free: callers pass `location.search` in
  * and get a query string back.
  *
- *     ?level=streets&years=10&type=all&sort=stable&sel=aamotveien
+ *     ?level=streets&years=10&type=all&sort=stable&min=30&sel=aamotveien
  */
 import { type Dataset, HOME_TYPES, LEVELS, type Level, type TypeFilter, findUnit } from './data.ts';
 import { DEFAULT_YEARS, MAX_YEARS, MIN_YEARS } from './measure.ts';
-import { DEFAULT_MIN, LOW_MIN, type MinHomes, SORTS, type Sort } from './ranking.ts';
+import { DEFAULT_MIN, MINS, type MinHomes, SORTS, type Sort } from './ranking.ts';
 
 export interface ViewState {
   readonly level: Level;
@@ -22,7 +22,8 @@ export interface ViewState {
 }
 
 export const DEFAULT_STATE: ViewState = {
-  level: 'streets',
+  // The whole city opens by postcode: at that scale areas read, and single streets do not.
+  level: 'areas',
   years: DEFAULT_YEARS,
   type: 'all',
   sel: null,
@@ -52,9 +53,8 @@ export function parseQuery(search: string): RequestedState {
   if (type) out.type = type;
   const sort = oneOf(SORTS, params.get('sort'));
   if (sort) out.sort = sort;
-  const min = params.get('min')?.trim();
-  if (min === String(LOW_MIN)) out.min = LOW_MIN;
-  else if (min === String(DEFAULT_MIN)) out.min = DEFAULT_MIN;
+  const min = MINS.find((value) => String(value) === params.get('min')?.trim());
+  if (min) out.min = min;
   const sel = params.get('sel')?.trim();
   if (sel && sel.length <= 80) out.sel = sel;
   return out;
@@ -67,7 +67,7 @@ export function toQuery(state: ViewState): string {
   params.set('years', String(state.years));
   params.set('type', state.type);
   params.set('sort', state.sort);
-  if (state.min !== DEFAULT_MIN) params.set('min', String(state.min));
+  params.set('min', String(state.min));
   if (state.sel) params.set('sel', state.sel);
   return `?${params.toString()}`;
 }

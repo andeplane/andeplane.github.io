@@ -4,7 +4,7 @@
  * chart of when its homes last changed hands, what is around it, and how much one home
  * weighs in it.
  */
-import { type Dataset, type Level, MIN_HOMES, type Street, type TypeFilter, type Unit, histogramFor } from '../core/data.ts';
+import { type Dataset, type Level, MIN_HOMES, REGISTER_START, type Street, type TypeFilter, type Unit, tallyFor } from '../core/data.ts';
 import { nearestStreets } from '../core/geo.ts';
 import { bars, median } from '../core/measure.ts';
 import type { Row } from '../core/ranking.ts';
@@ -13,6 +13,7 @@ import type { ViewState } from '../core/state.ts';
 import {
   TYPE_LABEL,
   comparison,
+  formatCount,
   formatDate,
   formatShare,
   headline,
@@ -57,7 +58,7 @@ export function buildDetail(unit: Unit, context: DetailContext): SheetContent {
   const { level, type, years } = state;
   const title = unitTitle(level, unit);
   const value = unitReading(unit, state);
-  const histogram = histogramFor(unit, type);
+  const tally = tallyFor(unit, type);
   const body: (HTMLElement | null)[] = [];
 
   const rowFor = (rowLevel: Level, other: Unit, where?: string): HTMLElement =>
@@ -72,7 +73,7 @@ export function buildDetail(unit: Unit, context: DetailContext): SheetContent {
       open: () => context.open(rowLevel, other.id),
     });
 
-  if (value && histogram) {
+  if (value && tally) {
     const fill = el('i');
     fill.style.width = `${Math.max(2, value.share * 100)}%`;
     fill.style.background = classColor(unitClass(unit, state, derived.bounds), palette);
@@ -87,7 +88,7 @@ export function buildDetail(unit: Unit, context: DetailContext): SheetContent {
     );
 
     const facts: HTMLElement[] = [];
-    const middle = median(histogram);
+    const middle = median(tally, data.registerYears);
     if (middle) facts.push(fact('Median', medianSentence(middle, type)));
     const row: Row | undefined = derived.rows.find((candidate) => candidate.unit.id === unit.id);
     if (row) {
@@ -106,7 +107,16 @@ export function buildDetail(unit: Unit, context: DetailContext): SheetContent {
     body.push(el('p', { class: 'small-numbers', text: `Small numbers: ${smallNumbers(value.changed, value.n).replace(/^O/, 'o')}` }));
 
     body.push(el('h3', { text: `When its ${type === 'all' ? 'homes' : TYPE_LABEL[type].toLowerCase()} last changed hands` }));
-    body.push(buildChart(bars(histogram, years), years, type));
+    const since = Number(REGISTER_START.slice(0, 4));
+    if (tally.o > 0) {
+      body.push(
+        el('p', {
+          class: 'hint',
+          text: `${formatCount(tally.o)} of them ${tally.o === 1 ? 'has' : 'have'} no transfer since the register of co-op shares began in ${since}. They count as homes, and never as changed hands.`,
+        }),
+      );
+    }
+    body.push(buildChart(bars(tally.h, years), years, type, tally.o, since));
   } else {
     const hasOwn = unit.h !== null;
     body.push(el('p', { class: 'missing-note', text: noFigure(level, title, unit.n, type, hasOwn, MIN_HOMES) }));
@@ -126,7 +136,7 @@ export function buildDetail(unit: Unit, context: DetailContext): SheetContent {
     const near = nearestStreets(context.centres, index, 5).map((s) => data.streets[s]!);
     body.push(...list('Nearest streets', null, near.map((other) => rowFor('streets', other))));
   } else if (level === 'areas') {
-    const streets = data.streets.filter((street) => street.area.includes(unit.id));
+    const streets = data.streets.filter((street) => street.area.includes(unit.id)).slice(0, 400);
     const direction = state.sort === 'stable' ? 1 : -1;
     const sorted = streets
       .map((street) => ({ street, reading: unitReading(street, state) }))

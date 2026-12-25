@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
-import { reading } from '../src/core/measure.ts';
 import {
   comparison,
   coversAll,
@@ -22,7 +21,7 @@ import {
   unitTitle,
   unitWhere,
 } from '../src/core/text.ts';
-import { firstEdition, sample } from './fixtures.ts';
+import { sample } from './fixtures.ts';
 
 test('the headline always gives the count behind the percentage', () => {
   assert.equal(headline({ changed: 5, n: 35, share: 5 / 35 }, 10, 'all'), '5 of 35 homes changed hands in the last 10 years');
@@ -46,9 +45,10 @@ test('the median is told in whole years, with "about"', () => {
   assert.equal(formatMedian({ years: 15.12, open: false }), 'about 15 years');
   assert.equal(formatMedian({ years: 1.2, open: false }), 'about 1 year');
   assert.equal(formatMedian({ years: 0.3, open: false }), 'less than a year');
-  assert.equal(formatMedian({ years: 60, open: true }), '60 years or more');
+  assert.equal(formatMedian({ years: 60, open: true }), 'more than 60 years');
+  assert.equal(medianSentence({ years: 20, open: true }, 'flat'), 'Half of the flats last changed hands more than 20 years ago.');
   assert.equal(medianSentence({ years: 20.6, open: false }, 'all'), 'Half of the homes last changed hands about 21 years ago or longer.');
-  assert.equal(medianSentence({ years: 60, open: true }, 'row'), 'Half of the row houses last changed hands 60 years ago or longer.');
+  assert.equal(medianSentence({ years: 60, open: true }, 'row'), 'Half of the row houses last changed hands more than 60 years ago.');
   assert.equal(medianSentence({ years: 0.2, open: false }, 'flat'), 'Half of the flats last changed hands less than a year ago.');
 });
 
@@ -93,28 +93,19 @@ test('coverage is said from the file: the first streets, or the whole city', () 
   const whole = { ...data.coverage, scope: 'all Oslo', streets: 2512 };
   assert.equal(coversAll(whole), true);
   assert.equal(scopeText(whole), 'all of Oslo (2,512 streets)');
-  // What is left out: only groups that occur, largest first, each with its count.
+  // What is left out: only groups that occur, largest first, each with its count and what it means.
   assert.deepEqual(exclusions(data.coverage).map((line) => line.count), [4, 2, 1]);
-  assert.deepEqual(exclusions({ ...data.coverage, excluded: { sectioned: 0, shared: 0, type: 0, undated: 0 } }), []);
-  const first = firstEdition();
-  if (first) {
-    assert.equal(scopeText(first.coverage), '55 streets so far, not all of Oslo');
-    assert.deepEqual(exclusions(first.coverage).map((line) => line.count), [672, 296, 205, 33]);
-    const { sectioned, shared, type, undated } = first.coverage.excluded;
-    assert.equal(sectioned + shared + type + undated + first.coverage.homes, first.coverage.addresses);
-  }
+  assert.match(exclusions(data.coverage)[0]!.what, /three or more dwellings under one title/);
+  assert.deepEqual(exclusions({ ...data.coverage, excluded: {} }), []);
+  // A reason the page has no words for is still listed, by its code.
+  assert.deepEqual(exclusions({ ...data.coverage, excluded: { somethingNew: 3 } }), [{ count: 3, what: 'left out as “somethingNew”' }]);
 });
 
 test('no text in the page hardcodes how much is covered or a figure from the data', () => {
   const root = new URL('../', import.meta.url);
   const files = ['index.html', ...readdirSync(new URL('src/', root), { recursive: true }).map((name) => `src/${name}`)].filter((name) => /\.(html|ts|css)$/.test(name));
   assert.ok(files.length > 10);
-  const first = firstEdition();
-  const forbidden = [/\b55 streets\b/, /\b2,426\b/, /\b1,220\b/, /\bcovers all of Oslo\b/];
-  if (first) {
-    const all = reading(first.all.h, 10)!;
-    forbidden.push(new RegExp(`\\b${all.changed} of\\b`));
-  }
+  const forbidden = [/\b55 streets\b/, /\b2,426\b/, /\b1,220\b/, /\bcovers all of Oslo\b/, /\b\d[\d,]* streets\b/, /\b\d{2},\d{3}\b/];
   for (const name of files) {
     // What reaches the page, not the comments about it.
     const text = readFileSync(new URL(name, root), 'utf8')

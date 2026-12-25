@@ -4,12 +4,12 @@ import { DEFAULT_STATE, parseQuery, resolveState, sameState, toQuery } from '../
 import { sample } from './fixtures.ts';
 
 test('the whole selection is in the address, always in the same order', () => {
-  assert.equal(toQuery(DEFAULT_STATE), '?level=streets&years=10&type=all&sort=stable');
+  assert.equal(toQuery(DEFAULT_STATE), '?level=areas&years=10&type=all&sort=stable&min=30');
   assert.equal(
     toQuery({ level: 'areas', years: 3, type: 'semi', sel: '0880', sort: 'turnover', min: 5 }),
     '?level=areas&years=3&type=semi&sort=turnover&min=5&sel=0880',
   );
-  assert.equal(toQuery({ ...DEFAULT_STATE, level: 'blocks', sel: 'b-11_11' }), '?level=blocks&years=10&type=all&sort=stable&sel=b-11_11');
+  assert.equal(toQuery({ ...DEFAULT_STATE, level: 'blocks', sel: 'b-11_11' }), '?level=blocks&years=10&type=all&sort=stable&min=30&sel=b-11_11');
 });
 
 test('an address is read back into the same selection', () => {
@@ -17,7 +17,7 @@ test('an address is read back into the same selection', () => {
   const states = [
     DEFAULT_STATE,
     { level: 'streets', years: 1, type: 'house', sel: 'alfaveien', sort: 'turnover', min: 5 },
-    { level: 'areas', years: 20, type: 'all', sel: '0881', sort: 'stable', min: 10 },
+    { level: 'areas', years: 20, type: 'all', sel: '0881', sort: 'stable', min: 30 },
     { level: 'blocks', years: 7, type: 'semi', sel: 'b1_0', sort: 'stable', min: 5 },
     { level: 'streets', years: 10, type: 'all', sel: 'aasen-gata', sort: 'stable', min: 10 },
   ] as const;
@@ -30,6 +30,7 @@ test('an address is read back into the same selection', () => {
 test('what an address gets wrong is ignored, not shown as an error', () => {
   assert.deepEqual(parseQuery(''), {});
   assert.deepEqual(parseQuery('?level=planets&years=ten&type=castle&sort=best&min=7&utm_source=x'), {});
+  assert.deepEqual([parseQuery('?min=30').min, parseQuery('?min=10').min, parseQuery('?min=5').min, parseQuery('?min=1').min], [30, 10, 5, undefined]);
   assert.deepEqual(parseQuery('?LEVEL=areas'), {});
   assert.deepEqual(parseQuery('?level=Areas&type=ROW&sort=Turnover'), { level: 'areas', type: 'row', sort: 'turnover' });
   // The years stay inside the control's range.

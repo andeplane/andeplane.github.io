@@ -9,6 +9,8 @@ const { chromium } = await import(process.env.PLAYWRIGHT ?? 'playwright');
 const base = process.argv[2] ?? 'http://127.0.0.1:5199/demos/oslo-stability/';
 
 let failed = 0;
+/** A street with a figure, found in the data the page itself loads. */
+let targetId = '';
 const check = (ok, what, detail = '') => {
   if (!ok) failed++;
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}${detail ? `: ${detail}` : ''}`);
@@ -35,7 +37,8 @@ async function open(size, query = '', scheme = 'dark') {
     const capture = (event, properties) => window.__sent.push([event, properties]);
     Object.defineProperty(window, 'siteTrack', { get: () => capture, set: () => {}, configurable: false });
   });
-  await page.route(/basemaps\.cartocdn\.com/, (route) => route.abort());
+  await page.route(/tile\.openstreetmap\.org/, (route) => route.abort());
+  if (process.env.DATA_FILE) await page.route(/data\/oslo\.json/, (route) => route.fulfill({ path: process.env.DATA_FILE, contentType: 'application/json' }));
   await page.goto(base + query, { waitUntil: 'load' });
   await page.waitForSelector('.app.has-map');
   await page.waitForTimeout(500);
@@ -48,12 +51,13 @@ const settle = (page, ms = 450) => page.waitForTimeout(ms);
 {
   const phone = { width: 390, height: 844, phone: true };
   const { context, page, errors } = await open(phone);
-  check((await query(page)) === '?level=streets&years=10&type=all&sort=stable', 'the address holds the default selection', await query(page));
+  targetId = await page.evaluate(async () => (await (await fetch('data/oslo.json')).json()).streets.find((s) => s.h && s.p.length >= 20 && s.n >= 30).id);
+  check((await query(page)) === '?level=areas&years=10&type=all&sort=stable&min=30', 'the address holds the default selection', await query(page));
 
   // A tap on a dot opens the street's detail. Find a dot of a street on the canvas through the page's own data.
   const target = await page.evaluate(async () => {
     const data = await (await fetch('data/oslo.json')).json();
-    const street = data.streets.find((s) => s.h && s.p.length >= 20);
+    const street = data.streets.find((s) => s.h && s.p.length >= 20 && s.n >= 30);
     return { id: street.id, name: street.name, lon: data.origin[0] + street.p[0] * 1e-5, lat: data.origin[1] + street.p[1] * 1e-5 };
   });
   // The first point of the street, in screen pixels: read it off Leaflet's scale control is not possible, so
@@ -128,7 +132,7 @@ const settle = (page, ms = 450) => page.waitForTimeout(ms);
   });
   const after = await page.locator('#legend-ramp').textContent();
   const drawsAfter = await page.evaluate(() => Number(document.querySelector('canvas.dots').dataset.draws));
-  check(before !== after && after === '0510152025', 'the legend shows the boundaries for the new years at once', `${before} → ${after}`);
+  check(before !== after && /^0\d+$/.test(after ?? ''), 'the legend shows the boundaries for the new years at once', `${before} → ${after}`);
   check(drawsAfter > drawsBefore, 'and the map is redrawn in the same step');
   check((await page.locator('#legend-title').textContent()) === 'Changed hands in the last 3 years', 'the legend names the years');
   check((await page.locator('#years-value').textContent()) === '3 years', 'the control says the years');
@@ -159,23 +163,31 @@ const settle = (page, ms = 450) => page.waitForTimeout(ms);
   const where = await page.locator('#ranking-list .rank-where').allTextContents();
   check(where.every((line) => /^\d[\d,]* of \d[\d,]* homes/.test(line)), 'every row shows its count');
   const sub = await page.locator('#ranking-sub').textContent();
-  check(/with at least 10 homes/.test(sub ?? ''), 'very small streets are skipped by default', sub ?? '');
-  await page.locator('#ranking-min').tap();
+  check(/with at least 30 homes/.test(sub ?? ''), 'small streets are skipped by default', sub ?? '');
+  await page.locator('#ranking-mins [data-min="5"]').tap();
   await settle(page);
   check((await query(page)).includes('min=5') && /with at least 5 homes/.test((await page.locator('#ranking-sub').textContent()) ?? ''), 'and can be let in from 5 homes');
-  await page.locator('#ranking-min').tap();
+  await page.locator('#ranking-mins [data-min="30"]').tap();
   await settle(page);
-  await page.fill('#ranking-search', 'zzzgata');
+  check((await query(page)).includes('min=30'), 'the minimum is always in the address', await query(page));
+  check((await page.locator('#ranking-types .chip').count()) === chips.length, 'the type filter is repeated where the ranking is read');
+  const note = (await page.locator('#ranking-note').textContent()) ?? '';
+  check(/^Across everything covered, \d+% of [a-z -]+ changed hands in the last \d+ years against \d+% of [a-z -]+\./.test(note), 'one computed sentence says how far apart the types are', note.slice(0, 110));
+
+  // The finder: a street by name, wherever the map and the ranking stand.
+  await page.locator('#level-seg label', { hasText: 'Blocks' }).tap();
+  await settle(page);
+  await page.locator('#finder').scrollIntoViewIfNeeded();
+  await page.fill('#finder', 'zzzgata');
   await settle(page, 200);
-  check((await page.locator('#ranking-empty').isVisible()) && /No street matches “zzzgata”/.test((await page.locator('#ranking-empty').textContent()) ?? ''), 'a search without a result says so');
+  check((await page.locator('#finder-empty').isVisible()) && /No street or postcode matches “zzzgata”/.test((await page.locator('#finder-empty').textContent()) ?? ''), 'a search without a result says so');
   check(!(await query(page)).includes('zzz'), 'what is typed stays out of the address');
-  await page.locator('#ranking-empty button').tap();
-  await page.fill('#ranking-search', target.name.slice(0, 5).toLowerCase());
+  await page.fill('#finder', target.name.toLowerCase());
   await settle(page, 200);
-  check((await page.locator('#ranking-list .rank-name').allTextContents()).includes(target.name), 'a street is found by the start of its name');
-  await page.locator('#ranking-list .rank-row', { hasText: target.name }).first().tap();
+  check((await page.locator('#finder-list .rank-name').first().textContent()) === target.name, 'a street is found by its name, first in the list, from the Blocks level');
+  await page.locator('#finder-list .rank-row', { hasText: target.name }).first().tap();
   await settle(page, 900);
-  check((await query(page)).includes(`sel=${target.id}`) && (await page.locator('#sheet').isVisible()), 'a row opens the street');
+  check((await query(page)).includes('level=streets') && (await query(page)).includes(`sel=${target.id}`) && (await page.locator('#sheet').isVisible()), 'a result opens the street, on the Streets level');
   const focused = await page.evaluate(() => document.activeElement?.id);
   check(focused === 'sheet-title', 'the focus moves to the detail', String(focused));
   check(!(await page.title()).includes(target.name), 'the tab title does not name the street (the tracker reports the title)', await page.title());
@@ -207,7 +219,7 @@ for (const size of [
   { name: '1280x800', width: 1280, height: 800, phone: false },
 ]) {
   for (const scheme of ['dark', 'light']) {
-    const { context, page, errors } = await open(size, '?level=streets&sel=aamotveien', scheme);
+    const { context, page, errors } = await open(size, `?level=streets&sel=${targetId}`, scheme);
     await settle(page, 600);
     const report = await page.evaluate(() => {
       const visible = (el) => {
@@ -308,7 +320,7 @@ for (const size of [
   await page.goto(`${base}?level=planets&years=99&type=castle&sel=nowhere&sort=best`, { waitUntil: 'load' });
   await page.waitForSelector('.app.has-map');
   await settle(page);
-  check((await query(page)) === '?level=streets&years=20&type=all&sort=stable', 'a broken address is repaired', await query(page));
+  check((await query(page)) === '?level=areas&years=20&type=all&sort=stable&min=30', 'a broken address is repaired', await query(page));
   check(errors.length === 0, 'no script errors on the desktop', errors.join(' | '));
   await context.close();
 }
@@ -318,7 +330,7 @@ for (const size of [
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   const page = await context.newPage();
   let fail = true;
-  await page.route(/basemaps\.cartocdn\.com/, (route) => route.abort());
+  await page.route(/tile\.openstreetmap\.org/, (route) => route.abort());
   await page.route(/data\/oslo\.json/, (route) => (fail ? route.fulfill({ status: 503, body: 'no' }) : route.continue()));
   await page.goto(base, { waitUntil: 'load' });
   await page.waitForSelector('.map-status.is-error');

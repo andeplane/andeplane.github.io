@@ -2,16 +2,21 @@
  * The ranking: which units are listed for a level, a type and a number of years, in
  * which order, with which place, and what a search keeps. DOM-free.
  */
-import { type Dataset, type Level, type TypeFilter, type Unit, histogramFor, unitsOf } from './data.ts';
+import { type Dataset, type Level, type TypeFilter, type Unit, tallyFor, unitsOf } from './data.ts';
 import { type Reading, reading } from './measure.ts';
 
 export type Sort = 'stable' | 'turnover';
 export const SORTS: readonly Sort[] = ['stable', 'turnover'];
 
-/** The ranking leaves out units with fewer counted homes than this; 5 is the other choice. */
-export const DEFAULT_MIN = 10;
-export const LOW_MIN = 5;
-export type MinHomes = typeof DEFAULT_MIN | typeof LOW_MIN;
+/**
+ * The ranking leaves out units with fewer counted homes than this. With the whole city
+ * there are well over a thousand streets, and a street of a dozen homes moves by many
+ * points with one sale, so the list starts at 30; 10 and 5 are a tap away.
+ */
+export const MINS = [30, 10, 5] as const;
+export type MinHomes = (typeof MINS)[number];
+export const DEFAULT_MIN: MinHomes = 30;
+export const LOW_MIN: MinHomes = 5;
 
 export interface Row {
   readonly unit: Unit;
@@ -54,7 +59,7 @@ export function rank(units: readonly Unit[], type: TypeFilter, years: number, mi
   const rows: { unit: Unit; reading: Reading; name: number }[] = [];
   const names = nameOrder(units);
   for (const unit of units) {
-    const value = reading(histogramFor(unit, type), years);
+    const value = reading(tallyFor(unit, type), years);
     if (!value || value.n < min) continue;
     rows.push({ unit, reading: value, name: names.get(unit) ?? 0 });
   }
@@ -149,7 +154,7 @@ export function leftOut(data: Dataset, level: Level, type: TypeFilter, min: numb
   let tooSmall = 0;
   let noFigure = 0;
   for (const unit of unitsOf(data, level)) {
-    const value = reading(histogramFor(unit, type), 1);
+    const value = reading(tallyFor(unit, type), 1);
     if (!value) noFigure++;
     else if (value.n < min) tooSmall++;
   }

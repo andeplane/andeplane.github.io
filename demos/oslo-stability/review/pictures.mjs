@@ -22,7 +22,7 @@ const browser = await chromium.launch();
 async function shot({ width, height, scale, scheme, query, file, css, clip }) {
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: scale, colorScheme: scheme });
   const page = await context.newPage();
-  await page.route(/basemaps\.cartocdn\.com/, (route) => route.abort());
+  await page.route(/tile\.openstreetmap\.org/, (route) => route.abort());
   await page.goto(base + query, { waitUntil: 'load' });
   await page.waitForSelector('.app.has-map');
   if (css) {

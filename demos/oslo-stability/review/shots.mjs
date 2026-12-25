@@ -5,8 +5,7 @@
  *
  * Needs the demo served (npm run dev, or vite preview) and Playwright importable; set
  * PLAYWRIGHT to its index.mjs when it is not installed next to this file. The map tiles
- * are blocked on purpose: the page has to read without them, and the review machine
- * cannot reach the tile servers anyway.
+ * are blocked unless TILES=1 is set: the page has to read without them too.
  */
 import { mkdirSync } from 'node:fs';
 
@@ -24,57 +23,64 @@ const sizes = [
   { name: '1280x800', width: 1280, height: 800, phone: false },
 ];
 
+const browser = await chromium.launch();
+
+// Which street, postcode and too-small street to open: found in the data the page itself loads.
+const picks = await (async () => {
+  const page = await browser.newPage();
+  if (dataFile) await page.route(/data\/oslo\.json/, (route) => route.fulfill({ path: dataFile, contentType: 'application/json' }));
+  await page.goto(base, { waitUntil: 'load' });
+  const found = await page.evaluate(async () => {
+    const data = await (await fetch('data/oslo.json')).json();
+    const street = data.streets.find((s) => s.h && s.o > 0 && s.n >= 60 && s.n <= 400) ?? data.streets.find((s) => s.h && s.n >= 30);
+    const area = data.areas.find((a) => a.id === street.area[0] && a.h) ?? data.areas.find((a) => a.h);
+    const small = data.streets.find((s) => !s.h && s.n > 0 && s.p.length >= 6) ?? data.streets.find((s) => !s.h);
+    return { street: street.id, area: area.id, small: small?.id ?? street.id };
+  });
+  await page.close();
+  return found;
+})();
+console.log('opening', JSON.stringify(picks));
+
 /** Each state: the query it opens with, and what to do before the picture. */
+const scrollTo = (id) => async (page) => {
+  await page.evaluate((id) => {
+    const target = document.getElementById(id);
+    const panel = document.getElementById('panel');
+    const scroller = getComputedStyle(panel).overflowY === 'auto' ? panel : document.scrollingElement;
+    scroller.scrollTop += target.getBoundingClientRect().top - 70;
+  }, id);
+};
 const states = [
-  { name: 'streets', query: '' },
-  { name: 'areas', query: '?level=areas' },
+  { name: 'areas', query: '' },
+  { name: 'streets', query: '?level=streets' },
   { name: 'blocks', query: '?level=blocks' },
-  { name: 'detail', query: process.env.DETAIL_QUERY ?? '?level=streets&sel=aamotveien' },
-  { name: 'detail-area', query: process.env.AREA_QUERY ?? '?level=areas&sel=0880' },
-  { name: 'too-small', query: process.env.SMALL_QUERY ?? '?level=streets&sel=ugleveien' },
+  { name: 'detail', query: `?level=streets&sel=${picks.street}` },
+  { name: 'detail-area', query: `?level=areas&sel=${picks.area}` },
+  { name: 'too-small', query: `?level=streets&sel=${picks.small}` },
   {
     name: 'search-empty',
     query: '',
     async act(page) {
-      await page.fill('#ranking-search', 'zzzgata');
-      await page.locator('#ranking-search').scrollIntoViewIfNeeded();
-      await page.evaluate(() => {
-        const field = document.getElementById('ranking-search');
-        const panel = document.getElementById('panel');
-        const scroller = getComputedStyle(panel).overflowY === 'auto' ? panel : document.scrollingElement;
-        scroller.scrollTop += field.getBoundingClientRect().top - 120;
-        field.blur();
-      });
+      await page.fill('#finder', 'zzzgata');
+      await scrollTo('finder')(page);
+      await page.evaluate(() => document.getElementById('finder').blur());
     },
   },
   {
-    name: 'ranking',
+    name: 'search-found',
     query: '',
     async act(page) {
-      await page.evaluate(() => {
-        const title = document.getElementById('ranking-title');
-        const panel = document.getElementById('panel');
-        const scroller = getComputedStyle(panel).overflowY === 'auto' ? panel : document.scrollingElement;
-        scroller.scrollTop += title.getBoundingClientRect().top - 70;
-      });
+      await page.fill('#finder', 'kirkeveien');
+      await scrollTo('finder')(page);
+      await page.evaluate(() => document.getElementById('finder').blur());
     },
   },
-  {
-    name: 'method',
-    query: '',
-    async act(page) {
-      await page.evaluate(() => {
-        const title = document.getElementById('method-title');
-        const panel = document.getElementById('panel');
-        const scroller = getComputedStyle(panel).overflowY === 'auto' ? panel : document.scrollingElement;
-        scroller.scrollTop += title.getBoundingClientRect().top - 70;
-      });
-    },
-  },
+  { name: 'ranking', query: '?level=streets', act: scrollTo('ranking-title') },
+  { name: 'method', query: '', act: scrollTo('method-title') },
   { name: 'error', query: '', fail: true },
 ];
 
-const browser = await chromium.launch();
 const problems = [];
 for (const size of sizes) {
   for (const scheme of ['dark', 'light']) {
@@ -90,11 +96,11 @@ for (const size of sizes) {
       });
       const page = await context.newPage();
       page.on('pageerror', (error) => problems.push(`${name}: ${error.message}`));
-      await page.route(/basemaps\.cartocdn\.com/, (route) => route.abort());
+      if (!process.env.TILES) await page.route(/tile\.openstreetmap\.org/, (route) => route.abort());
       if (state.fail) await page.route(/data\/oslo\.json/, (route) => route.fulfill({ status: 500, body: 'no' }));
       else if (dataFile) await page.route(/data\/oslo\.json/, (route) => route.fulfill({ path: dataFile, contentType: 'application/json' }));
       await page.goto(base + state.query, { waitUntil: 'load' });
-      await page.waitForTimeout(900);
+      await page.waitForTimeout(process.env.TILES ? 2200 : 900);
       if (state.act) await state.act(page);
       await page.waitForTimeout(700);
       // Nothing may make the page wider than the screen.

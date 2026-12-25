@@ -3,7 +3,7 @@
  * covered, the class boundaries that follow from it, the colour class of every unit and
  * the ranking. DOM-free.
  */
-import { type Dataset, type Unit, histogramFor, unitsOf } from './data.ts';
+import { type Dataset, type Unit, tallyFor, unitsOf } from './data.ts';
 import { type Median, type Reading, median, reading } from './measure.ts';
 import { type Row, rank } from './ranking.ts';
 import { classBounds, shareClass } from './scale.ts';
@@ -17,14 +17,14 @@ export interface Derived {
   readonly bounds: readonly number[];
   /** The ranking of the level shown. */
   readonly rows: readonly Row[];
-  /** Colour class per street (-1: no figure). On the Areas level, the class of the street's first postcode. */
-  readonly streetClass: Int8Array;
+  /** Colour class per run of points (-1: no figure): its street's, or on the Areas level its postcode's. */
+  readonly runClass: Int8Array;
   readonly blockClass: Int8Array;
 }
 
 /** The measure for one unit under the current type and years. */
 export function unitReading(unit: Unit, state: Pick<ViewState, 'type' | 'years'>): Reading | null {
-  return reading(histogramFor(unit, state.type), state.years);
+  return reading(tallyFor(unit, state.type), state.years);
 }
 
 export function unitClass(unit: Unit, state: Pick<ViewState, 'type' | 'years'>, bounds: readonly number[]): number {
@@ -33,17 +33,20 @@ export function unitClass(unit: Unit, state: Pick<ViewState, 'type' | 'years'>, 
 }
 
 export function derive(data: Dataset, state: ViewState): Derived {
-  const allHistogram = histogramFor(data.all, state.type);
-  const overall = reading(allHistogram, state.years);
+  const allTally = tallyFor(data.all, state.type);
+  const overall = reading(allTally, state.years);
   const bounds = classBounds(overall ? overall.share : 0);
 
-  const streetClass = new Int8Array(data.streets.length).fill(-1);
+  const runClass = new Int8Array(data.runs.length).fill(-1);
   if (state.level === 'areas') {
     const areaClass = new Map<string, number>();
     for (const area of data.areas) areaClass.set(area.id, unitClass(area, state, bounds));
-    for (const [s, street] of data.streets.entries()) streetClass[s] = areaClass.get(street.area[0] ?? '') ?? -1;
+    for (const [r, run] of data.runs.entries()) runClass[r] = areaClass.get(run.area) ?? -1;
   } else if (state.level === 'streets') {
-    for (const [s, street] of data.streets.entries()) streetClass[s] = unitClass(street, state, bounds);
+    for (const street of data.streets) {
+      const value = unitClass(street, state, bounds);
+      runClass.fill(value, street.firstRun, street.firstRun + street.runCount);
+    }
   }
   const blockClass = new Int8Array(data.blocks.length).fill(-1);
   if (state.level === 'blocks') {
@@ -51,10 +54,10 @@ export function derive(data: Dataset, state: ViewState): Derived {
   }
   return {
     overall,
-    overallMedian: median(allHistogram),
+    overallMedian: median(allTally, data.registerYears),
     bounds,
     rows: rank(unitsOf(data, state.level), state.type, state.years, state.min, state.sort),
-    streetClass,
+    runClass,
     blockClass,
   };
 }

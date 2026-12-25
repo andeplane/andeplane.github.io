@@ -8,7 +8,7 @@
  *
  * DOM-free.
  */
-import { type Histogram, LAST_BIN } from './data.ts';
+import { type Histogram, LAST_BIN, type Tally } from './data.ts';
 
 export const MIN_YEARS = 1;
 export const MAX_YEARS = 20;
@@ -38,31 +38,40 @@ export interface Reading {
   readonly share: number;
 }
 
-/** The measure for one histogram; null when it holds no homes. */
-export function reading(h: Histogram | null, years: number): Reading | null {
-  if (!h) return null;
-  const n = homes(h);
+/** The measure for one group of homes; null when it holds none. */
+export function reading(tally: Tally | null, years: number): Reading | null {
+  if (!tally) return null;
+  const n = homes(tally.h) + tally.o;
   if (n === 0) return null;
-  const changed = changedWithin(h, years);
+  // Homes with no transfer since 2006 never count as changed hands: the control stops at 20 years.
+  const changed = changedWithin(tally.h, years);
   return { changed, n, share: changed / n };
 }
 
 export interface Median {
   /** Years since the latest transfer of the middle home. */
   readonly years: number;
-  /** True when the middle home is in the open last bin: the median is "60 or more". */
+  /**
+   * True when only a lower bound is known: the middle home is in the last bin ("60 or
+   * more"), or among the homes with no transfer since the register began ("more than 19").
+   */
   readonly open: boolean;
 }
 
 /**
  * The median years since the latest transfer. The file gives whole years only, so the
  * middle home is placed inside its year as if that year's homes were spread evenly.
+ * `registerYears` is how many whole years ago the register of co-op shares began: homes
+ * without a transfer since then are older than that, by an unknown amount, so a median
+ * that does not fall before that point can only be given as "more than".
  */
-export function median(h: Histogram | null): Median | null {
-  if (!h) return null;
-  const n = homes(h);
+export function median(tally: Tally | null, registerYears: number): Median | null {
+  if (!tally) return null;
+  const { h, o } = tally;
+  const n = homes(h) + o;
   if (n === 0) return null;
   const half = n / 2;
+  if (o > 0 && changedWithin(h, registerYears) < half) return { years: registerYears, open: true };
   let before = 0;
   for (let k = 0; k < h.length; k++) {
     const here = h[k]!;

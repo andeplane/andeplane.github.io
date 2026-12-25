@@ -479,9 +479,17 @@ a {
   cursor: pointer;
 }
 
-/* Light tiles on the light page, dark ones on the dark page; a little quieter than the dots. */
+/* The background steps back so that the dots carry: greyed on the light page, turned dark on the dark one. */
 .map-view .leaflet-tile-pane {
-  opacity: 0.82;
+  filter: grayscale(0.85) contrast(0.82) brightness(1.08);
+  opacity: 0.75;
+}
+
+@media (prefers-color-scheme: dark) {
+  .map-view .leaflet-tile-pane {
+    filter: grayscale(1) invert(1) contrast(0.72) brightness(0.9);
+    opacity: 0.9;
+  }
 }
 
 .map-view .leaflet-control-attribution {
@@ -1836,6 +1844,65 @@ h2 {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+}
+
+/* The finder: a street or a postcode by name, wherever the map stands. */
+.finder {
+  display: grid;
+  gap: 0;
+}
+
+.finder-list:empty {
+  display: none;
+}
+
+.finder-list {
+  margin-top: 8px;
+}
+
+.finder-more {
+  padding: 10px 0;
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+}
+
+.app.is-loading .finder {
+  display: none;
+}
+
+/* The ranking's own filters: which homes, and how small a unit may be. */
+.ranking-types,
+.ranking-mins {
+  margin-top: 12px;
+  align-items: center;
+}
+
+.ranking-note {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--wash);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.mins-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.chart-key .is-older,
+.chart-bars .is-older {
+  background: repeating-linear-gradient(45deg, var(--line-2) 0 2px, transparent 2px 5px);
+  fill: none;
+  stroke: var(--line-2);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 2;
+}
+
+.chart-key .is-older {
+  box-shadow: inset 0 0 0 1px var(--line-2);
 }
 
 /* What this counts: said in the open, not folded away. */

@@ -27,13 +27,31 @@ export type TypeFilter = 'all' | HomeType;
 export type Level = 'areas' | 'streets' | 'blocks';
 export const LEVELS: readonly Level[] = ['areas', 'streets', 'blocks'];
 
+/**
+ * A group of homes: those with a known latest transfer, by whole years since it, and those
+ * with none since the register of co-op shares began in 2006. For the second kind only
+ * "longer ago than that" is known, so they count among the homes but never as changed hands.
+ */
+export interface Tally {
+  readonly h: Histogram;
+  /** Homes with no transfer since the register began. */
+  readonly o: number;
+}
+
+/** The day the register of co-op shares began: transfers before it are not in the source. */
+export const REGISTER_START = '2006-07-01';
+
 export interface Figures {
   /** All counted homes; null when the unit is published without a figure. */
   readonly h: Histogram | null;
-  /** Counted homes. Given also when `h` is withheld. */
+  /** Counted homes: those in `h` and the `o` without a transfer since 2006. Given also when `h` is withheld. */
   readonly n: number;
+  /** Homes with no transfer since the register began. */
+  readonly o: number;
   /** Per type, only where the file gives one (at least five homes, and not withheld). */
   readonly t: Readonly<Partial<Record<HomeType, Histogram>>>;
+  /** Per type, homes with no transfer since the register began. */
+  readonly ot: Readonly<Partial<Record<HomeType, number>>>;
 }
 
 export interface Area extends Figures {
@@ -54,6 +72,19 @@ export interface Street extends Figures {
   /** Where the street's points start in `Dataset.points`, and how many there are. */
   readonly first: number;
   readonly count: number;
+  /** Where the street's runs start in `Dataset.runs`, and how many there are: one per postcode it lies in. */
+  readonly firstRun: number;
+  readonly runCount: number;
+}
+
+/** The points of one street that lie in one postcode: what the map draws in one colour. */
+export interface Run {
+  /** Index into `Dataset.streets`. */
+  readonly street: number;
+  /** The postcode's id. */
+  readonly area: string;
+  readonly first: number;
+  readonly count: number;
 }
 
 export interface Block extends Figures {
@@ -65,20 +96,20 @@ export interface Block extends Figures {
   readonly streets: readonly string[];
 }
 
-export interface Excluded {
-  readonly sectioned: number;
-  readonly shared: number;
-  readonly type: number;
-  readonly undated: number;
-}
+/** How a counted home is owned: with a title of its own, as a section of a building, or as a share in a co-op. */
+export const KINDS = ['own', 'section', 'share'] as const;
+export type Kind = (typeof KINDS)[number];
 
 export interface Coverage {
-  /** "55 streets" or "all Oslo": the file's own words. */
+  /** "470 streets" or "all Oslo": the file's own words. */
   readonly scope: string;
   readonly streets: number;
   readonly addresses: number;
   readonly homes: number;
-  readonly excluded: Excluded;
+  /** Counted homes by how they are owned. */
+  readonly kinds: Readonly<Record<Kind, number>>;
+  /** Dwellings left out, by the file's own reason codes. */
+  readonly excluded: Readonly<Record<string, number>>;
 }
 
 export interface HexGrid {
@@ -106,6 +137,11 @@ export interface Dataset {
   readonly points: Int32Array;
   /** The index into `streets` of each point. */
   readonly pointStreet: Uint16Array | Uint32Array;
+  /** The index into `runs` of each point. */
+  readonly pointRun: Uint32Array;
+  readonly runs: readonly Run[];
+  /** Whole years from the start of the co-op share register to `asOf`. */
+  readonly registerYears: number;
 }
 
 /** Degrees per step of the integer coordinates. */
@@ -150,7 +186,13 @@ function figures(value: Record<string, unknown>, what: string): Figures {
       if (value.t[type] !== undefined) t[type] = histogram(value.t[type], `${what}.t.${type}`);
     }
   }
-  return { h, n: count(value.n, `${what}.n`), t };
+  const ot: Partial<Record<HomeType, number>> = {};
+  if (isRecord(value.ot)) {
+    for (const type of HOME_TYPES) {
+      if (value.ot[type] !== undefined && t[type] !== undefined) ot[type] = count(value.ot[type], `${what}.ot.${type}`);
+    }
+  }
+  return { h, n: count(value.n, `${what}.n`), o: h ? count(value.o ?? 0, `${what}.o`) : 0, t, ot };
 }
 
 /**
@@ -176,17 +218,20 @@ export function readDataset(raw: unknown): Dataset {
 
   if (!isRecord(raw.coverage)) fail('coverage is missing');
   const excludedRaw = isRecord(raw.coverage.excluded) ? raw.coverage.excluded : {};
+  const excluded: Record<string, number> = {};
+  for (const [name, value] of Object.entries(excludedRaw)) excluded[name] = count(value, `coverage.excluded.${name}`);
+  const kindsRaw = isRecord(raw.coverage.kinds) ? raw.coverage.kinds : {};
   const coverage: Coverage = {
     scope: text(raw.coverage.scope, 'coverage.scope'),
     streets: count(raw.coverage.streets, 'coverage.streets'),
     addresses: count(raw.coverage.addresses, 'coverage.addresses'),
     homes: count(raw.coverage.homes, 'coverage.homes'),
-    excluded: {
-      sectioned: count(excludedRaw.sectioned ?? 0, 'coverage.excluded.sectioned'),
-      shared: count(excludedRaw.shared ?? 0, 'coverage.excluded.shared'),
-      type: count(excludedRaw.type ?? 0, 'coverage.excluded.type'),
-      undated: count(excludedRaw.undated ?? 0, 'coverage.excluded.undated'),
+    kinds: {
+      own: count(kindsRaw.own ?? 0, 'coverage.kinds.own'),
+      section: count(kindsRaw.section ?? 0, 'coverage.kinds.section'),
+      share: count(kindsRaw.share ?? 0, 'coverage.kinds.share'),
     },
+    excluded,
   };
 
   const origin = raw.origin;
@@ -231,23 +276,52 @@ export function readDataset(raw: unknown): Dataset {
   }
   const points = new Int32Array(total * 2);
   const pointStreet = raw.streets.length > 65_535 ? new Uint32Array(total) : new Uint16Array(total);
+  const pointRun = new Uint32Array(total);
+  const runs: Run[] = [];
   let next = 0;
   const streets: Street[] = raw.streets.map((item: Record<string, unknown>, index: number) => {
     const encoded = item.p as number[];
     for (const step of encoded) if (!Number.isInteger(step)) fail(`streets[${index}].p holds something that is not a whole number`);
     const first = next;
     const size = encoded.length / 2;
-    decodePoints(encoded, points, first * 2);
+    const area = Array.isArray(item.area) ? texts(item.area, `streets[${index}].area`) : [];
+    // "pa" says which of the street's postcodes each point is in, one digit (0-9, a-z) a point.
+    const pa = typeof item.pa === 'string' && item.pa.length === size ? item.pa : null;
+    const firstRun = runs.length;
+    if (!pa || area.length < 2) {
+      decodePoints(encoded, points, first * 2);
+      if (size > 0 || area.length > 0) runs.push({ street: index, area: area[0] ?? '', first, count: size });
+      pointRun.fill(firstRun, first, first + size);
+    } else {
+      // The points are put in the order of the street's postcodes, so that each postcode's are together.
+      const own = new Int32Array(size * 2);
+      decodePoints(encoded, own, 0);
+      let at = first;
+      for (const [a, id] of area.entries()) {
+        const start = at;
+        for (let i = 0; i < size; i++) {
+          const digit = parseInt(pa[i]!, 36);
+          if (digit !== a && !(a === 0 && !(digit < area.length))) continue;
+          points[2 * at] = own[2 * i]!;
+          points[2 * at + 1] = own[2 * i + 1]!;
+          pointRun[at] = runs.length;
+          at++;
+        }
+        if (at > start) runs.push({ street: index, area: id, first: start, count: at - start });
+      }
+    }
     pointStreet.fill(index, first, first + size);
     next += size;
     const id = text(item.id, `streets[${index}].id`);
     return {
       id,
       name: typeof item.name === 'string' && item.name ? item.name : id,
-      area: Array.isArray(item.area) ? texts(item.area, `streets[${index}].area`) : [],
+      area,
       addr: count(item.addr ?? size, `streets[${index}].addr`),
       first,
       count: size,
+      firstRun,
+      runCount: runs.length - firstRun,
       ...figures(item, `streets[${index}]`),
     };
   });
@@ -287,6 +361,9 @@ export function readDataset(raw: unknown): Dataset {
     blocks,
     points,
     pointStreet,
+    pointRun,
+    runs,
+    registerYears: Math.max(0, Math.floor((Date.parse(`${asOf}T00:00:00Z`) - Date.parse(`${REGISTER_START}T00:00:00Z`)) / (365.25 * 86_400_000))),
   };
 }
 
@@ -302,9 +379,11 @@ export function findUnit(data: Dataset, level: Level, id: string | null): Unit |
   return unitsOf(data, level).find((unit) => unit.id === id) ?? null;
 }
 
-/** The histogram a filter leaves: all homes, or one type. Null when there is no figure. */
-export function histogramFor(figures: Figures, type: TypeFilter): Histogram | null {
-  if (type === 'all') return figures.h;
+/** The homes a filter leaves: all of them, or one type. Null when there is no figure. */
+export function tallyFor(figures: Figures, type: TypeFilter): Tally | null {
+  if (!figures.h) return null;
+  if (type === 'all') return { h: figures.h, o: figures.o };
   // A unit without a figure of its own never shows one for a part of it.
-  return figures.h ? (figures.t[type] ?? null) : null;
+  const h = figures.t[type];
+  return h ? { h, o: figures.ot[type] ?? 0 } : null;
 }
