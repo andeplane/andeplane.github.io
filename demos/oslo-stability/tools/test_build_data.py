@@ -36,8 +36,9 @@ class Town:
     def dwell(self, place, prop, code, count=1, section=0):
         self.units.append([place, 1, prop, 0, section, code, count])
 
-    def sold(self, place, prop, day, section=0, share="", form="Uoppgitt", use="Uoppgitt", gnr=1):
-        self.listed.append([place, gnr, prop if gnr else 0, 0, section, share, day, form, use])
+    def sold(self, place, prop, day, section=0, share="", form="Uoppgitt", use="Uoppgitt", gnr=1,
+             sale="Fritt salg"):
+        self.listed.append([place, gnr, prop if gnr else 0, 0, section, share, day, form, use, sale])
 
     def co_op(self, street, prop, dwellings, listed, first=1, code=FLAT, section=0, years=3):
         """A co-op at one address, with shares numbered from first."""
@@ -55,8 +56,8 @@ class Town:
                 "streets": names, "searched": index,
                 "addresses": [[names.index(place[0]), *place[1:]] for place in self.places],
                 "units": self.units,
-                "homes": [[None if home[0] is None else names.index(self.places[home[0]][0]), *home,
-                           "Fritt salg", 0, 1] for home in self.listed]}
+                "homes": [[None if home[0] is None else names.index(self.places[home[0]][0]), *home, 0, 1]
+                          for home in self.listed]}
 
 
 class Case(unittest.TestCase):
@@ -100,7 +101,7 @@ class OwnTitle(Case):
 
     def test_the_building_tells_the_type_and_not_the_form(self):
         town = self.houses()
-        town.listed = [[*home[:7], "Annen bygning.", "Annen anv. av grunn"] for home in town.listed]
+        town.listed = [[*home[:7], "Annen bygning.", "Annen anv. av grunn", home[9]] for home in town.listed]
         self.assertEqual(sum(self.build(town)["all"]["t"]["house"]), 5)
 
     def test_a_basement_flat_is_no_second_home(self):
@@ -145,7 +146,7 @@ class Sections(Case):
         place = town.at("Gata", 1)
         town.dwell(place, 1, FLAT, 6)
         for section in range(1, 6):
-            town.sold(place, 1, ago(2, 5), section=section, form="Blokkleilighet", use="Bolig")
+            town.sold(place, 1, ago(2, section), section=section, form="Blokkleilighet", use="Bolig")
         town.sold(place, 1, ago(9, 5), section=6)
         town.sold(place, 1, ago(0, 5), section=7)  # one more than there are dwellings
         output = self.build(town)
@@ -157,7 +158,8 @@ class Sections(Case):
         place = town.at("Gata", 1)
         for section in range(1, 8):
             town.dwell(place, 1, OFFICE, section=section)
-            town.sold(place, 1, ago(2, 5), section=section, form="Blokkleilighet" if section < 6 else "Uoppgitt")
+            town.sold(place, 1, ago(2, section), section=section,
+                      form="Blokkleilighet" if section < 6 else "Uoppgitt")
         self.assertEqual(self.build(town)["all"], {"h": [0, 0, 5], "n": 5, "t": {"flat": [0, 0, 5]}})
 
 
@@ -206,7 +208,7 @@ class CoOps(Case):
         place = town.at("Gata", 1)
         for section in range(1, sections + 1):
             town.dwell(place, 1, FLAT, section=section)
-            town.sold(place, 1, ago(10, 5), section=section)
+            town.sold(place, 1, ago(10, section), section=section)
         for number in range(1, shares + 1):
             town.sold(place, 1, ago(1, 5), share=str(number))
         return self.build(town)["all"]
@@ -225,6 +227,65 @@ class CoOps(Case):
         place = town.co_op("Gata", 1, dwellings=6, listed=5)
         town.sold(place, 0, ago(2, 5), share="6", gnr=0)
         self.assertEqual(self.build(town)["all"]["h"], [0, 0, 1, 5])
+
+
+class Together(Case):
+    def block(self, count, sale="Fritt salg", others=0, share=False):
+        """count homes transferred on one day, and others on days of their own."""
+        town = Town()
+        place = town.at("Gata", 1)
+        for n in range(1, count + others + 1):
+            number = {"share": str(n)} if share else {"section": n}
+            town.dwell(place, 1, FLAT, section=0 if share else n)
+            town.sold(place, 1, ago(12, 0 if n <= count else n), sale=sale if n <= count else "Fritt salg", **number)
+        return self.build(town)["all"]["n"]
+
+    def test_a_whole_block_sold_on_one_day_is_one_buyer(self):
+        self.assertEqual((self.block(8, others=6), self.excluded), (6, {"together": 8}))
+
+    def test_some_flats_sold_on_one_day_are_flats_sold(self):
+        self.assertEqual(self.block(6, others=8), 14)
+        self.assertEqual(self.block(4), 4)
+
+    def test_five_that_merge_or_are_given_away_on_one_day_are_one_transfer(self):
+        self.assertEqual(self.block(5, "Fusjon/Fisjon", others=30), 30)
+        self.assertEqual(self.block(5, "Gave", others=30), 30)
+        self.assertEqual(self.block(4, "Gave", others=30), 34)
+
+    def test_shares_sold_on_one_day_are_flats_sold(self):
+        self.assertEqual(self.block(8, others=6, share=True), 14)
+
+    def test_shares_moved_together_are_still_listed_shares(self):
+        town = Town()
+        place = town.co_op("Gata", 1, dwellings=20, listed=10, first=3)
+        for n in range(13, 21):
+            town.sold(place, 1, ago(5), share=str(n), sale="Annen omsetningstype")
+        output = self.build(town)
+        self.assertEqual((output["all"]["n"], output["all"]["o"], self.excluded), (12, 2, {"together": 8}))
+
+    def test_houses_under_one_gnr(self):
+        town = Town()
+        for n in range(1, 13):
+            place = town.at("Gata", n)
+            town.dwell(place, n, ROW)
+            town.sold(place, n, ago(3, 7 if n < 7 else n), sale="Skifteoppgjør" if n < 7 else "Fritt salg")
+        self.assertEqual((self.build(town)["all"]["n"], self.excluded), (6, {"together": 6}))
+
+
+class New(Case):
+    def test_a_property_with_nothing_older_than_ten_years(self):
+        for count, oldest, new in ((10, 9, 10), (9, 9, 0), (10, 10, 0)):
+            town = Town()
+            place = town.at("Gata", 1)
+            for section in range(1, count + 1):
+                town.dwell(place, 1, FLAT, section=section)
+                town.sold(place, 1, ago(oldest if section == 1 else 2, section), section=section)
+            self.assertEqual(self.build(town)["all"].get("new", 0), new)
+
+    def test_a_co_op_with_unsold_shares_is_not_new(self):
+        town = Town()
+        town.co_op("Gata", 1, dwellings=12, listed=11, first=2)
+        self.assertNotIn("new", self.build(town)["all"])
 
 
 class Output(Case):

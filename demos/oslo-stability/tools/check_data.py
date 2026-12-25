@@ -31,6 +31,29 @@ def building(code):
     return None
 
 
+def one_deed(data, lines):
+    """Rows that share their date with neighbours in a way that is not each one's own sale."""
+    marked = set()
+    same_day = {}
+    for row in data["homes"]:
+        same_day.setdefault((row[2], row[7]), []).append(row)
+    for (gnr, _), rows in same_day.items():
+        if gnr == 0 or len(rows) < 5:
+            continue
+        for row in rows:
+            size = len(lines.get(tuple(row[2:5]), ()))
+            kind = 2 if row[6] else 1 if row[5] else 0
+            if kind == 0 and size not in (1, 2):
+                continue
+            sale = row[10] in ("Fritt salg", "Uoppgitt")
+            like = [r for r in rows if (r[10] in ("Fritt salg", "Uoppgitt")) == sale
+                    and (2 if r[6] else 1 if r[5] else 0) == kind
+                    and (r[2:5] == row[2:5] if kind else len(lines.get(tuple(r[2:5]), ())) in (1, 2))]
+            if len(like) >= 5 and (not sale or kind == 1 and len(like) >= size / 2):
+                marked.add(id(row))
+    return marked
+
+
 def years_since(day, as_of):
     """Whole years of 365.25 days, by counting up; None for no transfer since 2006."""
     if day is None:
@@ -43,7 +66,7 @@ def years_since(day, as_of):
 
 
 def recount(data):
-    """(homes, dwellings left out): homes as (address, day or None, kind, type)."""
+    """(homes, dwellings left out): homes as (address, day or None, kind, type, property)."""
     street_of = [row[0] for row in data["addresses"]]
     searched = set(data["searched"])
     lines, offices, home_of, out = {}, {}, {}, {}
@@ -59,8 +82,10 @@ def recount(data):
             offices.setdefault((g, b, f), []).append((s, place))
             if 151 <= code <= 159 and street_of[place] in searched:
                 leave("sharedLiving", count)
-    titles, shares = {}, {}
-    for _, place, g, b, f, s, share, day, form, use, *_ in data["homes"]:
+    titles, shares, marked = {}, {}, one_deed(data, lines)
+    for row in data["homes"]:
+        _, place, g, b, f, s, share, day, form, use, *_ = row
+        day = "together" if id(row) in marked else day  # counted for now, and taken out below
         if share == "":
             titles.setdefault((g, b, f), {})[s] = (day, form, use in ("Forretning/kontor", "Industri/Bergverk"))
         elif g:
@@ -98,19 +123,21 @@ def recount(data):
                 left = {}
                 for place, kind, _ in pooled:
                     left[place] = left.get(place, 0) + 1
+                order = ("house", "semi", "row", "flat")
                 kind_at = {}
-                for d in [x for x in pooled if x[2]] + [x for x in pooled if not x[2]]:
-                    kind_at.setdefault(d[0], d[1])
-                frequent = [kind_at[place] for place in kind_at]
+                for place in left:
+                    here = [d[1] for d in pooled if d[0] == place]
+                    kind_at[place] = sorted(order, key=lambda k: (-here.count(k), order.index(k)))[0]
+                everywhere = [d[1] for d in pooled]
+                most = sorted(order, key=lambda k: (-everywhere.count(k), order.index(k)))[0]
                 for _, place, day in listed:
                     place = min(left) if place is None else place
                     left[place] = left.get(place, 0) - 1
-                    homes.append((place, day, "share",
-                                  kind_at.get(place) or max(frequent, key=frequent.count)))
+                    homes.append((place, day, "share", kind_at.get(place) or most, key))
                 for place in sorted(left, key=lambda p: (-left[p], p)):
                     for _ in range(left[place]):
                         if total > len(listed):
-                            homes.append((place, None, "share", kind_at[place]))
+                            homes.append((place, None, "share", kind_at[place], key))
                             listed.append((0, place, None))
                 leave("oneOwner", max(0, len(pooled) - total))
         elif not title.keys() - {0} and not size.keys() - {0}:
@@ -122,8 +149,10 @@ def recount(data):
                 leave("undated", len(dwellings))
             elif title[0][2]:
                 leave("business", len(dwellings))
+            elif title[0][0] == "together":
+                leave("together", len(dwellings))
             else:
-                homes.append((dwellings[0][0], title[0][0], "own", dwellings[0][1]))
+                homes.append((dwellings[0][0], title[0][0], "own", dwellings[0][1], key))
                 leave("second", len(dwellings) - 1)
             continue
         # Sections: cross the dwellings off one by one.
@@ -138,25 +167,28 @@ def recount(data):
                 leave("undated")
             elif title[s][2]:
                 leave("business")
+            elif title[s][0] == "together":
+                leave("together")
             elif s in met:
                 leave("second")
             else:
                 met.add(s)
-                homes.append((place, title[s][0], "section", kind))
+                homes.append((place, title[s][0], "section", kind, key))
         if listed:
             continue
         inside = [s for s, _ in offices.get(key, [])]
         lone = [s for s in title if s and s not in size and not title[s][2]]
         for s, place in offices.get(key, []):
             if s in lone and inside.count(s) == 1 and title[s][1] in FORMS:
-                homes.append((place, title[s][0], "section", FORMS[title[s][1]]))
+                homes.append((place, title[s][0], "section", FORMS[title[s][1]], key))
         lone = [s for s in lone if s not in inside]
         for s in sorted(s for s in lone if title[s][1] in FORMS) + sorted(s for s in lone if title[s][1] not in FORMS):
             if loose:
                 place, kind = loose.pop(0)
-                homes.append((place, title[s][0], "section", kind))
+                homes.append((place, title[s][0], "section", kind, key))
         leave("undated", len(loose))
-    return homes, out
+    leave("together", sum(home[1] == "together" for home in homes))
+    return [home for home in homes if home[1] != "together"], out
 
 
 def tally(homes):
@@ -172,10 +204,11 @@ def check_unit(name, unit, homes):
     need(unit["n"] == len(homes), f"{name}: n {unit['n']}, recount {len(homes)}")
     need((unit["h"] is None) == (len(homes) < 5), f"{name}: figures for {len(homes)} homes")
     if unit["h"] is None:
-        need(not unit["t"] and "o" not in unit and "ot" not in unit, f"{name}: figures without a total")
+        need(not unit["t"] and not {"o", "ot", "new"} & set(unit), f"{name}: figures without a total")
         return
     need(unit["h"] == tally(homes), f"{name}: histogram")
     need(sum(unit["h"]) + unit.get("o", 0) == len(homes), f"{name}: older homes")
+    need(unit.get("new", 0) == sum(home[4] for home in homes), f"{name}: new homes")
     for kind in ("house", "semi", "row", "flat"):
         part = [home for home in homes if home[3] == kind]
         need((kind in unit["t"]) == (len(part) >= 5), f"{name}: {kind}")
@@ -193,7 +226,11 @@ def main():
     data, raw = json.loads(text), json.loads(args.path.read_text(encoding="utf-8"))
     as_of = raw["meta"]["generated"]
     homes, out = recount(raw)
-    homes = [(place, years_since(day, as_of), kind, form) for place, day, kind, form in homes]
+    homes = [(place, years_since(day, as_of), kind, form, key) for place, day, kind, form, key in homes]
+    ages = {}
+    for home in homes:
+        ages.setdefault(home[4], []).append(99 if home[1] is None else home[1])
+    homes = [(*home[:4], len(ages[home[4]]) >= 10 and max(ages[home[4]]) < 10) for home in homes]
 
     need(data["asOf"] == as_of, "date")
     cover = data["coverage"]
@@ -232,9 +269,8 @@ def main():
                 for n, code in enumerate(codes):
                     x, y = x + unit["p"][2 * n], y + unit["p"][2 * n + 1]
                     points.append((unit["area"][int(code, 36)], x, y))
-                expected = sorted((p[1], round((p[2] - lon0) * 1e5), round((p[3] - lat0) * 1e5)) for p in mine)
-                for (area, x, y), (post, u, v) in zip(sorted(points), expected):
-                    need(area == post and abs(x - u) <= 1 and abs(y - v) <= 1, f"{name}: points")
+                need(sorted(points) == sorted((post, round((lon - lon0) / 1e-5), round((lat - lat0) / 1e-5))
+                                              for _, post, lon, lat in mine), f"{name}: points")
 
     # Hexagons: a home belongs to the nearest centre of the whole lattice.
     mx, my, r = data["hex"]["mx"], data["hex"]["my"], data["hex"]["r"]
@@ -258,8 +294,8 @@ def main():
     need(re.findall(r"\d{4}-\d{2}-\d{2}", text) == [as_of], "a date in the output")
     need(set(re.findall(r'"([A-Za-z0-9]+)":', text)) <= {
         "asOf", "coverage", "scope", "streets", "addresses", "homes", "kinds", "own", "section", "share",
-        "excluded", "oneOwner", "undated", "second", "unclear", "business", "sharedLiving", "notSearched",
-        "origin", "hex", "r", "mx", "my", "types", "all", "areas", "blocks", "h", "o", "ot", "n", "t",
+        "excluded", "oneOwner", "undated", "together", "second", "unclear", "business", "sharedLiving", "notSearched",
+        "origin", "hex", "r", "mx", "my", "types", "all", "areas", "blocks", "h", "o", "ot", "new", "n", "t",
         "house", "semi", "row", "flat", "id", "name", "around", "addr", "area", "p", "pa", "c"},
         "an unknown key in the output")
     print(f"recount agrees: {len(homes)} homes, {len(places)} addresses, "

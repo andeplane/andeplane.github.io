@@ -51,10 +51,21 @@ MAX_DWELLINGS_IN_ONE_HOME = 2
 # Under this part of a co-op's shares listed, something other than time explains the rest.
 MIN_LISTED = 0.4
 
+# Transfers that are rarely five neighbours' own on one day: mergers, a municipality moving
+# its flats to a company, gifts, estates, or a registration for a whole building.
+NOT_FOR_SALE = {"Fusjon/Fisjon", "Annen omsetningstype", "Gave", "Skifteoppgjør", "Uskiftebevilling",
+                "Auksjon", "Ekspropriasjon", "Annet", "Ukjent"}
+MIN_TOGETHER = 5
+
+# A property where this many homes all changed hands in the last ten years is new: in an old
+# building of ten homes the chance of that is under one in a hundred.
+NEW_HOMES, NEW_YEARS = 10, 10
+
 # Dwellings left out, by reason.
 EXCLUSIONS = (
     "oneOwner",      # three or more under one title: rented and municipal blocks, share flats
     "undated",       # a home of its own, but no transfer is known
+    "together",      # transferred with their neighbours on one day, so not a home changing hands
     "second",        # the second dwelling of a home, such as a basement flat
     "unclear",       # co-operatives whose shares and sections cannot be told apart
     "business",      # 1881 has it as a shop, an office or a workshop
@@ -80,7 +91,10 @@ def read(path):
 
 
 class Property:
-    """One gnr/bnr/fnr: its dwellings from Kartverket and its transfers from 1881."""
+    """One gnr/bnr/fnr: its dwellings from Kartverket and its transfers from 1881.
+
+    A transfer is (date, form, use, together), a share (number, address, date, together).
+    """
 
     def __init__(self):
         self.dwellings = defaultdict(list)  # section (0: none): [(address, type, count)]
@@ -94,8 +108,8 @@ class Property:
 def find_homes(data):
     """Returns (homes, left out).
 
-    homes: [(address, date or None, kind, type)]. None: no transfer since the register of
-    co-op shares began in 2006. left out: Counter of dwellings by reason.
+    homes: [(address, date or None, kind, type, new)]. None: no transfer since the register of
+    co-op shares began in 2006. new: in a new building. left out: Counter of dwellings by reason.
     """
     searched = set(data["searched"])
     properties, left_out = defaultdict(Property), Counter()
@@ -108,8 +122,10 @@ def find_homes(data):
         (one.dwellings if kind else one.other)[snr].append((address, kind, count))
         if kind:
             at_address[address].add((gnr, bnr, fnr))
-    for _, address, gnr, bnr, fnr, snr, share, day, form, use, *_ in data["homes"]:
-        key = gnr, bnr, fnr
+    together = moved_together(data["homes"], {key: sum(map(one.count, one.dwellings))
+                                              for key, one in properties.items()})
+    for number, (_, address, gnr, bnr, fnr, snr, share, day, form, use, *_) in enumerate(data["homes"]):
+        key, title = (gnr, bnr, fnr), (day, form, use, number in together)
         if share and not gnr:  # some shares come without a property number
             if address is None or len(at_address[address]) != 1:
                 continue
@@ -117,11 +133,11 @@ def find_homes(data):
         if key not in properties:
             continue
         if share:
-            properties[key].shares.append((int(share) if share.isdigit() else 0, address, day))
+            properties[key].shares.append((int(share) if share.isdigit() else 0, address, day, number in together))
         elif snr:
-            properties[key].sections[snr] = day, form, use
+            properties[key].sections[snr] = title
         else:
-            properties[key].own = day, form, use
+            properties[key].own = title
 
     homes = []
     for key in sorted(properties):
@@ -131,12 +147,39 @@ def find_homes(data):
             left_out["notSearched"] += sum(one.count(section) for section in one.dwellings)
             continue
         if one.shares and one.dwellings:
-            homes += co_op(one, left_out)
+            here = co_op(one, left_out)
         elif one.sections or any(one.dwellings):
-            homes += sections(one, left_out)
+            here = sections(one, left_out)
         elif one.dwellings:
-            homes += own_title(one, left_out)
+            here = own_title(one, left_out)
+        else:
+            continue
+        new = len(here) >= NEW_HOMES and all(
+            day and tenure_days(day, data["meta"]["generated"]) < NEW_YEARS * DAYS_PER_YEAR for _, day, *_ in here)
+        homes += [(*home, new) for home in here]
     return homes, left_out
+
+
+def moved_together(rows, dwellings):
+    """The numbers of the rows that were transferred along with their neighbours on one day.
+
+    dwellings: {property: how many}. Five or more on one property (own titles: with one gnr)
+    in a transfer that is no sale; or sections sold on one day that make up half the property,
+    which is one buyer, or a new building handed over.
+    """
+    groups = defaultdict(list)
+    for number, (_, _, gnr, bnr, fnr, snr, share, day, _, _, sale, *_) in enumerate(rows):
+        if gnr:
+            kind = "share" if share else "section" if snr else "own"
+            place = gnr if kind == "own" else (gnr, bnr, fnr)
+            if kind != "own" or 0 < dwellings.get((gnr, bnr, fnr), 0) <= MAX_DWELLINGS_IN_ONE_HOME:
+                groups[kind, place, day, sale in NOT_FOR_SALE].append(number)
+    out = set()
+    for (kind, place, _, not_for_sale), numbers in groups.items():
+        if len(numbers) >= MIN_TOGETHER and (
+                not_for_sale or kind == "section" and 2 * len(numbers) >= dwellings.get(place, 0)):
+            out.update(numbers)
+    return out
 
 
 def own_title(one, left_out):
@@ -148,6 +191,8 @@ def own_title(one, left_out):
         left_out["undated"] += count
     elif one.own[2] in BUSINESS:
         left_out["business"] += count
+    elif one.own[3]:
+        left_out["together"] += count
     else:
         left_out["second"] += count - 1
         address, kind, _ = min(units)
@@ -167,6 +212,8 @@ def sections(one, left_out):
             left_out["undated"] += count
         elif title[2] in BUSINESS:
             left_out["business"] += count
+        elif title[3]:
+            left_out["together"] += count
         else:
             left_out["second"] += count - 1
             address, kind, _ = min(one.dwellings[section])
@@ -175,15 +222,21 @@ def sections(one, left_out):
     for section in sorted(set(one.other) - {0} - set(one.dwellings)):
         title = one.sections.get(section)
         if title and title[1] in TYPE_ON_FORM and title[2] not in BUSINESS and len(one.other[section]) == 1:
-            homes.append((one.other[section][0][0], title[0], "section", TYPE_ON_FORM[title[1]]))
+            if title[3]:
+                left_out["together"] += 1
+            else:
+                homes.append((one.other[section][0][0], title[0], "section", TYPE_ON_FORM[title[1]]))
     # Some dwellings on a divided property are not tied to their section. As many of the
     # sections without a dwelling are homes as there are such dwellings, those the form calls
     # a dwelling first. The rest are garages, storerooms and shops.
     loose = [(address, kind) for address, kind, count in sorted(one.dwellings.get(0, ())) for _ in range(count)]
-    spare = [(title[1] not in TYPE_ON_FORM, section, title[0]) for section, title in one.sections.items()
+    spare = [(title[1] not in TYPE_ON_FORM, section, title[0], title[3]) for section, title in one.sections.items()
              if section not in one.dwellings and section not in one.other and title[2] not in BUSINESS]
-    for (address, kind), (_, _, day) in zip(loose, sorted(spare)):
-        homes.append((address, day, "section", kind))
+    for (address, kind), (_, _, day, together) in zip(loose, sorted(spare)):
+        if together:
+            left_out["together"] += 1
+        else:
+            homes.append((address, day, "section", kind))
     left_out["undated"] += max(0, len(loose) - len(spare))
     return homes
 
@@ -196,7 +249,7 @@ def co_op(one, left_out):
     number says fewer. Shares without a transfer have had none since 1 July 2006.
     """
     listed = len(one.shares)
-    highest = max(number for number, _, _ in one.shares)
+    highest = max(number for number, *_ in one.shares)
     large = {section for section in one.dwellings if section and one.count(section) > MAX_DWELLINGS_IN_ONE_HOME}
     everything = sum(one.count(section) for section in one.dwellings)
     own = sum(one.count(section) for section in large | {0})
@@ -221,17 +274,21 @@ def co_op(one, left_out):
     if listed < MIN_LISTED * shares:
         left_out["unclear"] += own
         return homes
-    room, kinds = Counter(), {}
+    room, at, whole = Counter(), defaultdict(Counter), Counter()
     for section in large | {0}:
         for address, kind, count in one.dwellings.get(section, ()):
             room[address] += count
-            kinds.setdefault(address, kind)
-    usual = Counter(kinds.values()).most_common(1)[0][0]
-    nearest = min(room)
-    for _, address, day in sorted(one.shares, key=str):
-        address = nearest if address is None else address
+            at[address][kind] += count
+            whole[kind] += count
+    kinds = {address: usual_type(counts) for address, counts in at.items()}
+    first = min(room)
+    for _, address, day, together in sorted(one.shares, key=str):
+        address = first if address is None else address
         room[address] -= 1
-        homes.append((address, day, "share", kinds.get(address, usual)))
+        if together:
+            left_out["together"] += 1
+        else:
+            homes.append((address, day, "share", kinds.get(address) or usual_type(whole)))
     # The unlisted shares are where dwellings are left over, the emptiest address first.
     free = sorted((-count, address) for address, count in room.items() if count > 0)
     spots = [address for count, address in free for _ in range(-count)]
@@ -239,6 +296,10 @@ def co_op(one, left_out):
     homes += [(address, None, "share", kinds[address]) for address in spots[:unlisted]]
     left_out["oneOwner"] += max(0, own - shares)
     return homes
+
+
+def usual_type(counts):
+    return max(TYPES, key=lambda kind: counts[kind])  # the first of equals
 
 
 # ---------- geometry ----------
@@ -313,10 +374,10 @@ def street_order(name):
 
 def figures(homes, as_of):
     """n: homes. h: how many by whole years since the latest transfer. o: with none since 2006.
-    t and ot: the same per type. Under MIN_HOMES homes there is only n."""
+    new: in new buildings. t and ot: h and o per type. Under MIN_HOMES homes there is only n."""
     def counted(members):
-        dated = histogram(year_bin(tenure_days(day, as_of)) for _, day, _, _ in members if day)
-        return dated, sum(day is None for _, day, _, _ in members)
+        dated = histogram(year_bin(tenure_days(day, as_of)) for _, day, *_ in members if day)
+        return dated, sum(home[1] is None for home in members)
 
     out = {"h": None, "n": len(homes), "t": {}}
     if len(homes) < MIN_HOMES:
@@ -324,6 +385,9 @@ def figures(homes, as_of):
     out["h"], older = counted(homes)
     if older:
         out["o"] = older
+    new = sum(home[4] for home in homes)
+    if new:
+        out["new"] = new
     for kind in TYPES:
         members = [home for home in homes if home[3] == kind]
         if len(members) >= MIN_HOMES:
@@ -420,7 +484,8 @@ def summary(output, size):
         return ", ".join(f"{years} years {100 * sum(h[:years]) / n:.1f} %" for years in (3, 5, 10, 20))
 
     if whole["h"] is not None:
-        lines.append(f"within {shares(whole['h'], whole['n'])}; no transfer since 2006: {whole.get('o', 0)}")
+        lines.append(f"within {shares(whole['h'], whole['n'])}; no transfer since 2006: {whole.get('o', 0)}; "
+                     f"in new buildings: {whole.get('new', 0)}")
         for kind, h in whole["t"].items():
             n = sum(h) + whole.get("ot", {}).get(kind, 0)
             lines.append(f"  {kind}: {n} homes, within {shares(h, n)}")
