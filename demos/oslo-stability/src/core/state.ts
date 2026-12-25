@@ -3,7 +3,7 @@
  * browser's back and forward buttons work. DOM-free: callers pass `location.search` in
  * and get a query string back.
  *
- *     ?level=streets&years=10&type=all&sort=stable&min=30&sel=aamotveien
+ *     ?level=streets&years=10&type=all&sort=stable&min=30&new=out&sel=aamotveien
  */
 import { type Dataset, HOME_TYPES, LEVELS, type Level, type TypeFilter, findUnit } from './data.ts';
 import { DEFAULT_YEARS, MAX_YEARS, MIN_YEARS } from './measure.ts';
@@ -19,6 +19,8 @@ export interface ViewState {
   readonly sort: Sort;
   /** The fewest homes a unit needs to be in the ranking. */
   readonly min: MinHomes;
+  /** Whether the ranking keeps units whose homes are mostly in new buildings (`in`) or leaves them out (`out`). */
+  readonly fresh: 'in' | 'out';
 }
 
 export const DEFAULT_STATE: ViewState = {
@@ -29,6 +31,8 @@ export const DEFAULT_STATE: ViewState = {
   sel: null,
   sort: 'stable',
   min: DEFAULT_MIN,
+  // Out by default: a new building tops any list of turnover without anyone having moved.
+  fresh: 'out',
 };
 
 /** What the address asked for, before it is checked against the data. */
@@ -55,6 +59,8 @@ export function parseQuery(search: string): RequestedState {
   if (sort) out.sort = sort;
   const min = MINS.find((value) => String(value) === params.get('min')?.trim());
   if (min) out.min = min;
+  const fresh = oneOf(['in', 'out'] as const, params.get('new'));
+  if (fresh) out.fresh = fresh;
   const sel = params.get('sel')?.trim();
   if (sel && sel.length <= 80) out.sel = sel;
   return out;
@@ -68,6 +74,7 @@ export function toQuery(state: ViewState): string {
   params.set('type', state.type);
   params.set('sort', state.sort);
   params.set('min', String(state.min));
+  params.set('new', state.fresh);
   if (state.sel) params.set('sel', state.sel);
   return `?${params.toString()}`;
 }
@@ -87,9 +94,10 @@ export function resolveState(requested: RequestedState, data: Dataset): ViewStat
     sel: unit ? unit.id : null,
     sort: requested.sort ?? DEFAULT_STATE.sort,
     min: requested.min ?? DEFAULT_STATE.min,
+    fresh: requested.fresh ?? DEFAULT_STATE.fresh,
   };
 }
 
 export function sameState(a: ViewState, b: ViewState): boolean {
-  return a.level === b.level && a.years === b.years && a.type === b.type && a.sel === b.sel && a.sort === b.sort && a.min === b.min;
+  return a.level === b.level && a.years === b.years && a.type === b.type && a.sel === b.sel && a.sort === b.sort && a.min === b.min && a.fresh === b.fresh;
 }

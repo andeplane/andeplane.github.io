@@ -56,7 +56,7 @@ export function derive(data: Dataset, state: ViewState): Derived {
     overall,
     overallMedian: median(allTally, data.registerYears),
     bounds,
-    rows: rank(unitsOf(data, state.level), state.type, state.years, state.min, state.sort),
+    rows: rank(unitsOf(data, state.level), state.type, state.years, state.min, state.sort, state.fresh === 'out'),
     runClass,
     blockClass,
   };

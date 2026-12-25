@@ -6,7 +6,7 @@
 import { type Dataset, DataError, LEVELS, type Level, MIN_HOMES, type TypeFilter, type Unit, findUnit, readDataset, tallyFor } from './core/data.ts';
 import { type PointGrid, type Projected, buildGrid, projectPoints, streetCentres } from './core/geo.ts';
 import { homes, reading } from './core/measure.ts';
-import { type End, LOW_MIN, MINS, type Sort, ends, fold, leftOut } from './core/ranking.ts';
+import { type End, LOW_MIN, MINS, type Sort, ends, fold, leftOut, mostlyNew } from './core/ranking.ts';
 import { MAP_PALETTES, type ThemeName, classColor, legendClasses } from './core/scale.ts';
 import { DEFAULT_STATE, type ViewState, parseQuery, resolveState, sameState, toQuery } from './core/state.ts';
 import {
@@ -18,7 +18,9 @@ import {
   headline,
   homesNoun,
   lastYears,
+  areaNoun,
   levelNoun,
+  setAreaKind,
   medianSentence,
   scopeText,
   unitTitle,
@@ -67,6 +69,7 @@ const dom = {
   rankingTypes: byId('ranking-types'),
   rankingNote: byId('ranking-note'),
   rankingMins: byId('ranking-mins'),
+  rankingNew: byId<HTMLButtonElement>('ranking-new'),
   rankingList: byId('ranking-list'),
   rankingEmpty: byId('ranking-empty'),
   rankingMore: byId<HTMLButtonElement>('ranking-more'),
@@ -205,6 +208,11 @@ function buildControls(data: Dataset): void {
       return chip;
     }),
   );
+
+  dom.rankingNew.addEventListener('click', () => {
+    commit({ ...state, fresh: state.fresh === 'out' ? 'in' : 'out' }, 'replace');
+    track('Ranking Changed', viewProperties());
+  });
 
   dom.finder.disabled = false;
   dom.finder.addEventListener('input', () => {
@@ -361,6 +369,7 @@ function renderFinder(): void {
         reading: unitReading(unit, state),
         type: state.type,
         color: classColor(unitClass(unit, state, derived!.bounds), palette),
+        mostlyNew: mostlyNew(unit),
         where: whereOf(level, unit),
         compact: true,
         open: () => {
@@ -375,12 +384,12 @@ function renderFinder(): void {
   }
   dom.finderEmpty.hidden = found.length > 0;
   if (found.length === 0) {
-    dom.finderEmpty.textContent = `No street or postcode matches “${dom.finder.value.trim().slice(0, 60)}” among the ${formatCount(loaded.data.coverage.streets)} streets covered.`;
+    dom.finderEmpty.textContent = `No street or ${areaNoun()} matches “${dom.finder.value.trim().slice(0, 60)}” among the ${formatCount(loaded.data.coverage.streets)} streets covered.`;
   }
 }
 
 function whereOf(level: Level, unit: Unit): string | undefined {
-  if (level === 'streets' && 'area' in unit) return unit.area.join(', ');
+  if (level === 'streets' && 'areaNames' in unit) return unit.areaNames.join(', ');
   if (level === 'areas' && 'around' in unit) return unit.around.join(', ');
   if (level === 'blocks' && 'streets' in unit) return unit.streets.slice(1).join(', ') || undefined;
   return undefined;
@@ -397,6 +406,10 @@ function renderRanking(): void {
   const order = sort === 'stable' ? 'most stable first' : 'most turnover first';
   const notes: string[] = [`${formatCount(rows.length)} ${many} with at least ${min} ${homesNoun(type)}, ${order}.`];
   if (out.tooSmall > 0) notes.push(`${formatCount(out.tooSmall)} with fewer ${out.tooSmall === 1 ? 'is' : 'are'} not ranked.`);
+  if (out.mostlyNew > 0 && state.fresh === 'out') notes.push(`${formatCount(out.mostlyNew)} where most homes are in new buildings ${out.mostlyNew === 1 ? 'is' : 'are'} left out.`);
+  dom.rankingNew.hidden = out.mostlyNew === 0;
+  dom.rankingNew.setAttribute('aria-pressed', String(state.fresh === 'out'));
+  dom.rankingNew.textContent = `Leave out mostly new buildings (${formatCount(out.mostlyNew)})`;
   if (out.noFigure > 0) notes.push(`${formatCount(out.noFigure)} ${out.noFigure === 1 ? 'has' : 'have'} no figure.`);
   dom.rankingSub.textContent = notes.join(' ');
 
@@ -409,6 +422,7 @@ function renderRanking(): void {
       type,
       color: classColor(unitClass(row.unit, state, derived!.bounds), palette),
       place: row.place,
+      mostlyNew: mostlyNew(row.unit),
       where: whereOf(level, row.unit),
       current: row.unit.id === state.sel,
       open: () => openDetail(level, row.unit.id, document.activeElement as HTMLElement | null),
@@ -461,7 +475,7 @@ function paintMap(): void {
   const labels: AreaLabel[] =
     state.level === 'areas'
       ? areaLabels.map((label) => ({
-          text: label.id,
+          text: data.areas.find((area) => area.id === label.id)?.name ?? label.id,
           ux: label.ux,
           uy: label.uy,
           weight: data.areas.find((area) => area.id === label.id)?.addr ?? 0,
@@ -732,6 +746,9 @@ async function load(): Promise<void> {
 }
 
 function start(data: Dataset): void {
+  setAreaKind(data.areas);
+  dom.finder.placeholder = `Find a street or a ${areaNoun()}`;
+  dom.finder.setAttribute('aria-label', dom.finder.placeholder);
   const projected = projectPoints(data);
   // Cells of about 60 metres: a tap looks at a handful of them.
   const grid = buildGrid(projected, 3e-6);
@@ -752,8 +769,8 @@ function start(data: Dataset): void {
   const areaLabels = [...sums].filter(([, sum]) => sum.n > 0).map(([id, sum]) => ({ id, ux: sum.x / sum.n, uy: sum.y / sum.n }));
 
   const finderIndex = [
-    ...data.streets.map((unit) => ({ level: 'streets' as Level, unit: unit as Unit, words: fold(`${unit.name} ${unit.area.join(' ')}`) })),
-    ...data.areas.map((unit) => ({ level: 'areas' as Level, unit: unit as Unit, words: fold(`${unit.name} postcode ${unit.around.join(' ')}`) })),
+    ...data.streets.map((unit) => ({ level: 'streets' as Level, unit: unit as Unit, words: fold(`${unit.name} ${unit.areaNames.join(' ')}`) })),
+    ...data.areas.map((unit) => ({ level: 'areas' as Level, unit: unit as Unit, words: fold(`${unit.name} ${areaNoun()} ${unit.around.join(' ')}`) })),
   ];
   const map = new MapView(dom.mapView, dom.mapTip, data, projected, grid, themeName(), { pick, describe: describeHit });
   loaded = { data, projected, grid, centres: streetCentres(data), map, finderIndex, areaLabels };

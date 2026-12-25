@@ -1,5 +1,5 @@
 /**
- * Performance check with a city-sized file: how long until the map is on screen, how
+ * Performance check with the page's own file, or a made-up city-sized one: how long until the map is on screen, how
  * long one redraw takes at several zooms, and how smooth a drag is.
  *
  *   node review/make-fixture.mjs
@@ -10,7 +10,8 @@
  */
 const { chromium } = await import(process.env.PLAYWRIGHT ?? 'playwright');
 const base = process.argv[2] ?? 'http://127.0.0.1:5199/demos/oslo-stability/';
-const dataFile = process.argv[3] ?? new URL('./out/oslo-100k.json', import.meta.url).pathname;
+// Without a data file the page's own file is measured.
+const dataFile = process.argv[3] ?? '';
 
 const runs = [
   { name: 'phone 390x844, CPU 4x slower', width: 390, height: 844, phone: true, throttle: 4 },
@@ -25,7 +26,7 @@ for (const run of runs) {
     const client = await context.newCDPSession(page);
     await client.send('Emulation.setCPUThrottlingRate', { rate: run.throttle });
     await page.route(/tile\.openstreetmap\.org/, (route) => route.abort());
-    await page.route(/data\/oslo\.json/, (route) => route.fulfill({ path: dataFile, contentType: 'application/json' }));
+    if (dataFile) await page.route(/data\/oslo\.json/, (route) => route.fulfill({ path: dataFile, contentType: 'application/json' }));
     const started = Date.now();
     await page.goto(`${base}?level=${level}`, { waitUntil: 'commit' });
     await page.waitForSelector('.app.has-map canvas.dots[data-draws]', { timeout: 60000 });

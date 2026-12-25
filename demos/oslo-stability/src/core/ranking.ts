@@ -18,6 +18,11 @@ export type MinHomes = (typeof MINS)[number];
 export const DEFAULT_MIN: MinHomes = 30;
 export const LOW_MIN: MinHomes = 5;
 
+/** True when at least half of a unit's homes are in new buildings: its turnover is mostly first sales. */
+export function mostlyNew(unit: Unit): boolean {
+  return unit.fresh > 0 && unit.fresh * 2 >= unit.n;
+}
+
 export interface Row {
   readonly unit: Unit;
   readonly reading: Reading;
@@ -55,12 +60,14 @@ function byShare(a: Reading, b: Reading): number {
  * Every unit of a level that has a figure for the type and at least `min` homes of it,
  * most stable first (or the other way round). Equal shares: more homes first, then by name.
  */
-export function rank(units: readonly Unit[], type: TypeFilter, years: number, min: number, sort: Sort): Row[] {
+export function rank(units: readonly Unit[], type: TypeFilter, years: number, min: number, sort: Sort, skipNew = false): Row[] {
   const rows: { unit: Unit; reading: Reading; name: number }[] = [];
   const names = nameOrder(units);
   for (const unit of units) {
     const value = reading(tallyFor(unit, type), years);
     if (!value || value.n < min) continue;
+    // Mostly new buildings: left out on request, since their figure is first sales, not homes changing hands.
+    if (skipNew && mostlyNew(unit)) continue;
     rows.push({ unit, reading: value, name: names.get(unit) ?? 0 });
   }
   const direction = sort === 'stable' ? 1 : -1;
@@ -122,7 +129,7 @@ export function fold(text: string): string {
 export function searchIndex(data: Dataset, level: Level): Map<string, string> {
   const index = new Map<string, string>();
   if (level === 'streets') {
-    for (const street of data.streets) index.set(street.id, fold(`${street.name} ${street.area.join(' ')}`));
+    for (const street of data.streets) index.set(street.id, fold(`${street.name} ${street.areaNames.join(' ')}`));
   } else if (level === 'areas') {
     const names = new Map<string, string[]>();
     for (const street of data.streets) {
@@ -150,13 +157,15 @@ export function search(rows: readonly Row[], index: ReadonlyMap<string, string>,
 }
 
 /** How many units of a level have no place in the ranking, and why. */
-export function leftOut(data: Dataset, level: Level, type: TypeFilter, min: number): { tooSmall: number; noFigure: number } {
+export function leftOut(data: Dataset, level: Level, type: TypeFilter, min: number): { tooSmall: number; noFigure: number; mostlyNew: number } {
   let tooSmall = 0;
   let noFigure = 0;
+  let fresh = 0;
   for (const unit of unitsOf(data, level)) {
     const value = reading(tallyFor(unit, type), 1);
     if (!value) noFigure++;
     else if (value.n < min) tooSmall++;
+    else if (mostlyNew(unit)) fresh++;
   }
-  return { tooSmall, noFigure };
+  return { tooSmall, noFigure, mostlyNew: fresh };
 }

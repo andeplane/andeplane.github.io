@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { LOW_MIN, MINS, ends, fold, leftOut, rank, search, searchIndex } from '../src/core/ranking.ts';
+import { LOW_MIN, MINS, ends, fold, leftOut, mostlyNew, rank, search, searchIndex } from '../src/core/ranking.ts';
 
 /** The tests rank from ten homes, one of the three settings. */
 const DEFAULT_MIN = 10;
@@ -117,8 +117,19 @@ test('search folds Norwegian letters and finds areas and blocks by their streets
 
 test('what the ranking leaves out is counted', () => {
   const data = sample();
-  assert.deepEqual(leftOut(data, 'streets', 'all', 10), { tooSmall: 0, noFigure: 1 });
-  assert.deepEqual(leftOut(data, 'streets', 'all', 11), { tooSmall: 1, noFigure: 1 });
-  assert.deepEqual(leftOut(data, 'streets', 'house', 10), { tooSmall: 1, noFigure: 2 });
-  assert.deepEqual(leftOut(data, 'blocks', 'all', 10), { tooSmall: 2, noFigure: 0 });
+  assert.deepEqual(leftOut(data, 'streets', 'all', 10), { tooSmall: 0, noFigure: 1, mostlyNew: 0 });
+  assert.deepEqual(leftOut(data, 'streets', 'all', 11), { tooSmall: 1, noFigure: 1, mostlyNew: 0 });
+  assert.deepEqual(leftOut(data, 'streets', 'house', 10), { tooSmall: 1, noFigure: 2, mostlyNew: 0 });
+  assert.deepEqual(leftOut(data, 'blocks', 'all', 10), { tooSmall: 2, noFigure: 0, mostlyNew: 0 });
+});
+
+test('a street whose homes are mostly in new buildings is marked, and can be left out', () => {
+  const raw = sampleRaw() as { streets: Record<string, unknown>[] };
+  raw.streets[0] = { ...raw.streets[0], new: 5 }; // Alfaveien: 5 of its 10 homes
+  raw.streets[1] = { ...raw.streets[1], new: 10 }; // Betaveien: 10 of 21
+  const data = readDataset(raw);
+  assert.deepEqual(data.streets.map(mostlyNew), [true, false, false]);
+  assert.deepEqual(rank(data.streets, 'all', 10, 5, 'turnover').map((row) => row.unit.id), ['alfaveien', 'betaveien']);
+  assert.deepEqual(rank(data.streets, 'all', 10, 5, 'turnover', true).map((row) => row.unit.id), ['betaveien']);
+  assert.equal(leftOut(data, 'streets', 'all', 5).mostlyNew, 1);
 });

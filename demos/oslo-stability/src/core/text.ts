@@ -55,11 +55,30 @@ export function homesNoun(type: TypeFilter, n = 2): string {
   }
 }
 
+/**
+ * What the Areas level is made of, in words. The one place to change: the file may hold
+ * postcodes (an area's name is its number) or named neighbourhoods.
+ */
+export type AreaKind = 'postcode' | 'neighbourhood';
+let areaKind: AreaKind = 'postcode';
+
+/** Postcodes when every area is called by a number, neighbourhoods otherwise. */
+export function setAreaKind(areas: readonly { readonly name: string }[]): AreaKind {
+  areaKind = areas.length > 0 && areas.every((area) => /^\d+$/.test(area.name)) ? 'postcode' : 'neighbourhood';
+  return areaKind;
+}
+
+/** "postcode" or "neighbourhood", singular or plural. */
+export function areaNoun(n = 1): string {
+  if (areaKind === 'postcode') return n === 1 ? 'postcode' : 'postcodes';
+  return n === 1 ? 'neighbourhood' : 'neighbourhoods';
+}
+
 export const LEVEL_LABEL: Readonly<Record<Level, string>> = { areas: 'Areas', streets: 'Streets', blocks: 'Blocks' };
 
 export function levelNoun(level: Level, n = 2): string {
   const one = n === 1;
-  if (level === 'areas') return one ? 'postcode' : 'postcodes';
+  if (level === 'areas') return areaNoun(one ? 1 : 2);
   if (level === 'streets') return one ? 'street' : 'streets';
   return one ? 'block' : 'blocks';
 }
@@ -153,6 +172,7 @@ export interface ExclusionLine {
 const EXCLUSION_WORDS: Readonly<Record<string, string>> = {
   oneOwner: 'in buildings with three or more dwellings under one title: rented and municipal blocks, and flats owned through shares in a company (aksjeleiligheter). There is one owner on paper, so no home there has a transfer of its own',
   undated: 'that are homes of their own but have no transfer in the source',
+  together: 'that changed hands together with their neighbours on one day: a merger, a block moved from one owner to another, a whole building registered at once. That is not a home changing hands, and the home has no other date',
   second: 'that are the second dwelling of a home, such as a basement flat. The home is counted once',
   unclear: 'in housing co-ops where shares and sections cannot be told apart',
   business: 'that the source lists as a shop, an office or a workshop',
@@ -176,7 +196,7 @@ export function listOf(items: readonly string[]): string {
 
 /** What a unit is called at the head of its detail and in a list. */
 export function unitTitle(level: Level, unit: { readonly id: string; readonly name?: string; readonly streets?: readonly string[] }): string {
-  if (level === 'areas') return `Postcode ${unit.name ?? unit.id}`;
+  if (level === 'areas') return areaKind === 'postcode' ? `Postcode ${unit.name ?? unit.id}` : (unit.name ?? unit.id);
   if (level === 'streets') return unit.name ?? unit.id;
   return unit.streets && unit.streets.length > 0 ? `Block at ${unit.streets[0]}` : 'Block';
 }
@@ -184,13 +204,13 @@ export function unitTitle(level: Level, unit: { readonly id: string; readonly na
 /** The line under the title: where the unit is. */
 export function unitWhere(
   level: Level,
-  unit: { readonly area?: readonly string[]; readonly around?: readonly string[]; readonly streets?: readonly string[] },
+  unit: { readonly areaNames?: readonly string[]; readonly around?: readonly string[]; readonly streets?: readonly string[] },
   hexRadius: number,
 ): string {
-  if (level === 'areas') return unit.around && unit.around.length > 0 ? `Around ${listOf(unit.around)}` : 'A postcode area';
+  if (level === 'areas') return unit.around && unit.around.length > 0 ? `Around ${listOf(unit.around)}` : `A ${areaNoun()}`;
   if (level === 'streets') {
-    const areas = unit.area ?? [];
-    return areas.length > 0 ? `Street in ${areas.length === 1 ? 'postcode' : 'postcodes'} ${listOf(areas)}` : 'Street';
+    const areas = unit.areaNames ?? [];
+    return areas.length > 0 ? `Street in ${areaKind === 'postcode' ? `${areaNoun(areas.length)} ` : ''}${listOf(areas)}` : 'Street';
   }
   const others = (unit.streets ?? []).slice(1);
   const size = `A hexagon ${formatCount(Math.round(hexRadius * 2))} m across`;

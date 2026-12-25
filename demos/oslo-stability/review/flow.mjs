@@ -52,7 +52,7 @@ const settle = (page, ms = 450) => page.waitForTimeout(ms);
   const phone = { width: 390, height: 844, phone: true };
   const { context, page, errors } = await open(phone);
   targetId = await page.evaluate(async () => (await (await fetch('data/oslo.json')).json()).streets.find((s) => s.h && s.p.length >= 20 && s.n >= 30).id);
-  check((await query(page)) === '?level=areas&years=10&type=all&sort=stable&min=30', 'the address holds the default selection', await query(page));
+  check((await query(page)) === '?level=areas&years=10&type=all&sort=stable&min=30&new=out', 'the address holds the default selection', await query(page));
 
   // A tap on a dot opens the street's detail. Find a dot of a street on the canvas through the page's own data.
   const target = await page.evaluate(async () => {
@@ -170,6 +170,15 @@ const settle = (page, ms = 450) => page.waitForTimeout(ms);
   await page.locator('#ranking-mins [data-min="30"]').tap();
   await settle(page);
   check((await query(page)).includes('min=30'), 'the minimum is always in the address', await query(page));
+  if (await page.locator('#ranking-new').isVisible()) {
+    const withNew = (await page.locator('#ranking-sub').textContent()) ?? '';
+    check(/most homes are in new buildings (is|are) left out/.test(withNew), 'the ranking says that mostly new buildings are left out', withNew);
+    await page.locator('#ranking-new').tap();
+    await settle(page);
+    check((await query(page)).includes('new=in') && (await page.locator('#ranking-list .rank-flag').count()) > 0, 'let in, they are marked on their rows');
+    await page.locator('#ranking-new').tap();
+    await settle(page);
+  }
   check((await page.locator('#ranking-types .chip').count()) === chips.length, 'the type filter is repeated where the ranking is read');
   const note = (await page.locator('#ranking-note').textContent()) ?? '';
   check(/^Across everything covered, \d+% of [a-z -]+ changed hands in the last \d+ years against \d+% of [a-z -]+\./.test(note), 'one computed sentence says how far apart the types are', note.slice(0, 110));
@@ -180,7 +189,7 @@ const settle = (page, ms = 450) => page.waitForTimeout(ms);
   await page.locator('#finder').scrollIntoViewIfNeeded();
   await page.fill('#finder', 'zzzgata');
   await settle(page, 200);
-  check((await page.locator('#finder-empty').isVisible()) && /No street or postcode matches “zzzgata”/.test((await page.locator('#finder-empty').textContent()) ?? ''), 'a search without a result says so');
+  check((await page.locator('#finder-empty').isVisible()) && /No street or [a-z]+ matches “zzzgata”/.test((await page.locator('#finder-empty').textContent()) ?? ''), 'a search without a result says so');
   check(!(await query(page)).includes('zzz'), 'what is typed stays out of the address');
   await page.fill('#finder', target.name.toLowerCase());
   await settle(page, 200);
@@ -320,7 +329,7 @@ for (const size of [
   await page.goto(`${base}?level=planets&years=99&type=castle&sel=nowhere&sort=best`, { waitUntil: 'load' });
   await page.waitForSelector('.app.has-map');
   await settle(page);
-  check((await query(page)) === '?level=areas&years=20&type=all&sort=stable&min=30', 'a broken address is repaired', await query(page));
+  check((await query(page)) === '?level=areas&years=20&type=all&sort=stable&min=30&new=out', 'a broken address is repaired', await query(page));
   check(errors.length === 0, 'no script errors on the desktop', errors.join(' | '));
   await context.close();
 }

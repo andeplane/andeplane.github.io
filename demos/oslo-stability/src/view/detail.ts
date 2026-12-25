@@ -7,11 +7,12 @@
 import { type Dataset, type Level, MIN_HOMES, REGISTER_START, type Street, type TypeFilter, type Unit, tallyFor } from '../core/data.ts';
 import { nearestStreets } from '../core/geo.ts';
 import { bars, median } from '../core/measure.ts';
-import type { Row } from '../core/ranking.ts';
+import { type Row, mostlyNew } from '../core/ranking.ts';
 import { type MapPalette, classColor } from '../core/scale.ts';
 import type { ViewState } from '../core/state.ts';
 import {
   TYPE_LABEL,
+  areaNoun,
   comparison,
   formatCount,
   formatDate,
@@ -68,6 +69,7 @@ export function buildDetail(unit: Unit, context: DetailContext): SheetContent {
       reading: unitReading(other, state),
       type,
       color: classColor(unitClass(other, state, derived.bounds), palette),
+      mostlyNew: mostlyNew(other),
       where,
       compact: true,
       open: () => context.open(rowLevel, other.id),
@@ -94,7 +96,14 @@ export function buildDetail(unit: Unit, context: DetailContext): SheetContent {
     if (row) {
       facts.push(fact('Place', placeSentence(row.place, row.tied, derived.rows.length, level, state.sort, state.min)));
     } else {
-      facts.push(fact('Place', `Not in the ranking, which starts at ${state.min} homes.`));
+      facts.push(
+        fact(
+          'Place',
+          value.n >= state.min && mostlyNew(unit) && state.fresh === 'out'
+            ? `Not in the ranking, which leaves out ${levelNoun(level)} where most homes are in new buildings.`
+            : `Not in the ranking, which starts at ${state.min} homes.`,
+        ),
+      );
     }
     if (derived.overall) facts.push(fact('Compared', comparison(value, derived.overall, type)));
     body.push(el('ul', { class: 'facts' }, facts));
@@ -104,6 +113,21 @@ export function buildDetail(unit: Unit, context: DetailContext): SheetContent {
       body.push(el('p', {}, [widen]));
     }
 
+    if (mostlyNew(unit)) {
+      body.push(
+        el('p', {
+          class: 'missing-note',
+          text: `Most of the homes here are in new buildings: ${formatCount(unit.fresh)} of ${formatCount(unit.n)}. Their transfers are first sales, so this figure says that the buildings are new, not that people leave.`,
+        }),
+      );
+    } else if (type === 'all' && unit.fresh > 0) {
+      body.push(
+        el('p', {
+          class: 'hint',
+          text: `${formatCount(unit.fresh)} of the ${formatCount(value.n)} ${unit.fresh === 1 ? 'is' : 'are'} in new buildings, where every home changed hands in the last ten years. A new building lifts the figure without anyone having moved out.`,
+        }),
+      );
+    }
     body.push(el('p', { class: 'small-numbers', text: `Small numbers: ${smallNumbers(value.changed, value.n).replace(/^O/, 'o')}` }));
 
     body.push(el('h3', { text: `When its ${type === 'all' ? 'homes' : TYPE_LABEL[type].toLowerCase()} last changed hands` }));
@@ -131,7 +155,7 @@ export function buildDetail(unit: Unit, context: DetailContext): SheetContent {
   if (level === 'streets') {
     const street = unit as Street;
     const areas = street.area.map((id) => data.areas.find((area) => area.id === id)).filter((area) => area !== undefined);
-    body.push(...list(areas.length === 1 ? 'Its postcode' : 'Its postcodes', null, areas.map((area) => rowFor('areas', area))));
+    body.push(...list(`Its ${areaNoun(areas.length)}`, null, areas.map((area) => rowFor('areas', area))));
     const index = data.streets.indexOf(street);
     const near = nearestStreets(context.centres, index, 5).map((s) => data.streets[s]!);
     body.push(...list('Nearest streets', null, near.map((other) => rowFor('streets', other))));
@@ -147,7 +171,7 @@ export function buildDetail(unit: Unit, context: DetailContext): SheetContent {
     body.push(
       ...list(
         'Streets here',
-        state.sort === 'stable' ? 'Most stable first. A street can lie in more than one postcode.' : 'Most turnover first. A street can lie in more than one postcode.',
+        state.sort === 'stable' ? `Most stable first. A street can lie in more than one ${areaNoun()}.` : `Most turnover first. A street can lie in more than one ${areaNoun()}.`,
         sorted.map(({ street }) => rowFor('streets', street)),
       ),
     );

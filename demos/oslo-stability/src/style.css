@@ -1846,6 +1846,17 @@ h2 {
   min-height: 44px;
 }
 
+/* A switch that is on shows a tick, so that it does not read as one of several choices. */
+#ranking-new[aria-pressed='true']::before {
+  content: '✓ ';
+}
+
+.rank-main .rank-flag {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--ink);
+}
+
 /* The finder: a street or a postcode by name, wherever the map stands. */
 .finder {
   display: grid;

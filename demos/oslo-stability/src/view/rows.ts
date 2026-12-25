@@ -13,6 +13,8 @@ export interface RowOptions {
   readonly color: string;
   /** The place in the ranking, when the row has one. */
   readonly place?: number | null;
+  /** Most of its homes are in new buildings: said on the row. */
+  readonly mostlyNew?: boolean;
   /** A second line after the counts: a postcode, the other streets of a block. */
   readonly where?: string;
   readonly current?: boolean;
@@ -30,6 +32,7 @@ export function unitRow(options: RowOptions): HTMLLIElement {
   const main = el('span', { class: 'rank-main' }, [
     el('span', { class: 'rank-name', text: title }),
     el('span', { class: 'rank-where', text: options.where ? `${counts} · ${options.where}` : counts }),
+    options.mostlyNew ? el('span', { class: 'rank-flag', text: 'Mostly first sales in new buildings' }) : null,
   ]);
   let value: HTMLElement;
   if (reading) {

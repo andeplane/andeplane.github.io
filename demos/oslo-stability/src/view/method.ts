@@ -6,7 +6,7 @@
 import { type Dataset, MIN_HOMES, REGISTER_START } from '../core/data.ts';
 import { MAX_YEARS, MIN_YEARS } from '../core/measure.ts';
 import { DEFAULT_MIN, MINS } from '../core/ranking.ts';
-import { coversAll, exclusions, formatCount, formatDate } from '../core/text.ts';
+import { areaNoun, coversAll, exclusions, formatCount, formatDate } from '../core/text.ts';
 import { el } from './dom.ts';
 
 function item(lead: string, text: string): HTMLLIElement {
@@ -62,6 +62,12 @@ export function renderMethod(host: HTMLElement, data: Dataset): void {
           ` of the homes counted have no transfer since ${since}. They are in every total and never among those that changed hands, which is right for every setting of the control: the register goes back further than its ${MAX_YEARS} years. Where they are the middle of a group, its median is given as “more than ${data.registerYears} years”. The working-out assumes that every dwelling of a co-op is a share; where that is off, the count of such homes is off with it.`,
         ])
       : null,
+    data.all.fresh > 0
+      ? el('p', {}, [
+          num(data.all.fresh),
+          ' of the homes counted are in new buildings: properties of ten or more homes that all changed hands in the last ten years. A first sale is a transfer like any other, so a new building shows as high turnover. The detail of a street, postcode or block says how many of its homes these are.',
+        ])
+      : null,
     el('h3', { text: 'What is left out' }),
     left.length > 0 ? el('p', { text: 'Dwellings left out, each under one reason:' }) : null,
     left.length > 0 ? leftOut : null,
@@ -74,7 +80,7 @@ export function renderMethod(host: HTMLElement, data: Dataset): void {
     }),
     el('h3', { text: 'The map' }),
     el('p', {
-      text: `Areas are postcodes, named by the streets with most addresses in them. A dot is an address with a dwelling and takes the colour of its street, or on Areas of its postcode. It never shows the homes at that address. Blocks are hexagons ${formatCount(Math.round(data.hex.r * 2))} m across, laid over the city regardless of streets. The six colour classes are 5 or 10 points wide and centred on the figure for everything covered, so they move with the years and the type you choose. The legend shows the boundaries in use.`,
+      text: `Areas are ${areaNoun(2)}${areaNoun() === 'postcode' ? ', described by the streets with most addresses in them' : ''}. A dot is an address with a dwelling and takes the colour of its street, or on Areas of its ${areaNoun()}. It never shows the homes at that address. Blocks are hexagons ${formatCount(Math.round(data.hex.r * 2))} m across, laid over the city regardless of streets. The six colour classes are 5 or 10 points wide and centred on the figure for everything covered, so they move with the years and the type you choose. The legend shows the boundaries in use.`,
     }),
   ];
   host.replaceChildren(...parts.filter((part) => part !== null));

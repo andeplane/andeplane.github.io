@@ -179,7 +179,7 @@ export class MapView {
       attributionControl: false,
       minZoom: MIN_ZOOM,
       maxZoom: MAX_ZOOM,
-      zoomSnap: 0.25,
+      zoomSnap: 1,
       // The page's own buttons zoom a whole level.
       zoomDelta: 1,
       wheelPxPerZoomLevel: 90,
@@ -233,7 +233,28 @@ export class MapView {
     );
   }
 
-  /** The box around a unit: a street's points, every street of a postcode, or a hexagon. */
+/** The box around all but the outermost hundredth of the points on each side: the city without its far-flung farms. */
+  private mostBounds(): L.LatLngBounds {
+    const { points, origin } = this.data;
+    const count = points.length / 2;
+    if (count < 200) return this.allBounds();
+    const step = Math.max(1, Math.floor(count / 20_000));
+    const xs: number[] = [];
+    const ys: number[] = [];
+    for (let i = 0; i < count; i += step) {
+      xs.push(points[2 * i]!);
+      ys.push(points[2 * i + 1]!);
+    }
+    xs.sort((a, b) => a - b);
+    ys.sort((a, b) => a - b);
+    const at = (list: number[], q: number) => list[Math.min(list.length - 1, Math.floor(q * list.length))]!;
+    return L.latLngBounds(
+      [origin[1] + at(ys, 0.01) * POINT_UNIT, origin[0] + at(xs, 0.01) * POINT_UNIT],
+      [origin[1] + at(ys, 0.99) * POINT_UNIT, origin[0] + at(xs, 0.99) * POINT_UNIT],
+    );
+  }
+
+    /** The box around a unit: a street's points, every street of a postcode, or a hexagon. */
   private unitBounds(level: Level, unit: Unit): L.LatLngBounds | null {
     const { origin, points, streets, hex } = this.data;
     const toLatLng = (ux: number, uy: number): L.LatLngTuple => [origin[1] + uy * POINT_UNIT, origin[0] + ux * POINT_UNIT];
@@ -257,9 +278,9 @@ export class MapView {
 
   /** Show everything covered. */
   showAll(insets: Insets, animate = false): void {
-    this.map.fitBounds(this.allBounds(), {
-      paddingTopLeft: [insets.left + 14, insets.top + 14],
-      paddingBottomRight: [insets.right + 14, insets.bottom + 14],
+    this.map.fitBounds(this.mostBounds(), {
+      paddingTopLeft: [insets.left, insets.top],
+      paddingBottomRight: [insets.right > 60 ? insets.right : 0, insets.bottom],
       animate,
     });
   }
@@ -542,14 +563,14 @@ export class MapView {
     const labels: Label[] = [];
 
     if (paint.level === 'areas') {
-      const font = `700 ${zoom >= 14 ? 14 : 12}px ${family}`;
+      const font = `700 ${zoom >= 14 ? 13 : 11}px ${family}`;
       for (const label of paint.areaLabels) {
         const [x, y] = offsetOf(data, label.ux, label.uy, projected.originX, projected.originY);
         if (x < x0 || x > x1 || y < y0 || y > y1) continue;
         labels.push({ text: label.text, x: ox + x * scale, y: oy + y * scale + 4, font, weight: label.weight, always: label.selected });
       }
     }
-    // Street names: the selected street always; the others only where the background brings none of its own.
+    // Street names only where the background brings none of its own: the selected street always, the others close up.
     const showStreets = !this.tilesShown && zoom >= (paint.level === 'areas' ? 15.5 : 14.5);
     const font = `600 ${zoom >= 16.5 ? 13 : 12}px ${family}`;
     const name = (s: number, always: boolean) => {
@@ -560,7 +581,7 @@ export class MapView {
       if (x < x0 || x > x1 || y < y0 || y > y1) return;
       labels.push({ text: street.name, x: ox + x * scale, y: oy + y * scale - r - 5, font, weight: street.count, always });
     };
-    if (paint.selectedStreet >= 0) name(paint.selectedStreet, true);
+    if (paint.selectedStreet >= 0 && !this.tilesShown) name(paint.selectedStreet, true);
     if (showStreets) {
       const box = this.runBox;
       let last = -1;

@@ -7,8 +7,7 @@
  *
  *   PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node review/pictures.mjs [base URL]
  *
- * Run again when the data grows. The background tiles are blocked, so the pictures show
- * what the page draws itself.
+ * Run again when the data changes. The background tiles are loaded, as a visitor sees them.
  */
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -22,7 +21,6 @@ const browser = await chromium.launch();
 async function shot({ width, height, scale, scheme, query, file, css, clip }) {
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: scale, colorScheme: scheme });
   const page = await context.newPage();
-  await page.route(/tile\.openstreetmap\.org/, (route) => route.abort());
   await page.goto(base + query, { waitUntil: 'load' });
   await page.waitForSelector('.app.has-map');
   if (css) {
@@ -31,11 +29,8 @@ async function shot({ width, height, scale, scheme, query, file, css, clip }) {
     await page.evaluate(() => window.dispatchEvent(new Event('resize')));
     await page.waitForTimeout(300);
     await page.evaluate(() => document.getElementById('zoom-reset').click());
-    // One step closer than everything: a close-up, with the streets filling the frame.
-    await page.waitForTimeout(500);
-    await page.evaluate(() => document.getElementById('zoom-in').click());
   }
-  await page.waitForTimeout(1200);
+  await page.waitForTimeout(3500);
   await page.screenshot({ path: file, clip });
   await context.close();
   console.log(file);

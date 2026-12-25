@@ -52,6 +52,11 @@ export interface Figures {
   readonly t: Readonly<Partial<Record<HomeType, Histogram>>>;
   /** Per type, homes with no transfer since the register began. */
   readonly ot: Readonly<Partial<Record<HomeType, number>>>;
+  /**
+   * Homes in new buildings: properties of ten or more homes that all changed hands in the
+   * last ten years. They are counted like any other; the page says how many there are.
+   */
+  readonly fresh: number;
 }
 
 export interface Area extends Figures {
@@ -66,8 +71,10 @@ export interface Area extends Figures {
 export interface Street extends Figures {
   readonly id: string;
   readonly name: string;
-  /** Postcodes the street lies in, the one with most of its addresses first. */
+  /** The ids of the areas the street lies in, the one with most of its addresses first. */
   readonly area: readonly string[];
+  /** Their names, in the same order. */
+  readonly areaNames: readonly string[];
   readonly addr: number;
   /** Where the street's points start in `Dataset.points`, and how many there are. */
   readonly first: number;
@@ -192,7 +199,7 @@ function figures(value: Record<string, unknown>, what: string): Figures {
       if (value.ot[type] !== undefined && t[type] !== undefined) ot[type] = count(value.ot[type], `${what}.ot.${type}`);
     }
   }
-  return { h, n: count(value.n, `${what}.n`), o: h ? count(value.o ?? 0, `${what}.o`) : 0, t, ot };
+  return { h, n: count(value.n, `${what}.n`), o: h ? count(value.o ?? 0, `${what}.o`) : 0, t, ot, fresh: h ? count(value.new ?? 0, `${what}.new`) : 0 };
 }
 
 /**
@@ -269,6 +276,7 @@ export function readDataset(raw: unknown): Dataset {
     };
   });
 
+  const areaNameOf = new Map(areas.map((area) => [area.id, area.name]));
   let total = 0;
   for (const [index, item] of raw.streets.entries()) {
     if (!isRecord(item) || !Array.isArray(item.p) || item.p.length % 2 !== 0) fail(`streets[${index}].p is not a list of pairs`);
@@ -317,6 +325,7 @@ export function readDataset(raw: unknown): Dataset {
       id,
       name: typeof item.name === 'string' && item.name ? item.name : id,
       area,
+      areaNames: area.map((areaId) => areaNameOf.get(areaId) ?? areaId),
       addr: count(item.addr ?? size, `streets[${index}].addr`),
       first,
       count: size,

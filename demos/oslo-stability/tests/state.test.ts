@@ -4,22 +4,22 @@ import { DEFAULT_STATE, parseQuery, resolveState, sameState, toQuery } from '../
 import { sample } from './fixtures.ts';
 
 test('the whole selection is in the address, always in the same order', () => {
-  assert.equal(toQuery(DEFAULT_STATE), '?level=areas&years=10&type=all&sort=stable&min=30');
+  assert.equal(toQuery(DEFAULT_STATE), '?level=areas&years=10&type=all&sort=stable&min=30&new=out');
   assert.equal(
-    toQuery({ level: 'areas', years: 3, type: 'semi', sel: '0880', sort: 'turnover', min: 5 }),
-    '?level=areas&years=3&type=semi&sort=turnover&min=5&sel=0880',
+    toQuery({ level: 'areas', years: 3, type: 'semi', sel: '0880', sort: 'turnover', min: 5, fresh: 'in' }),
+    '?level=areas&years=3&type=semi&sort=turnover&min=5&new=in&sel=0880',
   );
-  assert.equal(toQuery({ ...DEFAULT_STATE, level: 'blocks', sel: 'b-11_11' }), '?level=blocks&years=10&type=all&sort=stable&min=30&sel=b-11_11');
+  assert.equal(toQuery({ ...DEFAULT_STATE, level: 'blocks', sel: 'b-11_11' }), '?level=blocks&years=10&type=all&sort=stable&min=30&new=out&sel=b-11_11');
 });
 
 test('an address is read back into the same selection', () => {
   const data = sample();
   const states = [
     DEFAULT_STATE,
-    { level: 'streets', years: 1, type: 'house', sel: 'alfaveien', sort: 'turnover', min: 5 },
-    { level: 'areas', years: 20, type: 'all', sel: '0881', sort: 'stable', min: 30 },
-    { level: 'blocks', years: 7, type: 'semi', sel: 'b1_0', sort: 'stable', min: 5 },
-    { level: 'streets', years: 10, type: 'all', sel: 'aasen-gata', sort: 'stable', min: 10 },
+    { level: 'streets', years: 1, type: 'house', sel: 'alfaveien', sort: 'turnover', min: 5, fresh: 'in' },
+    { level: 'areas', years: 20, type: 'all', sel: '0881', sort: 'stable', min: 30, fresh: 'out' },
+    { level: 'blocks', years: 7, type: 'semi', sel: 'b1_0', sort: 'stable', min: 5, fresh: 'out' },
+    { level: 'streets', years: 10, type: 'all', sel: 'aasen-gata', sort: 'stable', min: 10, fresh: 'out' },
   ] as const;
   for (const state of states) {
     const back = resolveState(parseQuery(toQuery(state)), data);
