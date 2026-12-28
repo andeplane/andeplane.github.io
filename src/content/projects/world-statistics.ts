@@ -104,7 +104,7 @@ not influence, and the page says so.
 **Tobacco use.** How many adults use tobacco? The World Health Organization's estimates for
 2024, smoked and smokeless, in 166 countries and areas, for everyone, for women or for men.
 In Indonesia 59% of men use tobacco and 3% of women. They come from a model fitted to
-surveys, and Norway's figure seems to leave out many snus users; the page says so.
+surveys, and Norway's own survey measures snus differently; the page says so.
 
 **Forest.** How much of the land is forest? The share of land under forest in 213 countries
 and areas, or how much the forest has grown or shrunk since 2000, from the FAO's Global

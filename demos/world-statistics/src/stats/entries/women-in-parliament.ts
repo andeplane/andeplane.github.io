@@ -22,8 +22,8 @@ const OLDER: Readonly<Record<string, readonly [name: string, year: number]>> = {
  * Every figure is for 2025; nine countries whose latest figure is older are left out rather
  * than shown with a parliament that may be long gone.
  *
- * The licence named below is the one the World Bank states for its copy. The IPU's data site
- * carries a stricter one (CC BY-NC-SA 4.0); SOURCE.md ("Licence: read this") sets out both.
+ * The licence named below is the IPU's own (CC BY-NC-SA 4.0), the stricter of the two; the World
+ * Bank labels its copy CC BY 4.0. SOURCE.md ("Licence: read this") sets out both.
  */
 export const womenInParliament: ValueStatistic = {
   id: 'women-in-parliament',
@@ -57,8 +57,8 @@ export const womenInParliament: ValueStatistic = {
         'Monthly ranking of women in national parliaments, IPU Parline (SDG indicator 5.5.1a), as republished in the World Bank’s World Development Indicators, series SG.GEN.PARL.ZS',
       url: 'https://data.ipu.org/women-ranking/',
       licence: {
-        name: 'CC BY 4.0, as the World Bank labels its copy of the series',
-        url: 'https://creativecommons.org/licenses/by/4.0/',
+        name: 'CC BY-NC-SA 4.0, the IPU’s licence for its data (the World Bank labels its copy CC BY 4.0); the figures on this map are shared under the same licence',
+        url: 'https://creativecommons.org/licenses/by-nc-sa/4.0/',
       },
       retrievedVia: {
         name: 'World Bank, World Development Indicators, from the copy kept by open-numbers (ddf--world_bank--world_development_indicators on GitHub, the World Bank’s bulk file of October 2026, at commit 4252d91)',

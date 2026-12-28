@@ -950,7 +950,8 @@ For two languages, over the concepts both have a word for (at least 100, else `n
   [data.ipu.org](https://data.ipu.org/women-ranking/), as republished in the World Bank's World
   Development Indicators (SG.GEN.PARL.ZS), which labels it
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The IPU's own data
-  site carries CC BY-NC-SA 4.0; see "Licence: read this" in
+  site carries CC BY-NC-SA 4.0, the stricter licence, which the page names and under which
+  this map's figures are shared; see "Licence: read this" in
   `sources/women-in-parliament/SOURCE.md`. Retrieved via
   [open-numbers' copy](https://github.com/open-numbers/ddf--world_bank--world_development_indicators)
   at commit `4252d91`. Staged in `sources/women-in-parliament/`.
@@ -972,7 +973,8 @@ For two languages, over the concepts both have a word for (at least 100, else `n
   ([databrowser.uis.unesco.org](https://databrowser.uis.unesco.org/)), as republished in the World
   Bank's World Development Indicators (SE.TER.CUAT.BA.ZS, .FE.ZS, .MA.ZS), which labels it
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The UIS's own terms are
-  CC BY-SA 4.0; see "Licence: read this" in `sources/university-degrees/SOURCE.md`. Retrieved via
+  CC BY-SA 4.0, the stricter licence, which the page names and under which this map's
+  figures are shared; see "Licence: read this" in `sources/university-degrees/SOURCE.md`. Retrieved via
   [open-numbers' copy](https://github.com/open-numbers/ddf--world_bank--world_development_indicators)
   at commit `4252d91`. Staged in `sources/university-degrees/`.
 - **Reading the R data files (build time):** [bz2](https://github.com/sheetjs/bz2) (MIT).
