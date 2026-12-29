@@ -23,11 +23,13 @@ import { maternalMortality } from './entries/maternal-mortality.ts';
 import { medianAge } from './entries/median-age.ts';
 import { tobacco } from './entries/tobacco.ts';
 import { trafficDeaths } from './entries/traffic-deaths.ts';
+import { unemployment } from './entries/unemployment.ts';
 import { universityDegrees } from './entries/university-degrees.ts';
 import { womenInParliament } from './entries/women-in-parliament.ts';
 import type { Statistic } from './types.ts';
 
 export const STATISTICS: readonly Statistic[] = [
+  unemployment,
   maternalMortality,
   healthSpending,
   remittances,

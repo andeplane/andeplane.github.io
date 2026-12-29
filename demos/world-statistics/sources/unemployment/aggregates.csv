@@ -1,0 +1,4 @@
+series,region,value,year,source_code,note
+unemployment-total,World,4.8062797662,2024,WLD,% of the labour force; World Bank weighted average of the ILO modelled estimates (SL.UEM.TOTL.ZS)
+unemployment-women,World,4.9816079007,2024,WLD,% of the female labour force; World Bank weighted average of the ILO modelled estimates (SL.UEM.TOTL.FE.ZS)
+unemployment-men,World,4.688459914,2024,WLD,% of the male labour force; World Bank weighted average of the ILO modelled estimates (SL.UEM.TOTL.MA.ZS)
