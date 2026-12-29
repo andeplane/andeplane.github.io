@@ -23,6 +23,7 @@ off in this list.
 | 5 | ~~`internet-access`~~ | Share of people using the internet | ITU, via World Development Indicators | added 2026-12-14; now `../sources/internet-access/`. The licence question (the World Bank labels its copy CC BY 4.0; ITU's own terms allow non-commercial use only) is set out in its `SOURCE.md`; on 2026-12-21 the owner chose to rely on the World Bank's CC BY 4.0 label and cite the ITU. |
 | 6 | ~~`traffic-deaths`~~ | Road traffic deaths per 100,000 people | WHO estimates, via World Development Indicators | added 2026-12-07; now `../sources/traffic-deaths/` |
 | 7 | ~~`house-prices`~~ | House prices, change since 2010, inflation-adjusted | Bank for International Settlements | added 2026-12-07; now `../sources/house-prices/` |
+| 8–12 | — | Population; unemployment; maternal deaths; health spending; remittances | UN WPP 2024; ILO; UN MMEIG; WHO GHED; World Bank | researched and staged directly in `../sources/<id>/` on 2026-12-29 (the queue was empty but for the blocked three), added together at the owner's request |
 
 Blocked until the owner provides a file (see each `SOURCE.md` for the exact download):
 `electricity-prices` (Eurostat, Europe only), `gas-prices` (EU Weekly Oil Bulletin and
