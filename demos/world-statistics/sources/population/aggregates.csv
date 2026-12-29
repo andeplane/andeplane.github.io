@@ -1,0 +1,3 @@
+series,region,value,year,source_code,note
+population-total,World,8231613070,2025,900,people; UN world aggregate (not revised for the Togo interim update)
+population-density,World,63.1242,2025,900,people per km²; UN world aggregate (not revised for the Togo interim update)
