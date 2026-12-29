@@ -10,6 +10,7 @@ import { electricityGeneration } from './entries/electricity-generation.ts';
 import { extremePoverty } from './entries/extreme-poverty.ts';
 import { fertilityRate } from './entries/fertility-rate.ts';
 import { forestArea } from './entries/forest-area.ts';
+import { healthSpending } from './entries/health-spending.ts';
 import { housePrices } from './entries/house-prices.ts';
 import { immigrants } from './entries/immigrants.ts';
 import { internetAccess } from './entries/internet-access.ts';
@@ -26,6 +27,7 @@ import { womenInParliament } from './entries/women-in-parliament.ts';
 import type { Statistic } from './types.ts';
 
 export const STATISTICS: readonly Statistic[] = [
+  healthSpending,
   remittances,
   immigrants,
   womenInParliament,
