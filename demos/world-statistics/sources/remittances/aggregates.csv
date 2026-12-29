@@ -1,0 +1,3 @@
+series,region,value,year,source_code,note
+remittances-gdp,World,0.8084863863,2024,WLD,% of GDP; World Bank weighted average (BX.TRF.PWKR.DT.GD.ZS)
+remittances-usd,World,870345.9233415791015625,2024,WLD,millions of current US$; World Bank sum (BX.TRF.PWKR.CD.DT)

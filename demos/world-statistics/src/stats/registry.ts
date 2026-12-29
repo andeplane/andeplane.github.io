@@ -15,6 +15,7 @@ import { immigrants } from './entries/immigrants.ts';
 import { internetAccess } from './entries/internet-access.ts';
 import { income } from './entries/income.ts';
 import { incomeInequality } from './entries/income-inequality.ts';
+import { remittances } from './entries/remittances.ts';
 import { languageSimilarity } from './entries/language-similarity.ts';
 import { lifeExpectancy } from './entries/life-expectancy.ts';
 import { medianAge } from './entries/median-age.ts';
@@ -25,6 +26,7 @@ import { womenInParliament } from './entries/women-in-parliament.ts';
 import type { Statistic } from './types.ts';
 
 export const STATISTICS: readonly Statistic[] = [
+  remittances,
   immigrants,
   womenInParliament,
   tobacco,
