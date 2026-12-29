@@ -1,0 +1,3 @@
+series,region,value,year,source_code,note
+health-spending-per-person,World,1891.168874521,2023,WLD,current international $ (PPP) per person; World Bank weighted average of the WHO GHED figures (SH.XPD.CHEX.PP.CD)
+health-spending-gdp,World,10.0604465995,2023,WLD,% of GDP; World Bank weighted average of the WHO GHED figures (SH.XPD.CHEX.GD.ZS)

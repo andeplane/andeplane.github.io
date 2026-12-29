@@ -5,7 +5,7 @@ const project: ProjectMeta = {
   date: '2026-12-07',
   title: 'World Statistics',
   description:
-    'The world, one map at a time. Pick a statistic and see where every country stands, yours included: life expectancy, median age and fertility from the UN, income per person, how unequally it is shared and poverty, CO₂ emissions, where electricity comes from and who has it, house price changes, road deaths, child mortality, tobacco, forest, immigrants, university degrees, women in parliament, how many people are online, how close each country’s language is to yours, and more to come. Every map names its source.',
+    'The world, one map at a time. Pick a statistic and see where every country stands, yours included: population, life expectancy, median age and fertility from the UN, income per person, unemployment, remittances, how unequally it is shared and poverty, CO₂ emissions, where electricity comes from and who has it, house price changes, road deaths, child mortality, maternal deaths, health spending, tobacco, forest, immigrants, university degrees, women in parliament, how many people are online, how close each country’s language is to yours, and more to come. Every map names its source.',
   tags: ['TypeScript', 'Data Visualization', 'Maps', 'Statistics', 'Canvas'],
   liveUrl: '/demos/world-statistics/',
   repoUrl: 'https://github.com/andeplane/andeplane.github.io/tree/main/demos/world-statistics',
@@ -22,6 +22,33 @@ picture, and every statistic carries its source: who published it, which edition
 which licence, when it was fetched and what was done to the numbers.
 
 ## The maps so far
+
+**Population.** How many people live in each country, and how crowded is it? The UN's
+World Population Prospects 2024 for 1 July 2025, for 237 countries and areas: from 501 people
+in the Holy See to 1.46 billion in India, or from under one person per square kilometre in
+Greenland to over 25,000 in Monaco. It is a projection made in 2024, and where national
+offices count differently, as in the United States and Germany, the page says so.
+
+**Unemployment.** How many people who want a job cannot find one? The International Labour
+Organization's modelled estimates for 2024, for everyone, for women or for men, in 181
+countries and areas: from 0.1% in Qatar to 35% in Eswatini. A low figure does not mean good
+jobs where few can afford to be without any work, and the page says so.
+
+**Maternal deaths.** How many women die from pregnancy and childbirth? The UN inter-agency
+estimates for 2023, per 100,000 live births, for 194 countries and areas: 1 in Norway and
+Belarus, 993 in Nigeria. They come from a model with wide margins, and national counts
+differ; the page says so.
+
+**Health spending.** How much does each country spend on health care? The World Health
+Organization's Global Health Expenditure Database for 2023, per person in dollars adjusted
+for prices or as a share of GDP, for 193 countries and areas: from $28 per person in Sudan to
+$13,473 in the United States.
+
+**Remittances.** How much money do migrants send home? The World Bank's figures for 2024
+(2022 or 2023 for a few), as a share of GDP or in dollars, for 175 countries and areas: 47% of
+GDP in Tajikistan, $138 billion to India. Money carried home by hand is not counted, and the
+pay of people who work across a border is, which is why France receives billions; the page
+says so.
 
 **Life expectancy.** How long do people live? Life expectancy at birth in 2025 for 236
 countries and areas, for both sexes combined, for women and for men. The figures are the
@@ -167,7 +194,15 @@ women in parliament, [Inter-Parliamentary Union](https://data.ipu.org/women-rank
 tobacco use, [World Health Organization](https://www.who.int/publications/i/item/9789240116276);
 forest, FAO, [FAOSTAT](https://www.fao.org/faostat/en/#data/RL) (Global Forest Resources
 Assessment 2025); university degrees,
-[UNESCO Institute for Statistics](https://databrowser.uis.unesco.org/). Language similarity:
+[UNESCO Institute for Statistics](https://databrowser.uis.unesco.org/) (the IPU's own licence,
+CC BY-NC-SA 4.0, and the UIS's, CC BY-SA 4.0, are named on their maps); unemployment, International
+Labour Organization, [ILO modelled estimates](https://ilostat.ilo.org/methods/concepts-and-definitions/ilo-modelled-estimates/)
+(CC BY 4.0); maternal deaths, UN Maternal Mortality Estimation Inter-Agency Group,
+[Trends in maternal mortality 2000 to 2023](https://www.who.int/publications/i/item/9789240108462);
+health spending, World Health Organization,
+[Global Health Expenditure Database](https://apps.who.int/nha/database). Remittances: World
+Bank, [World Development Indicators](https://data.worldbank.org/indicator/BX.TRF.PWKR.DT.GD.ZS)
+(CC BY 4.0). Population: UN World Population Prospects 2024 (CC BY 3.0 IGO). Language similarity:
 [FrequencyWords](https://github.com/hermitdave/FrequencyWords) by Hermit Dave (CC BY-SA
 4.0), built from OpenSubtitles 2018, with the derived word lists and scores shared under
 the same licence; the PanLex Swadesh Corpus (CC0); and Unicode CLDR for the languages of

@@ -10,6 +10,7 @@ import { electricityGeneration } from './entries/electricity-generation.ts';
 import { extremePoverty } from './entries/extreme-poverty.ts';
 import { fertilityRate } from './entries/fertility-rate.ts';
 import { forestArea } from './entries/forest-area.ts';
+import { healthSpending } from './entries/health-spending.ts';
 import { housePrices } from './entries/house-prices.ts';
 import { immigrants } from './entries/immigrants.ts';
 import { internetAccess } from './entries/internet-access.ts';
@@ -17,14 +18,23 @@ import { income } from './entries/income.ts';
 import { incomeInequality } from './entries/income-inequality.ts';
 import { languageSimilarity } from './entries/language-similarity.ts';
 import { lifeExpectancy } from './entries/life-expectancy.ts';
+import { maternalMortality } from './entries/maternal-mortality.ts';
 import { medianAge } from './entries/median-age.ts';
+import { population } from './entries/population.ts';
+import { remittances } from './entries/remittances.ts';
 import { tobacco } from './entries/tobacco.ts';
 import { trafficDeaths } from './entries/traffic-deaths.ts';
+import { unemployment } from './entries/unemployment.ts';
 import { universityDegrees } from './entries/university-degrees.ts';
 import { womenInParliament } from './entries/women-in-parliament.ts';
 import type { Statistic } from './types.ts';
 
 export const STATISTICS: readonly Statistic[] = [
+  population,
+  unemployment,
+  maternalMortality,
+  healthSpending,
+  remittances,
   immigrants,
   womenInParliament,
   tobacco,

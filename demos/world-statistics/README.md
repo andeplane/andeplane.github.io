@@ -2,10 +2,15 @@
 
 One world map, many statistics. The front page is a gallery of maps; each statistic puts
 its numbers on the large map, says where the visitor's own country stands, ranks every
-country and names its source. Nineteen statistics today:
+country and names its source. Twenty-four statistics today:
 
 | Statistic | Kind | What it shows |
 |---|---|---|
+| **Population** (`population`) | `value` | The number of people living in each country on 1 July 2025 (default) or people per km², for 237 countries and areas, all 193 UN members: 2 series. UN World Population Prospects 2024 (medium projection, with the January 2026 update for Togo); national offices differ, the United States and Germany most, and the page says so. |
+| **Unemployment** (`unemployment`) | `value` | The share of the labour force aged 15 and over without work but looking for it, in 2024, for both sexes (default), women or men: 3 series, 181 countries and areas (174 UN members). ILO modelled estimates, via the World Bank's World Development Indicators; the world figure is the World Bank's average (4.8%), the ILO's own 4.9%. |
+| **Maternal deaths** (`maternal-mortality`) | `value` | Women who die from pregnancy or childbirth per 100,000 live births in 2023 (SDG 3.1.1), for 194 countries and areas (all UN members but Liechtenstein). UN Maternal Mortality Estimation Inter-Agency Group, *Trends in maternal mortality 2000 to 2023*, via the World Bank's World Development Indicators; modelled, with wide margins. |
+| **Health spending** (`health-spending`) | `value` | Current health expenditure in 2023 per person in international dollars (default) or as a share of GDP, for 193 countries and areas (Ukraine 2021): 2 series. WHO Global Health Expenditure Database (December 2025), via the World Bank's World Development Indicators. |
+| **Remittances** (`remittances`) | `value` | Personal remittances received, in the latest year from 2022 to 2024, as a share of GDP (default, 175 countries and areas) or in millions of US dollars (176): 2 series; under 90% of UN members, so with a coverage note. World Bank, World Development Indicators (staff estimates from IMF balance of payments data). |
 | **Immigrants** (`immigrants`) | `value` | People living in a country other than the one they were born in, refugees included, in mid-2024, as a share of the population (default) or as a number of people, for 214 countries and areas (all 193 UN members): 2 series. UN Population Division, International Migrant Stock 2024, via the World Bank's World Development Indicators; some countries are counted by citizenship instead of place of birth. |
 | **Women in parliament** (`women-in-parliament`) | `value` | The share of seats held by women in the only or lower chamber of each national parliament in 2025, for 184 countries, all UN members; nine members without a 2025 figure are left out. Inter-Parliamentary Union (SDG 5.5.1a), via the World Bank's World Development Indicators; upper chambers are not counted. |
 | **Tobacco use** (`tobacco`) | `value` | The share of people aged 15 and over who use tobacco, smoked or smokeless, daily or less often, in 2024, for both sexes (default), women or men: 3 series, 166 countries and areas. World Health Organization estimates (SDG 3.a.1), via the World Bank's World Development Indicators; age-standardised and modelled from national surveys, e-cigarettes not counted; the world figures are the WHO's own. |
@@ -977,6 +982,37 @@ For two languages, over the concepts both have a word for (at least 100, else `n
   figures are shared; see "Licence: read this" in `sources/university-degrees/SOURCE.md`. Retrieved via
   [open-numbers' copy](https://github.com/open-numbers/ddf--world_bank--world_development_indicators)
   at commit `4252d91`. Staged in `sources/university-degrees/`.
+- **Population:** United Nations, Department of Economic and Social Affairs, Population
+  Division (2024). *World Population Prospects 2024, Online Edition*, with the January 2026
+  interim update for Togo. [CC BY 3.0 IGO](https://creativecommons.org/licenses/by/3.0/igo/).
+  The UN's own files, retrieved via DataHub's
+  [world-population-prospects](https://github.com/datasets/world-population-prospects)
+  archive at commit `1e906c9`. Staged in `sources/population/`.
+- **Unemployment:** International Labour Organization, *ILO modelled estimates (ILOEST)*,
+  ILOSTAT, as republished in the World Bank's World Development Indicators (SL.UEM.TOTL.ZS,
+  .FE.ZS, .MA.ZS). [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (the ILO's
+  licence for its datasets and the World Bank's label agree). Retrieved via
+  [open-numbers' copy](https://github.com/open-numbers/ddf--world_bank--world_development_indicators)
+  at commit `4252d91`. Staged in `sources/unemployment/`.
+- **Maternal deaths:** WHO, UNICEF, UNFPA, World Bank Group and UNDESA/Population Division
+  (2025), *Trends in maternal mortality estimates 2000 to 2023*, as republished in the World
+  Bank's World Development Indicators (SH.STA.MMRT). The estimates are
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) on WHO's data portal and in the
+  World Bank's copy; the report is CC BY-NC-SA 3.0 IGO. Retrieved via
+  [open-numbers' copy](https://github.com/open-numbers/ddf--world_bank--world_development_indicators)
+  at commit `4252d91`. Staged in `sources/maternal-mortality/`.
+- **Health spending:** World Health Organization, *Global Health Expenditure Database*
+  (December 2025), as republished in the World Bank's World Development Indicators
+  (SH.XPD.CHEX.PP.CD, SH.XPD.CHEX.GD.ZS), which labels it
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); the GHED portal states no licence
+  of its own (see `sources/health-spending/SOURCE.md`). Retrieved via
+  [open-numbers' copy](https://github.com/open-numbers/ddf--world_bank--world_development_indicators)
+  at commit `4252d91`. Staged in `sources/health-spending/`.
+- **Remittances:** World Bank, *World Development Indicators*, personal remittances received
+  (BX.TRF.PWKR.DT.GD.ZS, BX.TRF.PWKR.CD.DT), staff estimates based on IMF balance of payments
+  data, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Retrieved via
+  [open-numbers' copy](https://github.com/open-numbers/ddf--world_bank--world_development_indicators)
+  at commit `4252d91`. Staged in `sources/remittances/`.
 - **Reading the R data files (build time):** [bz2](https://github.com/sheetjs/bz2) (MIT).
 - **Word frequencies:** [FrequencyWords](https://github.com/hermitdave/FrequencyWords) by
   Hermit Dave, content licensed
