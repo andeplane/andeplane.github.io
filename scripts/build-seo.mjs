@@ -11,6 +11,8 @@
 // It also writes 404.html (GitHub Pages serves it for unknown addresses) and
 // rss.xml for the blog.
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { loadEnv } from 'vite'
+import { injectTracker } from './demo-tracker.mjs'
 import { redirectPage } from './redirect-page.mjs'
 import { siteRedirects, siteRoutes, SITE_URL, DEFAULT_OG_IMAGE } from './routes.mjs'
 
@@ -27,6 +29,12 @@ async function withBody(html, path) {
 }
 
 const DIST = new URL('../dist/', import.meta.url)
+
+// The standalone deck bypasses the React shell and the demos/ build.
+// Use the same tracker as demos, only in the packaged copy.
+const deck = new URL('slides/ergodicity/index.html', DIST)
+const enabled = Boolean(loadEnv('production', process.cwd(), 'VITE_').VITE_MIXPANEL_TOKEN)
+await writeFile(deck, injectTracker(await readFile(deck, 'utf8'), { demo: 'ergodicity', enabled }))
 
 const escape = (s) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')

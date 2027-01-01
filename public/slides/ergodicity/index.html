@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#07131b" />
+    <title>The Ergodic Hypothesis · Anders Hafreager</title>
+    <meta
+      name="description"
+      content="A visual guide to hard-ball ergodicity, the Boltzmann equation and the geometry of convex billiards. Follow a single particle through three mathematical proofs."
+    />
+    <link rel="canonical" href="https://andeplane.github.io/slides/ergodicity/" />
+    <meta property="og:title" content="The Ergodic Hypothesis · Anders Hafreager" />
+    <meta
+      property="og:description"
+      content="Reverse a gas, trace a collision and change a billiard table in this animated walkthrough of three mathematical papers."
+    />
+    <meta
+      property="og:image"
+      content="https://andeplane.github.io/thumbs/og/projects/ergodicity/preview.jpg"
+    />
+    <link rel="icon" href="/favicon.svg" />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin
+      href="fonts/fraunces-latin-standard-italic.woff2"
+    />
+    <link rel="stylesheet" href="deck.css" />
+    <script type="module" src="deck.js"></script>
+  </head>
+  <body>
+    <div id="frame">
+      <header>
+        <a class="home" href="/" title="Back to the homepage"><i data-icon="back"></i> Anders Hafreager</a>
+        <nav aria-label="Presentation tools">
+          <a
+            href="guide.pdf"
+            target="_blank"
+            title="Open the illustrated study guide"
+            aria-label="Study guide PDF"
+            ><i data-icon="book"></i><span>Study guide</span></a
+          >
+          <button id="chapters" aria-haspopup="dialog" aria-label="Contents" title="Contents (C)">
+            <i data-icon="grid"></i><span>Contents</span>
+          </button>
+          <button id="fullscreen" aria-label="Enter fullscreen" title="Fullscreen (F)">
+            <i data-icon="full"></i>
+          </button>
+        </nav>
+      </header>
+      <main id="stage" tabindex="-1" aria-label="Slide">
+        <div id="spread">
+          <article id="copy"></article>
+          <figure>
+            <div id="art"><canvas aria-label="Animated illustration" role="img"></canvas></div>
+            <figcaption id="interact"></figcaption>
+          </figure>
+        </div>
+      </main>
+      <footer>
+        <div class="transport">
+          <button id="motion" aria-label="Pause animation" title="Pause animation (P)"></button>
+          <button id="reset" aria-label="Replay this slide" title="Replay this slide (R)">
+            <i data-icon="replay"></i>
+          </button>
+        </div>
+        <div class="rail">
+          <button id="group" aria-haspopup="dialog" title="Browse chapters"></button>
+          <div id="meter"></div>
+        </div>
+        <output id="position"></output>
+        <div class="transport">
+          <button id="prev" aria-label="Previous slide" title="Previous slide (←)">
+            <i data-icon="back"></i>
+          </button>
+          <button id="next" aria-label="Next slide" title="Next slide (→)">
+            <i data-icon="forward"></i>
+          </button>
+        </div>
+      </footer>
+    </div>
+    <div class="sr" id="announce" aria-live="polite"></div>
+    <dialog aria-labelledby="panel-title">
+      <div class="panelTop">
+        <h2 id="panel-title"></h2>
+        <form method="dialog">
+          <button aria-label="Close"><i data-icon="close"></i></button>
+        </form>
+      </div>
+      <div id="panel"></div>
+    </dialog>
+    <noscript>These experiments need JavaScript. <a href="guide.pdf">Read the illustrated PDF</a>.</noscript>
+  </body>
+</html>

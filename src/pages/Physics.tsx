@@ -36,6 +36,7 @@ export default function Physics() {
       </section>
       <section className="no-article mt-12" aria-labelledby="physics-papers">
         <h2 id="physics-papers">Papers, explained</h2>
+        <p><Link to="/projects/ergodicity">The Ergodic Hypothesis</Link> asks when watching one system over time gives the same statistics as sampling a whole ensemble. <a href="/slides/ergodicity/">Step through the proofs</a>, reverse a gas and compare two billiard tables one bounce at a time.</p>
         <p><Link to="/projects/why-ice-is-so-slippery">Why Ice Is So Slippery</Link> is an animated slide deck on <a href="https://doi.org/10.1103/9wv5-ypdm">Bore, Persson and Sveinsson, <i>Phys. Rev. Lett.</i> 137, 216201 (2026)</a>. A first-principles simulation of one ice–glass contact, upscaled with frictional heating, explains why ice gets slipperier the faster you slide. The <a href="/slides/why-ice-is-so-slippery/explorer/">Ice Friction Explorer</a> lets you drive the paper’s model yourself.</p>
       </section>
       <section className="no-article mt-12">
