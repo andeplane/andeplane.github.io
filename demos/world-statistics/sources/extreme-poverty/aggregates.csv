@@ -1,0 +1,4 @@
+series,region,value,year,source_code,note
+poverty-3-00,World,10.1,2024,WLD,% of population below $3.00 a day (2021 PPP); World Bank estimate
+poverty-4-20,World,18.2,2024,WLD,% of population below $4.20 a day (2021 PPP); World Bank estimate
+poverty-8-30,World,46.2,2024,WLD,% of population below $8.30 a day (2021 PPP); World Bank estimate

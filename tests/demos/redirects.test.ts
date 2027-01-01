@@ -60,6 +60,12 @@ test('the forwarding page forwards by script, by meta refresh and by a link, and
   assert.match(html, /<meta name="robots" content="noindex">/)
 })
 
+test('an old customization link opens the Housemouse guide', () => {
+  const html = demoRedirectPage('listelusk')
+  assert.equal(forwardsTo(html), '/demos/housemouse/')
+  assert.equal(follow(html, '', '#customize'), '/demos/housemouse/#customize')
+})
+
 test('a forwarding page is not a sub app: no tracker, but a visitor without script still finds the way on', () => {
   for (const name of Object.keys(DEMO_REDIRECTS)) {
     const html = demoRedirectPage(name)

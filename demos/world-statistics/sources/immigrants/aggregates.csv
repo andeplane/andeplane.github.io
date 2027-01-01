@@ -1,0 +1,3 @@
+series,region,value,year,source_code,note
+immigrants-share,World,3.729711162,2024,WLD,% of population; World Bank weighted average
+immigrants-total,World,303397238,2024,WLD,people; World Bank sum of the economies in the WDI

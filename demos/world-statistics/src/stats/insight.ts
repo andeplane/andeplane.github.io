@@ -94,7 +94,7 @@ export function callout(view: ValueView, home: string | null): Callout {
   const top = ranked[0];
   const bottom = ranked[ranked.length - 1];
   const range = top && bottom ? `It ranges from ${formatValue(format, bottom.value)} in ${bottom.name} to ${formatValue(format, top.value)} in ${top.name}.` : null;
-  const missing = home && name ? `This source has no figure for ${name}. ` : '';
+  const missing = home && name ? (stat.leftOut?.[home] ? `${name} is left out of this map. ` : `This source has no figure for ${name}. `) : '';
   if (view.world !== null) {
     const text = formatValue(format, view.world);
     return {
@@ -162,7 +162,7 @@ export function valueHighlights(view: ValueView, home: string | null): ValueHigh
 export interface CountryFacts {
   readonly code: string;
   readonly name: string;
-  /** Null when the source has no figure for the country. */
+  /** Null when the map has no figure for the country. */
   readonly entry: RankedCountry | null;
   readonly value: string | null;
   readonly rank: string | null;
@@ -176,7 +176,7 @@ export interface CountryFacts {
   readonly below: readonly RankedCountry[];
   /** Why there is no figure, when there is none. */
   readonly missing: string | null;
-  /** "The figure is for 2023.", when the figures of this series are of different years. */
+  /** "The figure is for 2024." or "The figure is for 2022, the latest the source has for …", when the figures of this series are of different years. */
   readonly year: string | null;
 }
 
@@ -199,7 +199,7 @@ export function countryFacts(view: ValueView, code: string, home: string | null)
       above: [],
       below: [],
       year: null,
-      missing: `${stat.sources[0]!.shortName} has no figure for ${country.name}. Places the source does not list separately, or lists without a figure, stay grey on the map.`,
+      missing: stat.leftOut?.[code] ?? `${stat.sources[0]!.shortName} has no figure for ${country.name}. Places the source does not list separately, or lists without a figure, stay grey on the map.`,
     };
   }
   const own = home && home !== code ? view.byCode.get(home) : undefined;
@@ -216,8 +216,21 @@ export function countryFacts(view: ValueView, code: string, home: string | null)
     above: near.above,
     below: near.below,
     missing: null,
-    year: view.years?.[code] !== undefined ? `The figure is for ${view.years[code]}, the latest the source has for ${country.name}.` : null,
+    year: yearSentence(view, code, country.name),
   };
+}
+
+/**
+ * Which year a figure is from, when the figures of a series are of different years. An
+ * older figure is the latest the source has for that country. A figure of the newest year
+ * on the map only names its year: the source may already hold a later, early figure for
+ * some countries that the map does not use, so "the latest" would not be true of all.
+ */
+function yearSentence(view: ValueView, code: string, name: string): string | null {
+  const year = view.years?.[code];
+  if (year === undefined) return null;
+  const newest = Math.max(...Object.values(view.years!));
+  return year < newest ? `The figure is for ${year}, the latest the source has for ${name}.` : `The figure is for ${year}.`;
 }
 
 /** One sentence for a share: "In Mexico, life expectancy at birth is 75.4 years (82nd of 236)." or the world line. */

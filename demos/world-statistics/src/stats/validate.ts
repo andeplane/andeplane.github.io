@@ -243,6 +243,11 @@ export function dataProblems(stat: ValueStatistic | Series, file: StatDataFile, 
     else if (value < low || value > high) problems.push(`${where}: ${code} = ${value} is outside the declared domain ${low}…${high}`);
     else good.push(value);
   }
+  for (const [code, why] of Object.entries(stat.leftOut ?? {})) {
+    if (!Object.hasOwn(countries, code)) problems.push(`${where}: leftOut has an unknown country code "${code}"`);
+    if (Object.hasOwn(file.values, code)) problems.push(`${where}: ${code} is in leftOut but has a value`);
+    if (!filled(why)) problems.push(`${where}: leftOut says nothing about ${code}`);
+  }
   const world = file.aggregates?.world;
   if (world !== undefined) {
     if (typeof world !== 'number' || !Number.isFinite(world)) problems.push(`${where}: the world aggregate is not a finite number`);

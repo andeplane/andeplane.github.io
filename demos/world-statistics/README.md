@@ -2,10 +2,22 @@
 
 One world map, many statistics. The front page is a gallery of maps; each statistic puts
 its numbers on the large map, says where the visitor's own country stands, ranks every
-country and names its source. Seven statistics today:
+country and names its source. Nineteen statistics today:
 
 | Statistic | Kind | What it shows |
 |---|---|---|
+| **Immigrants** (`immigrants`) | `value` | People living in a country other than the one they were born in, refugees included, in mid-2024, as a share of the population (default) or as a number of people, for 214 countries and areas (all 193 UN members): 2 series. UN Population Division, International Migrant Stock 2024, via the World Bank's World Development Indicators; some countries are counted by citizenship instead of place of birth. |
+| **Women in parliament** (`women-in-parliament`) | `value` | The share of seats held by women in the only or lower chamber of each national parliament in 2025, for 184 countries, all UN members; nine members without a 2025 figure are left out. Inter-Parliamentary Union (SDG 5.5.1a), via the World Bank's World Development Indicators; upper chambers are not counted. |
+| **Tobacco use** (`tobacco`) | `value` | The share of people aged 15 and over who use tobacco, smoked or smokeless, daily or less often, in 2024, for both sexes (default), women or men: 3 series, 166 countries and areas. World Health Organization estimates (SDG 3.a.1), via the World Bank's World Development Indicators; age-standardised and modelled from national surveys, e-cigarettes not counted; the world figures are the WHO's own. |
+| **Forest** (`forest-area`) | `value` | The share of each country's land that is forest in 2024 (default, 213 countries and areas, all 193 UN members; 2023 for four of them), or the change in its forest area from 2000 to 2025 in percent (187, without places that had under 50 km² of forest in 2000): 2 series, no world figure. FAO, Global Forest Resources Assessment 2025, via the World Bank's World Development Indicators; planted forest counts, and the years between countries' reports are filled in. |
+| **University degrees** (`university-degrees`) | `value` | The share of people aged 25 and over with at least a bachelor's or equivalent degree, in each country's latest year from 2015 on (2022 or later for 134 of 183 countries and areas), with a filter for both sexes / women / men: 3 series; no world figure. UNESCO Institute for Statistics, via the World Bank's World Development Indicators; shorter tertiary programmes are not counted, and Zimbabwe is left out because its figures contradict each other. |
+| **Access to electricity** (`electricity-access`) | `value` | The share of each country's people with electricity at home in 2024, for the whole country (default, 214 countries and territories, all 193 UN members), towns and cities (212) or the countryside (209): 3 series. World Bank, Global Electrification Database (SDG 7.1.1), from the World Development Indicators; many figures are modelled between household surveys. |
+| **Poverty** (`extreme-poverty`) | `value` | The share of each country's people living on less than $3.00 a day (default), $4.20 or $8.30 a day at 2021 prices adjusted for purchasing power, from its latest household survey from 2015 on (151 countries and areas, survey years 2015–2025): 3 series. World Bank, Poverty and Inequality Platform, via the World Development Indicators; the World Bank's world estimate for 2024 is 10.1%. |
+| **Income inequality** (`income-inequality`) | `value` | The Gini index of income or consumption per person, from each country's latest household survey from 2015 on (2015–2025), for 151 countries and areas; no world figure. World Bank, Poverty and Inequality Platform, via the World Development Indicators; income and consumption surveys are mixed. |
+| **Child mortality** (`child-mortality`) | `value` | The chance that a newborn dies before age five (default, SDG 3.2.1) or in its first year, per 1,000 live births, in 2024, for 196 countries and areas: 2 series. UN Inter-agency Group for Child Mortality Estimation (UNICEF, WHO, World Bank Group, UN Population Division), via the World Bank's World Development Indicators; estimates, survey- and model-based where deaths are not fully registered. |
+| **Fertility rate** (`fertility-rate`) | `value` | The total fertility rate, children per woman at the year's birth rates, in 2023 for 237 countries and areas. UN World Population Prospects 2024 (estimates, with the January 2026 update for Togo); 2023 rather than the projected 2024, and the UN's harmonised figure, which in some countries differs from the national one. |
+| **Internet access** (`internet-access`) | `value` | The share of each country's people who used the internet in the last three months, in the latest year from 2020 on (2024 for 182 of 188 countries and areas). International Telecommunication Union (SDG 17.8.1), via the World Bank's World Development Indicators; many figures are ITU estimates, not survey results. |
+| **Income per person** (`income`) | `value` | The average income per person in each country in the latest year (2024 for nearly all), as gross national income adjusted for prices (default, 197 countries and territories), gross domestic product adjusted for prices (199) or gross national income in US dollars at exchange rates (201): 3 series. World Bank, World Development Indicators; averages, which say nothing about how income is shared. |
 | **Electricity generation** (`electricity-generation`) | `value` | Electricity generated in each country in the latest year (2024 for most), by source (renewables, low-carbon, fossil fuels, wind and solar, coal, gas, oil and other fossil, nuclear, hydro, wind, solar, bioenergy) as a share of the mix (default: renewables), per person (MWh) or in total (TWh): 36 series, 193–208 countries and areas. Ember, Yearly Electricity Data; per person with UN World Population Prospects 2024 population. |
 | **Median age** (`median-age`) | `value` | The age that splits each country's population in half, on 1 July 2024, for 237 countries and areas. UN World Population Prospects 2024 (medium projection, with the January 2026 update for Togo); the UN's definition runs about a year below national statistics offices. |
 | **House price changes** (`house-prices`) | `value` | How much residential property prices changed to the fourth quarter of 2025 in 57 countries, since 2010 or over one year, after inflation (default) or nominal: changes only, as the indices cannot compare price levels. Bank for International Settlements, selected residential property prices, compiled from national sources. |
@@ -132,8 +144,9 @@ public/data/
   equal steps on a linear, square-root or log scale, or quantiles). Only the top class
   glows on a value statistic; "your country" keeps its colour and gets an outline. The
   legend writes each boundary as given in the registry, without a `%` or `$` (its title names
-  the unit); where the numbers would still run together, on a narrow phone, it writes every
-  other one.
+  the unit) and, once one reaches a million, shortened ("30k", "1M"); where the numbers would still run together, on a narrow phone, it writes every
+  other one, and where long numbers ("15,000", "60,000") still would, only the second and
+  the fifth.
 - **Ranking rows** of a value statistic show a dot on a track from the lowest to the
   highest figure, with the world average as a line: a position, not a bar, because these
   numbers do not start at zero.
@@ -320,6 +333,7 @@ What usually needs a decision, as the report and the rules show it:
 | `coverage` | what is and is not covered, beyond the count the page works out itself |
 | `caveats` | what a reader should keep in mind; at least one |
 | `lowCoverageNote` | required when fewer than 90% of the UN member states have a value |
+| `leftOut` | optional: country code → explanation for a country deliberately left out; its detail displays the reason |
 
 ### A statistic with filters (several series)
 
@@ -871,6 +885,98 @@ For two languages, over the concepts both have a word for (at least 100, else `n
   World Development Indicators (SH.STA.TRAF.P5), from
   [open-numbers' copy](https://github.com/open-numbers/ddf--world_bank--world_development_indicators)
   at commit `4252d91`. Staged in `sources/traffic-deaths/`.
+- **Internet access:** International Telecommunication Union (ITU), *World
+  Telecommunication/ICT Indicators Database*, individuals using the Internet (SDG indicator
+  17.8.1), as republished in the World Bank's World Development Indicators (IT.NET.USER.ZS,
+  updated 11 November 2026), which the World Bank labels
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and asks to be cited to the ITU.
+  The ITU's own website terms are narrower (personal, educational or non-commercial use);
+  see "Licence: read this" in `sources/internet-access/SOURCE.md`. Retrieved via DataHub's
+  [internet-users-by-country](https://github.com/datasets/internet-users-by-country) archive
+  (the World Bank's API response) at commit `1511852`. Staged in `sources/internet-access/`.
+- **Income per person:** World Bank, *World Development Indicators*, series NY.GNP.PCAP.PP.CD,
+  NY.GDP.PCAP.PP.CD and NY.GNP.PCAP.CD (bulk file of October 2026),
+  [data.worldbank.org](https://data.worldbank.org/indicator/NY.GNP.PCAP.PP.CD),
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Purchasing power parities from
+  the International Comparison Program 2021. Retrieved via
+  [open-numbers' copy](https://github.com/open-numbers/ddf--world_bank--world_development_indicators)
+  at commit `4252d91`. Staged in `sources/income/`.
+- **Access to electricity:** World Bank, *Global Electrification Database* (SDG indicator
+  7.1.1), as published in the World Development Indicators, series EG.ELC.ACCS.ZS,
+  EG.ELC.ACCS.UR.ZS and EG.ELC.ACCS.RU.ZS (bulk file of October 2026),
+  [data.worldbank.org](https://data.worldbank.org/indicator/EG.ELC.ACCS.ZS),
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Retrieved via
+  [open-numbers' copy](https://github.com/open-numbers/ddf--world_bank--world_development_indicators)
+  at commit `4252d91`. Staged in `sources/electricity-access/`.
+- **Poverty:** World Bank, *Poverty and Inequality Platform*
+  ([pip.worldbank.org](https://pip.worldbank.org/)), poverty headcount ratios at $3.00, $4.20
+  and $8.30 a day (2021 PPP), as republished in the World Development Indicators (SI.POV.DDAY,
+  SI.POV.LMIC, SI.POV.UMIC, bulk file of October 2026),
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Built from household surveys of
+  national statistics offices and, for most high-income countries, the Luxembourg Income Study.
+  Retrieved via
+  [open-numbers' copy](https://github.com/open-numbers/ddf--world_bank--world_development_indicators)
+  at commit `4252d91`. Staged in `sources/extreme-poverty/`.
+- **Income inequality:** World Bank, *Poverty and Inequality Platform*, Gini index, as
+  published in the World Development Indicators (SI.POV.GINI, bulk file of October 2026),
+  [pip.worldbank.org](https://pip.worldbank.org/),
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); high-income countries computed by
+  the World Bank from the Luxembourg Income Study database. Retrieved via
+  [open-numbers' copy](https://github.com/open-numbers/ddf--world_bank--world_development_indicators)
+  at commit `4252d91`. Staged in `sources/income-inequality/`.
+- **Child mortality:** United Nations Inter-agency Group for Child Mortality Estimation (UN
+  IGME: UNICEF, WHO, World Bank Group, UN DESA Population Division), child mortality
+  estimates for 2024, under-five and infant mortality rates,
+  [childmortality.org](https://childmortality.org/), as republished in the World Bank's World
+  Development Indicators (SH.DYN.MORT, SP.DYN.IMRT.IN), which labels them
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Retrieved via
+  [open-numbers' copy](https://github.com/open-numbers/ddf--world_bank--world_development_indicators)
+  at commit `4252d91`. Staged in `sources/child-mortality/`.
+- **Fertility rate:** United Nations, Department of Economic and Social Affairs, Population
+  Division, *World Population Prospects 2024* (CC BY 3.0 IGO), indicator TFR (total fertility
+  rate), estimates for 2023, with the January 2026 interim update for Togo. Retrieved via
+  DataHub's [world-population-prospects](https://github.com/datasets/world-population-prospects)
+  archive (byte-identical UN files) at commit `1e906c9`. Staged in `sources/fertility-rate/`.
+  The reference figures are national and Eurostat rates for 2023 as compiled in the World
+  Bank's World Development Indicators (SP.DYN.TFRT.IN, CC BY 4.0).
+- **Immigrants:** United Nations, Department of Economic and Social Affairs, Population
+  Division, *International Migrant Stock 2024*, as republished in the World Bank's World
+  Development Indicators (SM.POP.TOTL.ZS, SM.POP.TOTL), which labels it
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Retrieved via
+  [open-numbers' copy](https://github.com/open-numbers/ddf--world_bank--world_development_indicators)
+  at commit `4252d91`. Staged in `sources/immigrants/`.
+- **Women in parliament:** Inter-Parliamentary Union (IPU), *Monthly ranking of women in
+  national parliaments*, IPU Parline (SDG indicator 5.5.1a),
+  [data.ipu.org](https://data.ipu.org/women-ranking/), as republished in the World Bank's World
+  Development Indicators (SG.GEN.PARL.ZS), which labels it
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The IPU's own data
+  site carries CC BY-NC-SA 4.0, the stricter licence, which the page names and under which
+  this map's figures are shared; see "Licence: read this" in
+  `sources/women-in-parliament/SOURCE.md`. Retrieved via
+  [open-numbers' copy](https://github.com/open-numbers/ddf--world_bank--world_development_indicators)
+  at commit `4252d91`. Staged in `sources/women-in-parliament/`.
+- **Tobacco use:** World Health Organization, *WHO global report on trends in prevalence of
+  tobacco use 2000–2024 and projections 2025–2030* (2025) and Global Health Observatory (SDG
+  indicator 3.a.1), as republished in the World Bank's World Development Indicators
+  (SH.PRV.SMOK, SH.PRV.SMOK.FE, SH.PRV.SMOK.MA), which labels them
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); the WHO's reports
+  themselves are CC BY-NC-SA 3.0 IGO. Retrieved via
+  [open-numbers' copy](https://github.com/open-numbers/ddf--world_bank--world_development_indicators)
+  at commit `4252d91`. Staged in `sources/tobacco/`.
+- **Forest:** Food and Agriculture Organization of the United Nations (FAO), *Global Forest
+  Resources Assessment 2025* data ([FAOSTAT](https://www.fao.org/faostat/en/#data/RL), Land Use),
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), as republished in the
+  World Bank's World Development Indicators (AG.LND.FRST.ZS, AG.LND.FRST.K2). Retrieved via
+  [open-numbers' copy](https://github.com/open-numbers/ddf--world_bank--world_development_indicators)
+  at commit `4252d91`. Staged in `sources/forest-area/`.
+- **University degrees:** UNESCO Institute for Statistics (UIS), educational attainment
+  ([databrowser.uis.unesco.org](https://databrowser.uis.unesco.org/)), as republished in the World
+  Bank's World Development Indicators (SE.TER.CUAT.BA.ZS, .FE.ZS, .MA.ZS), which labels it
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The UIS's own terms are
+  CC BY-SA 4.0, the stricter licence, which the page names and under which this map's
+  figures are shared; see "Licence: read this" in `sources/university-degrees/SOURCE.md`. Retrieved via
+  [open-numbers' copy](https://github.com/open-numbers/ddf--world_bank--world_development_indicators)
+  at commit `4252d91`. Staged in `sources/university-degrees/`.
 - **Reading the R data files (build time):** [bz2](https://github.com/sheetjs/bz2) (MIT).
 - **Word frequencies:** [FrequencyWords](https://github.com/hermitdave/FrequencyWords) by
   Hermit Dave, content licensed

@@ -152,6 +152,7 @@ export interface SeriesOverride {
   readonly sources?: readonly StatSource[];
   readonly coverage?: string;
   readonly lowCoverageNote?: string;
+  readonly leftOut?: Readonly<Record<string, string>>;
   readonly caveats?: readonly string[];
 }
 
@@ -172,6 +173,12 @@ export interface ValueStatistic extends StatisticBase {
    * words for the page. Without it such a statistic fails validation.
    */
   readonly lowCoverageNote?: string;
+  /**
+   * Countries the source has a figure for but this map leaves out: code → why, as one or
+   * two full sentences for the country's detail. Without it the detail says that the
+   * source has no figure, which would not be true.
+   */
+  readonly leftOut?: Readonly<Record<string, string>>;
   /**
    * Filters: each combination of their options is a series with its own numbers
    * (`src/stats/series.ts`). Without dimensions the statistic is one series.

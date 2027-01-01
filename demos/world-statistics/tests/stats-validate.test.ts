@@ -73,6 +73,8 @@ test('data: unknown codes, non-finite values, values outside the domain and a wr
   has(dataProblems(stat, withValues({ NO: '12' }), countries), /NO is not a finite number/);
   has(dataProblems(stat, withValues({ NO: 100.1 }), countries), /NO = 100\.1 is outside the declared domain 0…100/);
   has(dataProblems(stat, withValues({ NO: -1 }), countries), /outside the declared domain/);
+  has(dataProblems({ ...stat, leftOut: { NO: 'A reason.' } }, good, countries), /NO is in leftOut but has a value/);
+  has(dataProblems({ ...stat, leftOut: { ZZ: 'A reason.' } }, good, countries), /leftOut has an unknown country code "ZZ"/);
   has(dataProblems(stat, { ...good, id: 'other' }, countries), /the file says id "other"/);
   has(dataProblems(stat, { ...good, values: {} }, countries), /no values/);
   has(dataProblems(stat, { ...good, aggregates: { world: 400 } }, countries), /world aggregate 400 is outside/);

@@ -33,6 +33,11 @@ export const DEMO_REDIRECTS = {
     title: 'Yahtzee',
     label: 'Maxi Yatzy, now the Maxi game of Yahtzee',
   },
+  listelusk: {
+    to: 'housemouse',
+    title: 'Housemouse',
+    label: 'Housemouse',
+  },
 }
 
 /** The path a renamed demo forwards to. */

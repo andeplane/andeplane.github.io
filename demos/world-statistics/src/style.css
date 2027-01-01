@@ -756,6 +756,8 @@ a {
 
 .ramp li {
   display: grid;
+  /* A number wider than its class must not widen the colour above it. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 3px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -796,6 +798,13 @@ a {
 /* Numbers that would run into each other: write every other boundary (src/view/legend.ts). */
 .ramp.is-crowded li:nth-child(odd):not(:first-child) .tick {
   visibility: hidden;
+}
+/* Long numbers that collide even so ("15,00060,000"): only the second and the fifth boundary. */
+.ramp.is-sparse li:nth-child(n + 3):not(:nth-child(5)) .tick {
+  visibility: hidden;
+}
+.ramp.is-crowded.is-sparse li:nth-child(5) .tick {
+  visibility: visible;
 }
 
 .keys {
@@ -2622,6 +2631,9 @@ h2 {
 .source-facts dd {
   margin: 0;
   min-width: 0;
+  /* Long names without spaces (a repository, a series code) break rather than push the
+     column out of a 320 px phone; "break-word" does not shrink an inline-block link. */
+  overflow-wrap: anywhere;
 }
 
 /* Links in running text: tall enough to tap without changing the line spacing much. */
@@ -2629,6 +2641,13 @@ h2 {
 .source-line .link-button {
   display: inline-block;
   padding-block: 3px;
+}
+
+/* A long repository name ("ddf--world_bank--world_development_indicators") has no space to
+   break at; without this it pushed a 320 px page 12 px wide. */
+.source-facts a {
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .source-cite,

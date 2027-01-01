@@ -77,6 +77,12 @@ test('the legend shows the real boundaries and the real ends of an evenly spread
   // …and no more than their own: 0.1 on a scale of two decimals is "0.1", not "0.10".
   const twoDecimals = { ...tonnes, decimals: 2 };
   assert.deepEqual(legendFor([0.1, 0.5, 1, 2, 5], twoDecimals, null).items.map((item) => item.tick), ['', '0.1', '0.5', '1', '2', '5']);
+  // Once a boundary reaches a million the ticks are shortened; the spoken labels are not.
+  const people = { decimals: 0, unit: { one: 'person', other: 'people' }, legendUnit: 'number of people' };
+  const totals = legendFor([500, 30000, 1000000, 2500000, 10000000], people, { min: 246, max: 52375047 });
+  assert.deepEqual(totals.items.map((item) => item.tick), ['', '500', '30k', '1M', '2.5M', '10M']);
+  assert.equal(totals.items[3]!.longLabel, '1,000,000 to 2,500,000 people');
+  assert.deepEqual(totals.ends, { low: '246', high: '52,375,047' });
 });
 
 const sample: Record<string, number> = { NO: 83.61, SE: 83.64, JP: 85.0, NG: 54.78, MX: 75.45, US: 79.61, FR: 83.58, ZZ: 99 };
@@ -199,11 +205,16 @@ test('the detail of a country: value, rank, both comparisons, neighbours, and an
   assert.equal(facts.year, null, 'figures of one year need no year');
   const mixed = buildValueView(stat, { ...file, years: Object.fromEntries(Object.keys(sample).map((code) => [code, code === 'US' ? 2022 : 2024])) }, countries);
   assert.equal(countryFacts(mixed, 'US', 'NO')!.year, 'The figure is for 2022, the latest the source has for United States.');
+  assert.equal(countryFacts(mixed, 'NO', 'NO')!.year, 'The figure is for 2024.', 'the newest year on the map: the source may hold a later figure the map does not use');
   assert.equal(countryFacts(mixed, 'VA', 'NO')!.year, null);
   const gap = countryFacts(view, 'VA', 'NO')!;
   assert.equal(gap.value, null);
   assert.match(gap.missing!, /Sample data has no figure for Vatican City/);
   assert.equal(countryFacts(view, 'QQ', null), null);
+  // A country deliberately left out says why, not that the source has no figure.
+  const without = buildValueView({ ...stat, leftOut: { VA: 'Vatican City is left out: a sample reason.' } }, file, countries);
+  assert.equal(countryFacts(without, 'VA', 'NO')!.missing, 'Vatican City is left out: a sample reason.');
+  assert.match(callout(without, 'VA').lead, /^Vatican City is left out of this map\. Worldwide, /);
 });
 
 test('colour classes, the share sentence and the search of the ranking', () => {

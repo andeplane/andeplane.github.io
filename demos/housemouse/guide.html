@@ -1,0 +1,69 @@
+<p id="housemouse-compact-story">
+  <span lang="en">Milo is about to fall asleep. Someone has stolen the last note from the music box.</span>
+  <span lang="nb">Milo skal sove. Noen har stjålet den siste tonen fra spilledåsen.</span>
+</p>
+
+<div id="housemouse-title-extras" lang="en" hidden>
+  <button id="housemouse-customize-trigger" type="button" aria-haspopup="dialog" aria-controls="housemouse-customize">
+    <span aria-hidden="true">⌂</span>
+    How to customize to your own house
+    <span aria-hidden="true">↗</span>
+  </button>
+  <nav id="housemouse-site-links" aria-label="About Housemouse">
+    <div class="housemouse-site-nav">
+      <a href="/"><span aria-hidden="true">← </span>Made by Anders Hafreager</a>
+      <a href="/projects">See my other projects<span aria-hidden="true"> ↗</span></a>
+    </div>
+    <p>Mixpanel records anonymous usage statistics such as page views, first interactions and link clicks.</p>
+  </nav>
+</div>
+
+<dialog id="housemouse-customize" lang="en" aria-labelledby="housemouse-customize-heading">
+  <header class="housemouse-guide-hero">
+    <h2 id="housemouse-customize-heading" tabindex="-1" autofocus>Make this your own house</h2>
+    <p>I filmed a walkthrough of our house on my phone and sent it to GPT-6.3 Astra. That’s how I started turning familiar rooms into somewhere a little mouse could explore.</p>
+    <button id="housemouse-customize-close" type="button" aria-label="Close customization guide">×</button>
+  </header>
+
+  <div class="housemouse-guide-body">
+    <section aria-labelledby="housemouse-guide-steps">
+      <h3 id="housemouse-guide-steps">From video to a walkable room</h3>
+      <ol class="housemouse-guide-steps">
+        <li>
+          <strong>Film one room.</strong>
+          Walk slowly from the doorway and show the corners, floor and furniture. A floor plan or one measurement, such as door width, helps set the scale.
+        </li>
+        <li>
+          <strong>Open the full game.</strong>
+          Clone Housemouse from GitHub, or fork it first and clone your fork. Give GPT-6.3 Astra the local project folder, your video and the prompt.
+        </li>
+        <li>
+          <strong>Walk it and refine it.</strong>
+          Check the starting view and walk around the furniture. Adjust the scale and clear blocked paths before adding details.
+        </li>
+        <li>
+          <strong>Connect the next room.</strong>
+          Film both sides of the shared doorway. Model the next room and join the rooms at that opening. Repeat through the house.
+        </li>
+      </ol>
+      <a id="housemouse-repo-link" href="https://github.com/andeplane/housemouse">Open Housemouse on GitHub <span aria-hidden="true">↗</span></a>
+      <p class="housemouse-guide-repo-note">The README points to <code>CUSTOMIZE.md</code> for the editable files and local game preview.</p>
+    </section>
+
+    <section aria-labelledby="housemouse-prompt-heading">
+      <div class="housemouse-prompt-card">
+        <div class="housemouse-prompt-header">
+          <h3 id="housemouse-prompt-heading">Customization prompt</h3>
+          <button id="housemouse-copy-prompt" type="button">Copy prompt</button>
+        </div>
+        <pre id="housemouse-prompt" tabindex="0" aria-labelledby="housemouse-prompt-heading">Open my local clone of https://github.com/andeplane/housemouse and read CUSTOMIZE.md. Use my walkthrough to recreate one walkable room in the game. Use any floor plan or known measurement I provide and flag your estimates.
+
+Start with src/house.ts and the models in house/collection. Follow the repo’s workflow for the packed house.bin and house.json files. Check src/exploration.ts and src/scenery.ts for geometry tied to gameplay. Preserve movement and collisions, and make sure I can enter the room and walk around its furniture.
+
+From the repo root, run npm ci &amp;&amp; npm run dev to preview, then run npm run check. Tell me what changed and what to playtest before we connect the next room.</pre>
+        <p id="housemouse-copy-status" role="status"></p>
+      </div>
+      <p class="housemouse-guide-privacy"><strong>Keep your video private.</strong> Check for faces, names, addresses and family photos before sharing. Keep the clip out of the GitHub repo and share it only with the assistant you choose.</p>
+    </section>
+  </div>
+</dialog>
