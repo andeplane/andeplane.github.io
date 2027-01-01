@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!--shell:head-->
+  </head>
+  <body>
+    <!--shell:header-->
+    <main class="chapter" id="content">
+      <!--shell:title-->
+
+      <p>Chapter 5 ended with pumps that need the power of a small power station. In the RS-25, the engine that flew the Space Shuttle and now flies on NASA's SLS rocket, the hydrogen pump alone takes <span class="num">71,140 horsepower</span>, <span class="num">53 MW</span>, and the oxygen pump another <span class="num">17 MW</span>.<sup class="cite"><a href="#src-7">7</a></sup> That power has to be made inside the engine, by something that weighs almost nothing.</p>
+      <p>The pumps are spun by a turbine on the same shaft, and a turbine is spun by a stream of hot gas at high pressure. So every pump-fed engine has to answer two questions about that gas: where does it come from, and where does it go afterwards? Each set of answers is called an engine cycle.<sup class="cite"><a href="#src-1">1</a></sup></p>
+      <p>I find it easiest to think of the cycles not as a list to memorise but as a few choices. Make the turbine gas by burning a little propellant on the side, or by borrowing heat from the engine. After the turbine, throw the gas away, or send it on into the main chamber. Pass part of the propellant through the turbines, or all of it.</p>
+
+      <aside class="predict" data-id="dump" data-answer="b" data-next="Locked in. The diagram below answers it when you switch to the gas generator.">
+        <p class="predict-kicker">Predict first</p>
+        <p class="predict-q">Some engines burn a little of their propellant only to drive the pump turbine, and then throw that gas overboard. Roughly how much of the engine's efficiency does throwing it away cost?</p>
+        <ul class="options">
+          <li><button type="button" data-opt="a">Nothing. The gas has already done its job.</button></li>
+          <li><button type="button" data-opt="b">A few percent.</button></li>
+          <li><button type="button" data-opt="c">About a third.</button></li>
+          <li><button type="button" data-opt="d">About half.</button></li>
+        </ul>
+        <div class="predict-after" hidden>
+          <p>A few percent. Only a few percent of the propellant goes through the turbine, and it still gives a little thrust on its way out. Dumping hot gas sounds wasteful, but it is the share of the propellant that sets the loss, not how hot the dump is. The F-1 sent about <span class="num" data-fact="f1-dumped">3 %</span> of its propellant this way.</p>
+        </div>
+      </aside>
+
+      <h2>One engine, six ways</h2>
+      <p>Below is one engine drawn six ways. The parts stay in their places; only the plumbing changes. Fuel is red-orange, oxidizer blue. Hot gas is amber, edged with the colour of the propellant it has too much of.</p>
+
+      <figure class="plate" id="plumbing">
+        <div class="plate-head">
+          <h3 class="plate-title">What drives the turbine, and where its gas goes</h3>
+          <span class="plate-fig">Experiment 6.1</span>
+        </div>
+        <div class="plate-stage" data-label="Plumbing diagram of a liquid rocket engine: tanks at the top, pumps and turbines below them, the main chamber and nozzle at the bottom. Pipes are coloured by what flows in them. A switch above it changes the engine cycle."></div>
+        <div class="plate-readouts"></div>
+        <div class="plate-controls"></div>
+        <figcaption><strong>Try this.</strong> Step through the cycles in order. Each time, find the gas that leaves the turbine and follow it to its end. In only one cycle does it leave the engine without passing through the main chamber; there, move the slider to see what the dumped gas costs. Tap any part for what it does and, where a real engine's figures are published, its numbers. The loss assumes the dumped gas leaves at 0.3 of the main exhaust speed, an illustrative value.</figcaption>
+      </figure>
+
+      <h2>No pumps at all</h2>
+      <p>The simplest answer is to need no turbine. Gas at high pressure, usually helium, pushes the propellants out of their tanks and into the chamber. The tanks must then hold more than the chamber pressure, which makes them heavy (<a href="~/pumps/">chapter 5</a>): NASA's 1967 design handbook gives <span class="num">100 to 400 psi</span> as typical for pressure-fed upper stages, against <span class="num">30 to 100 psi</span> for the tanks of pump-fed boosters.<sup class="cite"><a href="#src-2">2</a></sup> In return there is almost nothing to go wrong.</p>
+
+      <h2>Burn a little on the side</h2>
+      <p>The most direct way to make turbine gas is a small extra combustion chamber, the gas generator. It burns a few percent of the propellant with far too much fuel, so that the gas comes out cool enough for the turbine blades. On the F-1, which lifted the Saturn V off the pad, <span class="num">77 kg</span> of gas a second reached the turbine at about <span class="num">1,500 °F</span> (816 °C), and the turbine gave <span class="num">55,000 horsepower</span>, about <span class="num">41 MW</span>.<sup class="cite"><a href="#src-3">3</a></sup></p>
+      <p>The turbine takes most of the gas's pressure: in the J-2 of the Saturn V's third stage, the gas left at a nineteenth of the pressure it arrived with.<sup class="cite"><a href="#src-1">1</a></sup> It could not get into the main chamber if it tried, so it is thrown away; the F-1 used it once more as a cooling layer on its nozzle extension.<sup class="cite"><a href="#src-5">5</a></sup> This is an <strong>open cycle</strong>. The F-1's <span class="num">77 kg/s</span> was about <span class="num" data-fact="f1-dumped">3 %</span> of the <span class="num">2,602 kg/s</span> it burned,<sup class="cite"><a href="#src-3">3</a>, <a href="#src-4">4</a></sup> and since that gas still gives a little thrust, the engine loses a little less than that from its specific impulse. In return the pumps need only beat the chamber pressure by enough to push through valves, cooling passages and injector: in the J-2, by a factor of <span class="num">1.6</span>.<sup class="cite"><a href="#src-1">1</a></sup></p>
+
+      <h2>Burn everything, twice</h2>
+      <p>To waste nothing, send the turbine gas into the main chamber instead. The side chamber is then a preburner: its gas spins the turbine and flows on into the main injector, where it burns with the rest of the propellant. This is <strong>staged combustion</strong>, a closed cycle.</p>
+      <p>The price is pressure. The gas must still be above chamber pressure after the turbine, so the preburner runs well above the chamber and the pumps well above the preburner. In the Shuttle's main engine of 1981 the chamber ran at <span class="num">20.5 MPa</span> and the hydrogen pump delivered <span class="num">42.8 MPa</span>, more than twice as much. Both preburners ran fuel-rich, at about <span class="num">1,030 K</span>.<sup class="cite"><a href="#src-6">6</a></sup> Today's RS-25 runs its chamber at <span class="num">2,994 psi</span>, <span class="num">20.6 MPa</span>.<sup class="cite"><a href="#src-7">7</a></sup> A preburner can also run oxygen-rich, but hot oxygen attacks most metals, so the turbine it drives needs special materials.</p>
+
+      <h2>Gasify everything</h2>
+      <p>Fuel-rich preburners have a hidden awkwardness: their gas drives the oxygen pump too, so a seal on that shaft must keep liquid oxygen away from hot fuel-rich gas. A leak is a fire. <strong>Full-flow staged combustion</strong> uses one preburner of each kind. The fuel-rich one takes all the fuel and drives the fuel pump; the oxygen-rich one takes all the oxygen and drives the oxygen pump. Each turbopump touches only its own propellant, and with all the propellant sharing the work, the turbines can run cooler or the pumps reach higher pressure.</p>
+      <p>SpaceX's Raptor, burning methane and liquid oxygen, is a full-flow engine.<sup class="cite"><a href="#src-9">9</a></sup> SpaceX has not published its pump pressures. Elon Musk, its chief executive, wrote in May 2023 that Raptor 3 had reached <span class="num">350 bar</span> in its chamber, and in January 2026 gave <span class="num">330 bar</span> as its main chamber pressure:<sup class="cite"><a href="#src-10">10</a>, <a href="#src-11">11</a></sup> the builder's own statements, not independent measurements.</p>
+
+      <h2>Borrow heat</h2>
+      <p>Liquid hydrogen arrives at the engine about twenty degrees above absolute zero. If it cools the chamber wall first, it leaves as warm gas at high pressure, and that gas can drive a turbine with no combustion at all. In a closed <strong>expander</strong> like the RL10 the turbine gas then goes on into the chamber.<sup class="cite"><a href="#src-14">14</a></sup> The early RL10's turbine worked across a pressure ratio of only <span class="num">1.4</span>, against the J-2's 19, and its hydrogen pump delivered <span class="num">2.5 times</span> the chamber pressure.<sup class="cite"><a href="#src-1">1</a></sup></p>
+      <p>The limit is size. The heat grows with the wall's area, the propellant to be pumped with the volume of gas inside, so a bigger engine has less wall per kilogram and runs out of turbine power. Today's RL10B-2 makes <span class="num">110 kN</span> of thrust.<sup class="cite"><a href="#src-12">12</a></sup> An open expander dumps the turbine gas instead, so the turbine can take a big pressure drop, at the cost of a little efficiency.</p>
+
+      <h2>Tap the chamber, or use a battery</h2>
+      <p>A <strong>tap-off</strong> engine takes its turbine gas from the main chamber, near the injector where the gas is coolest. The experimental J-2S worked this way, spinning up with a solid-propellant start cartridge.<sup class="cite"><a href="#src-1">1</a></sup> Or drive the pumps with <strong>electric motors</strong> and a battery: no hot gas, nothing thrown away, but the battery's mass stays on board when it is flat, and the battery needed grows with the pumps' power and the length of the burn.</p>
+
+      <h2>Pressure is the price of keeping everything</h2>
+      <p>Every cycle is a position on one trade. Open cycles throw away a few percent of efficiency, but their pumps work at modest pressure. Closed cycles keep everything, but their turbines sit between the pumps and the chamber, and that feeds on itself: more chamber pressure needs more pump pressure, which needs more pump power, which needs a bigger pressure drop across the turbine, which needs more pump pressure again. A NASA monograph of 1974 describes the required pump pressure rising steeply, and put the practical limit of staged combustion as then known near <span class="num">3,000 psi</span>, 21 MPa.<sup class="cite"><a href="#src-1">1</a></sup></p>
+
+      <figure class="plate" id="ladder">
+        <div class="plate-head">
+          <h3 class="plate-title">How far above the chamber must the pumps go?</h3>
+          <span class="plate-fig">Experiment 6.2</span>
+        </div>
+        <div class="plate-stage" data-label="Graph of pump outlet pressure against chamber pressure. The open cycle is a straight line. The closed cycle curves upward and ends at a ceiling. Dots mark the J-2, the early RL10 and the 1981 RS-25."></div>
+        <div class="plate-readouts"></div>
+        <div class="plate-controls"></div>
+        <figcaption><strong>Try this.</strong> Raise the chamber pressure. The open cycle climbs in a straight line; the closed cycle bends upward and stops at its ceiling, where the turbines can no longer drive the pumps. Now give the turbines more gas, as full flow does, and watch the ceiling move out. Then cool the turbine gas and see what that costs. This is a model with one constant, set so that the curve passes through the 1981 RS-25; the hollow dot is an open cycle, the filled dots closed ones.</figcaption>
+      </figure>
+
+      <p>Near the ceiling, a little more chamber pressure costs a lot more pump pressure. The only ways to raise the ceiling are hotter turbine gas, which the blades limit, or more of it. Full flow takes the second way as far as it goes.</p>
+
+      <section class="equation" aria-labelledby="eq-title">
+        <h2 id="eq-title">The one equation</h2>
+        <x-tex block>\sum_\text{pumps}\frac{\dot m_i\,\Delta p_i}{\rho_i\,\eta_p} \;=\; \eta_t\,\dot m_t\,c_p\,T_t\left[1-\left(\frac{p_\text{out}}{p_\text{in}}\right)^{(\gamma-1)/\gamma}\right]</x-tex>
+        <ul class="symbols">
+          <li><span><x-tex>\dfrac{\dot m_i\,\Delta p_i}{\rho_i\,\eta_p}</x-tex></span><span>The power each pump needs, from chapter 5: mass flow times pressure rise, over density and efficiency. Raising the chamber pressure in experiment 6.2 raises the pressure rise.</span></li>
+          <li><span><x-tex>\dot m_t</x-tex></span><span>The flow of turbine gas, kg/s. In an open cycle it is the share thrown away, the slider in 6.1. In full flow it is all the propellant: the gas slider in 6.2.</span></li>
+          <li><span><x-tex>T_t</x-tex></span><span>The temperature of the gas entering the turbine, limited by its blades. The temperature slider.</span></li>
+          <li><span><x-tex>p_\text{out}/p_\text{in}</x-tex></span><span>Turbine outlet over inlet pressure. Small in an open cycle (a nineteenth in the J-2); close to 1 in a closed one (1/1.4 in the early RL10), because the gas must still get into the chamber.</span></li>
+          <li><span><x-tex>c_p,\ \gamma,\ \eta_t</x-tex></span><span>Heat capacity and heat-capacity ratio of the turbine gas, and the turbine's efficiency.</span></li>
+        </ul>
+      </section>
+
+      <details class="derivation">
+        <summary>Show the maths: turbine work, the closed-cycle ceiling, and the cost of dumping</summary>
+        <div class="derivation-body">
+          <p><strong>Turbine work.</strong> Gas expanding through a turbine without exchanging heat follows <x-tex>T\,p^{-(\gamma-1)/\gamma} = \text{constant}</x-tex>. The work each kilogram can give is its drop in enthalpy, <x-tex>c_p\,(T_\text{in} - T_\text{out})</x-tex>:</p>
+          <x-tex block>\Delta h = c_p\,T_t\left[1-\left(\frac{p_\text{out}}{p_\text{in}}\right)^{(\gamma-1)/\gamma}\right]</x-tex>
+          <p>This is the turbine's available energy in NASA's design handbook;<sup class="cite"><a href="#src-2">2</a></sup> a real turbine delivers <x-tex>\eta_t</x-tex> times it. Most of the work comes from the first part of the expansion, which is why a closed cycle, with its small pressure ratio, needs so much gas.</p>
+          <p><strong>The closed-cycle ceiling.</strong> Lump all the pumps into one and all the turbines into one. Per kilogram of propellant the pumps need <x-tex>p_d/(\rho\,\eta_p)</x-tex>, where <x-tex>p_d</x-tex> is the pump outlet pressure. A share <x-tex>s</x-tex> of the propellant goes through the turbine and gives</p>
+          <x-tex block>s\,\eta_t\,c_p\,T_t\left[1 - \left(\frac{p_\text{out}}{p_\text{in}}\right)^{a}\right], \qquad a = \frac{\gamma-1}{\gamma}</x-tex>
+          <p>Set the two equal and collect everything about the gas into one pressure, <x-tex>E = \rho\,\eta_p\,\eta_t\,s\,c_p\,T_t</x-tex>:</p>
+          <x-tex block>p_d = E\left[1-\left(\frac{p_\text{out}}{p_\text{in}}\right)^{a}\right]</x-tex>
+          <p>Valves, cooling passages and injectors take their own share. Without a turbine in the line, <x-tex>p_d = k\,p_c</x-tex>, and the experiment uses the J-2's <x-tex>k = 1.6</x-tex> for every engine. In a closed cycle the turbine is in the same line, so <x-tex>p_\text{in}/p_\text{out} = p_d/(k\,p_c)</x-tex>, and</p>
+          <x-tex block>p_c = \frac{p_d}{k}\left(1-\frac{p_d}{E}\right)^{1/a}</x-tex>
+          <p>As the pump pressure rises from zero, the chamber pressure it can feed rises, peaks, and falls back to zero at <x-tex>p_d = E</x-tex>. The peak, at <x-tex>p_d = aE/(1+a)</x-tex>, is the ceiling. Doubling the turbine gas flow or its absolute temperature doubles <x-tex>E</x-tex>, and with it the ceiling. With <x-tex>\gamma = 1.4</x-tex> and the 1981 RS-25 on the curve (20.5 MPa in the chamber, 42.8 MPa from the hydrogen pump), <x-tex>E</x-tex> comes out at <span class="num" data-fact="energy-scale">580 MPa</span> and the ceiling at <span class="num" data-fact="ceiling-ref">34 MPa</span>.</p>
+          <p>In an open cycle the turbine is not in the line: <x-tex>p_d = k\,p_c</x-tex> and there is no ceiling. The cost shows up instead in the share of propellant that must be thrown away, which grows with <x-tex>p_d</x-tex>.</p>
+          <p><strong>The cost of dumping.</strong> If a share <x-tex>f</x-tex> of the propellant leaves through the dump at speed <x-tex>v_{gg}</x-tex> and the rest leaves the nozzle at <x-tex>v_e</x-tex>, the average exhaust speed is</p>
+          <x-tex block>c = (1-f)\,v_e + f\,v_{gg} = v_e\left[1 - f\left(1 - \frac{v_{gg}}{v_e}\right)\right]</x-tex>
+          <p>so the specific impulse falls by the fraction <x-tex>f\,(1 - v_{gg}/v_e)</x-tex>: always less than <x-tex>f</x-tex>. Experiment 6.1 uses <x-tex>v_{gg}/v_e = 0.3</x-tex>, an illustrative value; with <x-tex>f</x-tex> = 3 % that is a loss of 2.1 %.</p>
+        </div>
+      </details>
+
+      <aside class="limits">
+        <h3>What these models leave out</h3>
+        <p>The diagram is a schematic. Real engines add valves, igniters, boost pumps (the RS-25 has two),<sup class="cite"><a href="#src-6">6</a></sup> heat exchangers for tank pressurisation (the F-1 had one in its turbine exhaust)<sup class="cite"><a href="#src-3">3</a></sup> and start systems; getting a turbine spinning before there is gas to drive it is where many cycles are hardest. Cooling is drawn only where it drives the turbine; <a href="~/cooling/">chapter 7</a> covers the rest. The F-1's turbine sat at one end of its shaft, not between the pumps.<sup class="cite"><a href="#src-3">3</a></sup></p>
+        <p>Experiment 6.2 lumps all pumps and turbines into one each, uses an ideal turbine gas with <x-tex>\gamma = 1.4</x-tex>, gives every engine the J-2's losses, and fits one constant to the RS-25: it shows the shape of the trade, not any engine's design. The loss in 6.1 assumes the dumped gas leaves at 0.3 of the main exhaust speed.</p>
+      </aside>
+
+      <section class="check">
+        <h2>Check yourself</h2>
+        <p>Three questions that need the idea, not the wording.</p>
+
+        <div class="check-q" data-id="pump-pressure" data-answer="b">
+          <p>Why must the pumps of a staged-combustion engine deliver far more than chamber pressure, when a gas-generator engine's pumps need not?</p>
+          <ul class="options">
+            <li><button type="button" data-opt="a">Staged-combustion engines burn hotter, and hotter gas needs more pressure.</button></li>
+            <li><button type="button" data-opt="b">The turbine gas has to get into the main chamber, so the pumps must also pay for the preburner and turbine on the way.</button></li>
+            <li><button type="button" data-opt="c">Their pumps are less efficient, so they must work harder.</button></li>
+          </ul>
+          <div class="check-why" hidden><p>In staged combustion the path from pump to chamber runs through a preburner and a turbine, and the gas must still be above chamber pressure when it comes out of the turbine. A gas-generator turbine exhausts overboard, outside that path, so its pumps only have to beat the chamber and the injector.</p></div>
+        </div>
+
+        <div class="check-q" data-id="expander-scale" data-answer="b">
+          <p>Why can't an RL10-style closed expander simply be scaled up into a big first-stage engine?</p>
+          <ul class="options">
+            <li><button type="button" data-opt="a">Hydrogen is too light to give a big engine enough thrust.</button></li>
+            <li><button type="button" data-opt="b">Its turbine power comes from heat through the chamber wall, which grows with area, while the power needed grows with the flow, which grows with volume.</button></li>
+            <li><button type="button" data-opt="c">A bigger turbine would get too hot.</button></li>
+          </ul>
+          <div class="check-why" hidden><p>Scale the engine up and the wall's area grows more slowly than the volume of gas it encloses, so the heat picked up per kilogram of hydrogen falls, and the turbine runs short of power. The turbine never gets hot: that is the point of the cycle.</p></div>
+        </div>
+
+        <div class="check-q" data-id="full-flow" data-answer="a">
+          <p>What problem of a staged-combustion engine with fuel-rich preburners does full flow remove?</p>
+          <ul class="options">
+            <li><button type="button" data-opt="a">The seal between a pump full of liquid oxygen and a turbine driven by fuel-rich gas.</button></li>
+            <li><button type="button" data-opt="b">The turbine gas being thrown away.</button></li>
+            <li><button type="button" data-opt="c">The need for pumps that deliver more than chamber pressure.</button></li>
+          </ul>
+          <div class="check-why" hidden><p>In full flow the oxygen pump is driven by oxygen-rich gas and the fuel pump by fuel-rich gas, so each turbopump touches only its own propellant. Nothing was thrown away before either, and the pumps still have to deliver far more than chamber pressure: full flow raises the ceiling, it does not remove it.</p></div>
+        </div>
+      </section>
+
+      <section class="handover">
+        <h2>What you can now explain</h2>
+        <p>Every engine with pumps pays for their power somehow. Open cycles pay a few percent of their propellant. Closed cycles pay in pump pressure, which caps their chamber pressure; full flow raises the cap by sending all the propellant through the turbines. Expanders pay with heat from the chamber wall, electric pumps with battery mass.</p>
+        <p>That heat in the wall deserves a second look. The expander lives on it, and every engine here must survive it, because the gas inside is hotter than the melting point of the metal around it. So how does the wall last a whole burn?</p>
+      </section>
+
+      <!--shell:pager-->
+
+      <section class="sources" aria-labelledby="sources-title">
+        <h2 id="sources-title">Sources</h2>
+        <ol>
+          <li id="src-1">A. J. Sobin and W. R. Bissell (Rocketdyne), ed. R. B. Keller Jr., <cite>Turbopump Systems for Liquid Rocket Engines</cite>, NASA Space Vehicle Design Criteria monograph, August 1974. Definitions of the cycles; J-2 and early RL10 chamber pressures, pump-to-chamber pressure ratios and turbine pressure ratios; staged-combustion pump pressures and the limit near 3,000 psi; F-1 gas generator exhaust; J-2S tap-off and start cartridge; RL10 turbopump. <a href="https://ntrs.nasa.gov/api/citations/19750012398/downloads/19750012398.pdf">ntrs.nasa.gov</a></li>
+          <li id="src-2">D. K. Huzel and D. H. Huang (Rocketdyne), <cite>Design of Liquid Propellant Rocket Engines</cite>, 2nd ed., NASA SP-125, 1967. Tank pressures (pp. 328, 331); turbine available energy (eq. 6-17). <a href="https://ntrs.nasa.gov/citations/19710019929">ntrs.nasa.gov</a></li>
+          <li id="src-3">R. E. Bilstein, <cite>Stages to Saturn: A Technological History of the Apollo/Saturn Launch Vehicles</cite>, NASA SP-4206, 1980, chapter 4. F-1 turbopump layout, pump ratings and turbine power; turbine gas flow and temperature; heat exchanger and turbine exhaust cooling of the nozzle; kerosene and oxygen flows. <a href="https://www.nasa.gov/wp-content/uploads/static/history/SP-4206/ch4.htm">nasa.gov</a></li>
+          <li id="src-4">NASA Marshall Space Flight Center, “Waking a Giant: Bringing the Saturn F-1 Engine Back to Life”, 2014. F-1 cycle, chamber pressure and propellant flow. <a href="https://ntrs.nasa.gov/api/citations/20140011656/downloads/20140011656.pdf">ntrs.nasa.gov</a></li>
+          <li id="src-5">NASA Faculty Fellowship Program report, Marshall Space Flight Center, 2002, NTRS 20030093580. F-1 expansion ratios of 10:1 and 16:1, and the gas generator exhaust cooling the nozzle extension.</li>
+          <li id="src-6">NASA, <cite>Space Shuttle News Reference</cite>, 1981, main engine section, pp. 2-4 to 2-13. Pump inlet and outlet pressures, chamber pressure, fuel-rich preburners and their gas temperature. <a href="https://ntrs.nasa.gov/api/citations/19810022734/downloads/19810022734_Update.pdf">ntrs.nasa.gov</a></li>
+          <li id="src-7">L3Harris (Aerojet Rocketdyne), “RS-25 Propulsion System” specification sheet, July 2024. Chamber pressure, high-pressure turbopump powers, area ratio. <a href="https://www.l3harris.com/sites/default/files/2024-07/l3harris-ar-rs-25-spec-sheet.pdf">l3harris.com</a></li>
+          <li id="src-8">NASA, “Space Shuttle Main Engine (SSME) Enhancements” fact sheet. Propellant flows from the high-pressure turbopumps and combustion temperature. <a href="https://www.nasa.gov/wp-content/uploads/2016/08/174534main_ssme.pdf">nasa.gov</a></li>
+          <li id="src-9">SpaceX, post on X, 29 September 2019: Raptor is a full-flow staged combustion engine on cryogenic methane and liquid oxygen. <a href="https://x.com/SpaceX/status/1178128488697618432">x.com</a></li>
+          <li id="src-10">E. Musk, post on X, 13 May 2023: Raptor 3 achieved 350 bar chamber pressure, with 269 t of thrust. The builder's claim. <a href="https://x.com/elonmusk/status/1657249739925258240">x.com</a></li>
+          <li id="src-11">E. Musk, post on X, 23 January 2026: “Full-flow, staged combustion 330 bar main chamber pressure”. The builder's claim. <a href="https://x.com/elonmusk/status/2014599611948675140">x.com</a></li>
+          <li id="src-12">NASA, “Space Launch System RL10 Engine”. RL10 thrust. <a href="https://www.nasa.gov/reference/space-launch-system-rl10-engine/">nasa.gov</a></li>
+          <li id="src-13">United Launch Alliance, Delta IV. RL10B-2 specific impulse and its length stowed and deployed. <a href="https://www.ulalaunch.com/about/heritage-rockets/delta-iv">ulalaunch.com</a></li>
+          <li id="src-14">NASA Spinoff 2018: the RL10 and its expander cycle. <a href="https://spinoff.nasa.gov/Spinoff2018/t_3.html">spinoff.nasa.gov</a></li>
+        </ol>
+      </section>
+    </main>
+    <!--shell:footer-->
+    <script type="module" src="/src/chapters/cycles/main.ts"></script>
+  </body>
+</html>

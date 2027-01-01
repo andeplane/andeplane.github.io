@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!--shell:head-->
+  </head>
+  <body>
+    <!--shell:header-->
+    <main class="chapter" id="content">
+      <!--shell:title-->
+
+      <p>Chapter 2 left us with an awkward fact. The speed a rocket can reach depends on the ratio of its mass when full to its mass when empty, and only through the logarithm: doubling the ratio adds a fixed amount of speed, no more. And every kilogram of tank, pump and engine is still on board at the very end, when the rocket is lightest and every kilogram counts most.</p>
+      <p>Picture the last minute of a flight on one stage. The tanks are nearly empty, and most of what the engines are accelerating is aluminium that has finished its job. The obvious fix is to throw it away.</p>
+
+      <aside class="predict" data-id="cut" data-answer="c" data-next="Locked in. Move the slider in the first experiment to find out.">
+        <p class="predict-kicker">Predict first</p>
+        <p class="predict-q">Take a rocket and cut it into two stages, using exactly the same tanks, propellant and engines. Dropping the empty lower stage on the way up changes its top speed by…</p>
+        <ul class="options">
+          <li><button type="button" data-opt="a">Nothing: same propellant, same speed.</button></li>
+          <li><button type="button" data-opt="b">A few percent.</button></li>
+          <li><button type="button" data-opt="c">About a quarter more.</button></li>
+          <li><button type="button" data-opt="d">It doubles the speed.</button></li>
+        </ul>
+        <div class="predict-after" hidden>
+          <p>About a quarter more: from <span class="num" data-calc="one-stage">7.74 km/s</span> to <span class="num" data-calc="best-same">9.57 km/s</span> with the best cut. Energy bookkeeping makes "nothing" feel right, but the rocket equation charges for every kilogram still on board, and an empty tank is a kilogram you no longer pay to accelerate.</p>
+        </div>
+      </aside>
+
+      <h2>Same rocket, cut in two</h2>
+      <p>Take a Falcon-9-class rocket in round numbers: about 519 tonnes of propellant, about 30 tonnes of structure and engines, and 15 tonnes of payload. These are my estimates. SpaceX publishes thrust but not stage masses: its user's guide gives mass-to-orbit figures <span data-fact="f9-mass-on-request">on request</span>.<sup class="cite"><a href="#src-1">1</a></sup> Give every engine the same exhaust speed, a specific impulse of 311 s (also an estimate).</p>
+
+      <figure class="plate" id="split">
+        <div class="plate-head">
+          <h3 class="plate-title">One stage, or two</h3>
+          <span class="plate-fig">Experiment 11.1</span>
+        </div>
+        <div class="plate-stage" data-label="A rocket drawn with its stages to scale by mass, cut where the slider says. Beside it, a graph of the rocket's ideal speed against the size of the upper stage, with the one-stage value marked."></div>
+        <div class="plate-readouts"></div>
+        <div class="plate-controls"></div>
+        <figcaption><strong>Try this.</strong> Start with no cut, then give the upper stage just a few percent of the rocket: the speed jumps. Keep going and find the top of the curve; notice how flat it is there. Then give the upper stage an engine built for vacuum and see the best cut move. Masses and specific impulses are my estimates for a Falcon-9-class rocket; each stage's structure is the same share of its own mass.</figcaption>
+      </figure>
+
+      <p>As one stage that keeps all of its structure, the rocket reaches <span class="num" data-calc="one-stage">7.74 km/s</span>. Cut the same hardware into a big lower stage and a small upper one and drop the lower one when it is empty, and the best cut gives <span class="num" data-calc="best-same">9.57 km/s</span>, <span class="num" data-calc="best-same-gain">24%</span> more. Same propellant, same structure, same engines. The extra speed came from nothing but throwing the right thing away at the right time.</p>
+      <p>That difference decides everything. As the second experiment shows, the flight to a low orbit uses a little over 9 km/s of ideal speed, because gravity and air take their share on the way up. The single stage cannot get there with any payload at all. The two-stage rocket can.</p>
+
+      <h2>How big should each stage be?</h2>
+      <p>If both stages have the same engines and the same share of structure, the best cut gives each stage the same mass ratio. That makes the lower stage far heavier than the upper: here the upper stage is only <span class="num" data-calc="best-same-upper">14%</span> of the rocket. Near the best cut the curve is flat, so a few percent either way costs little.</p>
+      <p>But the stages do not do the same job, and they should not have the same engine. The lower stage fights gravity and air from a standstill; it needs brute thrust, and its nozzle must work at sea level. The upper stage starts high, in near vacuum, so it can have a much bigger nozzle and a higher exhaust speed (<a href="~/nozzle/">chapter 4</a>). With that better engine it pays to give it more of the rocket, about <span class="num" data-calc="best-vacuum-upper">18%</span>, and the total rises to <span class="num" data-calc="best-vacuum">10.17 km/s</span>.</p>
+      <p>Real stages carry remarkably little structure. On Apollo 11 the Saturn V's first stage weighed <span class="num" data-fact="sv-sic-total">2,279 tonnes</span> at ignition, of which <span class="num" data-fact="sv-sic-dry">131 tonnes</span> was the stage itself, <span class="num" data-fact="sv-sic-fraction">5.7%</span>. The second stage was <span class="num" data-fact="sv-sii-fraction">7.5%</span> structure and the third <span class="num" data-fact="sv-sivb-fraction">9.5%</span>.<sup class="cite"><a href="#src-3">3</a></sup> Upper stages are proportionally heavier, because engines, interstages and insulation do not shrink as fast as tanks.</p>
+
+      <h2>Lifting off: why barely more than 1 g is wasteful</h2>
+      <p>At liftoff the Saturn V's engines pushed with <span class="num" data-fact="sv-thrust">34,020 kN</span><sup class="cite"><a href="#src-4">4</a></sup> against a weight of <span class="num" data-fact="sv-weight">28,430 kN</span>:<sup class="cite"><a href="#src-3">3</a></sup> a thrust-to-weight ratio of <span class="num" data-calc="sv-tw-calc">1.20</span>. A Falcon 9 with 15 tonnes of payload starts nearer <span class="num">1.4</span> (from its published thrust of <span class="num" data-fact="f9-thrust">7,686 kN</span> and mass<sup class="cite"><a href="#src-1">1</a>,<a href="#src-2">2</a></sup>).</p>
+      <p>The difference matters because while the rocket climbs, gravity takes 9.8 m/s of speed away every second. At a ratio of 1.2, five sixths of the thrust only holds the rocket up and one sixth, <span class="num" data-calc="share-12">17%</span>, makes it faster; at 1.4, <span class="num" data-calc="share-14">29%</span>. At 1.0 the rocket hovers and burns propellant for nothing. The longer the early climb takes, the more speed gravity takes. That is gravity loss, and it is the biggest bill on the way to orbit.</p>
+      <p>So why not 3? Because engines are heavy, the structure must then carry larger loads, and the air is thick near the ground. An upper stage is different: by the time it lights, the rocket is high and moving fast, mostly sideways, so it no longer fights gravity head-on. It can start with a thrust-to-weight ratio below 1. The Saturn V's third stage never reached more than <span class="num" data-fact="sv-sivb-g">0.69 g</span> during its first burn.<sup class="cite"><a href="#src-3">3</a></sup></p>
+
+      <h2>Max-Q</h2>
+      <p>The air pushes back with a pressure that grows with its density and with the square of the speed, <x-tex>q = \tfrac12\rho v^2</x-tex>. Near the ground the rocket is slow; high up the air is thin. In between, about a minute after launch, <x-tex>q</x-tex> peaks: max-Q, the moment of greatest air load. Apollo 11 met it <span class="num" data-fact="sv-maxq-time">83 seconds</span> after liftoff at <span class="num" data-fact="sv-maxq-alt">13.6 km</span>, at <span class="num" data-fact="sv-maxq">35.2 kPa</span>, about a third of an atmosphere pressing on the nose.<sup class="cite"><a href="#src-3">3</a></sup> SpaceX's sample Falcon 9 timelines put max-Q at <span data-fact="f9-maxq">67 to 74 seconds</span>.<sup class="cite"><a href="#src-1">1</a></sup></p>
+      <p>Many rockets throttle down through max-Q to keep the load within what the structure was built for. The Saturn V's engines could not throttle. Instead it shut down its centre engine early, to keep the acceleration near <span class="num" data-fact="sv-cutoff-g">3.98 g</span> as the stage got light;<sup class="cite"><a href="#src-4">4</a></sup> on Apollo 11 the most it felt was <span class="num" data-fact="sv-max-g">3.94 g</span>.<sup class="cite"><a href="#src-3">3</a></sup></p>
+
+      <h2>Side by side, or one on top</h2>
+      <p>Stages stacked one on top of another are serial staging; boosters strapped to the side of a core and lit at liftoff are parallel staging, giving enormous thrust at the ground and dropped early.</p>
+      <p>Most upper stages light only after the lower stage has gone. In the gap, with no engine pushing, the propellant floats forward in its tanks, so small rockets give the stage a push first to settle it; the Saturn V used <span data-fact="sv-ullage">ullage rockets</span> for exactly this.<sup class="cite"><a href="#src-4">4</a></sup> Falcon 9 releases its stages with <span data-fact="f9-separation">latches and four pneumatic pushers</span>.<sup class="cite"><a href="#src-1">1</a></sup> Hot staging skips the pause: the upper stage lights while still attached, and its exhaust escapes through an open structure between the stages. No settling is needed, and no speed is lost to coasting.</p>
+
+      <h2>Where the speed goes</h2>
+      <p>The rocket equation gives the ideal speed: what the stages could add with no gravity and no air. To see what is left of it at the end, the rocket has to fly. The next experiment flies it with the launch model of <a href="~/to-orbit/">chapter 12</a> and books every metre per second.</p>
+
+      <figure class="plate" id="budget">
+        <div class="plate-head">
+          <h3 class="plate-title">The speed budget of a two-stage rocket</h3>
+          <span class="plate-fig">Experiment 11.2</span>
+        </div>
+        <div class="plate-stage" data-label="Left: the rocket, stages to scale by mass, with arrows for its thrust and its weight at liftoff. Right: a waterfall of speeds: the ideal speed of the two stages, minus gravity, drag and steering losses, plus Earth's turning, giving the speed at the end against what a circular orbit needs."></div>
+        <div class="plate-readouts"></div>
+        <div class="plate-controls"></div>
+        <figcaption><strong>Try this.</strong> Lower the first stage's thrust toward the rocket's weight and watch the gravity bar grow; below the weight, nothing happens at all. Add payload until it no longer makes orbit. Then show all controls and keep 12% of the first stage's propellant for landing. For each rocket the page tries a range of pitch-over angles and second-stage programs and flies the one that leaves the most propellant, so give it a moment. The rocket is my Falcon-9-class estimate, and every loss is a result of this page's model.</figcaption>
+      </figure>
+
+      <p>In this model gravity is the big one, about <span class="num">1.7 km/s</span> for the default rocket. Drag is tiny for a rocket this large, a few tens of metres per second; for a small rocket it matters much more, because drag grows with the area of the front and mass with the volume. Steering costs little when the engines push nearly along the path. And the turning Earth gives about <span class="num">0.4 km/s</span> for free, the speed of the launch pad itself.</p>
+      <p>I checked the estimated rocket the only way SpaceX's published figures allow. In this model it can put about <span class="num">24 tonnes</span> on an orbit whose low point is 200 km, near the <span class="num" data-fact="f9-leo">22,800 kg</span> that SpaceX lists for low Earth orbit (the page does not say which orbit),<sup class="cite"><a href="#src-2">2</a></sup> and its first stage burns out after <span class="num">146 s</span>, against <span data-fact="f9-meco">145 and 147 seconds</span> in the user's guide's sample timelines.<sup class="cite"><a href="#src-1">1</a></sup></p>
+      <p>Bringing a first stage back means not burning all of its propellant on the way up. In this model, keeping back 12% of it cuts the payload from about <span class="num">24</span> to about <span class="num">17 tonnes</span>, before counting legs and fins. That is the price of reuse, paid in payload and repaid by flying the same booster again.</p>
+
+      <section class="equation" aria-labelledby="eq-title">
+        <h2 id="eq-title">The one equation</h2>
+        <x-tex block>\Delta v_\text{ideal} = \sum_{i=1}^{N} v_{e,i}\,\ln\frac{m_{0,i}}{m_{f,i}}</x-tex>
+        <ul class="symbols">
+          <li><span><x-tex>\Delta v_\text{ideal}</x-tex></span><span>The speed the stages could add with no gravity and no air. The "ideal Δv" readouts in both experiments.</span></li>
+          <li><span><x-tex>v_{e,i}</x-tex></span><span>Exhaust speed of stage <x-tex>i</x-tex>: specific impulse times 9.80665 m/s². The upper-stage engine choice in 11.1.</span></li>
+          <li><span><x-tex>m_{0,i}</x-tex></span><span>Mass when stage <x-tex>i</x-tex> lights: that stage full, plus everything above it.</span></li>
+          <li><span><x-tex>m_{f,i}</x-tex></span><span>Mass when it burns out: the same minus its propellant. Its empty structure is then dropped before the next stage lights, which is the whole point. Where the cut is, in 11.1.</span></li>
+        </ul>
+      </section>
+
+      <details class="derivation">
+        <summary>Show the maths: why staging wins, the best split, and gravity loss</summary>
+        <div class="derivation-body">
+          <p><strong>Stage by stage.</strong> During each burn the rocket equation of <a href="~/rocket-equation/">chapter 2</a> applies unchanged, <x-tex>\Delta v_i = v_{e,i}\ln(m_{0,i}/m_{f,i})</x-tex>. Dropping a stage changes the mass without changing the velocity, so the next stage starts at the speed the last one reached, with a smaller <x-tex>m_{0,i+1} = m_{f,i} - m_{s,i}</x-tex>, where <x-tex>m_{s,i}</x-tex> is stage <x-tex>i</x-tex>'s structure. Adding the burns gives the sum.</p>
+          <p><strong>Why it wins.</strong> One stage holding all the structure <x-tex>m_s</x-tex> ends at <x-tex>m_\text{pay} + m_s</x-tex>. With stages, each burn's final mass leaves out the structure already dropped, so each logarithm has a smaller denominator and the sum is larger. With no structure at all, staging gains nothing: the logarithms telescope to <x-tex>\ln(m_0/m_\text{pay})</x-tex>.</p>
+          <p><strong>The best split.</strong> With the same exhaust speed and the same structural share <x-tex>\varepsilon = m_s/(m_s + m_p)</x-tex> in every stage, maximising the sum of logarithms for a fixed ratio of payload to total mass gives every stage the same mass ratio:</p>
+          <x-tex block>R = \frac{1}{\varepsilon + (1-\varepsilon)\,(m_\text{pay}/m_0)^{1/N}}, \qquad \Delta v = N\,v_e \ln R</x-tex>
+          <p>With different exhaust speeds, the stage with the faster exhaust should carry a larger share of the Δv.</p>
+          <p><strong>Gravity loss.</strong> Along the path, with the path at angle <x-tex>\gamma</x-tex> above the horizontal, thrust at angle <x-tex>\alpha</x-tex> to the velocity, and drag <x-tex>D</x-tex>,</p>
+          <x-tex block>\dot v = \frac{F}{m}\cos\alpha - \frac{D}{m} - g\sin\gamma</x-tex>
+          <p>Integrating over the flight, the ideal Δv, <x-tex>\int F/m\,dt</x-tex>, splits into the speed gained, the gravity loss <x-tex>\int g\sin\gamma\,dt</x-tex>, the drag loss <x-tex>\int D/m\,dt</x-tex> and the steering loss <x-tex>\int (F/m)(1-\cos\alpha)\,dt</x-tex>. Going straight up, every second costs <x-tex>g</x-tex>; with a thrust-to-weight ratio <x-tex>n</x-tex> the acceleration is <x-tex>(n-1)g</x-tex>, so the share of the thrust that goes into speed is <x-tex>(n-1)/n</x-tex>. The page books the losses along the velocity relative to the ground, and shows Earth's turning as its own bar.</p>
+          <p><strong>Dynamic pressure.</strong> <x-tex>q = \tfrac12\rho v^2</x-tex> with <x-tex>\rho</x-tex> from the standard atmosphere and <x-tex>v</x-tex> the speed relative to the air. Drag is <x-tex>D = q\,C_D A</x-tex>.</p>
+        </div>
+      </details>
+
+      <aside class="limits">
+        <h3>What these models leave out</h3>
+        <p>The first experiment is the rocket equation alone: no gravity, no air, and structure that is the same share of every stage. The second flies a point-mass rocket in two dimensions, due east, with a constant drag coefficient and no throttling for max-Q or to limit acceleration. Its steering is not real guidance: it is the best of a few simple programs, found by a coarse search, so the numbers can wiggle a little between nearby rockets, and real closed-loop guidance would do somewhat better. Nothing breaks: the model will fly through loads no real rocket is built for. Reuse is modelled only as propellant held back; legs, fins and a heavier stage are not counted.</p>
+      </aside>
+
+      <section class="check">
+        <h2>Check yourself</h2>
+        <p>Three questions that need the idea, not the wording.</p>
+
+        <div class="check-q" data-id="hover" data-answer="b">
+          <p>Two rockets burn the same propellant. One lifts off with a thrust-to-weight ratio of 1.05, the other 1.5. Which carries more payload to orbit?</p>
+          <ul class="options">
+            <li><button type="button" data-opt="a">The 1.05: a gentle climb wastes less.</button></li>
+            <li><button type="button" data-opt="b">The 1.5: less of its thrust is spent just holding it up.</button></li>
+            <li><button type="button" data-opt="c">The same: the propellant decides it.</button></li>
+          </ul>
+          <div class="check-why" hidden><p>The 1.5. At 1.05 only 5% of the thrust accelerates the rocket at first; the rest just holds it up, so the climb is slow and gravity takes far more speed.</p></div>
+        </div>
+
+        <div class="check-q" data-id="upper" data-answer="a">
+          <p>Why can an upper stage have a thrust-to-weight ratio below 1, when a first stage cannot?</p>
+          <ul class="options">
+            <li><button type="button" data-opt="a">It is already high and moving fast, mostly sideways, so it is not climbing straight against gravity.</button></li>
+            <li><button type="button" data-opt="b">Gravity is much weaker up there.</button></li>
+            <li><button type="button" data-opt="c">It weighs nothing once it is in space.</button></li>
+          </ul>
+          <div class="check-why" hidden><p>The first stage must climb straight up from rest against all of gravity. The upper stage starts high and fast, moving mostly sideways; it only has to add speed along a path that gravity curves, so it does not need to out-push its weight. Gravity up there is still about nine tenths of its strength on the ground.</p></div>
+        </div>
+
+        <div class="check-q" data-id="maxq" data-answer="c">
+          <p>Max-Q comes about a minute into the flight, not at liftoff and not at engine cut-off. Why?</p>
+          <ul class="options">
+            <li><button type="button" data-opt="a">The engines are at full power then.</button></li>
+            <li><button type="button" data-opt="b">That is where the rocket is heaviest.</button></li>
+            <li><button type="button" data-opt="c">The load grows with air density times speed squared: at first the rocket is slow, later the air is thin.</button></li>
+          </ul>
+          <div class="check-why" hidden><p><x-tex>q = \tfrac12\rho v^2</x-tex>. At liftoff <x-tex>v</x-tex> is small; later <x-tex>\rho</x-tex> is tiny. The product peaks in between, around 11 to 14 km up for these rockets.</p></div>
+        </div>
+      </section>
+
+      <section class="handover">
+        <h2>What you can now explain</h2>
+        <p>A rocket drops pieces of itself because every kilogram still on board is paid for by the rocket equation, and an empty tank buys nothing. Cutting the same hardware into two stages turns about 7.7 km/s into well over 9. The stages do different jobs: the first needs thrust well above its weight to get out of gravity's way, the second can be weak and efficient. On the way up, gravity takes the biggest share of the speed, the air a little, and the turning Earth gives some back.</p>
+        <p>The budget ends with a speed against a line that says "a circle needs". Why a circle, why that speed, and why the rocket has to spend most of its flight going sideways rather than up, is the last question of the series.</p>
+      </section>
+
+      <!--shell:pager-->
+
+      <section class="sources" aria-labelledby="sources-title">
+        <h2 id="sources-title">Sources</h2>
+        <ol>
+          <li id="src-1">SpaceX, <cite>Falcon User's Guide</cite>, September 2021. First-stage thrust (p. 7), separation system (p. 9), mass-to-orbit on request (p. 11), sample timelines (p. 66). <a href="https://www.spacex.com/media/falcon-users-guide-2021-09.pdf">spacex.com</a></li>
+          <li id="src-2">SpaceX, <cite>Falcon 9</cite> vehicle page. Mass, second-stage thrust, payload to low Earth orbit. <a href="https://new.spacex.com/vehicles/falcon-9">new.spacex.com</a></li>
+          <li id="src-3">NASA Marshall Space Flight Center, Saturn V Flight Evaluation Working Group, <cite>Saturn V Launch Vehicle Flight Evaluation Report AS-506, Apollo 11 Mission</cite>, MPR-SAT-FE-69-9, 20 September 1969. Mass characteristics (Section 20), max-Q and accelerations (Table 4-1). Read as a scan in the Virtual AGC archive. <a href="https://ibiblio.org/apollo/Documents/lvfea-AS506-Apollo11.pdf">ibiblio.org</a></li>
+          <li id="src-4">NASA Marshall Space Flight Center, <cite>Saturn V Flight Manual SA-503</cite>, MSFC-MAN-503 (NASA TM-X-72151), 1 November 1968. S-IC thrust and centre-engine cut-off (Section II), staging sequence (Section I). <a href="https://ntrs.nasa.gov/citations/19750063889">ntrs.nasa.gov</a></li>
+        </ol>
+      </section>
+    </main>
+    <!--shell:footer-->
+    <script type="module" src="/src/chapters/staging/main.ts"></script>
+  </body>
+</html>

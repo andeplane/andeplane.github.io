@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!--shell:head-->
+  </head>
+  <body>
+    <!--shell:header-->
+    <main class="chapter" id="content">
+      <!--shell:title-->
+
+      <p>The air in this room is not still. Its molecules fly about at around half a kilometre per second, bouncing off each other and off you. You do not notice, because they go in every direction equally and the pushes cancel. What you feel as air pressure is the sum of all those small impacts.</p>
+      <p>So a gas is already a store of speed. The trouble for a rocket is not making molecules move fast; it is that they move every which way. Lining them up is the nozzle's job, in chapter 4. This chapter is about how fast they are to begin with, because that sets the ceiling on the exhaust speed, the number chapter 2 showed is worth almost anything.</p>
+
+      <aside class="predict" data-id="flame" data-answer="b" data-next="Locked in. The second experiment settles it with real propellants.">
+        <p class="predict-kicker">Predict first</p>
+        <p class="predict-q">Two rocket flames. Flame A is at 3,600 K, and its exhaust molecules weigh 22 g/mol on average. Flame B is 600 degrees cooler, but its exhaust molecules weigh less than half as much. Which gives the faster exhaust?</p>
+        <ul class="options">
+          <li><button type="button" data-opt="a">A, because its flame is hotter.</button></li>
+          <li><button type="button" data-opt="b">B.</button></li>
+          <li><button type="button" data-opt="c">About the same: the temperatures are close.</button></li>
+          <li><button type="button" data-opt="d">It depends on how big the engine is.</button></li>
+        </ul>
+        <div class="predict-after" hidden>
+          <p>B. Speed goes as the square root of temperature divided by molecular mass. For A that ratio is about 3,600 / 22 ≈ 160; for B it is 3,000 / 10 = 300, nearly twice as much, which means about a third more speed. A bigger engine burns more each second and pushes harder, but every kilogram leaves no faster. Hydrogen against kerosene, in experiment 3.2, is the same contest.</p>
+        </div>
+      </aside>
+
+      <h2>Hot and light means fast</h2>
+      <p>Two things set how fast gas molecules move: temperature and mass. Temperature is, in a precise sense, a measure of the average energy of the random motion. At a given temperature every kind of molecule carries the same average energy of motion, half its mass times its speed squared. A light molecule has to move faster to carry the same energy.</p>
+
+      <figure class="plate" id="box">
+        <div class="plate-head">
+          <h3 class="plate-title">A box of gas</h3>
+          <span class="plate-fig">Experiment 3.1</span>
+        </div>
+        <div class="plate-stage" data-label="Molecules bouncing in a box. Beside or below it, a histogram of their speeds with the Maxwell-Boltzmann curve over it, a green line at the typical (rms) speed, and a dashed curve for room air."></div>
+        <div class="plate-readouts"></div>
+        <div class="plate-controls"></div>
+        <figcaption><strong>Try this.</strong> Heat the gas from 300 K to 1,200 K: four times the temperature, and the hump slides to twice the speed. Back at 300 K, swap nitrogen for hydrogen, fourteen times lighter, and the hump slides further still. Hot and light is the whole recipe. The dashed curve is room air, for comparison; the speed axis is logarithmic, so doubling a speed is always the same step to the right.</figcaption>
+      </figure>
+
+      <p>Put numbers on it. At room temperature a nitrogen molecule's typical speed, the root-mean-square, is <span class="num" data-fact="n2-room">517 m/s</span>. A hydrogen molecule moves at <span class="num" data-fact="h2-room">1,927 m/s</span>. At 3,500 K, the kind of temperature inside a rocket engine, a water molecule moves at <span class="num" data-fact="h2o-hot">2,201 m/s</span> and a hydrogen molecule at <span class="num" data-fact="h2-hot">6,581 m/s</span>. The speed goes as the square root of temperature over molar mass, and that ratio, <x-tex>T/M</x-tex>, is the figure of merit for a rocket propellant.</p>
+      <p>Not every molecule has the typical speed. Collisions keep reshuffling energy, and the result is a definite spread called the Maxwell-Boltzmann distribution: few very slow molecules, a broad hump, and a long tail of fast ones. The curve over the histogram is that distribution, and the box draws its molecules' speeds from it.</p>
+
+      <h2>Burning makes the gas hot</h2>
+      <p>A rocket engine burns a fuel with an oxidizer, usually liquid oxygen. The chemical bonds in the products, mostly water and carbon dioxide, hold less energy than the bonds in the fuel and oxygen did. The difference comes out as heat: the product molecules are born moving, spinning and vibrating fast.</p>
+      <p data-needs="rs25FlameCelsius">NASA describes the propellants in the Space Shuttle's main engine, hydrogen and oxygen, as burning at more than <span class="num" data-fact="rs25-flame">3,315 °C</span>, about <span class="num" data-fact="rs25-flame-k">3,590 K</span>.<sup class="cite"><a href="#src-4">4</a></sup> No wall material survives that on its own, which is the problem of chapter 7.</p>
+      <p>The best a nozzle could ever do is turn all of that heat into straight-backward motion. That ceiling depends on the same ratio <x-tex>T/M</x-tex>, and on how the molecules store energy, which the ratio of specific heats <x-tex>\gamma</x-tex> measures. For a typical hot exhaust it comes out at about twice the typical molecular speed in the chamber.</p>
+
+      <h2>A bigger fire is not the point</h2>
+      <p>It is tempting to think a better engine has a hotter or a bigger flame. Bigger, in the sense of more propellant every second, gives more thrust (chapter 1) but no more exhaust speed. Hotter helps, but only as the square root, and the hottest flames are not the best propellants.</p>
+
+      <figure class="plate" id="burn">
+        <div class="plate-head">
+          <h3 class="plate-title">Three propellants, burned with oxygen</h3>
+          <span class="plate-fig">Experiment 3.2</span>
+        </div>
+        <div class="plate-stage" data-label="Bars for kerosene, methane and hydrogen burned with oxygen: flame temperature, mass of the average exhaust molecule, and the ideal exhaust speed worked out from them. Kerosene has the hottest flame and hydrogen the fastest exhaust. Beside or below, the tanks for one tonne of each propellant, drawn to scale; hydrogen's are by far the largest."></div>
+        <div class="plate-readouts"></div>
+        <div class="plate-controls"></div>
+        <figcaption><strong>Try this.</strong> Read the bars from the top: the order of the flames is the reverse of the order of the exhaust speeds. Then change one thing. Give all three kerosene's flame, and hydrogen pulls further ahead; give them all kerosene's exhaust gas, and now the hottest flame wins. The light exhaust is what made the difference. Then look at the tanks.</figcaption>
+      </figure>
+
+      <p>Kerosene and methane burn to water, carbon dioxide and carbon monoxide, which are heavy molecules. The exhaust of a hydrogen engine is water mixed with leftover hydrogen, the lightest molecule there is. Divided by mass, the hydrogen flame comes out well ahead, cooler or not, and chapter 2 showed what that extra exhaust speed is worth. (The hydrogen flame on the plate is cooler than the Shuttle engine's because it burns with much less oxygen. That choice is next.)</p>
+
+      <h2>Why engines run fuel-rich</h2>
+      <p>Burning exactly enough oxygen for all the fuel, <span class="num" data-fact="stoich">7.94</span> kilograms of oxygen for every kilogram of hydrogen, sounds like the way to get the most out of it. Real engines use less oxygen than that. They run fuel-rich.</p>
+      <p>The reason is the same ratio. Leave some hydrogen unburned and the flame cools a little, but the exhaust fills with light hydrogen molecules in place of water. With all of it burned, the exhaust is pure water at <span class="num" data-fact="mm-8">18 g/mol</span>; with half the oxygen it averages <span class="num" data-fact="mm-4">10 g/mol</span>. Near the complete mixture the flame cools only slowly while the molecules get lighter fast, so up to a point the exhaust gets faster.</p>
+
+      <figure class="plate" id="mixture">
+        <div class="plate-head">
+          <h3 class="plate-title">Hydrogen with less oxygen</h3>
+          <span class="plate-fig">Experiment 3.3</span>
+        </div>
+        <div class="plate-stage" data-label="Forty molecules of exhaust: water, unburned hydrogen and unburned oxygen in proportion to the mixture. Beside them the tanks for one tonne of propellant, and a graph of the exhaust's molar mass against the mixture, with the Shuttle engine and the J-2 marked."></div>
+        <div class="plate-readouts"></div>
+        <div class="plate-controls"></div>
+        <figcaption><strong>Try this.</strong> Start at <em>All burned</em>: the exhaust is all water. Slide the oxygen down and watch hydrogen take the place of water and the molar mass fall, while the tanks grow. Push past 7.94 the other way and leftover oxygen makes the exhaust heavier still. Then jump to the two real engines.</figcaption>
+      </figure>
+
+      <p data-needs="rs25Mixture j2Mixture densityHydrogen densityOxygen">The mixture that gives the fastest exhaust is far short of the complete one; the plate marks a textbook value for it. Real engines run richer in oxygen than that best mixture: the RS-25 at <span class="num" data-fact="rs25-mix">6.03</span>,<sup class="cite"><a href="#src-3">3</a></sup> and the J-2 measured during the Apollo 12 launch at <span class="num" data-fact="j2-mix">4.87</span>.<sup class="cite"><a href="#src-2">2</a></sup> Liquid oxygen is sixteen times denser than liquid hydrogen, so every kilogram of oxygen that replaces a kilogram of hydrogen shrinks the tanks: going from four to the RS-25's mixture makes them <span class="num" data-fact="tank-shrink">22 %</span> smaller for the same tonne. A little exhaust speed is traded for a smaller, lighter vehicle.</p>
+
+      <h2>Density: the other side of the trade</h2>
+      <p data-needs="densityHydrogen densityMethane densityKerosene densityOxygen boilHydrogen">If hydrogen is so good, why use anything else? Look at the tanks again. Liquid hydrogen weighs <span class="num" data-fact="rho-h2">70 kg/m³</span>, a fourteenth of water. Liquid methane is <span class="num" data-fact="rho-ch4">420</span>, kerosene <span class="num" data-fact="rho-rp1">810</span> and liquid oxygen <span class="num" data-fact="rho-lox">1,140 kg/m³</span>.<sup class="cite"><a href="#src-5">5</a></sup> Big tanks mean heavy tanks, more drag through the air and more surface to insulate, and liquid hydrogen boils at <span class="num" data-fact="boil-h2">20 K</span>.<sup class="cite"><a href="#src-6">6</a></sup></p>
+      <p data-needs="siiHydrogenTank siiOxygenTank siiHydrogenMass siiOxygenMass">The Saturn V's second stage shows the trade in its own hardware. Its hydrogen tank had <span class="num" data-fact="sii-volume">3.0</span> times the volume of its oxygen tank, yet the stage carried <span class="num" data-fact="sii-mass">5.2</span> kilograms of oxygen for every kilogram of hydrogen.<sup class="cite"><a href="#src-1">1</a></sup></p>
+      <p>So hydrogen wins on exhaust speed and loses on tank size, and kerosene is the reverse, with methane between them. The Saturn V burned kerosene in its first stage, which has to push hard through the thick lower air, and hydrogen in the two stages above it. Which propellant is best depends on the stage and the job; chapter 8 comes back to why SpaceX chose methane.</p>
+
+      <section class="equation" aria-labelledby="eq-title">
+        <h2 id="eq-title">The one equation</h2>
+        <x-tex block>\begin{aligned} v_e^2 &= \frac{2\gamma}{\gamma-1}\,\frac{R\,T_c}{M} \\ &\quad\times \left[1-\left(\frac{p_e}{p_c}\right)^{(\gamma-1)/\gamma}\right] \end{aligned}</x-tex>
+        <ul class="symbols">
+          <li><span><x-tex>v_e</x-tex></span><span>Ideal exhaust speed. Its square is what the equation gives; the amber bars in experiment 3.2 show it.</span></li>
+          <li><span><x-tex>T_c</x-tex></span><span>Chamber (flame) temperature, in kelvin. The temperature slider in the box; the flame bars.</span></li>
+          <li><span><x-tex>M</x-tex></span><span>Mean molar mass of the exhaust. The molecule slider in the box; the grey bars; the curve in experiment 3.3.</span></li>
+          <li><span><x-tex>R</x-tex></span><span>The molar gas constant, 8.314 J per mole per kelvin.</span></li>
+          <li><span><x-tex>\gamma</x-tex></span><span>Ratio of specific heats: how the molecules share energy between flying, spinning and vibrating. About 1.2 for hot exhaust.</span></li>
+          <li><span><x-tex>p_e/p_c</x-tex></span><span>Exit pressure over chamber pressure: how far the nozzle lets the gas expand. Fixed here at 1 atm out of about 68 bar; chapter 4 hands it to you.</span></li>
+        </ul>
+      </section>
+
+      <details class="derivation">
+        <summary>Show the maths: molecular speeds, and from heat to exhaust speed</summary>
+        <div class="derivation-body">
+          <p><strong>Molecular speeds.</strong> In a gas at temperature <x-tex>T</x-tex>, the average energy of motion of a molecule of mass <x-tex>m</x-tex> is <x-tex>\tfrac32 k_B T</x-tex>. With <x-tex>m = M/N_A</x-tex>:</p>
+          <x-tex block>\tfrac12 m \langle v^2 \rangle = \tfrac32 k_B T,</x-tex>
+          <p>so the root-mean-square speed is</p>
+          <x-tex block>v_{\text{rms}} = \sqrt{\frac{3RT}{M}}.</x-tex>
+          <p>The speeds spread according to the Maxwell-Boltzmann distribution,</p>
+          <x-tex block>\begin{aligned} f(v) &= 4\pi \left(\frac{M}{2\pi R T}\right)^{3/2} v^2 \\ &\quad\times \exp\!\left(-\frac{M v^2}{2RT}\right), \end{aligned}</x-tex>
+          <p>which peaks at <x-tex>v_p = \sqrt{2RT/M}</x-tex>. Every speed in it scales with <x-tex>\sqrt{T/M}</x-tex>, which is why the hump in experiment 3.1 keeps its shape and only slides.</p>
+          <p><strong>Exhaust speed.</strong> Take steady flow through the nozzle with no heat lost and no friction, a gas with constant <x-tex>\gamma</x-tex> and <x-tex>M</x-tex>, and the gas nearly at rest in the chamber. Energy is conserved along the flow, so the drop in enthalpy becomes kinetic energy:</p>
+          <x-tex block>v_e^2 = 2 c_p (T_c - T_e),</x-tex>
+          <p>where the heat capacity per kilogram is</p>
+          <x-tex block>c_p = \frac{\gamma}{\gamma-1}\,\frac{R}{M}.</x-tex>
+          <p>Along such a flow <x-tex>T_e/T_c = (p_e/p_c)^{(\gamma-1)/\gamma}</x-tex>, and substituting gives the equation above. The temperature drop is the random motion being turned into motion in one direction: the gas leaves cold and fast.</p>
+          <p>Expanded all the way to nothing, the bracket becomes 1 and the speed reaches its ceiling. Compared with the molecules' own speed in the chamber,</p>
+          <x-tex block>\frac{v_{\max}}{v_{\text{rms}}} = \sqrt{\frac{2\gamma}{3(\gamma-1)}},</x-tex>
+          <p>which is exactly 2 for <x-tex>\gamma = 1.2</x-tex>. It exceeds 1 because a molecule with several atoms also stores energy in spinning and vibrating, and the expansion turns that into speed too.</p>
+          <p><strong>Fuel-rich.</strong> At a fixed <x-tex>\gamma</x-tex> and pressure ratio, <x-tex>v_e \propto \sqrt{T_c/M}</x-tex>. Going from the complete mixture toward fuel-rich, <x-tex>T_c</x-tex> falls slowly near its peak while <x-tex>M</x-tex> falls steadily, so the best <x-tex>T_c/M</x-tex> lies on the fuel-rich side. Where exactly takes a chemical-equilibrium calculation, not this formula.</p>
+        </div>
+      </details>
+
+      <aside class="limits">
+        <h3>What these models leave out</h3>
+        <p>The box is not a simulation of collisions: its molecules' speeds are drawn from the Maxwell-Boltzmann distribution, and a few of them are given new ones every second in place of real collisions. The molecules are not drawn to scale or in their true number, and they move in two dimensions on the screen with speeds from three. The exhaust-speed formula holds <x-tex>\gamma</x-tex> and the exhaust's makeup fixed through the nozzle; in a real engine some broken molecules recombine and give back heat on the way out, and incomplete mixing, the nozzle's shape and friction take a few percent, so a data sheet reads lower. The flame temperatures, molar masses and <x-tex>\gamma</x-tex> in experiment 3.2 are rounded textbook values. Experiment 3.3 burns hydrogen completely, with no molecules broken apart by the heat, and it does not model how the flame temperature changes with the mixture.</p>
+      </aside>
+
+      <section class="check">
+        <h2>Check yourself</h2>
+        <p>Three questions that need the idea, not the wording.</p>
+
+        <div class="check-q" data-id="heavy" data-answer="b">
+          <p>Two gases are at the same temperature. The molecules of one are four times as heavy as the other's. How do their typical speeds compare?</p>
+          <ul class="options">
+            <li><button type="button" data-opt="a">The heavy ones are a quarter as fast.</button></li>
+            <li><button type="button" data-opt="b">The heavy ones are half as fast.</button></li>
+            <li><button type="button" data-opt="c">The same: temperature sets the speed.</button></li>
+          </ul>
+          <div class="check-why" hidden><p>Half as fast. The same temperature means the same average energy of motion, half the mass times the speed squared. Four times the mass needs half the speed for the same energy.</p></div>
+        </div>
+
+        <div class="check-q" data-id="burn-all" data-answer="c">
+          <p>An engineer proposes adding oxygen to a hydrogen engine until the mixture is exactly complete, "to burn all the fuel". What happens to the exhaust speed?</p>
+          <ul class="options">
+            <li><button type="button" data-opt="a">It rises: no fuel is wasted.</button></li>
+            <li><button type="button" data-opt="b">It stays the same.</button></li>
+            <li><button type="button" data-opt="c">It falls.</button></li>
+          </ul>
+          <div class="check-why" hidden><p>It falls. The flame gets a little hotter, but the light unburned hydrogen in the exhaust becomes heavy water, and temperature over molar mass drops. The tanks do get smaller, which is why real engines stop somewhere in between.</p></div>
+        </div>
+
+        <div class="check-q" data-id="first-stage" data-answer="a">
+          <p>Hydrogen gives the fastest exhaust. Why might a first stage burn kerosene or methane instead?</p>
+          <ul class="options">
+            <li><button type="button" data-opt="a">For the same mass of propellant its tanks are several times smaller.</button></li>
+            <li><button type="button" data-opt="b">Kerosene's hotter flame gives more exhaust speed near the ground.</button></li>
+            <li><button type="button" data-opt="c">Hydrogen does not burn in air.</button></li>
+          </ul>
+          <div class="check-why" hidden><p>Liquid hydrogen is about a twelfth as dense as kerosene, so the tanks, the structure around them and the drag through the air are all larger. For a first stage, which has to push hard through the thick lower air, a smaller, denser vehicle often wins. (A rocket brings its own oxygen, so the air does not matter to the burning.)</p></div>
+        </div>
+      </section>
+
+      <section class="handover">
+        <h2>What you can now explain</h2>
+        <p>Exhaust speed starts as the random speed of hot gas molecules, which goes as the square root of temperature over molar mass. Burning sets the temperature, the chemistry of the products sets the mass, and light beats hot. That is why hydrogen gives the fastest exhaust, why engines run short of oxygen, and why the dense propellants still earn their place.</p>
+        <p>But the molecules in the chamber fly in every direction, and a rocket needs them all going one way. How does a piece of shaped metal do that, and why that odd flaring shape?</p>
+      </section>
+
+      <!--shell:pager-->
+
+      <section class="sources" aria-labelledby="sources-title">
+        <h2 id="sources-title">Sources</h2>
+        <ol>
+          <li id="src-1">NASA Marshall Space Flight Center, <cite>Saturn V Flight Manual SA-503</cite> (MSFC-MAN-503), 1968. S-II tank volumes (fig. 5-1, p. 5-2) and usable propellant (fig. 2-22). <a href="https://www.nasa.gov/wp-content/uploads/static/history/afj/ap08fj/pdf/sa503-flightmanual.pdf">nasa.gov</a></li>
+          <li id="src-2">NASA Marshall Space Flight Center, <cite>Saturn V Launch Vehicle Flight Evaluation Report, AS-507, Apollo 12 Mission</cite>, 1970, Table 7-1. J-2 mixture ratio during the first S-IVB burn. <a href="https://www.nasa.gov/wp-content/uploads/static/history/afj/ap12fj/pdf/a12-saturn-v-fer.pdf">nasa.gov</a></li>
+          <li id="src-3">L3Harris (Aerojet Rocketdyne), “RS-25 Propulsion System” specification sheet, July 2024. Mixture ratio 6.03:1. <a href="https://www.l3harris.com/sites/default/files/2024-07/l3harris-ar-rs-25-spec-sheet.pdf">l3harris.com</a></li>
+          <li id="src-4">NASA, “Space Shuttle Main Engine (SSME) Enhancements” fact sheet. Propellants burn at temperatures exceeding 3,315 °C. <a href="https://www.nasa.gov/wp-content/uploads/2016/08/174534main_ssme.pdf">nasa.gov</a></li>
+          <li id="src-5">NASA Marshall Space Flight Center, “Rocket Propulsion Fundamentals” / “Liquid Propulsion Systems” course material, NTRS 20140002716. Liquid densities of hydrogen, methane, RP-1 and oxygen. <a href="https://ntrs.nasa.gov/api/citations/20140002716/downloads/20140002716.pdf">ntrs.nasa.gov</a></li>
+          <li id="src-6">NIST Technical Note 2126, “Heats of Combustion and Related Properties of Pure Substances”, 2020. Normal boiling point of hydrogen. <a href="https://nvlpubs.nist.gov/nistpubs/TechnicalNotes/NIST.TN.2126.pdf">nist.gov</a></li>
+        </ol>
+        <p>The flame temperatures, exhaust molar masses, γ and mixtures in experiment 3.2, and the best hydrogen mixture marked in experiment 3.3, are rounded textbook theoretical values for oxygen at 1,000 psi (about 68 bar), expanded to 1 atm. They are being checked against NASA's chemical-equilibrium program before they are given a source here.</p>
+      </section>
+    </main>
+    <!--shell:footer-->
+    <script type="module" src="/src/chapters/combustion/main.ts"></script>
+  </body>
+</html>

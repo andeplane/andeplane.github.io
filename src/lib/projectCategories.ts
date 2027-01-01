@@ -7,6 +7,7 @@ export const projectCategories = [
   { id: 'hardware', label: 'Hardware' },
   { id: 'games', label: 'Games' },
   { id: 'ai-tools', label: 'AI & tools' },
+  { id: 'space', label: 'Space' },
   { id: 'other', label: 'Other' },
 ] as const
 
@@ -16,6 +17,7 @@ export type ProjectCategoryId = (typeof projectCategories)[number]['id']
 function inferCategories(tags: string[]): ProjectCategoryId[] {
   const ids: ProjectCategoryId[] = []
   if (tags.some(tag => ['Physics', 'Finite Elements', 'Quantum Computing', 'LAMMPS', 'Fluid Dynamics'].includes(tag))) ids.push('physics')
+  if (tags.includes('Space')) ids.push('space')
   if (tags.includes('Computer Science')) ids.push('computer-science')
   if (tags.includes('Hardware')) ids.push('hardware')
   if (tags.includes('Game') || tags.includes('Games')) ids.push('games')

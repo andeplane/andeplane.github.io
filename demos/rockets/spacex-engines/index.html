@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!--shell:head-->
+  </head>
+  <body>
+    <!--shell:header-->
+    <main class="chapter" id="content">
+      <!--shell:title-->
+
+      <p>Everything in the first seven chapters comes down to two numbers: how hard an engine pushes, and how fast its exhaust leaves. SpaceX has built two large engines that answer them in different ways. Merlin, under Falcon 9, burns kerosene and drives its pumps the simple way. Raptor, under Starship, burns methane and drives its pumps the most demanding way there is. Nearly every difference between them is a choice you can now explain.</p>
+      <p>One warning first. SpaceX publishes little about its engines, and what it says changes. Its current Falcon user's guide gives Merlin's thrust, but not its chamber pressure, mass or specific impulse.<sup class="cite"><a href="#src-1">1</a></sup> Raptor's figures come mostly from posts on X by the company and by Elon Musk, and they have moved with every version. So every engine figure here carries its date and who said it, and where nobody has published a number, the page says so.</p>
+
+      <aside class="predict" data-id="gain" data-answer="b" data-next="Locked in. The third experiment settles it.">
+        <p class="predict-kicker">Predict first</p>
+        <p class="predict-q">Two engines whose sea-level and vacuum thrusts are both published: the F-1 of the Saturn V, and the RS-25 of the Space Shuttle and SLS. Take each from the launch pad to space. Which gains more thrust, in percent?</p>
+        <ul class="options">
+          <li><button type="button" data-opt="a">The F-1. It is by far the bigger engine.</button></li>
+          <li><button type="button" data-opt="b">The RS-25.</button></li>
+          <li><button type="button" data-opt="c">The same. The drop in air pressure is the same for both.</button></li>
+          <li><button type="button" data-opt="d">Neither. Thrust is decided in the chamber.</button></li>
+        </ul>
+        <div class="predict-after" hidden>
+          <p>The RS-25, by <span class="num" data-fact="gain-rs25">22.6%</span> against the F-1's <span class="num" data-fact="gain-f1">14.9%</span>, straight from the published thrusts (NASA for the F-1, its builder L3Harris for the RS-25).<sup class="cite"><a href="#src-20">20</a>, <a href="#src-18">18</a></sup> The RS-25's bell is 69 times the area of its throat, the F-1's 16 times. The wider bell expands the gas further, to a lower exit pressure, so for each newton of thrust it has more exit area for the outside air to press on. Size has nothing to do with it; the shape of the bell does.</p>
+        </div>
+      </aside>
+
+      <h2>The same axes</h2>
+      <p>Start with what can be checked: SpaceX's engines next to two that are documented in detail, the RS-25 of the Space Shuttle and NASA's SLS, and the F-1 of the Saturn V.</p>
+
+      <figure class="plate" id="axes">
+        <div class="plate-head">
+          <h3 class="plate-title">Engines on the same axes</h3>
+          <span class="plate-fig">Experiment 8.1</span>
+        </div>
+        <div class="plate-stage" data-label="A bar chart comparing SpaceX's engines with the RS-25 and the F-1 on one quantity at a time. Each bar says who published the figure and when."></div>
+        <div class="plate-readouts"></div>
+        <div class="plate-controls"></div>
+        <figcaption><strong>Try this.</strong> On thrust, compare Raptor 3 with Merlin 1D and with the F-1. Switch to chamber pressure and notice which bars are missing. On thrust for its weight, watch Raptor 1, 2 and 3 climb. Then set Raptor 3 to the 230 tonnes-force Musk called reliable in October 2026 and see how much of its lead is left.</figcaption>
+      </figure>
+
+      <p>Raptor's chamber pressure is the highest on the chart, and its thrust for its own weight climbed steeply from version to version. The first explains much of the second: thrust is chamber pressure times throat area times a factor set by the nozzle, so more pressure buys thrust without a bigger engine. That is the argument of <a href="~/pumps/">chapter 5</a>, followed a long way.</p>
+      <p>The striped bars matter as much as the solid ones. Here is how Raptor's numbers arrived.</p>
+
+      <ol class="sx-timeline" aria-label="Dated statements about Raptor">
+        <li><span class="sx-tl-when"><time datetime="2019-09-09">9 Sep 2019</time>Elon Musk, post on X</span><p>The sea-level Raptor gives about 350 s of specific impulse in vacuum, and about 380 s with a vacuum nozzle.<sup class="cite"><a href="#src-5">5</a></sup></p></li>
+        <li><span class="sx-tl-when"><time datetime="2019-09-29">29 Sep 2019</time>SpaceX, post on X</span><p>Raptor is a full-flow staged combustion engine burning methane and liquid oxygen.<sup class="cite"><a href="#src-4">4</a></sup></p></li>
+        <li><span class="sx-tl-when"><time datetime="2021-06-28">28 Jun 2021</time>Elon Musk, post on X</span><p>Raptor Vacuum reaches 378 s with “this version”.<sup class="cite"><a href="#src-6">6</a></sup></p></li>
+        <li><span class="sx-tl-when"><time datetime="2022-01-03">3 Jan 2022</time>Elon Musk, post on X</span><p>Raptor 2 “now operates routinely at 300 bar main chamber pressure”.<sup class="cite"><a href="#src-7">7</a></sup></p></li>
+        <li><span class="sx-tl-when"><time datetime="2023-05-13">13 May 2023</time>Elon Musk, post on X</span><p>A Raptor 3 test reached 350 bar and 269 tonnes of thrust.<sup class="cite"><a href="#src-8">8</a></sup></p></li>
+        <li><span class="sx-tl-when"><time datetime="2024-08-03">3 Aug 2024</time>SpaceX, posts on X</span><p>Raptor 1, 2 and 3: 185, 230 and 280 tonnes-force at sea level; 2,080, 1,630 and 1,525 kg. The same day Musk wrote that Raptor 3 needs no heat shield.<sup class="cite"><a href="#src-2">2</a>, <a href="#src-3">3</a>, <a href="#src-10">10</a></sup></p></li>
+        <li><span class="sx-tl-when"><time datetime="2026-01-23">23 Jan 2026</time>Elon Musk, post on X</span><p>“Full-flow, staged combustion 330 bar main chamber pressure.”<sup class="cite"><a href="#src-11">11</a></sup></p></li>
+        <li data-kind="flight"><span class="sx-tl-when"><time datetime="2026-05-22">22 May 2026</time>SpaceX, flight 12</span><p>Raptor 3 flies for the first time.<sup class="cite"><a href="#src-14">14</a></sup></p></li>
+        <li data-kind="flight"><span class="sx-tl-when"><time datetime="2026-09-28">28 Sep 2026</time>SpaceX, flight 14</span><p>Starship reaches orbit for the first time.<sup class="cite"><a href="#src-16">16</a></sup></p></li>
+        <li><span class="sx-tl-when"><time datetime="2026-10-26">26 Oct 2026</time>Elon Musk, posts on X</span><p>“We can only reliably get to around 230 t-F with Raptor 3.” Raptor 4 is to give 300 tonnes at sea level.<sup class="cite"><a href="#src-12">12</a>, <a href="#src-13">13</a></sup></p></li>
+      </ol>
+
+      <p>So read 280 tonnes-force as Raptor 3's design rating, not as what the flying engines are run at. On its first flight one booster engine shut down on the way up, the booster could not light all the engines it planned to for its return, and the ship lost a vacuum engine and still reached its planned path.<sup class="cite"><a href="#src-14">14</a></sup> Four months later the ship reached orbit.</p>
+
+      <h2>Merlin: the sure way</h2>
+      <p>Merlin burns kerosene with liquid oxygen, the pair the F-1 burned: dense, liquid at room temperature, not the fastest exhaust, but a well-mapped road. Its pumps are driven by a gas generator; SpaceX's guide says plainly that it is not staged combustion.<sup class="cite"><a href="#src-1">1</a></sup> A small side stream burns, cool enough for the turbine blades, spins the turbine and is thrown overboard. What that buys is simplicity: the turbine never sits at the main chamber's pressure.</p>
+      <p>The rest shows the same taste. The injector is a pintle, a single central post that sprays propellant outward in a sheet, which SpaceX says gives inherent combustion stability (<a href="~/cooling/">chapter 7</a>). The chamber is cooled by the fuel, flowing through channels milled into a copper-alloy liner.<sup class="cite"><a href="#src-1">1</a></sup></p>
+
+      <h2>Raptor: the hard way</h2>
+      <p>Raptor burns methane. With four hydrogen atoms to each carbon, its exhaust holds more light water vapour and less heavy carbon dioxide than kerosene's, so it leaves faster (<a href="~/combustion/">chapter 3</a>). Methane boils at <span class="num">111.67 K</span> and oxygen at <span class="num">90.19 K</span>, so both tanks are cold in the same way.<sup class="cite"><a href="#src-24">24</a></sup> The cost is bulk: at <span class="num">420 kg/m³</span> against kerosene's <span class="num">810</span>, the fuel tank must be about twice as large.<sup class="cite"><a href="#src-25">25</a></sup> And kerosene leaves soot and deposits in hot channels, a real cost for an engine meant to fly again and again.</p>
+      <p>The cycle is full-flow staged combustion.<sup class="cite"><a href="#src-4">4</a></sup> One preburner burns a little oxygen in all of the methane and drives the methane pump; the other burns a little methane in all of the oxygen and drives the oxygen pump. Both streams finish burning in the main chamber, and nothing is thrown overboard. With all the propellant flowing through the turbines, each can run cooler for the same power, which is what allows the pressures on the first chart (<a href="~/cycles/">chapter 6</a>).</p>
+      <p>Raptor 3 also got simpler: Musk wrote that its secondary plumbing runs inside the engine, so it needs no heat shield.<sup class="cite"><a href="#src-9">9</a>, <a href="#src-10">10</a></sup> With everything the vehicle carries for each engine, SpaceX gives <span class="num">1,720 kg</span> for Raptor 3 against <span class="num">3,630 kg</span> for Raptor 1.<sup class="cite"><a href="#src-2">2</a>, <a href="#src-3">3</a></sup></p>
+
+      <figure class="plate" id="cards">
+        <div class="plate-head">
+          <h3 class="plate-title">Merlin and Raptor, choice by choice</h3>
+          <span class="plate-fig">Experiment 8.2</span>
+        </div>
+        <div class="plate-stage" data-label="Two engine cards side by side. Each row is one design choice; opening it explains what the choice buys and what it costs."></div>
+        <figcaption><strong>Try this.</strong> Open each row and read what each choice buys and what it costs. Count how often Raptor takes the harder answer, and how often the harder answer comes back to chamber pressure. Notice too which cells say "not published".</figcaption>
+      </figure>
+
+      <h2>From the pad to space</h2>
+      <p>Now the prediction. <a href="~/thrust/">Chapter 1</a> showed that the air takes a fixed bite from an engine: its pressure times the area of the nozzle exit. So which engine loses more depends on how large its exit is compared with its thrust.</p>
+      <p>For the F-1 and the RS-25 that can be read straight from published figures, and the experiment fits chapter 4's ideal nozzle to them, so the model reproduces every number they publish. SpaceX publishes too little for that. Merlin 1D and Raptor 3 are in the experiment too, but their nozzles are assumptions, stated on the plate, and what they show is an illustration, not SpaceX's figures.</p>
+
+      <figure class="plate" id="ascent">
+        <div class="plate-head">
+          <h3 class="plate-title">One engine, from the pad to space, by model</h3>
+          <span class="plate-fig">Experiment 8.3</span>
+        </div>
+        <div class="plate-stage" data-label="A rocket nozzle with its exhaust plume, and bars comparing the pressure of the gas leaving the nozzle with the air outside. A graph shows each engine's thrust, as a share of its thrust in vacuum, against altitude."></div>
+        <div class="plate-readouts"></div>
+        <div class="plate-controls"></div>
+        <figcaption><strong>Try this.</strong> Climb to 50 km with the F-1, then with the RS-25, and compare where each curve starts. Throttle the RS-25 down and watch the air's share grow. Then pick Merlin Vacuum and bring it down from space: somewhere below 20 km its flow tears away from the wall. All numbers on the plate are model outputs; the line under the controls says what each engine's model rests on.</figcaption>
+      </figure>
+
+      <p>At sea level the F-1 keeps <span class="num" data-fact="share-f1">87%</span> of its vacuum thrust and the RS-25 <span class="num" data-fact="share-rs25">82%</span>: arithmetic on the published thrusts, no model needed. In the model the gas leaves the F-1's bell at <span class="num" data-fact="pe-f1">43 kPa</span> and the RS-25's at <span class="num" data-fact="pe-rs25">17 kPa</span>, below the air's 101. The RS-25 pays at sea level for being better higher up. For the same bell, a higher chamber pressure would shrink that bite, which is one more reason a first-stage engine chases pressure; Merlin 1D and Raptor 3 on the plate illustrate it, with their assumed nozzles.</p>
+      <p>Falcon 9's second stage carries Merlin Vacuum, whose nozzle exit is 165 times the area of its throat.<sup class="cite"><a href="#src-1">1</a></sup> Low in the atmosphere, with Merlin's chamber pressure assumed at 97 bar, the model has the gas leaving that bell at <span class="num" data-fact="mvac-pe">3.1 kPa</span>, about three hundredths of an atmosphere; the outside air would push into the bell, and the flow would tear off the wall.</p>
+      <p>The throttle explains the landing. SpaceX gives Merlin's sea-level range as <span class="num">845 kN</span> down to <span class="num">482 kN</span>, <span class="num" data-fact="merlin-min">57%</span>.<sup class="cite"><a href="#src-1">1</a></sup> If one engine at its lowest setting pushes harder than a nearly empty booster weighs, the booster cannot hover. The landing burn has to bring speed and height to zero at the same moment.</p>
+
+      <h2>Why so many engines</h2>
+      <p>Falcon 9 has nine Merlins under its first stage; Super Heavy has 33 Raptor 3s, and the ship above it six, three of them vacuum engines.<sup class="cite"><a href="#src-1">1</a>, <a href="#src-14">14</a>, <a href="#src-16">16</a></sup> Many medium engines let one design be built in large numbers, let the vehicle lose an engine and carry on, and let it set its thrust in steps by choosing how many to light.</p>
+      <p>Starship's first orbital flight shows all three. One booster engine shut down in the climb, the boostback burn ran on 31 of 33, and the landing burn lit 11 of the 13 planned, then 5, then 3. The ship lost a vacuum engine; the others burned longer.<sup class="cite"><a href="#src-16">16</a></sup> SpaceX's guide gives Falcon 9 engine-out capability through much of first-stage flight.<sup class="cite"><a href="#src-1">1</a></sup> And every engine has to fit under the booster's circle, so what counts is thrust per square metre of base.</p>
+
+      <div class="table-wrap">
+        <table class="data" id="boosters">
+          <caption>Two boosters seen from below.</caption>
+          <thead>
+            <tr><th></th><th class="n">Falcon 9</th><th class="n">Super Heavy</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Engines</th><td class="n">9 Merlin 1D</td><td class="n">33 Raptor 3</td></tr>
+            <tr><th scope="row">Base diameter</th><td class="n">3.66 m</td><td class="n">9 m</td></tr>
+            <tr><th scope="row">Thrust, builder's figures</th><td class="n" data-fact="f9-thrust">7.61 MN</td><td class="n" data-fact="sh-thrust">90.6 MN</td></tr>
+            <tr><th scope="row">Thrust per m² of base</th><td class="n" data-fact="f9-area">0.72 MN</td><td class="n" data-fact="sh-area">1.42 MN</td></tr>
+            <tr><td colspan="3" class="sx-note">Falcon 9: SpaceX's 1.71 million lbf (user's guide, March 2025). Super Heavy: 33 × 280 tonnes-force, SpaceX's rating, not a measured liftoff thrust; at Musk's “reliable” 230 tonnes-force it would be <span data-fact="sh-thrust-230">74.4 MN</span>. Diameter of Super Heavy: FAA, April 2025. Thrust per area is arithmetic on these.<sup class="cite"><a href="#src-1">1</a>, <a href="#src-2">2</a>, <a href="#src-12">12</a>, <a href="#src-17">17</a></sup></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Twice the push from each square metre of base: higher chamber pressure makes the thrust through a smaller throat. The FAA's assessment of April 2025 describes an upgraded Super Heavy with 35 engines and <span class="num">103 MN</span>, which is <span class="num" data-fact="faa-per-engine">300 tonnes-force</span> per engine, the figure Musk gave for Raptor 4.<sup class="cite"><a href="#src-17">17</a>, <a href="#src-13">13</a></sup> For scale, NASA gives SLS a maximum thrust of <span class="num">39.1 MN</span>.<sup class="cite"><a href="#src-19">19</a></sup></p>
+      <p>At the other end of the scale, Dragon carries 16 Draco thrusters for steering and changing orbit, each giving <span class="num">400 N</span>, and eight SuperDraco engines that pull the capsule away from a failing rocket.<sup class="cite"><a href="#src-21">21</a>, <a href="#src-22">22</a>, <a href="#src-23">23</a></sup> They burn nitrogen tetroxide and monomethylhydrazine, which ignite on contact: they must light every time. Engines like these return in <a href="~/space-engines/">chapter 10</a>.</p>
+
+      <section class="equation" aria-labelledby="eq-title">
+        <h2 id="eq-title">The one equation</h2>
+        <x-tex block>F = C_F \, p_c \, A_t</x-tex>
+        <ul class="symbols">
+          <li><span><x-tex>F</x-tex></span><span>Thrust, in newtons.</span></li>
+          <li><span><x-tex>p_c</x-tex></span><span>Chamber pressure. The throttle slider lowers it; Raptor's is the highest on the first chart.</span></li>
+          <li><span><x-tex>A_t</x-tex></span><span>Throat area, fixed for each engine. Picking an engine picks it.</span></li>
+          <li><span><x-tex>C_F</x-tex></span><span>Thrust coefficient, about 1.5 to 2: what the nozzle adds. It rises as you climb and the air's bite shrinks: the altitude slider.</span></li>
+        </ul>
+      </section>
+
+      <details class="derivation">
+        <summary>Show the maths: the thrust coefficient, and why high pressure helps at sea level</summary>
+        <div class="derivation-body">
+          <p>Start from chapter 1's thrust with the pressure term, for an exit of area <x-tex>A_e</x-tex> where the gas leaves at pressure <x-tex>p_e</x-tex> into air at <x-tex>p_a</x-tex>:<sup class="cite"><a href="#src-26">26</a></sup></p>
+          <x-tex block>F = \dot m\,v_e + (p_e - p_a)\,A_e</x-tex>
+          <p>The throat is choked, so the mass flow is set by the chamber: <x-tex>\dot m = p_c A_t / c^*</x-tex>, where the characteristic velocity <x-tex>c^*</x-tex> measures how hot and light the gas is (chapter 3). The exit speed comes from the energy equation along an isentrope (chapter 4):</p>
+          <x-tex block>v_e = \sqrt{\frac{2\gamma}{\gamma-1}\,R\,T_c\left[1-\left(\frac{p_e}{p_c}\right)^{(\gamma-1)/\gamma}\right]}</x-tex>
+          <p>Divide the thrust by <x-tex>p_c A_t</x-tex> and call the result the thrust coefficient:</p>
+          <x-tex block>C_F = \eta\,\Gamma\sqrt{\frac{2\gamma}{\gamma-1}\left[1-\left(\frac{p_e}{p_c}\right)^{(\gamma-1)/\gamma}\right]} + \frac{p_e - p_a}{p_c}\,\varepsilon, \qquad \Gamma = \sqrt{\gamma}\left(\frac{2}{\gamma+1}\right)^{\frac{\gamma+1}{2(\gamma-1)}}</x-tex>
+          <p>with <x-tex>\varepsilon = A_e/A_t</x-tex>, and <x-tex>p_e/p_c</x-tex> fixed by <x-tex>\varepsilon</x-tex> and <x-tex>\gamma</x-tex> alone. The model adds a nozzle efficiency <x-tex>\eta</x-tex> to the first term. Nothing except the last term depends on the outside air, so from sea level to vacuum</p>
+          <x-tex block>F_{vac} - F_{SL} = p_{a,SL}\,A_e, \qquad \frac{F_{vac} - F_{SL}}{F_{SL}} = \frac{p_{a,SL}\,\varepsilon}{p_c\,C_{F,SL}}</x-tex>
+          <p>The gain grows with the area ratio and shrinks as chamber pressure rises: that is the prediction. Turned around, the first equation measures an exit area from two published thrusts. For the RS-25 it gives an exit <span class="num" data-fact="rs25-exit">2.30 m</span> across, for the F-1 <span class="num" data-fact="f1-exit">3.56 m</span>.</p>
+          <p>Throttling lowers <x-tex>p_c</x-tex> with the nozzle fixed. The first part of the thrust falls in proportion, but <x-tex>p_a A_e</x-tex> does not, so a throttled engine loses a larger share to the air, and its exit pressure falls until the flow separates from the wall. Rules of thumb put that where the wall pressure falls to between about 0.2 and 0.5 of the outside pressure; 0.4, Summerfield's criterion, is the conservative one.<sup class="cite"><a href="#src-27">27</a></sup></p>
+          <p>Finally, why pressure buys a smaller engine: at a fixed nozzle shape <x-tex>F \propto p_c A_t</x-tex>, so for the same thrust a higher <x-tex>p_c</x-tex> needs a smaller throat, and the whole engine scales down with it.</p>
+        </div>
+      </details>
+
+      <aside class="limits">
+        <h3>What these models leave out</h3>
+        <p>The engine model has one <x-tex>\gamma</x-tex> and one <x-tex>c^*</x-tex> per engine, while real exhaust changes as it cools. Throttling changes only the chamber pressure; real engines also shift their mixture. Flow separation is only flagged, with rough thresholds; real separation depends on the bell's exact contour, which is why the model's RS-25 would look separated at sea level if its builder did not publish it running there. The F-1 and RS-25 models are fitted only to published figures. Merlin's chamber pressure and nozzle and Raptor's nozzle are assumptions, so those curves reproduce SpaceX's published thrust and nothing more; Merlin has no specific impulse on the plate because SpaceX publishes none. Engines packed together disturb each other's surroundings; the model ignores that.</p>
+      </aside>
+
+      <section class="check">
+        <h2>Check yourself</h2>
+        <p>Three questions that need the idea, not the wording.</p>
+
+        <div class="check-q" data-id="mvac" data-answer="b">
+          <p>Merlin Vacuum shares Merlin 1D's chamber but has a 165:1 nozzle that does much better in space. Why does Falcon 9 not use nine of them on the first stage?</p>
+          <ul class="options">
+            <li><button type="button" data-opt="a">They would be too heavy for the first stage.</button></li>
+            <li><button type="button" data-opt="b">At sea level the gas would leave that bell far below the outside pressure, and the flow would tear off the wall.</button></li>
+            <li><button type="button" data-opt="c">Vacuum engines cannot be throttled.</button></li>
+          </ul>
+          <div class="check-why" hidden><p>The big bell expands the gas to a few hundredths of an atmosphere. In thick air the outside pressure pushes into the bell, the flow separates and the engine loses thrust and can be shaken hard. A big bell pays only where the outside pressure is near zero.</p></div>
+        </div>
+
+        <div class="check-q" data-id="pressure" data-answer="c">
+          <p>An engine keeps its nozzle and throat exactly as they are, and its chamber pressure is raised from 300 to 350 bar. What happens to its vacuum thrust?</p>
+          <ul class="options">
+            <li><button type="button" data-opt="a">Nothing: the throat sets the thrust.</button></li>
+            <li><button type="button" data-opt="b">It rises a little, a few percent.</button></li>
+            <li><button type="button" data-opt="c">It rises by about a sixth, in proportion to the pressure.</button></li>
+          </ul>
+          <div class="check-why" hidden><p>With the nozzle shape fixed, <x-tex>F = C_F p_c A_t</x-tex> and the vacuum <x-tex>C_F</x-tex> does not change, so thrust goes up with chamber pressure, 350/300, about 17%. More thrust from the same space under the booster is why SpaceX chases pressure.</p></div>
+        </div>
+
+        <div class="check-q" data-id="hover" data-answer="a">
+          <p>A booster comes home on one engine. Even at the engine's lowest setting it pushes harder than the nearly empty booster weighs. What does that mean for the landing?</p>
+          <ul class="options">
+            <li><button type="button" data-opt="a">It cannot hover, so the burn must be timed to reach zero speed exactly at the ground.</button></li>
+            <li><button type="button" data-opt="b">It hovers and then lowers itself gently.</button></li>
+            <li><button type="button" data-opt="c">It must switch the engine off and on rapidly to average a lower thrust.</button></li>
+          </ul>
+          <div class="check-why" hidden><p>With more thrust than weight it can only slow down, never hold still. The burn starts at the moment that brings speed and height to zero together, and the engine shuts down there. Many engines help here: a booster can step its thrust by lighting fewer of them.</p></div>
+        </div>
+      </section>
+
+      <section class="handover">
+        <h2>What you can now explain</h2>
+        <p>Merlin is kerosene and a gas generator: simple, dense and well mapped. Raptor is methane, full flow and very high pressure: more thrust from every square metre and better at sea level, paid for with the hardest plumbing. Both fly in clusters, so that losing one is survivable and landing is possible.</p>
+        <p>Both are machines of pumps, turbines and valves. Yet some rockets get much of their liftoff thrust from motors with no moving parts at all, whose throttle plan is decided before launch.</p>
+      </section>
+
+      <!--shell:pager-->
+
+      <section class="sources" aria-labelledby="sources-title">
+        <h2 id="sources-title">Sources</h2>
+        <ol>
+          <li id="src-1">SpaceX, <cite>Falcon User's Guide</cite>, version 8 (change log March 2025), file dated 9 May 2025. Merlin 1D and Merlin Vacuum thrust and throttle range, gas-generator cycle, pintle injector, copper-alloy regenerative liner, 165:1 nozzle, TEA-TEB igniters, engine count, engine-out capability, first-stage thrust and diameter. <a href="https://www.spacex.com/assets/media/falcon-users-guide-2025-05-09.pdf">spacex.com</a></li>
+          <li id="src-2">SpaceX, post on X, 3 August 2024: Raptor 3 thrust 280 tf, specific impulse 350 s, 1,525 kg, 1,720 kg with vehicle-side items. Builder's claim. <a href="https://x.com/SpaceX/status/1819772716339339664">x.com</a></li>
+          <li id="src-3">SpaceX, post on X, 3 August 2024: “Performance stats of previous versions”, Raptor 1 and 2. Builder's claim. <a href="https://x.com/SpaceX/status/1819795288116330594">x.com</a></li>
+          <li id="src-4">SpaceX, post on X, 29 September 2019: Raptor is a full-flow staged combustion engine on cryogenic methane and liquid oxygen. <a href="https://x.com/SpaceX/status/1178128488697618432">x.com</a></li>
+          <li id="src-5">Elon Musk, post on X, 9 September 2019: sea-level Raptor vacuum specific impulse about 350 s, about 380 s with a vacuum nozzle. <a href="https://twitter.com/elonmusk/status/1171118891671490560">twitter.com</a></li>
+          <li id="src-6">Elon Musk, post on X, 28 June 2021: 378 s with this Raptor Vacuum. <a href="https://x.com/elonmusk/status/1409368907480113155">x.com</a></li>
+          <li id="src-7">Elon Musk, post on X, 3 January 2022: Raptor 2 “now operates routinely at 300 bar main chamber pressure”. <a href="https://x.com/elonmusk/status/1478125263233990657">x.com</a></li>
+          <li id="src-8">Elon Musk, post on X, 13 May 2023: Raptor V3 350 bar, 269 t. <a href="https://x.com/elonmusk/status/1657249739925258240">x.com</a></li>
+          <li id="src-9">Elon Musk, post on X, 23 June 2024: regenerative cooling and secondary flow paths integral to the engine. <a href="https://x.com/elonmusk/status/1804871620114214978">x.com</a></li>
+          <li id="src-10">Elon Musk, post on X, 3 August 2024: Raptor 3 needs no heat shield. <a href="https://x.com/elonmusk/status/1819597689283121225">x.com</a></li>
+          <li id="src-11">Elon Musk, post on X, 23 January 2026: “Full-flow, staged combustion 330 bar main chamber pressure”. <a href="https://x.com/elonmusk/status/2014599611948675140">x.com</a></li>
+          <li id="src-12">Elon Musk, post on X, 26 October 2026: “We can only reliably get to around 230 t-F with Raptor 3”. <a href="https://x.com/elonmusk/status/2114767355045871828">x.com</a></li>
+          <li id="src-13">Elon Musk, post on X, 26 October 2026: Raptor 4 to give 300 t at sea level, about the same mass. <a href="https://x.com/elonmusk/status/2114718275238277610">x.com</a></li>
+          <li id="src-14">SpaceX, “Starship's Twelfth Flight Test”, mission page, 2026. First flight of Raptor 3 and Starship V3, engine counts and outcomes. <a href="https://www.spacex.com/launches/starship-flight-12">spacex.com</a></li>
+          <li id="src-15">SpaceX, Starship flight 13 mission page, 2026. <a href="https://www.spacex.com/launches/starship-flight-13">spacex.com</a></li>
+          <li id="src-16">SpaceX, Starship flight 14 mission page, 2026. First orbital flight; engine-out and relight details. <a href="https://www.spacex.com/launches/starship-flight-14">spacex.com</a></li>
+          <li id="src-17">FAA, <cite>Executive Summary, Final Tiered Environmental Assessment for SpaceX Starship/Super Heavy Vehicle Increased Cadence at the SpaceX Boca Chica Launch Site</cite>, April 2025, Table ES.2. Engine counts, stage thrust, diameter. <a href="https://www.faa.gov/media/94341">faa.gov</a></li>
+          <li id="src-18">L3Harris (Aerojet Rocketdyne), “RS-25 Propulsion System” specification sheet, July 2024. Thrust at 109 % power level, throttle range, chamber pressure, specific impulse, 69:1 area ratio, dry weight. <a href="https://www.l3harris.com/sites/default/files/2024-07/l3harris-ar-rs-25-spec-sheet.pdf">l3harris.com</a></li>
+          <li id="src-19">NASA, <cite>Space Launch System Reference Guide</cite>, 2022. SLS maximum thrust 8.8 million lbf (39,144 kN). <a href="https://www.nasa.gov/wp-content/uploads/2022/03/sls-reference-guide-2022-v2-508-0.pdf">nasa.gov</a></li>
+          <li id="src-20">NASA Marshall Space Flight Center, “Waking a Giant: Bringing the Saturn F-1 Engine Back to Life”, 2014. F-1 thrust, specific impulse, chamber pressure and weight. <a href="https://ntrs.nasa.gov/api/citations/20140011656/downloads/20140011656.pdf">ntrs.nasa.gov</a></li>
+          <li id="src-21">SpaceX, CRS-5 Mission Press Kit (hosted by NASA). Draco: nitrogen tetroxide and monomethylhydrazine, 90 lbf (400 N). <a href="https://www.nasa.gov/wp-content/uploads/2018/07/spacex_nasa_crs-5_presskit-105.pdf">nasa.gov</a></li>
+          <li id="src-22">SpaceX, Dragon vehicle page: 16 Draco thrusters. <a href="https://www.spacex.com/vehicles/dragon">spacex.com</a></li>
+          <li id="src-23">NASA, Commercial Crew Program Press Kit: eight SuperDraco engines form the launch abort system. <a href="https://www.nasa.gov/commercial-crew-program-press-kit/">nasa.gov</a></li>
+          <li id="src-24">NIST Technical Note 2126, “Heats of Combustion and Related Properties of Pure Substances”, 2020. Normal boiling points of methane and oxygen. <a href="https://nvlpubs.nist.gov/nistpubs/TechnicalNotes/NIST.TN.2126.pdf">nist.gov</a></li>
+          <li id="src-25">NASA Marshall Space Flight Center, “Rocket Propulsion Fundamentals” and “Liquid Propulsion Systems” course material. Liquid densities of methane and RP-1. <a href="https://ntrs.nasa.gov/api/citations/20140002716/downloads/20140002716.pdf">ntrs.nasa.gov</a></li>
+          <li id="src-26">D. K. Huzel and D. H. Huang, <cite>Design of Liquid Propellant Rocket Engines</cite>, NASA SP-125, 1967, chapter 1. Thrust coefficient and characteristic velocity. With NACA Report 1135 (1953) for the isentropic relations.</li>
+          <li id="src-27">G. Schmucker, “Flow processes in overexpanded chemical rocket nozzles, part 1: flow separation”, NASA TM-77396. Separation at 20 to 50 percent of ambient; 40 percent, Summerfield's criterion, a conservative design value. <a href="https://ntrs.nasa.gov/api/citations/19840011402/downloads/19840011402.pdf">ntrs.nasa.gov</a></li>
+          <li id="src-28">NOAA, NASA and USAF, <cite>U.S. Standard Atmosphere, 1976</cite>. Air pressure against altitude in experiment 8.3.</li>
+        </ol>
+      </section>
+    </main>
+    <!--shell:footer-->
+    <script type="module" src="/src/chapters/spacex-engines/main.ts"></script>
+  </body>
+</html>
